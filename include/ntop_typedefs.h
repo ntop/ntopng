@@ -284,6 +284,7 @@ struct zmq_msg_hdr_v4 { /* formerly zmq_msg_hdr_v3 (but still version 4) */
 typedef struct {
   char* endpoint;
   void* socket;
+  void* monitor; /* Connection events of socket (--shutdown-when-done only) */
 } zmq_subscriber;
 
 typedef struct {

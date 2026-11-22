@@ -4975,9 +4975,14 @@ void Ntop::checkShutdownWhenDone() {
       if (iface->read_from_pcap_dump() && !iface->pcap_dump_processing_done())
         /* iface isn't done yet */
         return;
+
+      /* Collector interfaces: done when their publishers (e.g. nProbe reading
+       * a pcap file) sent everything and disconnected */
+      if (!iface->collection_done())
+        return;
     }
 
-    /* Here all interface reading from pcap files are done. */
+    /* Here all interface reading from pcap files or collecting are done. */
 
     if (!views_drained()) {
       /* The view interfaces have not yet processed all the flows of the
