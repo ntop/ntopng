@@ -202,6 +202,15 @@ cd ntopng
 ./configure
 make
 
+On Linux, configure compiles ntopng's own sources with -D_FORTIFY_SOURCE=2
+(unless _FORTIFY_SOURCE is already defined or the build is not optimised),
+-fstack-protector-strong and -fstack-clash-protection (each only if the compiler
+accepts it without a warning). CPPFLAGS and CFLAGS given to configure come after
+these flags and can override them. Builds configured with --with-debug,
+--with-sanitizer, --with-leak-sanitizer, --with-thread-sanitizer or
+--enable-fuzztargets are not changed. Use "./configure --disable-hardening" to
+build without these flags.
+
 Binary Packages
 ---------------
 

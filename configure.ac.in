@@ -917,6 +917,36 @@ if test $SYSTEM = "Linux"; then
   MFLAGS="-fno-plt -Wl,-z,now,-z,relro, -fvisibility=hidden -Bsymbolic"
 fi
 
+dnl> Compiler hardening for ntopng's own sources on Linux, so that it does not
+dnl> depend on the defaults of the distribution's compiler (Ubuntu's GCC enables
+dnl> these, Debian's and RHEL's do not). The flags go before the user's CPPFLAGS
+dnl> and CFLAGS, so those can still override them.
+AC_ARG_ENABLE(hardening, AS_HELP_STRING([--disable-hardening], [Do not add _FORTIFY_SOURCE and stack protection flags on Linux]), [enable_hardening=$enableval], [enable_hardening=yes])
+dnl> Debug, sanitizer and fuzzing builds keep their own flags
+if test "${with_debug+set}" = set || test "${with_sanitizer+set}" = set || test "${with_leak_sanitizer+set}" = set || test "${with_thread_sanitizer+set}" = set || test "x$enable_fuzztargets" = xyes; then
+  enable_hardening=no
+fi
+AS_IF([test $SYSTEM = "Linux" && test "x$enable_hardening" != xno], [
+    HARDENING_CPPFLAGS=
+    HARDENING_CFLAGS=
+    AC_LANG_PUSH(C++)
+    dnl> Same flags, in the same order, as the C++ compile rule in Makefile.in
+    hardening_save_CXXFLAGS="$CXXFLAGS"
+    CXXFLAGS="$CFLAGS $CXXFLAGS"
+    AC_MSG_CHECKING([whether to define _FORTIFY_SOURCE])
+    AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[
+#if defined(_FORTIFY_SOURCE) || !defined(__OPTIMIZE__)
+#error _FORTIFY_SOURCE is already set, or the build is not optimised
+#endif
+]])], [AC_MSG_RESULT(yes); HARDENING_CPPFLAGS="-D_FORTIFY_SOURCE=2"], [AC_MSG_RESULT(no)])
+    CXXFLAGS="$hardening_save_CXXFLAGS"
+    AX_CHECK_COMPILE_FLAG([-fstack-protector-strong], [HARDENING_CFLAGS="${HARDENING_CFLAGS} -fstack-protector-strong"], [], [-Werror])
+    AX_CHECK_COMPILE_FLAG([-fstack-clash-protection], [HARDENING_CFLAGS="${HARDENING_CFLAGS} -fstack-clash-protection"], [], [-Werror])
+    AC_LANG_POP(C++)
+    CPPFLAGS="${HARDENING_CPPFLAGS} ${CPPFLAGS}"
+    CFLAGS="${HARDENING_CFLAGS} ${CFLAGS}"
+])
+
 PWD=${HERE}
 AC_DEFINE_UNQUOTED(PACKAGE_RELEASE, "r$GIT_RELEASE", [GIT release of this package])
 AC_DEFINE_UNQUOTED(PACKAGE_MACHINE, "$MACHINE", [Architecture of this host])
