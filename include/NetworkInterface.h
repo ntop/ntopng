@@ -951,6 +951,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 
   virtual void purgeIdle(time_t when, bool force_idle = false,
                          bool full_scan = false);
+  void runFlowEndHousekeeping();
   u_int purgeIdleFlows(bool force_idle, bool full_scan);
   u_int purgeIdleHosts(bool force_idlei, bool full_scan);
   u_int purgeIdleMacsASesCountriesVLANs(bool force_idle, bool full_scan);

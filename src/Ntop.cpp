@@ -4966,8 +4966,8 @@ void Ntop::checkShutdownWhenDone() {
       /* Check all the interfaces reading from pcap files if they are done with
        * their activities. NOTE: pcap_dump_processing_done() (not just
        * read_from_pcap_dump_done()) is required here: packets can be fully
-       * read while flow-end housekeeping (flow_end_housekeeping_walker in
-       * PcapInterface.cpp, which runs the flow-end checks that can still
+       * read while flow-end housekeeping (runFlowEndHousekeeping() in
+       * NetworkInterface.cpp, which runs the flow-end checks that can still
        * raise alerts) hasn't run yet. Gating on the earlier flag let the
        * runtime/post test scripts observe an interface as "done" before its
        * last flows had actually been checked, silently dropping alerts for
@@ -4977,7 +4977,8 @@ void Ntop::checkShutdownWhenDone() {
         return;
 
       /* Collector interfaces: done when their publishers (e.g. nProbe reading
-       * a pcap file) sent everything and disconnected */
+       * a pcap file) sent everything and disconnected, and the flow-end
+       * housekeeping has run as for pcap files */
       if (!iface->collection_done())
         return;
     }

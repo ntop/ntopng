@@ -461,6 +461,15 @@ void ZMQCollectorInterface::collect_flows() {
        * event, which comes from another socket */
       if ((rc == 0) && monitor_publishers && publishers_connected &&
           (num_connected_publishers == 0) && !publishers_done) {
+        /* Flow-end housekeeping as for pcap files, also on the sub-interfaces
+         * whose flows are filled by this thread */
+        runFlowEndHousekeeping();
+
+        for (std::map<u_int64_t, NetworkInterface*>::iterator it =
+                 flowHashing.begin();
+             it != flowHashing.end(); ++it)
+          it->second->runFlowEndHousekeeping();
+
         publishers_done = true;
         ntop->getTrace()->traceEvent(
             TRACE_NORMAL,
