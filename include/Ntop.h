@@ -86,6 +86,7 @@ class Ntop {
   bool interfacesShuttedDown;
   bool offline, forced_offline;
   bool broadcast_ip_disabled;
+  std::once_flag test_pre_script_once;
   Bloom* resolvedHostsBloom; /* Used by all redis class instances */
   JobQueue jobsQueue;
   AddressTree local_interface_addresses;
@@ -712,6 +713,7 @@ class Ntop {
   void runPeriodicHousekeepingTasks();
   void runShutdownTasks();
   void checkShutdownWhenDone();
+  void runTestPreScript();
   bool isLocalInterfaceAddress(int family, void* addr) {
     return (local_interface_addresses.findAddress(family, addr) == -1 ? false
                                                                       : true);

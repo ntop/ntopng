@@ -383,6 +383,8 @@ void ZMQCollectorInterface::collect_flows() {
   u_int32_t next_purge_idle = now + FLOW_PURGE_FREQUENCY;
   int rc, size;
 
+  ntop->runTestPreScript();
+
   ntop->getTrace()->traceEvent(TRACE_NORMAL, "Collecting flows on %s", ifname);
 
   if ((zmq_payload = (char*)malloc(CONST_ZMQ_PAYLOAD_LEN +

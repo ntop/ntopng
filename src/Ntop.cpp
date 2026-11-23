@@ -5060,6 +5060,54 @@ void Ntop::checkShutdownWhenDone() {
 
 /* ******************************************* */
 
+/*
+  Test Script (Pre Analysis): run once, before any interface processes its
+  input (pcap files or collected flows). The poller threads calling it wait
+  until it has completed, so that all of them see what it configured.
+*/
+void Ntop::runTestPreScript() {
+  const char* test_pre_script_path = prefs->get_test_pre_script_path();
+
+  if (!test_pre_script_path) return;
+
+  std::call_once(test_pre_script_once, [this, test_pre_script_path]() {
+    u_int max_wait_sec = prefs->get_housekeeping_frequency() * 6;
+
+    /* Wait for the HTTP server to be able to serve requests
+     * from the pre script, if any */
+    while (!get_HTTPserver()->accepts_requests() && !globals->isShutdown())
+      sleep(1);
+
+    /* Execute as Bash script */
+    getTrace()->traceEvent(TRACE_NORMAL, "Running Pre Script '%s'",
+                           test_pre_script_path);
+    Utils::exec(test_pre_script_path);
+
+    /* If the pre script toggled checks and/or alert exclusions, a hot-reload
+       has been flagged (Ntop::flowChecksReloadInProgress /
+       hostChecksReloadInProgress / alertExclusionsReloadInProgress) but is
+       only applied on the next housekeeping cycle. Poll for its completion
+       instead of guessing a fixed delay: this returns immediately when no
+       reload was requested, and waits exactly as long as needed otherwise. */
+    for (u_int waited = 0; waited < max_wait_sec; waited++) {
+      if (!isFlowChecksReloadPending() && !isHostChecksReloadPending() &&
+          !isAlertExclusionsReloadPending())
+        break;
+
+      sleep(1);
+    }
+
+    if (isFlowChecksReloadPending() || isHostChecksReloadPending() ||
+        isAlertExclusionsReloadPending())
+      getTrace()->traceEvent(
+          TRACE_WARNING,
+          "Timed out after %us waiting for checks reload to complete",
+          max_wait_sec);
+  });
+}
+
+/* ******************************************* */
+
 void Ntop::shutdownPeriodicActivities() {
   if (pa) {
     while (pa->isRunning()) sleep(1);
