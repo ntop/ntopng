@@ -294,6 +294,8 @@ void ZMQCollectorInterface::collect_flows() {
   int rc, size, more;
   size_t more_len;
 
+  ntop->runTestPreScript();
+
   ntop->getTrace()->traceEvent(TRACE_NORMAL, "Collecting flows on %s", ifname);
 
   if ((zmq_payload = (char*)malloc(CONST_ZMQ_PAYLOAD_LEN +
