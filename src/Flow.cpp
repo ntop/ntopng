@@ -93,7 +93,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   extra_dissection_completed = 0,
   has_malicious_cli_signature = has_malicious_srv_signature = 0,
   iface_flow_accounted = 0, direction_decided = 0, direction_reversed = 0,
-  direction_collected = 0,
+  direction_collected = 0, direction_by_lower_port = 0,
   periodicity = 0;
   memset(&ndpiDetectedProtocol, 0, sizeof(ndpiDetectedProtocol));
   cli2srv_tos = srv2cli_tos = 0;

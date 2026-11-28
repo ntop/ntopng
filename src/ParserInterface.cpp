@@ -513,7 +513,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   if (zflow->isDirectionSet())
     flow->setCollectedDirection(zflow->isDirectionDecided(),
                                 zflow->isDirectionReversed() !=
-                                    (!src2dst_direction));
+                                    (!src2dst_direction),
+                                zflow->isDirectionByLowerPort());
 
   flow->setFlowSource(zflow->getFlowSource());
 

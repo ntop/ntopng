@@ -178,7 +178,9 @@ class Flow : public GenericHashEntry {
       shapers_profile_set : 1, iface_flow_accounted : 1,
       direction_decided : 1 /* See checkDirection() */,
       direction_reversed : 1 /* See applyDirection() */,
-      direction_collected : 1 /* See setCollectedDirection() */, _notused : 2;
+      direction_collected : 1 /* See setCollectedDirection() */,
+      direction_by_lower_port : 1 /* See setCollectedDirection() */,
+      _notused : 1;
   u_int8_t cli_mac[6], srv_mac[6];
   /* Viewed flows have no hosts: the OS of the client learnt from this flow is
    * parked here, and it is set on the host of the view by the view itself (see
@@ -1191,11 +1193,13 @@ class Flow : public GenericHashEntry {
    * ZMQParserInterface::preprocessFlow()), final once decided by reliable
    * evidence as on the packet interfaces (see checkDirection() and
    * applyDirection()), guessed until then */
-  inline void setCollectedDirection(bool decided, bool reversed) {
+  inline void setCollectedDirection(bool decided, bool reversed,
+                                    bool by_lower_port) {
     if (direction_decided) return;
 
     direction_collected = 1, direction_decided = (decided ? 1 : 0),
-    direction_reversed = (reversed ? 1 : 0);
+    direction_reversed = (reversed ? 1 : 0),
+    direction_by_lower_port = (by_lower_port ? 1 : 0);
   };
   /* The client and the server can be used to learn the ports: the direction
    * is reliable or, on the collected TCP flows, it is the one of the exporter
@@ -1203,12 +1207,17 @@ class Flow : public GenericHashEntry {
    * flags are exported in OR for each direction, so the handshake can rarely
    * decide it as on the packet interfaces: this bets on the orientation of the
    * exporter, e.g. a flow whose first exported packet is a stray one from the
-   * server, before the handshake, teaches the port of the client. The UDP
-   * flows are decided as on the packet interfaces (DPI only) */
+   * server, before the handshake, teaches the port of the client. Same bet on
+   * the server guessed by the lower port (one-way NetFlow/IPFIX and sFlow
+   * records), but not when both ports are dynamic ones (49152-65535): the
+   * guess is a coin flip there. The UDP flows are decided as on the packet
+   * interfaces (DPI only) */
   inline bool isDirectionTrustedForPorts() const {
     return (isDirectionReliable() ||
             (direction_collected && (!direction_reversed) &&
-             (protocol == IPPROTO_TCP)));
+             (protocol == IPPROTO_TCP) &&
+             !(direction_by_lower_port && (get_cli_port() >= 49152) &&
+               (get_srv_port() >= 49152))));
   };
   /*
     Returns actual client and server, that is the client and server as
