@@ -31,7 +31,8 @@ ParsedFlow::ParsedFlow() : ParsedFlowCore(), ParsedeBPF() {
   additional_fields_tlv = NULL;
   l7_info = NULL, memset(&l7_proto, 0, sizeof(l7_proto));
   is_swapped = false;
-  direction_set = direction_decided = direction_reversed = false;
+  direction_set = direction_decided = direction_reversed =
+      direction_by_lower_port = false;
   http_url = http_site = http_user_agent = NULL;
   http_method = NDPI_HTTP_METHOD_UNKNOWN;
   dns_query = tls_server_name = end_reason = NULL;
@@ -222,6 +223,7 @@ ParsedFlow::ParsedFlow(const ParsedFlow& pf)
   direction_set = pf.direction_set;
   direction_decided = pf.direction_decided;
   direction_reversed = pf.direction_reversed;
+  direction_by_lower_port = pf.direction_by_lower_port;
   flow_verdict = pf.flow_verdict;
   confidence = pf.confidence;
   flow_source = pf.flow_source;

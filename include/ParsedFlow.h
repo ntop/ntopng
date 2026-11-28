@@ -28,7 +28,8 @@ class ParsedFlow : public ParsedFlowCore, public ParsedeBPF {
  private:
   bool has_parsed_ebpf, is_swapped;
   /* See ZMQParserInterface::preprocessFlow() */
-  bool direction_set, direction_decided, direction_reversed;
+  bool direction_set, direction_decided, direction_reversed,
+      direction_by_lower_port;
   json_object* additional_fields_json;
   ndpi_serializer* additional_fields_tlv;
   char* l7_info;
@@ -401,14 +402,17 @@ class ParsedFlow : public ParsedFlowCore, public ParsedeBPF {
   inline bool isSwapped() { return (is_swapped); }
   /* The direction of the record (unicast flows), decided by reliable evidence
    * or guessed (reversed: the record is reversed but has not been swapped,
-   * flow swap heuristic disabled), see ZMQParserInterface::preprocessFlow() */
-  inline void setDirection(bool decided, bool reversed) {
+   * flow swap heuristic disabled; by_lower_port: guessed by the lower port, on
+   * the one-way records of NetFlow/IPFIX and sFlow), see
+   * ZMQParserInterface::preprocessFlow() */
+  inline void setDirection(bool decided, bool reversed, bool by_lower_port) {
     direction_set = true, direction_decided = decided,
-    direction_reversed = reversed;
+    direction_reversed = reversed, direction_by_lower_port = by_lower_port;
   }
   inline bool isDirectionSet() { return (direction_set); }
   inline bool isDirectionDecided() { return (direction_decided); }
   inline bool isDirectionReversed() { return (direction_reversed); }
+  inline bool isDirectionByLowerPort() { return (direction_by_lower_port); }
   inline FlowSource getFlowSource() { return (flow_source); }
   inline u_int8_t getQoESrc2Dst() { return (qoe.src_to_dst); }
   inline u_int8_t getQoEDst2Src() { return (qoe.dst_to_src); }

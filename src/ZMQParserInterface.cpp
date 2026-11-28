@@ -2199,6 +2199,41 @@ static int isTCPServerFirstByFlags(ParsedFlow* flow) {
 
 /* **************************************************** */
 
+/*
+  Whether a collected record carries one direction only: the NetFlow/IPFIX and
+  sFlow records exported with no reverse traffic (e.g. NetFlow v9, one record
+  per direction). The order of their peers tells nothing about the client and
+  the server: the exporter copies it from the packets, and the record of each
+  direction of a connection may come first (e.g. a DNS reply before its
+  request).
+*/
+static bool isOneWayCollectedRecord(ParsedFlow* flow) {
+  FlowSource source = flow->getFlowSource();
+
+  return (((source == collected_netflow_ipfix) ||
+           (source == collected_sflow)) &&
+          (flow->out_bytes == 0) && (flow->out_pkts == 0));
+}
+
+/* **************************************************** */
+
+/*
+  Whether a collected record has been exported with the server as source (1),
+  with the client as source (0), or nothing can be told (-1, same ports), by
+  the order of the ports: the server is the peer using the lower port. Both
+  the records of a connection get the same client and server, whatever their
+  order of arrival.
+*/
+static int isServerFirstByLowerPort(ParsedFlow* flow) {
+  u_int16_t src_port = ntohs(flow->src_port), dst_port = ntohs(flow->dst_port);
+
+  if (src_port == dst_port) return (-1);
+
+  return ((src_port < dst_port) ? 1 : 0);
+}
+
+/* **************************************************** */
+
 bool ZMQParserInterface::preprocessFlow(ParsedFlow* flow) {
   bool invalid_flow = false;
   bool rc = false;
@@ -2266,9 +2301,32 @@ bool ZMQParserInterface::preprocessFlow(ParsedFlow* flow) {
         u_int16_t cli_port = ntohs(flow->src_port),
                   srv_port = ntohs(flow->dst_port);
         int server_first = -1;
-        bool decided = false /* By reliable evidence, see below */;
+        bool decided = false /* By reliable evidence, see below */,
+             by_lower_port = false /* Guessed by the lower port */;
 
-        if (flow->l4_proto == IPPROTO_TCP) {
+        if (isOneWayCollectedRecord(flow) &&
+            ((flow->l4_proto == IPPROTO_TCP) ||
+             (flow->l4_proto == IPPROTO_UDP))) {
+          /* One-way NetFlow/IPFIX and sFlow records: no payload, no reverse
+           * traffic, the TCP flags of one direction only and a protocol (and
+           * confidence) guessed by the exporter. A SYN with no ACK still tells
+           * the client; otherwise the server is guessed by the lower port.
+           * Neither the default ports of the protocol (guessed by the ports
+           * themselves) nor the TCP rule below (a SYN from the source, also
+           * sent by the server in its SYN-ACK) apply. Same ports: kept as
+           * exported */
+          if (flow->l4_proto == IPPROTO_TCP)
+            server_first = isTCPServerFirstByFlags(flow);
+
+          decided = (server_first >= 0);
+
+          if (server_first < 0) {
+            server_first = isServerFirstByLowerPort(flow);
+            by_lower_port = (server_first >= 0);
+          }
+
+          if (server_first < 0) server_first = 0;
+        } else if (flow->l4_proto == IPPROTO_TCP) {
           /* The handshake, then the default ports of the protocol */
           server_first = isTCPServerFirstByFlags(flow);
 
@@ -2311,7 +2369,8 @@ bool ZMQParserInterface::preprocessFlow(ParsedFlow* flow) {
          * otherwise guessed by the port order or kept as exported: see
          * Flow::setCollectedDirection(). A reversed record is not swapped
          * when the flow swap heuristic is disabled */
-        flow->setDirection(decided, (server_first == 1) && !flow->isSwapped());
+        flow->setDirection(decided, (server_first == 1) && !flow->isSwapped(),
+                           by_lower_port);
       }
     }
 
