@@ -1189,18 +1189,8 @@ class Flow : public GenericHashEntry {
   };
   inline bool is_swap_done() const { return (swap_done ? true : false); };
   inline void set_swap_done() { swap_done = 1; };
-  /* Collected flows: the direction of the records (see
-   * ZMQParserInterface::preprocessFlow()), final once decided by reliable
-   * evidence as on the packet interfaces (see checkDirection() and
-   * applyDirection()), guessed until then */
-  inline void setCollectedDirection(bool decided, bool reversed,
-                                    bool by_lower_port) {
-    if (direction_decided) return;
-
-    direction_collected = 1, direction_decided = (decided ? 1 : 0),
-    direction_reversed = (reversed ? 1 : 0),
-    direction_by_lower_port = (by_lower_port ? 1 : 0);
-  };
+  void setCollectedDirection(bool decided, bool reversed, bool by_lower_port,
+                             bool* src2dst_direction);
   /* The client and the server can be used to learn the ports: the direction
    * is reliable or, on the collected TCP flows, it is the one of the exporter
    * after the swap, also when guessed (see setCollectedDirection()). The TCP
