@@ -914,11 +914,20 @@ local function validateIpAddress(p)
 end
 http_lint.validateIpAddress = validateIpAddress
 
+-- Host range, e.g. 192.168.2.[25-30] (see Utils::ipv4RangeToHosts)
+local function isIPv4Range(p)
+   local d = "%d%d?%d?"
+   local net, first, last = p:match("^(" .. d .. "%." .. d .. "%." .. d .. ")%.%[(" .. d .. ")%-(" .. d .. ")%]$")
+   if not net then return false end
+   first, last = tonumber(first), tonumber(last)
+   return isIPv4(net .. ".0") and (first <= last) and (last <= 255)
+end
+
 local function validateIpAddressWithOptionalVlan(p)
    local ip_part, vlan_part = p:match("^([^@]+)@?(%d*)$")
    if not ip_part then return false end
    local ip = ip_part:gsub("%s+", "")
-   if not (isIPv4(ip) or isIPv6(ip)) then return false end
+   if not (isIPv4(ip) or isIPv6(ip) or isIPv4Range(ip)) then return false end
    if vlan_part and vlan_part ~= "" then
       local vlan = tonumber(vlan_part)
       if not vlan or vlan < 1 or vlan > 4095 then return false end

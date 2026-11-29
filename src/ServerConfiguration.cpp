@@ -134,7 +134,24 @@ void ServerConfiguration::loadConfiguration(ServersTree* st, HostService type) {
       } else
         vlan_id = 0;
 
-      addServer(st, type, vlan_id, ip.c_str());
+      std::vector<std::string> hosts;
+
+      switch (Utils::ipv4RangeToHosts(ip.c_str(), &hosts)) {
+        case 0: /* Not a range */
+          addServer(st, type, vlan_id, ip.c_str());
+          break;
+
+        case 1: /* Host range, e.g. 192.168.2.[25-30] */
+          for (const std::string& host : hosts)
+            addServer(st, type, vlan_id, host.c_str());
+          break;
+
+        default:
+          ntop->getTrace()->traceEvent(
+              TRACE_WARNING, "Invalid host range in Server Configuration [%s]",
+              ip.c_str());
+          break;
+      }
     }
 
     if (rsp) free(rsp);

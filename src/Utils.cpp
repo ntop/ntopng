@@ -3953,6 +3953,44 @@ ndpi_patricia_node_t* Utils::ptree_match(ndpi_patricia_tree_t* tree, int family,
 
 /* ******************************************* */
 
+/* Host range: a.b.c.[x-y] (e.g. 192.168.2.[25-30]) is converted into the list
+ * of its hosts (192.168.2.25, 192.168.2.26, ..., 192.168.2.30).
+ * Return 0 if this is not a range, 1 if it has been converted, -1 if the
+ * range is invalid */
+int Utils::ipv4RangeToHosts(const char* range,
+                            std::vector<std::string>* hosts) {
+  char n[5][4], buf[32];
+  u_int a, b, c, first, last;
+  int len = 0;
+
+  if ((range == NULL) || (range[0] == '[') /* [address] */ ||
+      (strchr(range, '[') == NULL) || (strchr(range, ':') != NULL) /* IPv6 */)
+    return (0);
+
+  /* Digits only (%u would also accept spaces and signs) */
+  if ((sscanf(range, "%3[0-9].%3[0-9].%3[0-9].[%3[0-9]-%3[0-9]]%n", n[0], n[1],
+              n[2], n[3], n[4], &len) != 5) ||
+      (range[len] != '\0'))
+    return (-1);
+
+  a = atoi(n[0]), b = atoi(n[1]), c = atoi(n[2]), first = atoi(n[3]),
+  last = atoi(n[4]);
+
+  if ((a > 255) || (b > 255) || (c > 255) || (first > last) || (last > 255))
+    return (-1);
+
+  hosts->clear();
+
+  for (u_int d = first; d <= last; d++) {
+    snprintf(buf, sizeof(buf), "%u.%u.%u.%u", a, b, c, d);
+    hosts->push_back(std::string(buf));
+  }
+
+  return (1);
+}
+
+/* ******************************************* */
+
 ndpi_patricia_node_t* Utils::ptree_add_rule(ndpi_patricia_tree_t* ptree,
                                             const char* addr_line) {
   char *ip, *bits, *slash = NULL, *line = NULL;
