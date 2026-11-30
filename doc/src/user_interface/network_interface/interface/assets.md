@@ -44,12 +44,25 @@ Above the table:
 - `Merge Assets from Wazuh` adds the information of the Wazuh agents to the matching assets: see
   [wazuhintegration](/img/wazuh.md#wazuhintegration). It needs the Wazuh API configured in the preferences.
 - `Export Assets` downloads the inventory as a CSV file, `Import Assets` loads one
-  (administrators only).
+  (administrators only). The hosts of the dynamic IP networks identified by their IP address are
+  not imported: a message reports how many (see [Hosts with dynamic IP addresses]).
 
 Below the table, administrators can delete all the assets or the ones not seen since a date.
 Deleting assets (one, all, or the ones not seen since a date) also deletes their entries in the
 journal (all of it, when all the assets are deleted): only the entry reporting the deletion, with
 the user who did it, is kept (see [Assets Journal](/advanced_features/assets_journal.md#assetsjournal)).
+
+## Hosts with dynamic IP addresses {#hosts-with-dynamic-ip-addresses}
+
+In the networks whose hosts get their IP address dynamically (e.g. the pools of a DHCP server, a
+VPN, a guest Wi-Fi), the same IP address is used by many devices over time: an asset per IP address
+would mix them. List these networks in `Dynamic IP Networks` (`Settings` menu,
+`Network Configuration` entry, `Policies` tab): their hosts are not added to the assets, and
+the assets they already have are no longer updated (delete them if they are no longer needed).
+
+The hosts identified by their MAC address (the hosts of the local broadcast domain, or of the DHCP
+ranges with the `Local Broadcast Domain Hosts Identifier` preference set to MAC address) still have
+their asset: their MAC address identifies the device, whatever its IP address.
 
 ## Hosts seen on several VLANs {#hosts-seen-on-several-vlans}
 

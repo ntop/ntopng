@@ -11646,7 +11646,7 @@
           "Assets"
         ],
         "summary": "Import assets",
-        "description": "Import the assets of a CSV file (as exported by export/assets/assets.lua). Enterprise M, administrators only",
+        "description": "Import the assets of a CSV file (as exported by export/assets/assets.lua). The host assets keyed by IP address whose IP is in the Dynamic IP Networks of the network policy are not imported: their number is in rsp.num_skipped, only when there are some. Enterprise M, administrators only",
         "operationId": "import_assets",
         "produces": [
           "application/json"
@@ -22198,6 +22198,149 @@
           },
           "-5": {
             "description": "INVALID_ARGUMENTS"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/get/network/policy.lua": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Get the network policy",
+        "description": "The lists of Network Configuration > Policies, as [{key, value_description}]: local_devices (Restricted Hosts), corporate_devices (Core Hosts), whitelisted_networks (Whitelisted Hosts: networks or MAC addresses), dynamic_networks (Dynamic IP Networks: no assets for their hosts keyed by IP address); value_description is a comma separated list of networks (CIDR). Enterprise M, administrators only",
+        "operationId": "get_network_policy",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no Enterprise M license)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/set/network/policy.lua": {
+      "post": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Set the network policy",
+        "description": "Replace the posted lists of Network Configuration > Policies (the others are kept). A network can be in one list only: on overlapping networks nothing is saved and the answer is OK with rsp.error true and rsp.error_msg. Enterprise M, administrators only",
+        "operationId": "set_network_policy",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "local_devices",
+            "in": "formData",
+            "description": "Restricted Hosts: comma separated networks (CIDR)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "corporate_devices",
+            "in": "formData",
+            "description": "Core Hosts: comma separated networks (CIDR)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "whitelisted_networks",
+            "in": "formData",
+            "description": "Whitelisted Hosts: comma separated networks (CIDR) or MAC addresses",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dynamic_networks",
+            "in": "formData",
+            "description": "Dynamic IP Networks: comma separated networks (CIDR), e.g. DHCP pools",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no Enterprise M license)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-8": {
+            "description": "BAD_CONTENT (the lists could not be applied)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/add/network/policy.lua": {
+      "post": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Import the network policy",
+        "description": "Import the lists exported by export/network/policy.lua (the lists not in the file are kept), with the same overlap check of set/network/policy.lua. Enterprise M, administrators only",
+        "operationId": "import_network_policy",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "devices",
+            "in": "formData",
+            "description": "JSON array of {key, value_description} (see export/network/policy.lua)",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no Enterprise M license)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-7": {
+            "description": "BAD_FORMAT (empty or invalid file, overlapping networks: rsp.feedback)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/export/network/policy.lua": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Export the network policy",
+        "description": "The lists of Network Configuration > Policies as a JSON array of {key, value_description}: local_devices (Restricted Hosts), corporate_devices (Core Hosts), whitelisted_networks (Whitelisted Hosts: networks or MAC addresses), dynamic_networks (Dynamic IP Networks: no assets for their hosts keyed by IP address). Enterprise M, administrators only",
+        "operationId": "export_network_policy",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no Enterprise M license)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
           }
         }
       }

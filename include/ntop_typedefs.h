@@ -1267,7 +1267,8 @@ typedef enum {
   unknown_network_id = 0,
   restricted_host_network_id,
   core_host_network_id,
-  whitelisted_host_network_id
+  whitelisted_host_network_id,
+  dynamic_host_network_id
 } NetworkConfigurationId;
 
 typedef enum {

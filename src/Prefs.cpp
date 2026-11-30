@@ -3649,7 +3649,10 @@ bool Prefs::reloadNetworksPolicyConfiguration() {
 			    core_host_network_id) &&
     loadPolicyConfiguration(
 			    new_tree, (char*)CONST_WHITELISTED_NETWORKS_CONFIGURATION_REDIS_KEY,
-			    whitelisted_host_network_id);
+			    whitelisted_host_network_id) &&
+    loadPolicyConfiguration(
+			    new_tree, (char*)CONST_DYNAMIC_NETWORKS_CONFIGURATION_REDIS_KEY,
+			    dynamic_host_network_id);
 
   if (new_tree && res) {
     if (networks_policy_configuration) {
@@ -3714,6 +3717,20 @@ bool Prefs::loadPolicyConfiguration(AddressTree* tree, char* key,
 #ifdef NTOPNG_PRO
 AddressTree* Prefs::getNetworksPolicyConfiguration() {
   return networks_policy_configuration;
+}
+
+/* *************************************** */
+
+bool Prefs::isDynamicNetworkHost(IpAddress* ip) {
+  AddressTree* tree = networks_policy_configuration;
+  ndpi_patricia_node_t* node;
+
+  if ((tree == NULL) || (ip == NULL)) return false;
+
+  node = tree->match(ip, ip->isIPv4() ? 32 : 128);
+
+  return ((node != NULL) && (ndpi_patricia_get_node_u64(node) ==
+                             dynamic_host_network_id));
 }
 #endif
 
