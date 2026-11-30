@@ -93,7 +93,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   extra_dissection_completed = 0,
   has_malicious_cli_signature = has_malicious_srv_signature = 0,
   iface_flow_accounted = 0, direction_decided = 0, direction_reversed = 0,
-  direction_collected = 0,
+  direction_collected = 0, direction_by_lower_port = 0,
   periodicity = 0;
   memset(&ndpiDetectedProtocol, 0, sizeof(ndpiDetectedProtocol));
   cli2srv_tos = srv2cli_tos = 0;
@@ -10294,6 +10294,34 @@ void Flow::swapNow(bool* src2dst_direction) {
 
 /* *************************************** */
 
+/* Collected flows: the direction of the records (see
+ * ZMQParserInterface::preprocessFlow()), final once decided by reliable
+ * evidence as on the packet interfaces (see checkDirection() and
+ * applyDirection()), guessed until then. A record deciding that the flow,
+ * created by an earlier record with a guessed direction, is reversed (e.g. the
+ * SYN of a client using the lower port, after the reply of its server) swaps
+ * it at once, as on the packet interfaces (see swapNow()), and reverses the
+ * direction of the record (src2dst_direction) for the rest of its processing.
+ * When the flow swap heuristic is disabled the flow is only marked as
+ * reversed */
+void Flow::setCollectedDirection(bool decided, bool reversed,
+                                 bool by_lower_port,
+                                 bool* src2dst_direction) {
+  if (direction_decided) return;
+
+  if (decided && reversed &&
+      ntop->getPrefs()->isFlowSwapHeuristicEnabled()) {
+    swapNow(src2dst_direction);
+    reversed = false;
+  }
+
+  direction_collected = 1, direction_decided = (decided ? 1 : 0),
+  direction_reversed = (reversed ? 1 : 0),
+  direction_by_lower_port = (by_lower_port ? 1 : 0);
+}
+
+/* *************************************** */
+
 #ifdef HAVE_NEDGE
 /* A requested swap is performed by the next packet of the flow, in either
  * direction (see FlowHash::find). When no packet follows the request it is
@@ -10418,6 +10446,13 @@ void Flow::swap() {
   last_db_dump.delta.swap();
 
   if (periodic_stats_base) periodic_stats_base->swap();
+
+  /* Collected flows: the exporters that have seen the other direction */
+  for (std::unordered_map<ExporterFlowInfoKey, ExporterFlowInfo,
+                          ExporterFlowInfoKeyHash>::iterator it =
+           exporterStats.begin();
+       it != exporterStats.end(); it++)
+    it->second.return_path = !it->second.return_path;
 
   c2sFirstGoodputTime.tv_sec = 0;
 
