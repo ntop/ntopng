@@ -16825,7 +16825,7 @@
           {
             "name": "map_search",
             "in": "query",
-            "description": "Text searched in IP, name, MAC",
+            "description": "Text searched in IP, name, MAC and usernames",
             "required": false,
             "type": "string"
           },

@@ -8833,7 +8833,7 @@ Example:
 | `switch_ip` | query | Filter | string |
 | `switch_port` | query | Filter | integer |
 | `label` | query | Tag id | integer |
-| `map_search` | query | Text searched in IP, name, MAC | string |
+| `map_search` | query | Text searched in IP, name, MAC and usernames | string |
 | `wazuh_available` | query | 0 with Wazuh info, 1 without | integer |
 | `site_id` | query | Site | integer |
 
