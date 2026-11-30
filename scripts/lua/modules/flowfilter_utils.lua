@@ -1534,7 +1534,8 @@ function flowfilter_utils.get_flowfilter_info(id, entity, hide_exporters_name, r
         for _, lbl in ipairs(tag_badge_utils.getTags()) do
             filter.options[#filter.options + 1] = {
                 value = lbl.id,
-                label = lbl.name
+                label = lbl.name,
+                color = lbl.color
             }
         end
     elseif filter_def.value_type == "host_pool_id" or filter_def.value_type == "host_pool" then

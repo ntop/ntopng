@@ -391,6 +391,7 @@ for _, lbl in ipairs(tag_badge_utils.getTags()) do
 			key = "label",
 			value = tostring(lbl.id),
 			label = lbl.name,
+			color = lbl.color,
 			tag_id = lbl.id,
 			tag_name = lbl.name,
 			tag_color = lbl.color,
