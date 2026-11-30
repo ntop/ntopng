@@ -203,6 +203,7 @@ entry, which combines the data of all the local interfaces in a single view.
 - [Tags](/user_interface/shared/settings/tags.md)
   - [Built-in Tags](/user_interface/shared/settings/tags.md#built-in-tags)
   - [User-Defined Tags](/user_interface/shared/settings/tags.md#user-defined-tags)
+  - [Assigning Tags](/user_interface/shared/settings/tags.md#assigning-tags)
   - [Application- and Risk-Based Tagging](/user_interface/shared/settings/tags.md#application-and-risk-based-tagging)
   - [Asset Tag Expiration (TTL)](/user_interface/shared/settings/tags.md#asset-tag-expiration-ttl)
   - [Tags on Flows](/user_interface/shared/settings/tags.md#tags-on-flows)
