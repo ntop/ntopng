@@ -1201,7 +1201,8 @@ class Flow : public GenericHashEntry {
    * the server guessed by the lower port (one-way NetFlow/IPFIX and sFlow
    * records), but not when both ports are dynamic ones (49152-65535): the
    * guess is a coin flip there. The UDP flows are decided as on the packet
-   * interfaces (DPI only) */
+   * interfaces (DPI only), but for the protocols decided there by the payload
+   * (see ZMQParserInterface::preprocessFlow()) */
   inline bool isDirectionTrustedForPorts() const {
     return (isDirectionReliable() ||
             (direction_collected && (!direction_reversed) &&
