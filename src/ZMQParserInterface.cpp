@@ -2178,6 +2178,29 @@ static int isServerFirstByDefaultPort(
 /* **************************************************** */
 
 /*
+  Whether the client and the server of a UDP protocol are decided by the
+  payload on the packet interfaces (requests and replies, see
+  Flow::getDirectionByPayload()) rather than by its detection: the exported
+  records carry no payload, so the first packet tells nothing about them
+  (e.g. a DHCP reply to unicast, whose request has been sent to broadcast).
+*/
+static bool isDirectionByPayloadProtocol(ParsedFlow* flow) {
+  switch (ndpi_get_lower_proto(flow->l7_proto.proto)) {
+    case NDPI_PROTOCOL_DNS:
+    case NDPI_PROTOCOL_NTP:
+    case NDPI_PROTOCOL_DHCP:
+    case NDPI_PROTOCOL_DHCPV6:
+    case NDPI_PROTOCOL_SNMP:
+      return (true);
+
+    default:
+      return (false);
+  }
+}
+
+/* **************************************************** */
+
+/*
   Whether a collected TCP flow has been exported with the server as source (1),
   with the client as source (0), or nothing can be told (-1), by the TCP flags
   sent by each peer (in OR): the peer that sent a SYN and never an ACK has
@@ -2358,8 +2381,10 @@ bool ZMQParserInterface::preprocessFlow(ParsedFlow* flow) {
           /* As on the packet interfaces (see Flow::getDirectionByProtocol()):
            * final when the protocol is detected by DPI, also when the default
            * ports tell nothing (the client is the sender of the first packet,
-           * as exported) */
-          decided = (flow->getConfidence() == NDPI_CONFIDENCE_DPI);
+           * as exported), but for the protocols decided there by the payload:
+           * kept as exported, not final (see Flow::isDHCPServerClient()) */
+          decided = (flow->getConfidence() == NDPI_CONFIDENCE_DPI) &&
+                    ((server_first >= 0) || !isDirectionByPayloadProtocol(flow));
         } else
           server_first = (cli_port < srv_port) ? 1 : 0;
 
