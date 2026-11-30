@@ -13167,6 +13167,7 @@ local lang = {
     ["new_rule_title"] = "New SNMP rule",
     ["rule_deleted"] = "SNMP rule deleted",
     ["rule_saved"] = "SNMP rule saved",
+    ["tags_description"] = "Tags added to the alerts of this rule (in addition to the ones of the SNMP Device Rules check), and to the issues they open or update",
   },
   ["traffic_rules"] = {
     ["above"] = "Above",

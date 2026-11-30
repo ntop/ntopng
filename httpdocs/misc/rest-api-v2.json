@@ -1980,7 +1980,7 @@
           {
             "name": "tag_ids",
             "in": "formData",
-            "description": "check, am: comma separated tag ids of the dialog, the saved ones when missing",
+            "description": "check, am: comma separated tag ids of the dialog, the saved ones when missing; snmp_rule: tag ids of the rule (added to the ones of the check)",
             "required": false,
             "type": "string"
           },
@@ -2011,6 +2011,13 @@
             "description": "snmp_rule: SNMP device IP, or all",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "severity_id",
+            "in": "formData",
+            "description": "traffic_rule, snmp_rule: severity of the alerts of the rule (default 5 = Error)",
+            "required": false,
+            "type": "integer"
           },
           {
             "name": "am_host",
@@ -23239,7 +23246,7 @@
         ],
         "responses": {
           "0": {
-            "description": "OK: rsp = [{ id, device { id, label }, interface { id, label }, metric { id, label, type }, frequency, threshold { value, sign, label, unit } }]"
+            "description": "OK: rsp = [{ id, device { id, label }, interface { id, label }, metric { id, label, type }, frequency, threshold { value, sign, label, unit }, severity_id (null: Error), tag_ids }]"
           },
           "-2": {
             "description": "INVALID_INTERFACE"
@@ -23361,6 +23368,22 @@
                 "snmp_threshold_unit": {
                   "type": "string",
                   "description": "Unit of snmp_threshold_value, e.g. Gbps (alert text)"
+                },
+                "severity_id": {
+                  "type": "integer",
+                  "enum": [
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    8
+                  ],
+                  "description": "Severity of the alerts raised by the rule: 2 = Info, 3 = Notice, 4 = Warning, 5 = Error (default), 6 = Critical, 8 = Emergency"
+                },
+                "tag_ids": {
+                  "type": "string",
+                  "description": "Comma separated ids of the tags added to the alerts of the rule (in addition to the ones of the check), empty for none"
                 }
               }
             }
@@ -23380,7 +23403,7 @@
             "description": "NOT_GRANTED (not an administrator or no Enterprise license)"
           },
           "-5": {
-            "description": "INVALID_ARGUMENTS: rsp.error = invalid_rule (missing or not valid fields) or duplicate_rule (same device, port, metric, frequency and direction)"
+            "description": "INVALID_ARGUMENTS: rsp.error = invalid_rule (missing or not valid fields, e.g. a severity below Info) or duplicate_rule (same device, port, metric, frequency and direction)"
           }
         }
       }

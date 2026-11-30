@@ -2535,7 +2535,7 @@ local known_parameters = {
    ["showGraph"] = validateBool,
    ["range"] = validateUnquoted,
    ["threshold_sign"] = validateNumber,
-   ["severity_id"] = validateNumber, -- An alert severity id (traffic rules)
+   ["severity_id"] = validateNumber, -- An alert severity id (traffic rules, SNMP device rules)
 
    -- CLASSIFICAION
    ["classification_user_id"] = validateUnquoted,

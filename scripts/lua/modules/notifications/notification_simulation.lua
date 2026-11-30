@@ -176,6 +176,10 @@ function SOURCES.snmp_rule(params)
 
     local sample = samples[1]
     sample.title = i18n(alert_consts.alert_types.alert_snmp_interface_threshold_crossed.meta.i18n_title)
+    -- The severity and the tags of the rule (added to the ones of the check), see snmp_dev_threshold_check_rules
+    sample.score = ntop.mapSeverityToScore(tonumber(params.severity_id) or alert_severities.error.severity_id)
+    sample.tags_bitmap = sample.tags_bitmap |
+        require("tag_badge_utils").getTagsBitmap(params.tag_ids and split(params.tag_ids, ","))
 
     if not isEmptyString(params.snmp_device) and (params.snmp_device ~= "all") then
         local pools_alert_utils = require "pools_alert_utils"
