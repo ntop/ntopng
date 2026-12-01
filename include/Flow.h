@@ -1882,7 +1882,7 @@ class Flow : public GenericHashEntry {
   void getSrcAS(u_int32_t* as, char** as_name);
   void getDstAS(u_int32_t* as, char** as_name);
   void getTransitAS(u_int32_t* as, char** as_nam);
-
+  u_int32_t getTransitAS();
   TransitAS getTransitASType();
   void setBittorrentHash(char* hash, u_int len);
   inline bool isFlowAccounted() { return iface_flow_accounted; };

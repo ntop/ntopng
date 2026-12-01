@@ -3658,14 +3658,16 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
   lua_push_uint32_table_entry(vm, "src_as", asn);
   lua_push_str_table_entry(vm, "src_as_name", asname ? asname : "");
   if (getSrcPeerAS() && (asn != getSrcPeerAS()))
-    lua_push_int32_table_entry(vm, "src_peer_as", getSrcPeerAS());
+    lua_push_uint32_table_entry(vm, "src_peer_as", getSrcPeerAS());
 
   getDstAS(&asn, &asname);
   lua_push_uint32_table_entry(vm, "dst_as", asn);
   lua_push_str_table_entry(vm, "dst_as_name", asname ? asname : "");
   if (getDstPeerAS() && (asn != getDstPeerAS()))
-    lua_push_int32_table_entry(vm, "dst_peer_as", getDstPeerAS());
+    lua_push_uint32_table_entry(vm, "dst_peer_as", getDstPeerAS());
 
+  lua_push_uint32_table_entry(vm, "transit_as", getTransitAS());
+    
   lua_snmp_info(vm);
 
   /* Client and server swapped by the direction heuristics (also in the list) */
@@ -11687,4 +11689,10 @@ SNMPInterfaceRole Flow::getMainRole() {
     return(in_role);
   else
     return(getOutRole());
+}
+
+/* *************************************** */
+
+u_int32_t Flow::getTransitAS() {
+  return(transitAS);
 }
