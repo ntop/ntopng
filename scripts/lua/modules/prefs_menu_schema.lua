@@ -7,6 +7,10 @@
 --   ntopng.prefs.<name>                    <- global preference
 --   ntopng.user.__SESSION_USER__.<name>    <- per-user preference (user_pref=true)
 --
+local dirs = ntop.getDirs()
+package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/?.lua;" .. package.path
+package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/drivers/?.lua;" .. package.path
+
 local M = {}
 
 -- Runtime flags
@@ -78,6 +82,8 @@ function M.get_sections(flags)
     local has_cmdl_trace_lvl = prefs.has_cmdl_trace_lvl
     local is_users_login_enabled = prefs.is_users_login_enabled
     local active_ts_driver = ntop.getPref("ntopng.prefs.timeseries_driver") or "rrd"
+    -- ClickHouse timeseries table created before the entity column (Redis keys only)
+    local ch_ts_migration = require("clickhousets").getEntityMigrationState()
 
     -- Collects the prerequisites that are actually missing. A preference can
     -- lack more than one at a time (no license AND no ClickHouse): report them
@@ -1418,7 +1424,7 @@ function M.get_sections(flags)
                 }},
                 to_switch = {"influxdb_url", "influxdb_dbname", "toggle_influx_auth", "influxdb_username",
                              "influxdb_password", "influxdb_query_timeout", "clickhouse_grafana_dashboard",
-                             "clickhouse_ts_queue_size", "clickhouse_ts_batch_size"},
+                             "clickhouse_ts_queue_size", "clickhouse_ts_batch_size", "clickhouse_ts_migration"},
                 show_when = {
                     influxdb_url = {"influxdb"},
                     influxdb_dbname = {"influxdb"},
@@ -1429,7 +1435,8 @@ function M.get_sections(flags)
                     timeseries_resolution_resolution = {"influxdb", "clickhouse"},
                     clickhouse_grafana_dashboard = {"clickhouse"},
                     clickhouse_ts_queue_size = {"clickhouse"},
-                    clickhouse_ts_batch_size = {"clickhouse"}
+                    clickhouse_ts_batch_size = {"clickhouse"},
+                    clickhouse_ts_migration = {"clickhouse"}
                 }
             }, {
                 key = "clickhouse_grafana_dashboard",
@@ -1439,6 +1446,22 @@ function M.get_sections(flags)
                 section = i18n("prefs.timeseries_database"),
                 download_url = ntop.getHttpPrefix() .. "/misc/grafana/ntopng-clickhouse-dashboard.json",
                 download_filename = "ntopng-clickhouse-dashboard.json"
+            }, {
+                -- Optional upgrade of the old table, the same as the action of its toast
+                key = "clickhouse_ts_migration",
+                title = i18n("clickhouse_ts_migration.title"),
+                description = i18n(ch_ts_migration.requested and "clickhouse_ts_migration.requested" or
+                                       "clickhouse_ts_migration.description", { product = product }),
+                type = "action_button",
+                section = i18n("prefs.timeseries_database"),
+                hidden = not (ch_ts_migration.old_table and ntop.isAdministrator()),
+                disabled = ch_ts_migration.requested,
+                button_label = i18n("clickhouse_ts_migration.action"),
+                action_url = ntop.getHttpPrefix() .. "/lua/rest/v2/edit/ntopng/clickhouse_ts_migration.lua",
+                confirm_message = i18n("clickhouse_ts_migration.confirm_title") .. "\n\n" ..
+                                      i18n("clickhouse_ts_migration.confirm_message", { product = product }),
+                ok_message = i18n("clickhouse_ts_migration.requested_ok"),
+                error_message = i18n("clickhouse_ts_migration.request_error")
             }, {
                 key = "clickhouse_ts_queue_size",
                 title = i18n("prefs.clickhouse_ts_queue_size_title");

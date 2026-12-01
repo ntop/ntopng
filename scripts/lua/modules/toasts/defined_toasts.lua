@@ -340,9 +340,9 @@ local defined_toats = {
         excluded_subpages = EMPTY_PAGES
     },
     {
-        -- Not dismissable: closed by hand it is shown again at the next full page load, until the upgrade
+        -- Dismissable: the upgrade is optional, timeseries keep working on the old table
         id = 34,
-        dismissable = false,
+        dismissable = true,
         has_priority = true,
         predicate = predicates.clickhouse_ts_migration,
         pages = EMPTY_PAGES,

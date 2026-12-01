@@ -829,7 +829,8 @@ function predicates.clickhouse_ts_migration(toast, container)
         return
     end
 
-    local description = i18n("clickhouse_ts_migration.description", { product = info.product })
+    local description = i18n("clickhouse_ts_migration.description", { product = info.product }) .. " " ..
+                            i18n("clickhouse_ts_migration.dismiss_hint")
 
     if state.last and not state.last.success then
         require "gui_utils"

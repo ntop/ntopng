@@ -132,16 +132,21 @@ a chart of a single entity reads the rows of all the entities of its schema. nto
 table, so the charts keep reading as before.
 
 To move the table to the new sort order, an administrator clicks *Upgrade at Next Restart* in the
-*Timeseries Table Upgrade* notification, then restarts ntopng. At the next startup ntopng:
+*Timeseries Table Upgrade* notification, or in *Settings > Preferences > Timeseries*, then restarts
+ntopng. At the next startup ntopng:
 
 1. checks that ClickHouse has free disk space for a copy of the table (1.2 times its size);
 2. copies the data, one day at a time, to a new table with the new sort order;
 3. checks that every row was copied, then exchanges the two tables and drops the old data.
 
-The upgrade can take several minutes (about one minute every 70 million rows): meanwhile the
-traffic is not recorded and the GUI is not available, the progress is reported in the ntopng log.
-If any step fails, the old table is left unchanged and the notification reports the error. The
-exchange of the tables requires the `Atomic` database engine, the ClickHouse default.
+Depending on the amount of data, the upgrade can take from a few minutes to several hours (about
+one minute every 70 million rows): meanwhile the traffic is not recorded and the GUI is not
+available, the progress is reported in the ntopng log. If any step fails, the old table is left
+unchanged and the notification reports the error. The exchange of the tables requires the `Atomic`
+database engine, the ClickHouse default.
+
+The upgrade is optional: timeseries keep working with the old table, and an administrator who does
+not want to upgrade can dismiss the notification: the upgrade stays available in the preferences.
 
 ## Query Behaviour {#query-behaviour}
 
