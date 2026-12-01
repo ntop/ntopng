@@ -48,7 +48,7 @@ ntopng currently defines the following built-in tags:
 | POP Server | the host has been observed acting as a POP server |
 | SSH Server | the host is configured as an SSH server, or has been observed acting as one |
 | RDP Server | the host has been observed acting as an RDP (Remote Desktop) server |
-| OT Server | the host has been observed acting as the server of an OT (ICS/SCADA) protocol:<br>Modbus, S7Comm or PROFINET (see [Industrial Monitoring](/scada/index.md#industrial-monitoring)) |
+| OT Server | the host is configured as an OT server, or has been observed acting as the server of an<br>OT (ICS/SCADA) protocol: Modbus, S7Comm or PROFINET (see [Industrial Monitoring](/scada/index.md#industrial-monitoring)) |
 | Non PQC Compliant | a TLS connection of the host uses cryptography that is not resistant<br>to quantum computer attacks (Post-Quantum Cryptography) |
 | PowerShell Server | the host is configured as a PowerShell server |
 | FTP Server | the host is configured as an FTP server |
@@ -57,11 +57,11 @@ ntopng currently defines the following built-in tags:
 
 A host is *configured* as a server when its address is listed in the
 corresponding servers list of *Settings -> Network Configuration*. The
-DNS, NTP, DHCP, SMTP, HTTP and SSH Server tags are assigned either because
+DNS, NTP, DHCP, SMTP, HTTP, SSH and OT Server tags are assigned either because
 of this configuration or because ntopng has observed the host providing that
 service on the network. The Network Gateway, PowerShell Server, FTP Server and
 Windows Domain Controller tags are assigned only by the configuration, while
-the remaining server tags (IMAP, POP, RDP, OT) only by
+the remaining server tags (IMAP, POP, RDP) only by
 observing the traffic. The *Non PQC Compliant* tag is set the first time
 a TLS connection (flow) of the host is found to use cryptography that is not
 Post-Quantum safe, on whichever of the client and the server is responsible
