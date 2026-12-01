@@ -765,21 +765,14 @@ void LocalHost::lua_get_fingerprints(lua_State* vm) {
 
 /* *************************************** */
 
+/* A new service sets the tag of the service: dump the asset info, as tags
+ * without TTL do not cause a dump when refreshed (see periodic_stats_update) */
 bool LocalHost::setService(HostService service_enum, Flow* f) {
-  const char* service_name;
-  
-  if(Host::setService(service_enum, f) == false)
-    return(false);
+  if (Host::setService(service_enum, f) == false) return (false);
 
-  service_name = Utils::hostService2str(service_enum);
+  setAssetUpdated();
 
-  if (service_name) {
-    char key[64];
-    snprintf(key, sizeof(key), "%s_server", service_name);
-    addDataToAssets(key, (char*)"true");
-  }
-  
-  return(true);
+  return (true);
 }
 
 /* *************************************** */

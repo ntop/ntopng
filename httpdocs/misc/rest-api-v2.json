@@ -16830,13 +16830,6 @@
             "type": "string"
           },
           {
-            "name": "server_type",
-            "in": "query",
-            "description": "Filter",
-            "required": false,
-            "type": "integer"
-          },
-          {
             "name": "switch_ip",
             "in": "query",
             "description": "Filter",
