@@ -327,9 +327,10 @@ typedef enum {
   HOST_TAG_HTTP_SERVER     = 7,
   HOST_TAG_SSH_SERVER      = 8,
   HOST_TAG_RDP_SERVER      = 9,
-  HOST_TAG_MODBUS_SERVER      = 10,
-  HOST_TAG_S7COMM_SERVER      = 11,
-  HOST_TAG_PROFINET_SERVER    = 12,
+  HOST_TAG_OT_SERVER          = 10, /* Server of an OT protocol (Modbus,
+                                     * S7Comm, Profinet) */
+  /* 11, 12: retired (S7Comm and Profinet servers, now HOST_TAG_OT_SERVER).
+   * Do not reuse: they are in the historical flows, alerts and issues */
   HOST_TAG_NON_PQC_COMPLIANT  = 13,
   HOST_TAG_POWERSHELL_SERVER  = 14,
   HOST_TAG_FTP_SERVER         = 15,
@@ -496,9 +497,8 @@ typedef enum {
   HOST_SERVICE_HTTP = 7,
   HOST_SERVICE_SSH = 8,
   HOST_SERVICE_RDP = 9,
-  HOST_SERVICE_MODBUS = 10,
-  HOST_SERVICE_S7COMM = 11,
-  HOST_SERVICE_PROFINET = 12,
+  HOST_SERVICE_OT = 10, /* Modbus, S7Comm, Profinet */
+  /* 11, 12: retired (S7Comm and Profinet, now HOST_SERVICE_OT), do not reuse */
   HOST_SERVICE_GATEWAY = 13,
   HOST_SERVICE_POWERSHELL = 14,
   HOST_SERVICE_FTP = 15,

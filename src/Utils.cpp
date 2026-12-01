@@ -8321,9 +8321,9 @@ static const char* host_service_names[NUM_HOST_SERVICES + 1] = {
   "http",     /* HOST_SERVICE_HTTP     */
   "ssh",      /* HOST_SERVICE_SSH      */
   "rdp",      /* HOST_SERVICE_RDP      */
-  "modbus",   /* HOST_SERVICE_MODBUS   */
-  "s7comm",   /* HOST_SERVICE_S7COMM   */
-  "profinet", /* HOST_SERVICE_PROFINET */
+  "ot",       /* HOST_SERVICE_OT       */
+  NULL,       /* 11 (retired)          */
+  NULL,       /* 12 (retired)          */
   "gateway",    /* HOST_SERVICE_GATEWAY    */
   "powershell", /* HOST_SERVICE_POWERSHELL */
   "ftp",        /* HOST_SERVICE_FTP        */

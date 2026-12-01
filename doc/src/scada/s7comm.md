@@ -50,9 +50,9 @@ In the example above, an engineering station uploads some blocks from the PLC (`
 
 The S7Comm information is also available for the historical flows when flows are dumped to ClickHouse (see [Historical Flows](/flow_dump/clickhouse/historical_flows.md#historical-flows)): the historical flow details report the same *S7Comm* tab.
 
-Finally, the server of an S7Comm flow (i.e. the PLC) is marked with the *S7Comm Server* tag (see [Tags](/user_interface/shared/settings/tags.md#tags)). The tag can be used, for instance, to list all the PLCs in the *Hosts* page, by selecting *S7Comm Server* in the *Tags* filter:
+Finally, the server of an S7Comm flow (i.e. the PLC) is marked with the *OT Server* tag (see [Tags](/user_interface/shared/settings/tags.md#tags)). The tag can be used, for instance, to list all the PLCs in the *Hosts* page, by selecting *OT Server* in the *Tags* filter:
 
-![S7Comm Server Tag](../img/s7comm_host_tag.png "S7Comm Server Tag")
+![OT Server Tag](../img/s7comm_host_tag.png "OT Server Tag")
 
 ## Behavioural Checks {#behavioural-checks}
 
