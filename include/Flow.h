@@ -1183,6 +1183,10 @@ class Flow : public GenericHashEntry {
   /* The flows are swapped at once (see swapNow()) */
   inline bool is_swap_requested() const { return (false); };
 #endif
+  /* The actual server (see get_actual_peers()) has sent at least a packet */
+  inline bool hasServerReplied() const {
+    return ((is_swap_requested() ? get_packets_cli2srv() : get_packets_srv2cli()) > 0);
+  };
   /* The client and the server are the actual ones: the direction is final
    * (see checkDirection() and setCollectedDirection()) and it has been
    * applied (see applyDirection()) */

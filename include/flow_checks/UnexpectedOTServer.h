@@ -30,8 +30,6 @@ class UnexpectedOTServer : public UnexpectedServer {
     return UnexpectedOTServerAlert::getClassType();
   }
   HostService getHostService() const { return (HOST_SERVICE_OT); }
-  /* Whether the server of the flow has sent at least a packet (a reply) */
-  bool serverReplied(Flow* f) { return (f->get_packets_srv2cli() > 0); }
 
  protected:
   bool isAllowedHost(Flow* f);
@@ -47,10 +45,10 @@ class UnexpectedOTServer : public UnexpectedServer {
    * the server has already replied, and again when they end. A flow alerted
    * twice keeps the first alert only (see Flow::triggerAlert()) */
   void protocolDetected(Flow* f) {
-    if (serverReplied(f)) UnexpectedServer::protocolDetected(f);
+    if (f->hasServerReplied()) UnexpectedServer::protocolDetected(f);
   }
   void flowEnd(Flow* f) {
-    if (serverReplied(f)) UnexpectedServer::protocolDetected(f);
+    if (f->hasServerReplied()) UnexpectedServer::protocolDetected(f);
   }
 
   FlowAlert* buildAlert(Flow* f) {
