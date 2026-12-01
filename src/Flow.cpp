@@ -3655,13 +3655,13 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
   if (json) lua_push_str_table_entry(vm, "json_alert", json);
 
   getSrcAS(&asn, &asname);
-  lua_push_int32_table_entry(vm, "src_as", asn);
+  lua_push_uint32_table_entry(vm, "src_as", asn);
   lua_push_str_table_entry(vm, "src_as_name", asname ? asname : "");
   if (getSrcPeerAS() && (asn != getSrcPeerAS()))
     lua_push_int32_table_entry(vm, "src_peer_as", getSrcPeerAS());
 
   getDstAS(&asn, &asname);
-  lua_push_int32_table_entry(vm, "dst_as", asn);
+  lua_push_uint32_table_entry(vm, "dst_as", asn);
   lua_push_str_table_entry(vm, "dst_as_name", asname ? asname : "");
   if (getDstPeerAS() && (asn != getDstPeerAS()))
     lua_push_int32_table_entry(vm, "dst_peer_as", getDstPeerAS());
