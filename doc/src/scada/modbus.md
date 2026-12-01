@@ -61,9 +61,9 @@ In the example above, an HMI polls the device by reading its discrete inputs, in
 
 The Modbus information is also available for the historical flows when flows are dumped to ClickHouse (see [Historical Flows](/flow_dump/clickhouse/historical_flows.md#historical-flows)): the historical flow details report the same *Modbus* tab.
 
-Finally, the server of a Modbus flow (i.e. the PLC or field device) is marked with the *Modbus Server* tag (see [Tags](/user_interface/shared/settings/tags.md#tags)). The tag can be used, for instance, to list all the Modbus devices in the *Hosts* page, by selecting *Modbus Server* in the *Tags* filter:
+Finally, the server of a Modbus flow (i.e. the PLC or field device) is marked with the *OT Server* tag (see [Tags](/user_interface/shared/settings/tags.md#tags)). The tag can be used, for instance, to list all the Modbus devices in the *Hosts* page, by selecting *OT Server* in the *Tags* filter:
 
-![Modbus Server Tag](../img/modbus_host_tag.png "Modbus Server Tag")
+![OT Server Tag](../img/modbus_host_tag.png "OT Server Tag")
 
 ## Behavioural Checks {#behavioural-checks}
 

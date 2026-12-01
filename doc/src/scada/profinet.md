@@ -51,9 +51,9 @@ In the example above, an IO controller starts up an IO device: it connects to th
 
 The PROFINET information is also available for the historical flows when flows are dumped to ClickHouse (see [Historical Flows](/flow_dump/clickhouse/historical_flows.md#historical-flows)): the historical flow details report the same *Profinet* tab.
 
-Finally, the server of a PROFINET flow is marked with the *Profinet Server* tag (see [Tags](/user_interface/shared/settings/tags.md#tags)). The tag can be used, for instance, to list all the PROFINET devices in the *Hosts* page, by selecting *Profinet Server* in the *Tags* filter:
+Finally, the server of a PROFINET flow is marked with the *OT Server* tag (see [Tags](/user_interface/shared/settings/tags.md#tags)). The tag can be used, for instance, to list all the PROFINET devices in the *Hosts* page, by selecting *OT Server* in the *Tags* filter:
 
-![Profinet Server Tag](../img/profinet_host_tag.png "Profinet Server Tag")
+![OT Server Tag](../img/profinet_host_tag.png "OT Server Tag")
 
 ## Behavioural Checks {#behavioural-checks}
 

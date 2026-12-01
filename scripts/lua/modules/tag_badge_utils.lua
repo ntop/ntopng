@@ -22,9 +22,8 @@ tag_badge_utils.builtin_tags = {
     [7]  = { i18n = "asset_details.http_server"     }, -- HOST_TAG_HTTP_SERVER
     [8]  = { i18n = "asset_details.ssh_server"      }, -- HOST_TAG_SSH_SERVER
     [9]  = { i18n = "asset_details.rdp_server"      }, -- HOST_TAG_RDP_SERVER
-    [10] = { i18n = "asset_details.modbus_server"   }, -- HOST_TAG_MODBUS_SERVER
-    [11] = { i18n = "asset_details.s7comm_server"   }, -- HOST_TAG_S7COMM_SERVER
-    [12] = { i18n = "asset_details.profinet_server"    }, -- HOST_TAG_PROFINET_SERVER
+    [10] = { i18n = "asset_details.ot_server"       }, -- HOST_TAG_OT_SERVER
+    -- 11, 12: retired (S7Comm and Profinet servers, now OT server), do not reuse
     [13] = { i18n = "asset_details.non_pqc_compliant"  }, -- HOST_TAG_NON_PQC_COMPLIANT
     [14] = { i18n = "asset_details.powershell_server"  }, -- HOST_TAG_POWERSHELL_SERVER
     [15] = { i18n = "asset_details.ftp_server"         }, -- HOST_TAG_FTP_SERVER
@@ -134,7 +133,8 @@ local function get_tags(no_i18n)
     local existing_tags = get_tags_from_cache()
     for _, tag_json in pairs(existing_tags) do
         local tag = json.decode(tag_json)
-        if tag then
+        -- Skip the tags no longer defined (e.g. a retired built-in tag edited by the user)
+        if tag and tags[tonumber(tag.id)] then
             tag.protocols = normalize_ids(tag.protocols)
             tag.risks = normalize_ids(tag.risks)
             tag.ttl = normalize_ttl(tag.ttl)
