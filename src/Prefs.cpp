@@ -1278,6 +1278,17 @@ void Prefs::reloadPrefsFromRedis() {
   asset_inventory_enabled =
     getDefaultPrefsValue(CONST_PREFS_ASSET_INVENTORY_ENABLED,
 			 CONST_DEFAULT_ASSET_INVENTORY_ENABLED);
+  /* Journal of the assets enabled by default: enabled once at the upgrade,
+   * as the versions disabling it by default wrote "0" in the preference (see
+   * getDefaultPrefsValue), that cannot be told from a user disabling it */
+  char default_on[8];
+
+  if (ntop->getRedis()->get((char*)CONST_PREFS_ASSETS_JOURNAL_DEFAULT_ON,
+                            default_on, sizeof(default_on)) != 0) {
+    ntop->getRedis()->set(CONST_PREFS_ASSETS_JOURNAL_ENABLED, "1");
+    ntop->getRedis()->set(CONST_PREFS_ASSETS_JOURNAL_DEFAULT_ON, "1");
+  }
+
   assets_journal_enabled =
     getDefaultPrefsValue(CONST_PREFS_ASSETS_JOURNAL_ENABLED,
                          CONST_DEFAULT_ASSETS_JOURNAL_ENABLED);

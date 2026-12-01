@@ -972,7 +972,11 @@ typedef enum {
  * sync with assets_journal.lua */
 #define CONST_PREFS_ASSETS_JOURNAL_ENABLED \
   NTOPNG_PREFS_PREFIX ".assets_journal_enabled"
-#define CONST_DEFAULT_ASSETS_JOURNAL_ENABLED 0  // disabled by default
+#define CONST_DEFAULT_ASSETS_JOURNAL_ENABLED 1  // enabled by default
+/* Set once the journal has been enabled at the upgrade to the version enabling
+ * it by default (see Prefs::reloadPrefsFromRedis) */
+#define CONST_PREFS_ASSETS_JOURNAL_DEFAULT_ON \
+  NTOPNG_PREFS_PREFIX ".assets_journal_default_on"
 
 #define CONST_PREFS_SNMP_TRAP_ENABLED \
   NTOPNG_PREFS_PREFIX ".toggle_snmp_trap"  // same name as lua prefs.lua

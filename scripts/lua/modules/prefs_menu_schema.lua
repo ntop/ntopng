@@ -2433,7 +2433,7 @@ function M.get_sections(flags)
             description = i18n("prefs.toggle_assets_journal_description"),
             type = "toggle",
             redis_key = "ntopng.prefs.assets_journal_enabled",
-            default = "0",
+            default = "1",
             section = i18n("assets"),
             locked = lock_enterprise_l,
             hidden = is_windows

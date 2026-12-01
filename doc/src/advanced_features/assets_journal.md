@@ -19,7 +19,7 @@ This feature is available only from Enterprise L license, with the assets
 inventory enabled.
 :::
 
-The journal is disabled by default. It can be enabled from *Settings >
+The journal is enabled by default. It can be disabled from *Settings >
 Preferences > Behaviour Analysis* (section *Assets*), with the *Enable Assets Journal*
 preference. When it is enabled a *Baseline* entry is written for every asset
 already in the inventory; while it is disabled nothing is recorded, and when it
