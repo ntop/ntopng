@@ -3485,6 +3485,7 @@ local known_parameters = {
     ["ssh_list"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressWithOptionalVlan)),
     ["powershell_list"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressWithOptionalVlan)),
     ["http_list"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressWithOptionalVlan)),
+    ["ot_list"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressWithOptionalVlan)),
     ["scope_filters"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressOrNetwork)),
     ["customer_asn"] = validateEmptyOr(validateListOfTypeInline(validateNumber)),
     ["sub_customer_asn"] = validateEmptyOr(validateListOfTypeInline(validateNumber)),
