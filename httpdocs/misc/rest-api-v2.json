@@ -13993,7 +13993,7 @@
           "Interfaces"
         ],
         "summary": "Get the traffic carried by the transit autonomous systems, per destination AS",
-        "description": "A transit AS is the BGP peer ASN of a flow endpoint (SRC_PEER_ASN, DST_PEER_ASN) other than the ASN of that endpoint; a flow counts once for each of its transit ASes, towards its destination AS. Live: the active flows of the interface. Historical (is_live=false, needs ClickHouse): the flows in [epoch_begin, epoch_end]. rsp is an array of records, one per transit AS and destination AS: transit_asn and dst_asn (ASN), transit_as and dst_as ({asn, asname (none for ASN 0, the private hosts, or an unknown ASN), is_customer_asn / is_sub_customer_asn / is_remote_asn, asn_category (ASN configuration)}), traffic (bytes from the transit AS to the destination AS), transit_traffic (bytes of the transit AS to all the destinations), transit_share (traffic as a percentage of transit_traffic).",
+        "description": "A transit AS is the BGP peer ASN of a flow endpoint (SRC_PEER_ASN, DST_PEER_ASN) other than the ASN of that endpoint; a flow counts once for each of its transit ASes, towards its destination AS. Live: the active flows of the interface. Historical (is_live=false, needs ClickHouse): the flows in [epoch_begin, epoch_end]. rsp is an array of records, one per transit AS and destination AS: transit_asn and dst_asn (ASN), transit_as and dst_as ({asn, asname (none for ASN 0, the private hosts, or an unknown ASN), is_customer_asn / is_sub_customer_asn / is_remote_asn, asn_category (ASN configuration)}), traffic (bytes from the transit AS to the destination AS), transit_traffic (bytes of the transit AS to all the destinations), transit_share (traffic as a percentage of transit_traffic). Optional paging (start, length, sort, order, map_search): only the records of the page, recordsTotal (top level) = the records matching map_search; without length every record. Always sorted (default: the transit ASes with the most traffic first, each with its biggest destinations first).",
         "operationId": "get_transit_as_data",
         "produces": [
           "application/json"
@@ -14032,6 +14032,41 @@
             "name": "interface_role",
             "in": "query",
             "description": "Enterprise M: all (default), ix, peering or transit (SNMP interface role)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Paging: index of the first record (default 0)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "description": "Paging: number of records (default: every record)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Paging: transit_asn, transit_as (name), dst_asn, dst_as (name), transit_share, transit_traffic (default) or traffic",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Paging: asc or desc (default)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "map_search",
+            "in": "query",
+            "description": "Paging: text matched (case insensitive) on the ASN numbers and names",
             "required": false,
             "type": "string"
           }
