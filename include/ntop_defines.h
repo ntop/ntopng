@@ -1850,6 +1850,8 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
   "ntopng.prefs.nw_policy_corporate_devices"
 #define CONST_WHITELISTED_NETWORKS_CONFIGURATION_REDIS_KEY \
   "ntopng.prefs.nw_policy_whitelisted_networks"
+#define CONST_DYNAMIC_NETWORKS_CONFIGURATION_REDIS_KEY \
+  "ntopng.prefs.nw_policy_dynamic_networks"
 #endif
 
 #define CONST_FLOW_DEV_SITES_ID  NTOPNG_PREFS_PREFIX ".flow_devices_to_sites"

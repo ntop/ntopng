@@ -3494,7 +3494,8 @@ local known_parameters = {
     ["isp_asn"] = validateEmptyOr(validateListOfTypeInline(validateNumber)),
     ["whitelisted_networks"] = validateSingleWord,
     ["corporate_devices"] = validateSingleWord,
-    ["local_devices"] = validateSingleWord
+    ["local_devices"] = validateSingleWord,
+    ["dynamic_networks"] = validateEmptyOr(validateNetworksList) -- Networks (CIDR) of dynamic IP addresses (network policy)
 
 }
 

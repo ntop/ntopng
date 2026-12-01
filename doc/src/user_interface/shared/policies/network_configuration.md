@@ -33,6 +33,13 @@ The configuration page allows you three type of host devices:
 - Core Hosts (e.g. Routers, Switches).
 - Whitelisted Hosts: hosts that everyone can connect to (e.g. the local DNS server).
 
+The same page has the `Dynamic IP Networks`: the networks whose hosts get their IP address
+dynamically (e.g. the pools of a DHCP server). They are not used by the Host Policy check: their
+hosts are not added to the [Assets Inventory](/user_interface/network_interface/interface/assets.md#hosts-with-dynamic-ip-addresses).
+
+A network can be in one list only: a network already in another list is refused, while a smaller
+network inside it is accepted and its hosts follow the list of the smaller network.
+
 ## Alert Generation {#alert-generation}
 
 An 'Host Policy' critical alert is triggered whenever:

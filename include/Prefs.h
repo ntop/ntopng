@@ -876,6 +876,8 @@ class Prefs {
   bool loadPolicyConfiguration(AddressTree* tree, char* key,
                                NetworkConfigurationId id);
   AddressTree* getNetworksPolicyConfiguration();
+  /* True if the address is in the dynamic networks of the network policy */
+  bool isDynamicNetworkHost(IpAddress* ip);
 #endif
   inline bool isServer(HostService type, IpAddress* ip, u_int16_t vlan_id) {
     return (servers ? servers->isServer(type, ip, vlan_id) : false);

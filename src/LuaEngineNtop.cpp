@@ -1377,17 +1377,14 @@ bool check_network_entry(char* ip_addr, char* rsp, void* user_data) {
   This function is called whenever a new network configuration is is
   modified/defined.
  */
-/* @brief Evaluates and returns the network policy applicable to an IP address.  Lua: ntop.checkNetworkPolicy(ip) → table */
+/* @brief Checks that the lists of the network policy are well defined and do not overlap.  Lua: ntop.checkNetworkPolicy(local_devices, corporate_devices, whitelisted_networks, dynamic_networks) → {error, error_msg} */
 static int ntop_check_network_policy(lua_State* vm) {
-  char *local_devices, *corporate_devices, *whitelisted_networks;
+  char *local_devices, *corporate_devices, *whitelisted_networks,
+      *dynamic_networks;
   char* rsp = NULL;
   AddressTree at;
 
   lua_newtable(vm);
-
-  if ((rsp = (char*)malloc(MAX_RSP_LEN)) == NULL) {
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  }
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
@@ -1405,6 +1402,16 @@ static int ntop_check_network_policy(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   if ((whitelisted_networks = (char*)lua_tostring(vm, 3)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  if (ntop_lua_check(vm, __FUNCTION__, 4, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((dynamic_networks = (char*)lua_tostring(vm, 4)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  /* After the checks of the arguments: not leaked when they fail */
+  if ((rsp = (char*)malloc(MAX_RSP_LEN)) == NULL) {
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  }
 
   /*
     We need to check if the networks are well defined and if there are no
@@ -1425,6 +1432,13 @@ static int ntop_check_network_policy(lua_State* vm) {
   }
 
   if (!Utils::checkNetworkList(whitelisted_networks, rsp, check_network_entry,
+                               (void*)&at)) {
+    lua_push_bool_table_entry(vm, "error", true);
+    lua_push_str_table_entry(vm, "error_msg", rsp);
+    goto free;
+  }
+
+  if (!Utils::checkNetworkList(dynamic_networks, rsp, check_network_entry,
                                (void*)&at)) {
     lua_push_bool_table_entry(vm, "error", true);
     lua_push_str_table_entry(vm, "error_msg", rsp);

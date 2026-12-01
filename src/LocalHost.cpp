@@ -321,7 +321,7 @@ char* LocalHost::getSerializationKey(char* redis_key, u_int bufsize,
                                      bool short_format) {
   Mac* mac = getMac();
 
-  if (mac && (is_in_broadcast_domain || serializeByMac())) {
+  if (isKeyedByMac(mac)) {
     char mac_buf[128];
 
     get_mac_based_tskey(mac, mac_buf, sizeof(mac_buf));
@@ -338,7 +338,7 @@ char* LocalHost::getSerializationKey(char* redis_key, u_int bufsize,
 char* LocalHost::getRedisKey(char* buf, uint buf_len, bool skip_prefix) {
   Mac* mac = getMac();
 
-  if (mac && (is_in_broadcast_domain || serializeByMac())) {
+  if (isKeyedByMac(mac)) {
     get_mac_based_tskey(mac, buf, buf_len, skip_prefix);
 
     return (buf);
