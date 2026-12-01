@@ -187,6 +187,7 @@ some ntopng alerts are available with a specific license. Here a list of all the
 | Unexpected DHCP                       | x         | x   | x            | x            | x             |
 | Unexpected DNS server                 | x         | x   | x            | x            | x             |
 | Unexpected NTP                        | x         | x   | x            | x            | x             |
+| Unexpected OT Server                  |           |     |              | x            | x             |
 | Unexpected SMTP                       | x         | x   | x            | x            | x             |
 | Unidirectional Flow                   | x         | x   | x            | x            | x             |
 | Unresolved Hostname                   |           | x   | x            | x            | x             |

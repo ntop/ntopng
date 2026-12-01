@@ -228,6 +228,7 @@ Below, the list of all the available alerts divided per family and which license
   - [Unexpected DHCP](/user_interface/shared/alerts/others/flow_checks.md#unexpected-dhcp)
   - [Unexpected DNS Server](/user_interface/shared/alerts/others/flow_checks.md#unexpected-dns-server)
   - [Unexpected NTP Server](/user_interface/shared/alerts/others/flow_checks.md#unexpected-ntp-server)
+  - [Unexpected OT Server](/user_interface/shared/alerts/others/flow_checks.md#unexpected-ot-server)
   - [Unexpected SMTP Server](/user_interface/shared/alerts/others/flow_checks.md#unexpected-smtp-server)
   - [Unidirectional Flow](/user_interface/shared/alerts/others/flow_checks.md#unidirectional-flow)
   - [Unresolved Hostname](/user_interface/shared/alerts/others/flow_checks.md#unresolved-hostname)

@@ -43,8 +43,9 @@ class UnexpectedServer : public FlowCheck {
   }
 
  public:
-  UnexpectedServer(bool has_flow_end = false)
-      : FlowCheck(ntopng_edition_community, false /* All interfaces */,
+  UnexpectedServer(bool has_flow_end = false,
+                   NtopngEdition edition = ntopng_edition_community)
+      : FlowCheck(edition, false /* All interfaces */,
                   false /* Don't exclude for nEdge */,
                   false /* NOT only for nEdge */,
                   true /* has_protocol_detected */,

@@ -136,6 +136,8 @@ FlowAlertsLoader::FlowAlertsLoader() {
                 S7CommInvalidTransitionAlert::getDefaultScore());
   registerAlert(ProfinetTooManyErrorsAlert::getClassType(),
                 ProfinetTooManyErrorsAlert::getDefaultScore());
+  registerAlert(UnexpectedOTServerAlert::getClassType(),
+                UnexpectedOTServerAlert::getDefaultScore());
   registerAlert(BlacklistedClientContactAlert::getClassType(),
                 BlacklistedClientContactAlert::getDefaultScore());
   registerAlert(BlacklistedServerContactAlert::getClassType(),

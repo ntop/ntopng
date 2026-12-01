@@ -548,6 +548,7 @@ typedef enum {
   flow_alert_ndpi_non_pqc = 113,
   flow_alert_ndpi_ai_inference_traffic = 114,
   flow_alert_ndpi_non_pqc_flow = 115,
+  flow_alert_unexpected_ot_server = 116,
 
   MAX_DEFINED_FLOW_ALERT_TYPE, /* Leave it as last member */
 
