@@ -106,6 +106,7 @@ CREATE TABLE IF NOT EXISTS `flows` (
 `HR_DST2SRC_BYTES` Array(UInt64),
 `IS_FIRST_DUMP` Boolean,
 `REQUESTED_SERVER_NAME` String,
+`VRF_ID` UInt32,
 ) ENGINE = MergeTree() PARTITION BY toYYYYMMDD(FIRST_SEEN) ORDER BY (FIRST_SEEN, IPV4_SRC_ADDR, IPV4_DST_ADDR);
 @
 ALTER TABLE `flows`
@@ -168,7 +169,8 @@ ALTER TABLE `flows`
   ADD COLUMN IF NOT EXISTS `SRC_SITE_ID` UInt16,
   ADD COLUMN IF NOT EXISTS `DST_SITE_ID` UInt16,
   ADD COLUMN IF NOT EXISTS `PROBE_IP` IPv6,
-  ADD COLUMN IF NOT EXISTS `REQUESTED_SERVER_NAME` String;
+  ADD COLUMN IF NOT EXISTS `REQUESTED_SERVER_NAME` String,
+  ADD COLUMN IF NOT EXISTS `VRF_ID` UInt32;
 @
 ALTER TABLE `flows`
   DROP COLUMN IF EXISTS `PRE_NAT_IPV4_SRC_ADDR`,
@@ -282,7 +284,8 @@ ALTER TABLE `flows`
   MODIFY COLUMN `HR_SRC2DST_BYTES` COMMENT '15-second delta byte counters src->dst from nProbe high-resolution counters',
   MODIFY COLUMN `HR_DST2SRC_BYTES` COMMENT '15-second delta byte counters dst->src from nProbe high-resolution counters',
   MODIFY COLUMN `IS_FIRST_DUMP` COMMENT 'True if this is the first time this flow is dumped to DB (i.e. it is a new flow), or false if this flows has been previously dumped (i.e. it is a continuation)',
-  MODIFY COLUMN `REQUESTED_SERVER_NAME` COMMENT 'Requested server name (SNI) as sent by the client';
+  MODIFY COLUMN `REQUESTED_SERVER_NAME` COMMENT 'Requested server name (SNI) as sent by the client',
+  MODIFY COLUMN `VRF_ID` COMMENT 'VRF (Virtual Routing Function) used by this flow';
 @
 
 CREATE TABLE IF NOT EXISTS `active_monitoring_alerts` (

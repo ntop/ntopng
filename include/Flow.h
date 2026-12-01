@@ -1549,6 +1549,7 @@ class Flow : public GenericHashEntry {
     allocateCollection();
     if (collection) collection->vrfId = v;
   }
+  inline u_int32_t getVRFid() { return(collection ? collection->vrfId : 0); }
   inline void setSrcPeerAS(u_int32_t v) {
     if(v != srcAS) srcPeerAS = v;
   } /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
