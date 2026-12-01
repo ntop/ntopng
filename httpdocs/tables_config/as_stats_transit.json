@@ -12,6 +12,27 @@
 	},
 	"columns": [
 		{
+			"id": "actions",
+			"title_i18n": "actions",
+			"sortable": false,
+			"min-width": "96px",
+			"max-width": "96px",
+			"sticky": true,
+			"class": [
+				"text-nowrap",
+				"text-center"
+			],
+			"render_v_node_type": "split_button",
+			"button_def_array": [
+				{
+					"id": "transit_traffic",
+					"icon": "fas fa-file-export",
+					"title_i18n": "as_stats.transit_traffic",
+					"event_id": "click_button_transit_traffic"
+				}
+			]
+		},
+		{
 			"id": "transit_asn",
 			"title_i18n": "as_stats.transit_asn",
 			"data_field": "transit_asn",

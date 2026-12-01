@@ -617,14 +617,19 @@ end
 ---
 -- Retrieves the live traffic of the transit ASNs (peer ASN of a flow endpoint other than the
 -- ASN of the endpoint itself), per destination ASN
--- @param options Table containing filtering options (interface_role)
+-- @param options Table containing filtering options (interface_role, transit_asn: only this transit ASN)
 -- @return table Array of { transit_asn, dst_asn, traffic, transit_traffic, transit_share } (transit_traffic:
 --         total of the transit ASN, transit_share: percentage of it going to the destination ASN)
 function as_utils.retrieveTransitASLiveTraffic(options)
     local live_asn_info = interface.getLiveASNStats(as_utils.formatFilters(options)) or {}
+    local transit_asns = live_asn_info["transit_asn"] or {}
     local rows = {}
 
-    for transit_asn, destinations in pairs(live_asn_info["transit_asn"] or {}) do
+    if options.transit_asn then
+        transit_asns = { [options.transit_asn] = transit_asns[tostring(options.transit_asn)] }
+    end
+
+    for transit_asn, destinations in pairs(transit_asns) do
         local transit_traffic = 0
         for _, bytes in pairs(destinations) do
             transit_traffic = transit_traffic + bytes
@@ -648,7 +653,8 @@ end
 -- Retrieves a page of the historical traffic of the transit ASNs, per destination ASN, from ClickHouse
 -- (same definition of transit ASN as retrieveTransitASLiveTraffic): the rows are aggregated, searched,
 -- sorted and paged by the database, only the page comes back
--- @param options Table containing filtering options (epoch_begin, epoch_end, ifid, interface_role)
+-- @param options Table containing filtering options (epoch_begin, epoch_end, ifid, interface_role,
+--                transit_asn: only this transit ASN)
 -- @param page Table { sort = column id (HISTORICAL_TRANSIT_SORT_COLUMNS), order = "asc"|"desc", start, length
 --             (no length: every row), search = text matched on the ASN numbers and names }
 -- @return table Array of { transit_asn, dst_asn, traffic, transit_traffic, transit_share }
@@ -660,6 +666,15 @@ function as_utils.retrieveTransitASHistoricalPage(options, page)
     local search_where = ""
     local names_join = ""
     local limit = ""
+    local flows_where = formatHistoricalFlowsWhere(options)
+    local transit_where = ""
+
+    if options.transit_asn then
+        -- The flows without this transit ASN are not read, then their other transit ASN is dropped
+        flows_where = string.format("%s AND (SRC_PEER_ASN = %u OR DST_PEER_ASN = %u)",
+            flows_where, options.transit_asn, options.transit_asn)
+        transit_where = string.format("WHERE transit_asn = %u ", options.transit_asn)
+    end
 
     if not isEmptyString(search) then
         -- ASN 0 (private hosts) has no name: the label the table shows for it. Only a destination can be ASN 0
@@ -697,10 +712,10 @@ function as_utils.retrieveTransitASHistoricalPage(options, page)
             "FROM (SELECT SRC_ASN, DST_ASN, SRC_PEER_ASN, DST_PEER_ASN, TOTAL_BYTES FROM flows WHERE %s) " ..
             "ARRAY JOIN arrayDistinct(arrayFilter(x -> x != 0, " ..
             "[if(SRC_PEER_ASN != SRC_ASN, SRC_PEER_ASN, 0), if(DST_PEER_ASN != DST_ASN, DST_PEER_ASN, 0)])) AS transit_asn " ..
-            "GROUP BY transit_asn, dst_asn) AS stats %s %s " ..
+            "%sGROUP BY transit_asn, dst_asn) AS stats %s %s " ..
             -- The destinations of the same transit AS stay together, the biggest first
             "ORDER BY %s %s, transit_asn ASC, traffic DESC, dst_asn ASC%s",
-        formatHistoricalFlowsWhere(options), names_join, search_where, sort_column, order, limit)
+        flows_where, transit_where, names_join, search_where, sort_column, order, limit)
 
     local rows = interface.execSQLQuery(query) or {}
     local total = tonumber(rows[1] and rows[1]["total_rows"]) or 0

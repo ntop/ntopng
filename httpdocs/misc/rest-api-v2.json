@@ -14008,6 +14008,13 @@
             "format": "int32"
           },
           {
+            "name": "asn",
+            "in": "query",
+            "description": "Only the records of this transit AS (default: every transit AS)",
+            "required": false,
+            "type": "integer"
+          },
+          {
             "name": "is_live",
             "in": "query",
             "description": "true (default) live data, false historical data (ClickHouse)",

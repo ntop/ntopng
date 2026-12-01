@@ -354,7 +354,7 @@ end
 -- ##########################################
 
 -- @brief Given a list of queries to be run, it will generate a sankey
--- @param queries Queries to run
+-- @param queries Queries to run. A query with its own stats (same format of flow_data.getStats) is not run
 -- @param max_nodes_per_level number, representing the maximum number of nodes per level
 --                            in case the number is surpassed, the "Other" node is added
 -- @return a list composed by nodes and links
@@ -367,10 +367,17 @@ function flow_sankey.generateSankey(queries, max_nodes_per_level, isHistorical)
    local nodes = {}
    local links = {}
 
-   if not isHistorical then interface.aggregateASNFlows() end
+   local live_flows_aggregated = isHistorical
 
    for _, query in pairs(queries) do
-      local table_stats = flow_data.getStats({query})
+      local table_stats = query.stats
+      if not table_stats then
+         if not live_flows_aggregated then
+            interface.aggregateASNFlows()
+            live_flows_aggregated = true
+         end
+         table_stats = flow_data.getStats({query})
+      end
       local single_query_nodes = {}
       local single_query_links = {}
       single_query_nodes, single_query_links = updateNodesAndLinks(table_stats, query)

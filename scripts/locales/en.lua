@@ -2542,6 +2542,7 @@ local lang = {
     ["ingress_egress_traffic_criteria"] = "Ingress/Egress Interfaces",
     ["no_asn_available"] = "No Asn Available",
     ["no_data"] = "No Data Available. Is the ASN still doing traffic?",
+    ["note_transit"] = "The above diagram with Transit Traffic depicts the transit AS on the left and the destination ASes of the traffic it carries on the right.",
     ["note_ingress_egress"] = "The above diagram with Ingress-Egress Traffic depicts the AS at its center, with ingress traffic on the left and egress traffic on the right.",
     ["src_as"] = "Client AS",
     ["user_traffic_breakdown"] = "Customer Breakdown",

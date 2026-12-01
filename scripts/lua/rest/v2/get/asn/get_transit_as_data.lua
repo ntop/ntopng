@@ -11,6 +11,7 @@ local rest_utils = require "rest_utils"
 
 --
 -- Traffic carried by the transit ASNs, per destination ASN: live or historical (ClickHouse)
+-- Optional asn: only this transit ASN
 -- Optional paging, as the GUI table asks it (start, length, sort, order, map_search): only the rows of
 -- the page, recordsTotal = the rows matching the search. Without length: every row.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/asn/get_transit_as_data.lua?ifid=0&is_live=true&start=0&length=10&sort=transit_traffic&order=desc"
@@ -47,7 +48,13 @@ local options = {
     epoch_begin = _GET["epoch_begin"] or 0,
     epoch_end = _GET["epoch_end"] or 0,
     interface_role = _GET["interface_role"],
+    transit_asn = tonumber(_GET["asn"]),
 }
+
+if not isEmptyString(_GET["asn"]) and not options.transit_asn then
+    rest_utils.answer(rest_utils.consts.err.invalid_args)
+    return
+end
 
 if not is_live and not hasClickHouseSupport() then
     rest_utils.answer(rest_utils.consts.err.clickhouse_missing)
