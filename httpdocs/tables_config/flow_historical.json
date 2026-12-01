@@ -178,6 +178,18 @@
 			]
 		},
 		{
+			"title_i18n": "db_search.flowfilters.vrf_id",
+			"data_field": "vrf_id",
+			"sortable": true,
+			"min-width": "70px",
+			"zero_is_null": true,
+			"render_generic": "vrf_id",
+			"class": [
+				"no-wrap",
+				"text-center"
+			]
+		},
+		{
 			"title_i18n": "db_search.packets",
 			"data_field": "packets",
 			"sortable": true,

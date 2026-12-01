@@ -411,6 +411,7 @@ local all_datatable_columns_def_by_tag = {
    },
    ['domain_name'] = build_datatable_column_def_obj('domain_name', "db_search.flowfilters.domain_name"),
    ['requested_server_name'] = build_datatable_column_def_obj('requested_server_name', "db_search.flowfilters.requested_server_name"),
+   ['vrf_id'] = build_datatable_column_def_obj('vrf_id', "db_search.flowfilters.vrf_id"),
 }
 
 -- #####################################

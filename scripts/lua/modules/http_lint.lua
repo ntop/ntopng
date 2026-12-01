@@ -2073,6 +2073,7 @@ local known_parameters = {
    ["ip_version"] = validateListOfTypeInline(validateFilters(validateIpVersion)), -- To specify an IPv4 or IPv6
    ["vlan"] = validateEmptyOr(validateNumber), -- A VLAN id
    ["vlan_id"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateNumber))), -- A VLAN id
+   ["vrf_id"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateNumber))), -- A VRF id
    ["vlan_label"] = validateEmptyOr(validateUnquoted),
    ["target_label"] = validateEmptyOr(validateUnquoted), -- Traffic rules: the name shown for the target
    ["rule_target"] = validateSingleWord, -- Traffic rules: host, interface id, pool id, VLAN, ASN or "*" (the "target" key is host only)

@@ -394,6 +394,12 @@ flowfilter_utils.defined_filters = {
         operators = {'eq', 'neq', 'lt', 'gt', 'gte', 'lte'},
         hourly_available = true
     },
+    vrf_id = {
+        value_type = 'number',
+        i18n_label = i18n('db_search.flowfilters.vrf_id'),
+        operators = {'eq', 'neq'},
+        hourly_available = false
+    },
     snmp_interface = {
         type = flowfilter_utils.input_types.select,
         value_type = 'snmp_interface',
