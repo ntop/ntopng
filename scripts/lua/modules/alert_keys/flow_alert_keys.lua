@@ -122,6 +122,7 @@ local flow_alert_keys = {
    flow_alert_ndpi_non_pqc                         = 113,
    flow_alert_ndpi_ai_inference_traffic            = 114,
    flow_alert_ndpi_non_pqc_flow                    = 115,
+   flow_alert_unexpected_ot_server                 = 116,
 
    -- NOTE: do not go beyond the size of the alert_map bitmal inside Flow.h (currently 128)
 }

@@ -768,6 +768,33 @@ Detecting this alert may indicate that the client is attempting to bypass standa
 \- The frequency of occurrence depends on the specific network environment; it may be rare under normal conditions but could spike during malware outbreaks.
 
 
+<a id="risk-116"></a>
+
+## UNEXPECTED OT SERVER {#unexpected-ot-server}
+
+#. **Description:**
+This alert triggers when a host that is not in the configured OT servers answers an OT protocol (Modbus, S7Comm or PROFINET). The host of the alert is the server.
+
+#. **Implied Security Risk:**
+An unknown device acting as a PLC or field device can feed the HMIs and SCADA servers with false values or receive their commands (e.g. writes, program downloads).
+
+1. **Potential Causes:**
+
+> 1. A new or replaced PLC/field device not yet added to the OT servers list.
+> 2. A simulator or test device connected to the production network.
+> 3. A rogue device impersonating a PLC.
+
+1. **Recommended Actions:**
+
+> 1. Identify the device (MAC address, manufacturer, switch port) and its owner.
+> 2. If legitimate, add it to the OT Servers of *Settings -> Network Configuration*.
+> 3. Otherwise isolate it, and check the clients that talked to it (HMIs, engineering stations) for commands sent to the wrong device.
+
+1. **Additional Notes:**
+
+> - No alert is triggered while the list is empty.
+
+
 <a id="risk-034"></a>
 
 ## UNEXPECTED SMTP SERVER {#unexpected-smtp-server}

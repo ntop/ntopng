@@ -13,6 +13,7 @@ ntopng is a monitoring tool able to detect "generic" and behavioural issues that
 - New device detection and invalid MAC/IP combinations
 - Device traffic behavioural analysis (e.g. traffic misbehaving, peaks in traffic)
 - New protocols and services: detect when a device changes the provided services (e.g. an HTTPS server is spawned) or a new protocol is used as client
+- Unexpected OT servers: the hosts serving Modbus, S7Comm or PROFINET (e.g. the PLCs) can be listed in the *OT Servers* of *Settings -> Network Configuration*. Listed or observed, they get the *OT Server* tag (see [Tags](/user_interface/shared/settings/tags.md#tags)); with the *Unexpected OT Server* check enabled, a host not in the list answering one of these protocols triggers an alert
 
 In addition to the above services, specific protocols are supported in detail. This section lists the main protocols for which ntopng provides advanced monitoring features.
 

@@ -685,6 +685,9 @@ class Flow : public GenericHashEntry {
   inline bool isProfinet() const {
     return (isProto(NDPI_PROTOCOL_PROFINET_IO));
   }
+  /* OT protocols of the OT servers (HOST_SERVICE_OT). Keep in sync with
+   * server_types.ot (pro/scripts/lua/modules/server_types.lua) */
+  inline bool isOT() const { return (isModbus() || isS7Comm() || isProfinet()); }
   inline bool isMDNS() const { return (isProto(NDPI_PROTOCOL_MDNS));        }
   inline bool isSSDP() const { return (isProto(NDPI_PROTOCOL_SSDP));        }
   inline bool isNetBIOS() const { return (isProto(NDPI_PROTOCOL_NETBIOS));  }

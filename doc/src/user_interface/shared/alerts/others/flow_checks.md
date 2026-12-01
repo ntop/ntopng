@@ -1405,6 +1405,16 @@ Category: Cybersecurity\*
 
 *Enabled by Default*
 
+## Unexpected OT Server {#unexpected-ot-server}
+
+Triggers an alert when a host that is not in the *OT Servers* of *Settings -> Network Configuration* answers an OT protocol: Modbus, S7Comm or PROFINET. The host of the alert is the server, e.g. a PLC missing from the list, a simulator or a rogue device impersonating a PLC. Clients probing a host that does not answer do not trigger it. No alert is triggered while the list is empty. See [Industrial Monitoring](/scada/index.md#industrial-monitoring).
+
+*Interface: Packet & ZMQ*
+
+*Category: Cybersecurity*
+
+*Disabled by Default*
+
 ## Unexpected SMTP Server {#unexpected-smtp-server}
 
 Checks for unexpected smtp.
