@@ -141,9 +141,22 @@ static int send_starting_up_page(struct mg_connection *conn) {
   snprintf(path, sizeof(path), "%s/startup.html", ntop->get_docs_dir());
 
   if ((fd = fopen(path, "rb")) != NULL) {
-    char buf[BUFSIZ];
-    size_t len = fread(buf, 1, sizeof(buf), fd);
+    char buf[BUFSIZ], message[1024];
+    size_t len = fread(buf, 1, sizeof(buf) - 1, fd);
+    char *marker;
+    size_t head_len = len;
+
     fclose(fd);
+    buf[len] = '\0';
+    message[0] = '\0';
+
+    /* What a long startup task is doing, written at the marker of the page */
+    if ((marker = strstr(buf, STARTUP_MESSAGE_MARKER)) != NULL) {
+      head_len = marker - buf;
+
+      if (ntop->getRedis())
+        ntop->getRedis()->get((char *)STARTUP_MESSAGE_KEY, message, sizeof(message));
+    }
 
     conn->status_code = 503;
     mg_printf(conn,
@@ -153,8 +166,10 @@ static int send_starting_up_page(struct mg_connection *conn) {
               "Content-Length: %u\r\n"
               "Connection: close\r\n"
               "\r\n",
-              PACKAGE_VERSION, PACKAGE_MACHINE, (unsigned int)len);
-    mg_write(conn, buf, len);
+              PACKAGE_VERSION, PACKAGE_MACHINE, (unsigned int)(len + strlen(message)));
+    mg_write(conn, buf, head_len);
+    mg_write(conn, message, strlen(message));
+    mg_write(conn, &buf[head_len], len - head_len);
     return 1;
   } else {
     /* Fallback in case startup.html is not found */

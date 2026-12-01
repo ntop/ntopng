@@ -367,6 +367,9 @@ typedef enum {
 #define SYSLOG_PRODUCERS_MAP_KEY "ntopng.syslog.ifid_%u.producers_map"
 #define NTOPNG_PREFS_PREFIX "ntopng.prefs"
 #define NTOPNG_CACHE_PREFIX "ntopng.cache"
+/* HTML set by a long startup task (e.g. a table migration), shown on the startup page */
+#define STARTUP_MESSAGE_KEY NTOPNG_CACHE_PREFIX ".startup_message"
+#define STARTUP_MESSAGE_MARKER "<!-- startup_message -->"
 #define NTOPNG_USER_PREFIX "ntopng.user"
 #define NTOPNG_API_TOKEN_PREFIX "ntopng.api_tokens"
 #define MAC_CUSTOM_DEVICE_TYPE NTOPNG_PREFS_PREFIX ".device_types.%s"

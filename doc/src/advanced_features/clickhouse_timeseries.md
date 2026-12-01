@@ -141,7 +141,8 @@ ntopng. At the next startup ntopng:
 
 Depending on the amount of data, the upgrade can take from a few minutes to several hours (about
 one minute every 70 million rows): meanwhile the traffic is not recorded and the GUI is not
-available, the progress is reported in the ntopng log. If any step fails, the old table is left
+available (the startup page says that the upgrade is in progress), the progress is reported in the
+ntopng log. If any step fails, the old table is left
 unchanged and the notification reports the error. The exchange of the tables requires the `Atomic`
 database engine, the ClickHouse default.
 

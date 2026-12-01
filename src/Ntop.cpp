@@ -635,6 +635,7 @@ void Ntop::start() {
    *
    * Note: this will also run the startup.lua script sequentially.
    * After this call, startup.lua has completed. */
+  redis->del((char *)STARTUP_MESSAGE_KEY); /* Left by a startup task killed halfway */
   pa->startPeriodicActivitiesLoop();
 
   if (get_HTTPserver()) get_HTTPserver()->start_accepting_requests();

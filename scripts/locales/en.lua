@@ -8784,6 +8784,7 @@ local lang = {
     ["request_error"] = "Unable to schedule the upgrade of the timeseries table.",
     ["requested"] = "The upgrade of the ClickHouse timeseries table runs at the next restart of %{product}. Depending on the amount of timeseries data, it can take from a few minutes to several hours: meanwhile the traffic is not recorded and the GUI is not available.",
     ["requested_ok"] = "Upgrade scheduled: it runs at the next restart.",
+    ["startup_message"] = "<b>Upgrade of the ClickHouse timeseries table in progress.</b> Depending on the amount of timeseries data, it can take from a few minutes to a few hours. The progress is reported in the %{product} log.",
     ["title"] = "Timeseries Table Upgrade",
   },
   ["manage_data"] = {

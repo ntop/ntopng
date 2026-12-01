@@ -37,6 +37,8 @@ local CH_ENTITY_COLUMN_KEY     = CH_TS_KEY_PREFIX .. "entity_column"
 local CH_MIGRATION_REQUEST_KEY = CH_TS_KEY_PREFIX .. "migration_request"
 -- JSON { success, message, epoch, duration } of the last migration
 local CH_MIGRATION_STATUS_KEY  = CH_TS_KEY_PREFIX .. "migration_status"
+-- Shown by the startup page while the migration runs (STARTUP_MESSAGE_KEY in ntop_defines.h)
+local STARTUP_MESSAGE_KEY      = "ntopng.cache.startup_message"
 
 -- Table and batching settings
 local CH_TS_TABLE_NAME = "timeseries"
@@ -1049,6 +1051,7 @@ function driver:migrateToEntityTable(ts_utils)
    local clickhouse_partition_utils = require "clickhouse_partition_utils"
    local format_utils = require "format_utils"
    local json = require "dkjson"
+   require "locales_utils" -- i18n, not loaded yet at startup
    local begin_time = os.time()
    local db = ch_escape(self.db)
    local old_table = CH_TS_TABLE_NAME
@@ -1057,7 +1060,11 @@ function driver:migrateToEntityTable(ts_utils)
    -- Once per request: a migration that stops ntopng is not run again at every startup
    ntop.delCache(CH_MIGRATION_REQUEST_KEY)
 
+   ntop.setCache(STARTUP_MESSAGE_KEY, '<p class="startup-message">' ..
+      i18n("clickhouse_ts_migration.startup_message", { product = ntop.getInfo(false).product }) .. '</p>')
+
    local function done(success, message)
+      ntop.delCache(STARTUP_MESSAGE_KEY)
       ntop.setCache(CH_MIGRATION_STATUS_KEY, json.encode({
          success = success,
          message = message,
