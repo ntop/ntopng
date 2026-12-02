@@ -38,7 +38,7 @@ Decisions:
 | Queries | By time interval, of one asset or of all the assets of an interface; optional filters (action, who, subaction) |
 | Retention | ClickHouse: a preference, 365 days by default (see "Retention"); SQLite: none. Also deleted with their assets (see "Deletion") |
 | License | Enterprise L or above |
-| Preference | "Enable Assets Journal", disabled by default (it also requires the assets inventory) |
+| Preference | "Enable Assets Journal", enabled by default (it also requires the assets inventory) |
 
 ## Table
 
@@ -316,7 +316,7 @@ interface, as the rest of the assets code):
 
 | Function | Use |
 |---|---|
-| `add(entry)`, `addBatch(entries)` | Write. Nothing when the journal is disabled (license, or preference `ntopng.prefs.assets_journal_enabled` not set to `1`); invalid entries are skipped and logged; a failure is logged, never raised |
+| `add(entry)`, `addBatch(entries)` | Write. Nothing when the journal is disabled (license, or preference `ntopng.prefs.assets_journal_enabled` set to `0`); invalid entries are skipped and logged; a failure is logged, never raised |
 | `get(ifid, key, from, to, filters)` | Read, with the messages localized (`i18n`) |
 | `isEnabled()` | Enterprise L or above, the assets inventory, and the preference |
 | `currentUser()` | The user of the current request (`_SESSION`), `ntopng` when there is none |
@@ -501,8 +501,12 @@ been written; it is deleted when the journal is disabled, so that enabling it
 again writes a new baseline, and with the other data of the interface. It is
 always reset together with the key of the seeding of the OS tags
 (`ntopng.prefs.assets.os_tags_seeded.ifid_<id>`). The start and the end are
-always logged (number of assets, time): about 1 s per 5-7k assets on
-ClickHouse.
+always logged (`TRACE_NORMAL`, number of assets, time): about 1 s per 5-7k
+assets on ClickHouse. As the baseline is written once per interface, they are
+logged at the first startup with the journal enabled (e.g. the first one after
+the upgrade to the version enabling it by default), and never since then,
+unless the baseline is written again (journal enabled again, data of the
+interface deleted, new interface).
 
 Times of the entries: the `last_seen` of the snapshot; for a `New` entry (and
 its fields and tags) the `first_seen` of the host, that can be older than a
@@ -788,10 +792,18 @@ New templates: the cause string is shown as it is.
 ## Preference
 
 "Enable Assets Journal" (Settings > Preferences > Behaviour Analysis, section
-Assets, `toggle_assets_journal`): disabled by default, Enterprise L or above.
+Assets, `toggle_assets_journal`): enabled by default, Enterprise L or above.
 
-- Redis key `ntopng.prefs.assets_journal_enabled` ("1" enabled, disabled when
-  not set): `assets_journal.isEnabled()` in Lua,
+- Redis key `ntopng.prefs.assets_journal_enabled` ("0" disabled, enabled when
+  not set).
+- Upgrade: the versions disabling it by default wrote "0" in the key at
+  startup (`Prefs::getDefaultPrefsValue`), that cannot be told from a user
+  disabling it. So `Prefs::reloadPrefsFromRedis` sets it to "1" once, when the
+  key `ntopng.prefs.assets_journal_default_on`
+  (`CONST_PREFS_ASSETS_JOURNAL_DEFAULT_ON`) is not set, and then sets that key:
+  every installation gets the journal enabled at the upgrade (also the ones
+  where it had been disabled), and a user disabling it later is never
+  overridden. The baseline is written, and logged, at that first startup.: `assets_journal.isEnabled()` in Lua,
   `Prefs::isAssetsJournalEnabled()` in C++ (`CONST_PREFS_ASSETS_JOURNAL_ENABLED`,
   reloaded with the other preferences). Both also require the assets
   inventory (`ntop.assetsEnabled()`, `Prefs::isAssetInventoryEnabled()`).
