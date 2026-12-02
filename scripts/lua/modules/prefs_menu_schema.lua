@@ -2293,22 +2293,16 @@ function M.get_sections(flags)
         }}
     }
 
-    -- External connectors
-    local wazuh_enabled = (isWazuhEnabled and isWazuhEnabled())
-    local experimental_enabled = (ntop.getPref("ntopng.prefs.menu_entries.experimental_features") == "1")
-    sections[#sections + 1] = {
-        id = "connectors",
-        label = i18n("prefs.external_integrations"),
-        pro_only = true,
-        hidden = false,
-        entries = {{
+    -- ntop Mosaic: in every edition. Pro editions list it with the other external integrations,
+    -- the others in a section of its own
+    local mosaic_entries = {{
             key = "mosaic_url",
             title = i18n("prefs.mosaic_url_title"),
             description = i18n("prefs.mosaic_url_description"),
             type = "input",
             input_type = "text",
             redis_key = "ntopng.prefs.mosaic.mosaic_url",
-            default = "https://mosaic.ntop.org/api/",
+            default = "https://api.mosaic.ntop.org/",
             test_endpoint = "/lua/rest/v2/get/ntopng/test_mosaic_connectivity.lua",
             test_params = { mosaic_api_key = "mosaic_api_key" },
             attrs = {
@@ -2318,8 +2312,6 @@ function M.get_sections(flags)
             },
             section = i18n("prefs.mosaic"),
             section_id = "mosaic",
-            hidden = (not experimental_enabled),
-            locked = lock_enterprise_m
         }, {
             key = "mosaic_api_key",
             title = i18n("prefs.mosaic_api_key_title"),
@@ -2334,10 +2326,22 @@ function M.get_sections(flags)
                 maxlength = "255"
             },
             section = i18n("prefs.mosaic"),
-            section_id = "mosaic",
-            hidden = (not experimental_enabled),
-            locked = lock_enterprise_m
-        }, {
+            section_id = "mosaic"
+        }}
+
+    if not flags.is_pro then
+        sections[#sections + 1] = { id = "mosaic", label = i18n("prefs.mosaic"), entries = mosaic_entries }
+    end
+
+    -- External connectors
+    local wazuh_enabled = (isWazuhEnabled and isWazuhEnabled())
+    local experimental_enabled = (ntop.getPref("ntopng.prefs.menu_entries.experimental_features") == "1")
+    sections[#sections + 1] = {
+        id = "connectors",
+        label = i18n("prefs.external_integrations"),
+        pro_only = true,
+        hidden = false,
+        entries = {{
             key = "toggle_wazuh_enabled",
             title = i18n("prefs.toggle_wazuh_enabled_title"),
             description = i18n("prefs.toggle_wazuh_enabled_description"),
@@ -2406,6 +2410,12 @@ function M.get_sections(flags)
     }
 
     -- Traffic Behaviour
+    if flags.is_pro then
+        local connectors = sections[#sections]
+        table.move(connectors.entries, 1, #connectors.entries, #mosaic_entries + 1)
+        table.move(mosaic_entries, 1, #mosaic_entries, 1, connectors.entries)
+    end
+
     sections[#sections + 1] = {
         id = "traffic_behaviour",
         label = i18n("prefs.behaviour"),
@@ -3067,6 +3077,21 @@ function M.get_sections(flags)
             full_width = true,
             section = i18n("prefs.llm_mcp"),
             locked = lock_nanalyst
+        }}
+    }
+
+    -- Setup Wizard (start it again)
+    sections[#sections + 1] = {
+        id = "setup_wizard",
+        label = i18n("setup_wizard.setup_wizard"),
+        pro_only = false,
+        hidden = ntop.isWindows(),
+        entries = {{
+            key = "setup_wizard_restart",
+            title = i18n("prefs.setup_wizard_title"),
+            description = i18n("prefs.setup_wizard_description"),
+            type = "setup_wizard",
+            auto_width = true
         }}
     }
 

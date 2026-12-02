@@ -2624,6 +2624,9 @@ local known_parameters = {
    -- MOSAIC
    ["mosaic_url"] = validateUnquoted,
    ["mosaic_api_key"] = {passwordCleanup, validatePassword},
+   ["mosaic_target"] = function(p) return validateDomain(p) or validateIpAddress(p) end,
+   ["mosaic_ip"] = validateIpAddress,
+   ["mosaic_domains"] = validateListOfTypeInline(validateDomain),
 
    -- Syslog rules
    ["syslog_rule_id"] = validateSingleWord,
@@ -3219,6 +3222,8 @@ local known_parameters = {
    ["edit_members"] = validateEmpty, -- set if we are editing pool members
    ["trigger_alerts"] = validateBool, -- true if alerts should be active for this entity
    ["show_advanced_prefs"] = validateBool, -- true if advanced preferences should be shown
+   ["wizard_action"] = validateSingleWord, -- action of POST /set/ntopng/setup_wizard
+   ["wizard_values"] = {jsonCleanup, validateUnchecked}, -- JSON string with the values, validated by the REST
    ["pref_section"] = validateSingleWord,  -- section id for POST /set/ntopng/preferences
    ["pref_key"]     = validateSingleWord,  -- entry key for POST /set/ntopng/preferences
    ["pref_value"]   = {jsonCleanup, validatePcap},        -- value for POST /set/ntopng/preferences (free-form, may contain API keys/URLs)

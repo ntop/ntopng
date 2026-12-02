@@ -13,6 +13,14 @@ local ifstats = interface.getStats()
 
 -- ######################################
 
+-- First login of an administrator: open the Setup Wizard
+if isAdministrator() and require("setup_wizard_utils").mustRun() then
+    print(ntop.httpRedirect(ntop.getHttpPrefix() .. "/lua/admin/setup_wizard.lua"))
+    return
+end
+
+-- ######################################
+
 local template = _GET["template"]
 local view = _GET["view"]
 
