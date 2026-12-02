@@ -101,7 +101,6 @@ CREATE TABLE IF NOT EXISTS `flows` (
 `SRC_PEER_ASN` UInt32,
 `DST_PEER_ASN` UInt32,
 `REQUIRE_ATTENTION` Boolean,
-`NEXT_ADJACENT_ASN` UInt32,
 `HR_SRC2DST_BYTES` Array(UInt64),
 `HR_DST2SRC_BYTES` Array(UInt64),
 `IS_FIRST_DUMP` Boolean,
@@ -162,7 +161,6 @@ ALTER TABLE `flows`
   ADD COLUMN IF NOT EXISTS `NEXT_HOP_SITE` UInt16,
   ADD COLUMN IF NOT EXISTS `INPUT_INTERFACE_ROLE` UInt8,
   ADD COLUMN IF NOT EXISTS `OUTPUT_INTERFACE_ROLE` UInt8,
-  ADD COLUMN IF NOT EXISTS `NEXT_ADJACENT_ASN` UInt32,
   ADD COLUMN IF NOT EXISTS `HR_SRC2DST_BYTES` Array(UInt64),
   ADD COLUMN IF NOT EXISTS `HR_DST2SRC_BYTES` Array(UInt64),
   ADD COLUMN IF NOT EXISTS `IS_FIRST_DUMP` Boolean,
@@ -181,7 +179,8 @@ ALTER TABLE `flows`
   DROP COLUMN IF EXISTS `TCP_FINGERPRINT`,
   DROP COLUMN IF EXISTS `WLAN_SSID`,
   DROP COLUMN IF EXISTS `WTP_MAC_ADDRESS`,
-  DROP COLUMN IF EXISTS `LABELS_MAP`;
+  DROP COLUMN IF EXISTS `LABELS_MAP`,
+  DROP COLUMN IF EXISTS `NEXT_ADJACENT_ASN`;
 @
 ALTER TABLE `flows` MODIFY COMMENT 'Per-flow telemetry records captured locally or received via NetFlow/sFlow/IPFIX. Each row represents one bidirectional network flow with 5-tuple (src/dst IP, src/dst port, protocol), byte/packet counters, L7 application identification, flow-risk bitmap, DSCP, NAT addresses, process info, and optional alert metadata. Partitioned by day on FIRST_SEEN.';
 @
@@ -280,7 +279,6 @@ ALTER TABLE `flows`
   MODIFY COLUMN `SRC_PEER_ASN` COMMENT 'BGP peer ASN upstream of the source IP',
   MODIFY COLUMN `DST_PEER_ASN` COMMENT 'BGP peer ASN upstream of the destination IP',
   MODIFY COLUMN `REQUIRE_ATTENTION` COMMENT 'True if this flow/alert has been flagged as requiring manual review',
-  MODIFY COLUMN `NEXT_ADJACENT_ASN` COMMENT 'BGP next adjacent ASN (BGP_NEXT_ADJACENT_ASN / IPFIX field 128)',
   MODIFY COLUMN `HR_SRC2DST_BYTES` COMMENT '15-second delta byte counters src->dst from nProbe high-resolution counters',
   MODIFY COLUMN `HR_DST2SRC_BYTES` COMMENT '15-second delta byte counters dst->src from nProbe high-resolution counters',
   MODIFY COLUMN `IS_FIRST_DUMP` COMMENT 'True if this is the first time this flow is dumped to DB (i.e. it is a new flow), or false if this flows has been previously dumped (i.e. it is a continuation)',

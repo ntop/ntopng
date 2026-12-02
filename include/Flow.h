@@ -106,7 +106,6 @@ struct ExporterFlowInfoKeyHash {
 };
 
 typedef struct {
-  u_int32_t prevAdjacentAS, nextAdjacentAS;
   u_int32_t vrfId;
 
   struct {
@@ -165,12 +164,13 @@ class Flow : public GenericHashEntry {
   u_int8_t cli2srv_tos, srv2cli_tos; /* RFC 2474, 3168 */
   u_int16_t cli_port, srv_port;
   u_int16_t vlanId;
+  u_int32_t srcPeerAS, dstPeerAS; /* Collected via Netflow/IPFIX or BGP/BMP */
   u_int32_t srcAS, dstAS; /* Calculated via GeoIP */
-  u_int32_t transitAS;
+  char *srcASname, *dstASname; /* Do NOT free the as they point to GeoIP */
+  bool asn_already_computed; /* Avoid double calculations with ZMQ flow updates */
   u_int16_t observation_point_id;
   char *srcASName, *dstASName, *_srcASNameBuf, *_dstASNameBuf;
   char searched_field[64];
-  u_int32_t srcPeerAS, dstPeerAS; /* Collected via NetFLow/IPFIX */
   u_int32_t protocolErrorCode;
   u_int8_t protocol, flow_verdict;
   u_int16_t flow_score;
@@ -547,7 +547,7 @@ class Flow : public GenericHashEntry {
   int getDirectionByProtocol(ndpi_master_app_protocol proto);
   void applyDirection(bool* src2dst_direction, int verdict);
   void swapNow(bool* src2dst_direction);
-
+  
  public:
   Flow(NetworkInterface* _iface, int32_t iface_idx, u_int16_t _vlanId,
        u_int16_t _observation_point_id, u_int32_t _private_flow_id,
@@ -621,7 +621,6 @@ class Flow : public GenericHashEntry {
 #endif
   inline u_int32_t getSrcPeerAS() const { return srcPeerAS; }
   inline u_int32_t getDstPeerAS() const { return dstPeerAS; }
-  inline u_int32_t getNextAdjacentAS() const { return (collection ? collection->nextAdjacentAS : 0); }
 
   void setAlertInfo(FlowAlert* alert);
   inline bool isAlertAutoAck() { return !!alert_info.auto_acknowledge; };
@@ -1557,20 +1556,8 @@ class Flow : public GenericHashEntry {
     if (collection) collection->vrfId = v;
   }
   inline u_int32_t getVRFid() { return(collection ? collection->vrfId : 0); }
-  inline void setSrcPeerAS(u_int32_t v) {
-    if(v != srcAS) srcPeerAS = v;
-  } /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
-  inline void setDstPeerAS(u_int32_t v) {
-    if(v != dstAS) dstPeerAS = v;
-  } /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
-  inline void setPrevAdjacentAS(u_int32_t v) {
-    allocateCollection();
-    if (collection) collection->prevAdjacentAS = v;
-  }
-  inline void setNextAdjacentAS(u_int32_t v) {
-    allocateCollection();
-    if (collection) collection->nextAdjacentAS = v;
-  }
+  void setSrcPeerAS(u_int32_t v);
+  void setDstPeerAS(u_int32_t v);
 
 #ifdef NTOPNG_PRO
   inline ViewInterfaceFlowStats* getViewInterfaceFlowStats() {
@@ -1886,11 +1873,10 @@ class Flow : public GenericHashEntry {
     return (collection ? ntohs(collection->nat.dst_port_post_nat) : 0);
   };
 
-  void getSrcAS(u_int32_t* as, char** as_name);
-  void getDstAS(u_int32_t* as, char** as_name);
-  void getTransitAS(u_int32_t* as, char** as_nam);
-  u_int32_t getTransitAS();
-  TransitAS getTransitASType();
+  inline void getSrcAS(u_int32_t* as, char** as_name) { *as = srcAS, *as_name = _srcASNameBuf; }
+  inline void getDstAS(u_int32_t* as, char** as_name) { *as = dstAS, *as_name = _dstASNameBuf; }
+  inline u_int32_t getPeerAS() { return(srcPeerAS ? srcPeerAS : dstPeerAS); } /* Return the first non zero peer ASN */
+  PeerASType getPeerASType();
   void setBittorrentHash(char* hash, u_int len);
   inline bool isFlowAccounted() { return iface_flow_accounted; };
   inline void setFlowAccounted() { iface_flow_accounted = 1; };
@@ -1957,6 +1943,7 @@ class Flow : public GenericHashEntry {
   u_int64_t get_transit_bytes();
   u_int64_t get_peering_bytes();
   u_int64_t get_ix_bytes();
+  void computeASN();
 };
 
 #endif /* _FLOW_H_ */

@@ -105,7 +105,6 @@ CREATE TABLE IF NOT EXISTS `flows` ON CLUSTER '$CLUSTER' (
 `SRC_PEER_ASN` UInt32,
 `DST_PEER_ASN` UInt32,
 `REQUIRE_ATTENTION` Boolean,
-`NEXT_ADJACENT_ASN` UInt32,
 `HR_SRC2DST_BYTES` Array(UInt64),
 `HR_DST2SRC_BYTES` Array(UInt64),
 `IS_FIRST_DUMP` Boolean,
@@ -163,7 +162,6 @@ ALTER TABLE `flows` ON CLUSTER '$CLUSTER'
   ADD COLUMN IF NOT EXISTS `QOE_SCORE` UInt8,
   ADD COLUMN IF NOT EXISTS `SRC_PEER_ASN` UInt32,
   ADD COLUMN IF NOT EXISTS `DST_PEER_ASN` UInt32,
-  ADD COLUMN IF NOT EXISTS `NEXT_ADJACENT_ASN` UInt32,
   ADD COLUMN IF NOT EXISTS `EXPORTER_SITE` UInt16,
   ADD COLUMN IF NOT EXISTS `NEXT_HOP_SITE` UInt16,
   ADD COLUMN IF NOT EXISTS `NEXT_HOP_IP` IPv6,
@@ -187,7 +185,8 @@ ALTER TABLE `flows` ON CLUSTER '$CLUSTER'
   DROP COLUMN IF EXISTS `TCP_FINGERPRINT`,
   DROP COLUMN IF EXISTS `WLAN_SSID`,
   DROP COLUMN IF EXISTS `WTP_MAC_ADDRESS`,
-  DROP COLUMN IF EXISTS `LABELS_MAP`;
+  DROP COLUMN IF EXISTS `LABELS_MAP`,
+  DROP COLUMN IF EXISTS `NEXT_ADJACENT_ASN`;
 @
 ALTER TABLE `flows` ON CLUSTER '$CLUSTER' MODIFY COMMENT 'Per-flow telemetry records captured locally or received via NetFlow/sFlow/IPFIX. Each row represents one bidirectional network flow with 5-tuple (src/dst IP, src/dst port, protocol), byte/packet counters, L7 application identification, flow-risk bitmap, DSCP, NAT addresses, process info, and optional alert metadata. Partitioned by day on FIRST_SEEN.';
 @

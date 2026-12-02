@@ -295,8 +295,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
 #if defined(NTOPNG_PRO)
     SNMPInterfaceRole main_role;
-    
-    in_role  = ntop->snmpGetInterfaceRole(&zflow->exporter_device_ip, zflow->inIndex);   
+
+    in_role  = ntop->snmpGetInterfaceRole(&zflow->exporter_device_ip, zflow->inIndex);
     out_role = ntop->snmpGetInterfaceRole(&zflow->exporter_device_ip, zflow->outIndex);
 
     if ((in_role == role_transit) || (in_role == role_peering) || (in_role == role_ix))
@@ -306,7 +306,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 #else
     in_role = out_role = role_other;
 #endif
-    
+
     if (new_flow) {
       flow->addExporterInfo(&zflow->exporter_device_ip,
 			    &zflow->next_hop,
@@ -499,9 +499,6 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
   if (zflow->getWLANSSID())
     flow->setWLANInfo(zflow->getWLANSSID(), zflow->getWTPMACAddress());
-
-  if (zflow->getClientBGPInfo()) flow->setClientBGPInfo(zflow->getClientBGPInfo());
-  if (zflow->getServerBGPInfo()) flow->setServerBGPInfo(zflow->getServerBGPInfo());
 
   if (zflow->getL7JSON()) flow->setL7JSON(zflow->getL7JSON());
 
@@ -780,15 +777,19 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     if (zflow->getBittorrentHash())
       flow->setBTHash(zflow->getBittorrentHash(true));
 
-    if (zflow->vrfId) flow->setVRFid(zflow->vrfId);
+    if (zflow->vrfId)  flow->setVRFid(zflow->vrfId);
+
+    /* First set ASN as peerAS and validate with GeoIP... */
+    if (zflow->prev_adjacent_as) flow->setSrcPeerAS(zflow->prev_adjacent_as);
+    if (zflow->next_adjacent_as) flow->setDstPeerAS(zflow->next_adjacent_as);
     if (zflow->src_as) flow->setSrcPeerAS(zflow->src_as);
     if (zflow->dst_as) flow->setDstPeerAS(zflow->dst_as);
 
-    if (zflow->prev_adjacent_as)
-      flow->setPrevAdjacentAS(zflow->prev_adjacent_as);
-    if (zflow->next_adjacent_as)
-      flow->setNextAdjacentAS(zflow->next_adjacent_as);
-
+    /* ...then set BGP info if available */
+    if (zflow->getClientBGPInfo()) flow->setClientBGPInfo(zflow->getClientBGPInfo());
+    if (zflow->getServerBGPInfo()) flow->setServerBGPInfo(zflow->getServerBGPInfo());
+    flow->computeASN();
+    
     flow->setQoE(zflow->getQoESrc2Dst(), zflow->getQoEDst2Src());
 
     flow->setClientOSHint(zflow->getOSHint());

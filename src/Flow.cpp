@@ -46,12 +46,13 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   vlanId = _vlanId, protocol = _protocol, cli_port = _cli_port,
   srv_port = _srv_port, privateFlowId = _private_flow_id;
   flow_dropped_counts_increased = 0, protocolErrorCode = 0;
-  srcAS = dstAS = srcPeerAS = dstPeerAS = transitAS = 0, rttSec = 0;
+  srcAS = dstAS = srcPeerAS = dstPeerAS = 0, rttSec = 0;
   srcASName = dstASName = NULL, _srcASNameBuf = _dstASNameBuf = NULL;
   src2dst_tcp_flags = dst2src_tcp_flags = 0;
   collected_qoe.src_to_dst = collected_qoe.dst_to_src = NTOP_QOE_UNKNOWN,
   has_collected_qoe = 0;
   tcp = NULL;
+  asn_already_computed = false; 
   flow_category = NDPI_PROTOCOL_CATEGORY_UNSPECIFIED,
   flow_breed = NDPI_PROTOCOL_UNRATED;
   c_mac_updated = s_mac_updated = false;
@@ -384,6 +385,9 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   if (cli_host) cli_host->setJournalCreatedBy(this);
   if (srv_host) srv_host->setJournalCreatedBy(this);
 #endif
+
+  if (iface->getIfType() != interface_type_ZMQ)
+    computeASN(); /* For ZMQ will be called in ParserInterface::processFlow() */
 }
 
 /* *************************************** */
@@ -3665,8 +3669,6 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
   lua_push_str_table_entry(vm, "dst_as_name", asname ? asname : "");
   if (getDstPeerAS() && (asn != getDstPeerAS()))
     lua_push_uint32_table_entry(vm, "dst_peer_as", getDstPeerAS());
-
-  lua_push_uint32_table_entry(vm, "transit_as", getTransitAS());
     
   lua_snmp_info(vm);
 
@@ -3695,17 +3697,7 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
     /* See VLANAddressTree.h for details */
     lua_push_uint32_table_entry(vm, "observation_point_id",
                                 getObservationPointId());
-
-    if (collection) {
-      if (collection->prevAdjacentAS)
-        lua_push_int32_table_entry(vm, "prev_adjacent_as",
-                                   collection->prevAdjacentAS);
-
-      if (collection->nextAdjacentAS)
-        lua_push_int32_table_entry(vm, "next_adjacent_as",
-                                   collection->nextAdjacentAS);
-    }
-
+    
     lua_tos(vm);
     lua_get_protocols(vm);
     lua_push_str_table_entry(
@@ -11304,56 +11296,7 @@ void Flow::setClientInfo(char* value /* Allocated by caller */) {
 
 /* *************************************** */
 
-void Flow::getSrcAS(u_int32_t* as, char** as_name) {
-  if (!srcAS) {
-    Host* h = get_cli_host();
-
-    if (h) {
-      srcAS = h->get_asn();
-      srcASName = h->get_asname(); /* Not to free */
-    } else {
-      /* View Interface */
-      u_int32_t asn;
-      char* asname;
-
-      ntop->getGeolocation()->getAS(get_cli_ip_addr(), &asn,
-                                    &asname /* to free */);
-      srcAS = asn;
-      srcASName = _srcASNameBuf = asname;
-    }
-  }
-
-  *as = srcAS;
-  *as_name = srcASName ? srcASName : (char*)"";
-}
-
-/* *************************************** */
-
-void Flow::getDstAS(u_int32_t* as, char** as_name) {
-  if (!dstAS) {
-    Host* h = get_srv_host();
-
-    if (h) {
-      dstAS = h->get_asn();
-      dstASName = h->get_asname(); /* Not to free */
-    } else {
-      /* View Interface */
-      u_int32_t asn;
-      char* asname;
-
-      ntop->getGeolocation()->getAS(get_srv_ip_addr(), &asn,
-                                    &asname /* to free */);
-      dstAS = asn;
-      dstASName = _dstASNameBuf = asname;
-    }
-  }
-
-  *as = dstAS;
-  *as_name = dstASName ? dstASName : (char*)"";
-}
-
-/* *************************************** */
-
+#if 0
 void Flow::getTransitAS(u_int32_t* as, char** as_name) {
   if (transitAS == 0) {
     // There are two possible transits, one from the source
@@ -11377,21 +11320,16 @@ void Flow::getTransitAS(u_int32_t* as, char** as_name) {
 
   *as = transitAS;
 }
+#endif
 
 /* *************************************** */
 
-TransitAS Flow::getTransitASType() {
-  u_int32_t src_asn = 0, dst_asn = 0;
-  char* asname = NULL;
-
-  getSrcAS(&src_asn, &asname);
-  getDstAS(&dst_asn, &asname);
-
+PeerASType Flow::getPeerASType() {
   if (!srcPeerAS && !dstPeerAS) {
     return all_flow;
-  } else if ((src_asn != srcPeerAS) || (dst_asn != dstPeerAS)) {
-    return transit_flow;
-  } else if ((src_asn == srcPeerAS) || (dst_asn == dstPeerAS)) {
+  } else if ((srcAS != srcPeerAS) || (dstAS != dstPeerAS)) {
+    return peer_flow;
+  } else if ((srcAS == srcPeerAS) || (dstAS == dstPeerAS)) {
     return direct_flow;
   }
 
@@ -11693,6 +11631,67 @@ SNMPInterfaceRole Flow::getMainRole() {
 
 /* *************************************** */
 
-u_int32_t Flow::getTransitAS() {
-  return(transitAS);
+/* Used when collecting flows via ZMQ (usually it contains the peer AS) */
+void Flow::setSrcPeerAS(u_int32_t v) {
+  if(v != srcAS) srcPeerAS = v;
 }
+
+/* Used when collecting flows via ZMQ (usually it contains the peer AS) */
+void Flow::setDstPeerAS(u_int32_t v) {
+  if(v != dstAS) dstPeerAS = v;
+} 
+
+/* Used when collecting flows via ZMQ (usually it contains the peer AS) */
+/* Called when peerAS have been set */
+void Flow::computeASN() {
+  Host* h;
+
+  if(asn_already_computed) return;
+  
+  h = get_cli_host();
+  
+  if (h) {
+    srcAS = h->get_asn();
+    srcASName = h->get_asname(); /* Not to free */
+  } else {
+    /* View Interface */
+    u_int32_t asn;
+    char* asname;
+    
+    ntop->getGeolocation()->getAS(get_cli_ip_addr(), &asn,
+				  &asname /* to free */);
+    srcAS = asn;
+    srcASName = _srcASNameBuf = asname;
+  }
+
+  if(srcPeerAS == srcAS) srcPeerAS = 0;
+  
+  /* ********* */
+  
+  h = get_srv_host();
+
+  if (h) {
+    dstAS = h->get_asn();
+    dstASName = h->get_asname(); /* Not to free */
+  } else {
+    /* View Interface */
+    u_int32_t asn;
+    char* asname;
+
+    ntop->getGeolocation()->getAS(get_srv_ip_addr(), &asn,
+				  &asname /* to free */);
+    dstAS = asn;
+    dstASName = _dstASNameBuf = asname;
+  }
+
+  if(dstPeerAS == dstAS) dstPeerAS = 0;     
+
+  /* ********* */
+
+  // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[CLI] %s", getClientBGPInfo());
+  // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[SRV] %s", getServerBGPInfo());
+
+  asn_already_computed = true;
+}
+
+/* *************************************** */

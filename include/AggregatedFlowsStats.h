@@ -58,7 +58,7 @@ class AggregatedFlowsStats {
   u_int64_t proto_key;
   bool is_not_guessed;
   struct ndpi_in6_addr flow_device_ip;
-  u_int32_t src_as, dst_as, transit_as;
+  u_int32_t src_as, dst_as, peer_as;
   Bitmap128 alerts_status;
 
  public:
@@ -132,10 +132,10 @@ class AggregatedFlowsStats {
     return ((!Utils::isNullAddress(&flow_device_ip)) ? Utils::intoaV6(flow_device_ip, buf, len)
 	    : (char*)"");
   };
-  inline bool isNotGuessed() { return (is_not_guessed); };
-  inline u_int32_t getSrcAS() { return src_as; };
-  inline u_int32_t getDstAS() { return dst_as; };
-  inline u_int32_t getTransitAS() { return transit_as; };
+  inline bool isNotGuessed()   { return (is_not_guessed); };
+  inline u_int32_t getSrcAS()  { return src_as;           };
+  inline u_int32_t getDstAS()  { return dst_as;           };
+  inline u_int32_t getPeerAS() { return peer_as;          };
 
   /* Setters */
   inline void setProtoName(char* _proto_name) {
@@ -167,9 +167,9 @@ class AggregatedFlowsStats {
   inline void setFlowDeviceIP(struct ndpi_in6_addr *_flow_device_ip) {
     memcpy(&flow_device_ip, _flow_device_ip, sizeof(struct ndpi_in6_addr));
   };
-  inline void setSrcAS(u_int32_t as) { src_as = as; };
-  inline void setDstAS(u_int32_t as) { dst_as = as; };
-  inline void setTransitAS(u_int32_t as) { transit_as = as; };
+  inline void setSrcAS(u_int32_t as)  { src_as = as;  };
+  inline void setDstAS(u_int32_t as)  { dst_as = as;  };
+  inline void setPeerAS(u_int32_t as) { peer_as = as; };
 
   void setFlowIPVLANDeviceIP(Flow* f);
   inline void setHost(IpAddress* _ip, Host* _host) {

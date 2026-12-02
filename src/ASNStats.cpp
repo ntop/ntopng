@@ -58,13 +58,13 @@ void ASNStats::incStats(Flow* flow) {
     /* First handle the transit ASN: a peer ASN other than the ASN of its
        endpoint carries the flow towards the destination ASN (once if it is
        both the source and the destination transit) */
-    u_int32_t src_transit_as = (srcPeerAS != srcAS) ? srcPeerAS : 0,
-              dst_transit_as = (dstPeerAS != dstAS) ? dstPeerAS : 0;
+    u_int32_t src_peer_as = (srcPeerAS != srcAS) ? srcPeerAS : 0,
+              dst_peer_as = (dstPeerAS != dstAS) ? dstPeerAS : 0;
 
-    if (src_transit_as)
-      transit_asn[src_transit_as][dstAS] += flow->get_bytes();
-    if (dst_transit_as && (dst_transit_as != src_transit_as))
-      transit_asn[dst_transit_as][dstAS] += flow->get_bytes();
+    if (src_peer_as)
+      transit_asn[src_peer_as][dstAS] += flow->get_bytes();
+    if (dst_peer_as && (dst_peer_as != src_peer_as))
+      transit_asn[dst_peer_as][dstAS] += flow->get_bytes();
 
     /* Now handle the source ASN */
     it = src_asn.find(srcAS);

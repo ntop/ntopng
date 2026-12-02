@@ -165,9 +165,9 @@ typedef enum {
 
 typedef enum {
   all_flow = 0,
-  direct_flow,
-  transit_flow,
-} TransitAS;
+  direct_flow, /* This flow is sent directly to desitnation without crossing other ASs */
+  peer_flow,   /* This fow is sent to destination via another AS */
+} PeerASType;
 
 typedef enum {
   traffic_type_all = 0,
@@ -746,7 +746,7 @@ typedef enum {
   column_score_as_server,
   column_cli_asn,
   column_srv_asn,
-  column_transit_asn,
+  column_peer_asn,
   /* Macs */
   column_num_hosts,
   column_manufacturer,
@@ -1236,7 +1236,7 @@ typedef enum {
   client_server_srv_port,
   client_server_srv_port_app_proto,
   src_as_dst_as_criteria,
-  src_as_transit_as_dst_as_criteria,
+  src_as_peer_as_dst_as_criteria,
   host
 } AnalysisCriteria;
 

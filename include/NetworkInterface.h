@@ -1550,9 +1550,8 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                                       bool* matched);
   static bool compute_src_as_dst_as_flow_stats(GenericHashEntry* node,
                                                void* user_data, bool* matched);
-  static bool compute_src_as_transit_as_dst_as_flow_stats(
-      GenericHashEntry* node, void* user_data, bool* matched);
-
+  static bool compute_src_as_peer_as_dst_as_flow_stats(GenericHashEntry* node, void* user_data, bool* matched);
+  
 #ifndef HAVE_NEDGE
 #ifdef HAVE_NBPF
   inline u_int8_t getNumProfiles() {

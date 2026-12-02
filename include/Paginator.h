@@ -57,7 +57,7 @@ class Paginator {
   LocationPolicy client_mode;
   LocationPolicy server_mode;
   TcpFlowStateFilter tcp_flow_state_filter;
-  TransitAS transit_as;
+  PeerASType peer_as_type;
   SNMPInterfaceRole interface_role;
 #ifdef NTOPNG_PRO
   u_int8_t qoe_filter;
@@ -338,9 +338,9 @@ class Paginator {
     return false;
   }
 
-  inline bool transitASFilter(TransitAS* f) const {
-    if (transit_as) {
-      (*f) = transit_as;
+  inline bool peerASTypeFilter(PeerASType* f) const {
+    if (peer_as_type) {
+      (*f) = peer_as_type;
       return true;
     }
     return false;

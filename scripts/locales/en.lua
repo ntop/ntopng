@@ -1234,7 +1234,7 @@ local lang = {
   ["traffic_srv_to_cli"] = "Server <i class='fas fa-arrow-right'></i> Client",
   ["traffic_type"] = "Traffic Type",
   ["transit"] = "Transit",
-  ["transit_as"] = "Peer AS",
+  ["peer_as"] = "Peer AS",
   ["triggered_by"] = "Triggered By",
   ["type"] = "ICMP Type",
   ["udp"] = "UDP",

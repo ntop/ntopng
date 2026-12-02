@@ -5495,7 +5495,7 @@ struct flowHostRetriever {
   sortField sorter;
   int (*cmp)(const void* a, const void* b); /* Comparator of sorter, see sortPage() */
   TcpFlowStateFilter tcp_flow_state_filter;
-  TransitAS transit_as;
+  PeerASType peer_as_type;
   LocationPolicy location;        /* Not used in flow_search_walker */
   u_int8_t ipVersionFilter;       /* Not used in flow_search_walker */
   bool filteredHosts;             /* Not used in flow_search_walker */
@@ -5671,7 +5671,7 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
   LocationPolicy client_policy;
   LocationPolicy server_policy;
   TcpFlowStateFilter tcp_flow_state_filter;
-  TransitAS transit_as;
+  PeerASType peer_as_type;
   SNMPInterfaceRole interface_role;
   bool unicast, unidirectional, alerted_flows, periodic_flows,
       cli_pool_found = false, srv_pool_found = false;
@@ -5874,8 +5874,8 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
         !f->matchSite(site_id))
       return (false);
 
-    if (retriever->pag && retriever->pag->transitASFilter(&transit_as) &&
-        !(f->getTransitASType() == transit_as))
+    if (retriever->pag && retriever->pag->peerASTypeFilter(&peer_as_type) &&
+        !(f->getPeerASType() == peer_as_type))
       return (false);
 
     if (retriever->pag &&
@@ -6267,8 +6267,8 @@ static bool flow_search_walker(GenericHashEntry* h, void* user_data,
         f->getDstAS(&as, &as_name);
         retriever->elems[retriever->actNumEntries++].numericValue = as;
         break;
-      case column_transit_asn:
-        f->getTransitAS(&as, &as_name);
+      case column_peer_asn:
+        f->getPeerASType();
         retriever->elems[retriever->actNumEntries++].numericValue = as;
         break;
       case column_score: {
@@ -7194,8 +7194,8 @@ int NetworkInterface::sortFlows(u_int32_t* begin_slot, bool walk_all,
     retriever->sorter = column_cli_asn, sorter = numericSorter;
   else if (!strcmp(sortColumn, "column_srv_asn"))
     retriever->sorter = column_srv_asn, sorter = numericSorter;
-  else if (!strcmp(sortColumn, "column_transit_asn"))
-    retriever->sorter = column_transit_asn, sorter = numericSorter;
+  else if (!strcmp(sortColumn, "column_peer_asn"))
+    retriever->sorter = column_peer_asn, sorter = numericSorter;
   else {
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Unknown sort column %s",
                                  sortColumn);
@@ -13376,9 +13376,9 @@ static bool asc_dst_as_cmp(AggregatedFlowsStats* a, AggregatedFlowsStats* b) {
   return a->getDstAS() < b->getDstAS();
 }
 
-static bool asc_transit_as_cmp(AggregatedFlowsStats* a,
-                               AggregatedFlowsStats* b) {
-  return a->getTransitAS() < b->getTransitAS();
+static bool asc_peer_as_cmp(AggregatedFlowsStats* a,
+				 AggregatedFlowsStats* b) {
+  return a->getPeerAS() < b->getPeerAS();
 }
 
 static bool asc_num_servers_cmp(AggregatedFlowsStats* a,
@@ -13453,7 +13453,7 @@ void NetworkInterface::build_lua_rsp(lua_State* vm,
     char buf[128];
     u_int8_t add_client = false, add_server = false, add_app_proto = false,
              add_info = false, add_srv_port = false, add_src_as = false,
-             add_dst_as = false, add_transit_as = false, add_host = false,
+             add_dst_as = false, add_peer_as = false, add_host = false,
              add_alert_status = true;
 
     lua_newtable(vm);
@@ -13492,7 +13492,7 @@ void NetworkInterface::build_lua_rsp(lua_State* vm,
         break;
 
       case 10:
-        add_src_as = add_dst_as = add_transit_as = true;
+        add_src_as = add_dst_as = add_peer_as = true;
         break;
 
       case 11:
@@ -13604,8 +13604,8 @@ void NetworkInterface::build_lua_rsp(lua_State* vm,
       lua_push_uint32_table_entry(vm, "dst_as", flow_stats->getDstAS());
     }
 
-    if (add_transit_as) {
-      lua_push_uint32_table_entry(vm, "transit_as", flow_stats->getTransitAS());
+    if (add_peer_as) {
+      lua_push_uint32_table_entry(vm, "peer_as", flow_stats->getPeerAS());
     }
 
     lua_push_uint64_table_entry(vm, "vlan_id",
@@ -13731,8 +13731,8 @@ void NetworkInterface::sort_and_filter_flow_stats(
       }
     } break;
 
-    case AnalysisCriteria::src_as_transit_as_dst_as_criteria: {
-      /* src AS / transit AS / dst AS criteria */
+    case AnalysisCriteria::src_as_peer_as_dst_as_criteria: {
+      /* src AS / peer AS / dst AS criteria */
       std::unordered_map<string, AggregatedFlowsStats*>::iterator it;
 
       for (it = stats->info_count.begin(); it != stats->info_count.end();
@@ -13839,8 +13839,8 @@ void NetworkInterface::sort_and_filter_flow_stats(
       sorter = &asc_dst_as_cmp;
     else if (!strcmp(sortColumn, "src_as"))
       sorter = &asc_src_as_cmp;
-    else if (!strcmp(sortColumn, "transit_as"))
-      sorter = &asc_transit_as_cmp;
+    else if (!strcmp(sortColumn, "peer_as"))
+      sorter = &asc_peer_as_cmp;
   }
 
   const u_int32_t vector_size = vector.size();
@@ -14000,11 +14000,11 @@ void NetworkInterface::getFilteredLiveFlowsStats(lua_State* vm) {
                compute_src_as_dst_as_flow_stats, &stats);
       break;
 
-    case AnalysisCriteria::src_as_transit_as_dst_as_criteria:
+    case AnalysisCriteria::src_as_peer_as_dst_as_criteria:
       /* src AS transit AS dst AS criteria flows stats case */
       if (ntop->getPro()->is_enterprise_m_edition())
         walker(&begin_slot, true /* walk_all */, walker_flows,
-               compute_src_as_transit_as_dst_as_flow_stats, &stats);
+               compute_src_as_peer_as_dst_as_flow_stats, &stats);
       break;
 #endif
     case AnalysisCriteria::host:
