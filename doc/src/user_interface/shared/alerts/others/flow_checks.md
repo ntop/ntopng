@@ -1383,7 +1383,7 @@ Check for not allowed DNS servers.
 
 DNS blocking is a filter method used to prevent Internet users visiting malicious websites. It works by comparing IP addresses against those assigned to websites known to be harmful or potentially threatning – those websites where malware and ransomware can be caught – dns blocking is implemented in order to prevent devices connecting with them when a match is found.
 
-The Alert is sent when not allowed DNS server is detected.
+The Alert is sent when not allowed DNS server is detected. Only hosts that actually reply are reported: a request with no reply (e.g. unidirectional traffic) does not trigger the alert.
 
 *Interface: Packet & ZMQ*
 
@@ -1397,7 +1397,7 @@ Check for not allowed NTP server.
 
 NTP is one of the internet's oldest protocols and is not secure by default, leaving it susceptible to distributed denial-of-service (DDoS) and man-in-the-middle (MitM) attacks.
 
-The Alert is sent when not allowed NTP server is seen.
+The Alert is sent when not allowed NTP server is seen. Only hosts that actually reply are reported: a request with no reply (e.g. unidirectional traffic) does not trigger the alert.
 
 *Interface: Packet & ZMQ*
 
@@ -1421,7 +1421,7 @@ Checks for unexpected smtp.
 
 An SMTP attack is any exploitation of the SMTP server that enables attackers to gain unauthorized access to it. When an SMTP hack occurs, attacker can see the email addresses stored on the server and send messages impersonating a company.
 
-An alert is sent to notify about a unexpected SMTP server.
+An alert is sent to notify about a unexpected SMTP server. Only hosts that actually reply are reported: a request with no reply (e.g. unidirectional traffic) does not trigger the alert.
 
 *Interface: Packet & ZMQ*
 

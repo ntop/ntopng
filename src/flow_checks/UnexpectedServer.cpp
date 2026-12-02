@@ -45,7 +45,19 @@ bool UnexpectedServer::isPeerConfiguredServer(Flow* f) {
 
 /* ***************************************************** */
 
-void UnexpectedServer::protocolDetected(Flow* f) {
+/* Whether the server returned by getServerIP() has sent at least a packet.
+ * The server can be the client of the flow (e.g. DNS from port 53, DHCP
+ * replies to broadcast) */
+bool UnexpectedServer::serverReplied(Flow* f) {
+  if (getServerIP(f) == f->get_cli_ip_addr())
+    return (f->get_packets_cli2srv() > 0);
+
+  return (f->hasServerReplied());
+}
+
+/* ***************************************************** */
+
+void UnexpectedServer::checkServer(Flow* f) {
   if (f->isGuessedProtocolFlow() || !isAllowedProto(f)) return;
 
   if (!isAllowedHost(f) && !isPeerConfiguredServer(f)) {

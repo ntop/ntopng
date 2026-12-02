@@ -37,19 +37,8 @@ class UnexpectedOTServer : public UnexpectedServer {
 
  public:
   UnexpectedOTServer()
-      : UnexpectedServer(true /* has_flow_end */, ntopng_edition_enterprise_l) {};
+      : UnexpectedServer(ntopng_edition_enterprise_l) {};
   ~UnexpectedOTServer() {};
-
-  /* A host is an unexpected OT server only when it replies (not when a client
-   * probes it): the flows are checked as soon as the protocol is detected, if
-   * the server has already replied, and again when they end. A flow alerted
-   * twice keeps the first alert only (see Flow::triggerAlert()) */
-  void protocolDetected(Flow* f) {
-    if (f->hasServerReplied()) UnexpectedServer::protocolDetected(f);
-  }
-  void flowEnd(Flow* f) {
-    if (f->hasServerReplied()) UnexpectedServer::protocolDetected(f);
-  }
 
   FlowAlert* buildAlert(Flow* f) {
     UnexpectedOTServerAlert* alert = new UnexpectedOTServerAlert(this, f);

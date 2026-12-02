@@ -33,6 +33,8 @@ class UnexpectedServer : public FlowCheck {
   /* Service of the servers configuration checked by the subclass */
   virtual HostService getHostService() const = 0;
   bool isPeerConfiguredServer(Flow* f);
+  bool serverReplied(Flow* f);
+  void checkServer(Flow* f);
 
  protected:
   virtual bool isAllowedHost(Flow* f) { return (false); }
@@ -43,13 +45,12 @@ class UnexpectedServer : public FlowCheck {
   }
 
  public:
-  UnexpectedServer(bool has_flow_end = false,
-                   NtopngEdition edition = ntopng_edition_community)
+  UnexpectedServer(NtopngEdition edition = ntopng_edition_community)
       : FlowCheck(edition, false /* All interfaces */,
                   false /* Don't exclude for nEdge */,
                   false /* NOT only for nEdge */,
                   true /* has_protocol_detected */,
-                  false /* has_periodic_update */, has_flow_end) {
+                  false /* has_periodic_update */, true /* has_flow_end */) {
     whitelist_automa = NULL;
     if ((whitelist_ptree = ndpi_ptree_create()) == NULL) throw "Out of memory";
   };
@@ -59,7 +60,18 @@ class UnexpectedServer : public FlowCheck {
     if (whitelist_automa) ndpi_free_automa(whitelist_automa);
   };
 
-  void protocolDetected(Flow* f);
+  /* A host is an unexpected server only when it replies (not when a client
+   * contacts a host that does not answer, e.g. unidirectional traffic): the
+   * flows are checked as soon as the protocol is detected, if the server has
+   * already replied (e.g. the reply is the first packet), and again when they
+   * end. A flow alerted twice keeps the first alert only (see
+   * Flow::triggerAlert()) */
+  void protocolDetected(Flow* f) {
+    if (serverReplied(f)) checkServer(f);
+  }
+  void flowEnd(Flow* f) {
+    if (serverReplied(f)) checkServer(f);
+  }
   bool loadConfiguration(json_object* config) { return (true); }
 };
 
