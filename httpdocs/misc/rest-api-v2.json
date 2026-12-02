@@ -11843,82 +11843,6 @@
         }
       }
     },
-    "/lua/pro/rest/v2/delete/host/asset_vlan.lua": {
-      "post": {
-        "tags": [
-          "Assets"
-        ],
-        "summary": "Remove a VLAN from an asset",
-        "description": "Remove a VLAN from a host asset: the data of the host of the asset on that VLAN, a host no longer there (e.g. the device moved to another VLAN). Only the data kept per VLAN are removed (last seen, MAC address, router, usernames, TCP fingerprints, and the tags with Enterprise M), with what derives from them (the VLANs and the MAC address of the asset); the rest of the asset (e.g. names, server ports) is kept. The host itself is not touched: if it comes back, it adds the VLAN again; so does its last snapshot, sent when it went away, if still waiting to be processed (about a minute): the VLAN can then be removed again. Refused while the host is active (the VLAN is shown as online), and for the only VLAN of the asset (delete the asset instead). The journal of the assets records the removal. Enterprise M, administrators only",
-        "operationId": "delete_host_asset_vlan",
-        "produces": [
-          "application/json"
-        ],
-        "consumes": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "type": "object",
-              "required": [
-                "csrf",
-                "ifid",
-                "serial_key",
-                "vlan"
-              ],
-              "properties": {
-                "csrf": {
-                  "type": "string",
-                  "description": "CSRF token"
-                },
-                "ifid": {
-                  "type": "integer",
-                  "description": "Interface identifier"
-                },
-                "serial_key": {
-                  "type": "string",
-                  "description": "Asset key (key field of rest/v2/get/host/assets.lua)"
-                },
-                "vlan": {
-                  "type": "integer",
-                  "description": "VLAN to remove (one of the VLANs of the asset)"
-                }
-              }
-            }
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-1": {
-            "description": "NOT_FOUND (no such asset, or the VLAN is not one of the asset)"
-          },
-          "-2": {
-            "description": "INVALID_INTERFACE"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS"
-          },
-          "-6": {
-            "description": "INTERNAL_ERROR (the asset could not be written)"
-          },
-          "-68": {
-            "description": "ASSET_HOST_ACTIVE (the host of the asset on that VLAN is active)"
-          },
-          "-69": {
-            "description": "ASSET_LAST_VLAN (the only VLAN of the asset: delete the asset instead)"
-          }
-        }
-      }
-    },
     "/lua/rest/v2/delete/host/new_devices.lua": {
       "get": {
         "tags": [
@@ -14410,6 +14334,127 @@
           },
           "-9": {
             "description": "NAME_RESOLUTION_FAILED"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/get/mosaic/analyze.lua": {
+      "get": {
+        "tags": [
+          "ntop Mosaic"
+        ],
+        "summary": "Get what ntop Mosaic knows about a public domain or IP",
+        "description": "Category, network, ASN reputation, certificate, post-quantum posture, DNS, lookalike domains, shared infrastructure, favicon and risk of a public domain or IP address, read from ntop Mosaic (URL and API key are set in the Preferences). Private addresses and internal names are never sent. rsp.status is not_configured, not_public, rate_limited, unavailable or the ntop Mosaic status (classified, ready, queued).",
+        "operationId": "get_mosaic_analyze",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "mosaic_target",
+            "in": "query",
+            "description": "A public domain or IP address",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "mosaic_ip",
+            "in": "query",
+            "description": "IP address of a TLS server: with port, rsp.tls reports its post-quantum support, cipher and certificate. For a domain without it, the main address of the domain on port 443 is used",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "port",
+            "in": "query",
+            "description": "Port of the TLS server (with mosaic_ip)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/get/mosaic/domains.lua": {
+      "get": {
+        "tags": [
+          "ntop Mosaic"
+        ],
+        "summary": "Get the category and favicon of public domains",
+        "description": "Category and favicon (data URI) of up to 50 comma separated public domains, read from ntop Mosaic. The domains ntop Mosaic does not know yet and the non public ones are left out.",
+        "operationId": "get_mosaic_domains",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "mosaic_domains",
+            "in": "query",
+            "description": "Comma separated list of domains (at most 50)",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/get/mosaic/network.lua": {
+      "get": {
+        "tags": [
+          "ntop Mosaic"
+        ],
+        "summary": "Get the public domains of the traffic with their ntop Mosaic intelligence",
+        "description": "The up to 50 busiest public domains of the live flows (or, with epoch_begin and epoch_end and ClickHouse, of the flows of that time range) with flows, bytes and what ntop Mosaic already knows: category, risk level and score, post-quantum posture and certificate expiry. pending is true for the domains ntop Mosaic has not been asked about yet (see analyze.lua).",
+        "operationId": "get_mosaic_network",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "Interface identifier",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "Start of the time range (Unix epoch, with epoch_end, needs ClickHouse)",
+            "required": false,
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (Unix epoch)",
+            "required": false,
+            "type": "integer",
+            "format": "int64"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "INVALID_INTERFACE"
           }
         }
       }
@@ -25686,7 +25731,7 @@
           {
             "name": "site_id",
             "in": "query",
-            "description": "With aggregation_criteria=host or client_server: site id",
+            "description": "With aggregation_criteria=host: site id",
             "required": false,
             "type": "integer"
           }

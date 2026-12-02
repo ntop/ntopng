@@ -235,6 +235,11 @@ page_utils.menu_entries = {
         i18n_title = "flow_alerts_explorer.label",
         section = "alerts"
     },
+    threat_intelligence = {
+        key = "threat_intelligence",
+        i18n_title = "mosaic_card.menu_title",
+        section = "if_stats"
+    },
     alerts_list = {
         key = "alerts_list",
         i18n_title = "details.alerts_list",
@@ -600,6 +605,12 @@ page_utils.menu_entries = {
     manage_configurations = {
         key = "manage_configurations",
         i18n_title = "manage_configurations.manage_configurations",
+        section = "admin"
+    },
+
+    setup_wizard = {
+        key = "setup_wizard",
+        i18n_title = "setup_wizard.setup_wizard",
         section = "admin"
     },
 
