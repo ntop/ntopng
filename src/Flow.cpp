@@ -3669,7 +3669,9 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
   lua_push_str_table_entry(vm, "dst_as_name", asname ? asname : "");
   if (getDstPeerAS() && (asn != getDstPeerAS()))
     lua_push_uint32_table_entry(vm, "dst_peer_as", getDstPeerAS());
-    
+
+  // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[Peer AS] %u/%u", srcPeerAS, dstPeerAS);
+  
   lua_snmp_info(vm);
 
   /* Client and server swapped by the direction heuristics (also in the list) */
@@ -11636,10 +11638,52 @@ void Flow::setSrcPeerAS(u_int32_t v) {
   if(v != srcAS) srcPeerAS = v;
 }
 
+/* *************************************** */
+
 /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
 void Flow::setDstPeerAS(u_int32_t v) {
   if(v != dstAS) dstPeerAS = v;
 } 
+
+/* *************************************** */
+
+u_int32_t Flow::getPeerASFromBGP(char *bgpInfo) {
+  enum json_tokener_error jerr;
+  struct json_object *root = json_tokener_parse_verbose(bgpInfo, &jerr);
+  u_int32_t peer_asn = 0;
+ 
+  if(root != NULL) {
+    json_object_object_foreach(root, prefix, peers) {
+      ntop->getTrace()->traceEvent(TRACE_INFO, "prefix: %s\n", prefix);
+
+      /* Inner level: peer_ip -> entry */
+      json_object_object_foreach(peers, peer_ip, entry) {
+	json_object *as_path;
+	size_t n;
+
+	ntop->getTrace()->traceEvent(TRACE_INFO, "peer: %s", peer_ip);
+	
+	json_object_object_get_ex(entry, "as_path", &as_path);
+	n = json_object_array_length(as_path);
+
+	if(n >= 2) {
+	  json_object *hop = json_object_array_get_idx(as_path, 1 /* 2nd entry */);
+
+	  if(hop != NULL)
+	    peer_asn = (u_int32_t)json_object_get_int64(hop);
+	}
+      }
+    }  
+
+    json_object_put(root);
+  }
+
+  ntop->getTrace()->traceEvent(TRACE_INFO, "%s / peer_asn=%u", bgpInfo, peer_asn);
+  
+  return(peer_asn);
+}
+
+/* *************************************** */
 
 /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
 /* Called when peerAS have been set */
@@ -11665,6 +11709,9 @@ void Flow::computeASN() {
   }
 
   if(srcPeerAS == srcAS) srcPeerAS = 0;
+
+  if(srcPeerAS == 0)
+    srcPeerAS = getPeerASFromBGP(getClientBGPInfo());  
   
   /* ********* */
   
@@ -11686,10 +11733,12 @@ void Flow::computeASN() {
 
   if(dstPeerAS == dstAS) dstPeerAS = 0;     
 
+  if(dstPeerAS == 0)
+    dstPeerAS = getPeerASFromBGP(getServerBGPInfo());  
+
   /* ********* */
 
-  // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[CLI] %s", getClientBGPInfo());
-  // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[SRV] %s", getServerBGPInfo());
+  // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[Peer AS] %u/%u", srcPeerAS, dstPeerAS);
 
   asn_already_computed = true;
 }

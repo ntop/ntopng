@@ -110,7 +110,7 @@ local mapping_column_lua_c = {
    srv_asn = "column_srv_asn",
    cli_asn_asnmode_disabled = "column_cli_asn",
    srv_asn_asnmode_disabled = "column_srv_asn",
-   transit_asn = "column_transit_asn",
+   peer_asn = "column_peer_asn",
    duration = "column_duration"
 }
 
@@ -193,16 +193,16 @@ for _, value in ipairs(flows_stats.flows) do
    local srv_asn = value['dst_as']
    local cli_peer_as = value.src_peer_as
    local srv_peer_as = value.dst_peer_as
-   local transit_asn = 0
-   local transit_asn_ip = ""
+   local peer_asn = 0
+   local peer_asn_ip = ""
 
-   -- Get transit asn from flow
+   -- Get peer asn from flow
    if ((cli_peer_as) and (cli_peer_as ~= cli_asn)) then
-      transit_asn = cli_peer_as
-      transit_asn_ip = cli_ip
+      peer_asn = cli_peer_as
+      peer_asn_ip = cli_ip
    elseif ((srv_peer_as) and (srv_peer_as ~= srv_asn)) then
-      transit_asn = srv_peer_as
-      transit_asn_ip = srv_ip
+      peer_asn = srv_peer_as
+      peer_asn_ip = srv_ip
    end
 
    local cli_asn_data = {
@@ -215,9 +215,9 @@ for _, value in ipairs(flows_stats.flows) do
       name = format_utils.formatASN(srv_asn, true, false)
    }
 
-   local transit_asn_data = {
-      asn = transit_asn or 0,
-      name = format_utils.formatASN(transit_asn or 0, true, false)
+   local peer_asn_data = {
+      asn = peer_asn or 0,
+      name = format_utils.formatASN(peer_asn or 0, true, false)
    }
 
    -- Formatting client column
@@ -381,29 +381,34 @@ for _, value in ipairs(flows_stats.flows) do
    else
       record["info"] = value["info"]
    end
+
    record["periodic_flow"] = value.periodic_flow
    record["flow_swapped"] = value.flow_swapped
    record["client"] = client
    record["server"] = server
    record["cli_asn"] = cli_asn_data
    record["srv_asn"] = srv_asn_data
-   record["transit_asn"] = transit_asn_data
-
+   record["peer_asn"] = peer_asn_data.asn -- Replace with peer_asn_data
+   
    record["ifid"] = ifid
+
    if value.score then
       record["score"] = value.score.flow_score
    end
+   
    record["bytes"] = {
       total = value["bytes"],
       cli_bytes = value["cli2srv.bytes"],
       srv_bytes = value["srv2cli.bytes"]
    }
+
    record["throughput"] = {
       type = throughput_type,
       pps = value["throughput_pps"],
       bps = (8 * value["throughput_bps"] or 0), -- This is in BYTES per seconds, see Flow.cpp:7005!
       trend = value["throughput_trend_" .. throughput_type]
    }
+   
    record["application"] = {
       confidence_id = value["confidence"],
       confidence = get_confidence(value["confidence"]),

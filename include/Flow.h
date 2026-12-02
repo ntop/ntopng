@@ -547,6 +547,7 @@ class Flow : public GenericHashEntry {
   int getDirectionByProtocol(ndpi_master_app_protocol proto);
   void applyDirection(bool* src2dst_direction, int verdict);
   void swapNow(bool* src2dst_direction);
+  u_int32_t getPeerASFromBGP(char *bgpInfo);
   
  public:
   Flow(NetworkInterface* _iface, int32_t iface_idx, u_int16_t _vlanId,
