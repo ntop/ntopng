@@ -13,11 +13,11 @@ local ifstats = interface.getStats()
 
 -- ######################################
 
--- First login of an administrator: open the Setup Wizard
-if isAdministrator() and require("setup_wizard_utils").mustRun() then
-    print(ntop.httpRedirect(ntop.getHttpPrefix() .. "/lua/admin/setup_wizard.lua"))
-    return
-end
+-- TODO: first login of an administrator should open the Setup Wizard, disabled until the empty page is fixed
+-- if isAdministrator() and require("setup_wizard_utils").mustRun() then
+--     print(ntop.httpRedirect(ntop.getHttpPrefix() .. "/lua/admin/setup_wizard.lua"))
+--     return
+-- end
 
 -- ######################################
 
