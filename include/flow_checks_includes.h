@@ -88,6 +88,7 @@
 #include "flow_checks/BlacklistedServerContact.h"
 #include "flow_checks/TCPFlowReset.h"
 #include "flow_checks/FlowRiskSlowDoS.h"
+#include "flow_checks/FlowRiskProbingAttempt.h"
 
 #ifdef NTOPNG_PRO
 #include "flow_checks/DataExfiltration.h"

@@ -118,6 +118,16 @@ if script.default_value then
    end
 end
 
+-- Per-field metadata of the other fields (e.g. boolean options), defined in the gui
+if script.gui and script.gui.fields then
+   for field, meta in pairs(script.gui.fields) do
+      field_metadata[field] = {
+         title       = i18n(meta.i18n_title) or meta.i18n_title,
+         description = meta.i18n_description and (i18n(meta.i18n_description) or meta.i18n_description),
+      }
+   end
+end
+
 rest_utils.answer(rest_utils.consts.success.ok, {
    hooks          = hooks,
    tags           = checks.getCheckTags(configset, subdir, script_key),
