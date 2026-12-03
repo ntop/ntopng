@@ -191,19 +191,6 @@ for _, value in ipairs(flows_stats.flows) do
    -- ASN data extraction
    local cli_asn = value['src_as']
    local srv_asn = value['dst_as']
-   local cli_peer_as = value.src_peer_as
-   local srv_peer_as = value.dst_peer_as
-   local peer_asn = 0
-   local peer_asn_ip = ""
-
-   -- Get peer asn from flow
-   if ((cli_peer_as) and (cli_peer_as ~= cli_asn)) then
-      peer_asn = cli_peer_as
-      peer_asn_ip = cli_ip
-   elseif ((srv_peer_as) and (srv_peer_as ~= srv_asn)) then
-      peer_asn = srv_peer_as
-      peer_asn_ip = srv_ip
-   end
 
    local cli_asn_data = {
       asn = cli_asn,
@@ -215,10 +202,20 @@ for _, value in ipairs(flows_stats.flows) do
       name = format_utils.formatASN(srv_asn, true, false)
    }
 
-   local peer_asn_data = {
-      asn = peer_asn or 0,
-      name = format_utils.formatASN(peer_asn or 0, true, false)
-   }
+   -- The flow only reports the peer ASNs that differ from the client/server ASN
+   local peer_asn_data = {}
+   if value.src_peer_as then
+      peer_asn_data.cli = {
+         asn = value.src_peer_as,
+         name = format_utils.formatASN(value.src_peer_as, true, false)
+      }
+   end
+   if value.dst_peer_as then
+      peer_asn_data.srv = {
+         asn = value.dst_peer_as,
+         name = format_utils.formatASN(value.dst_peer_as, true, false)
+      }
+   end
 
    -- Formatting client column
    local client = {
@@ -388,7 +385,7 @@ for _, value in ipairs(flows_stats.flows) do
    record["server"] = server
    record["cli_asn"] = cli_asn_data
    record["srv_asn"] = srv_asn_data
-   record["peer_asn"] = peer_asn_data.asn -- Replace with peer_asn_data
+   record["peer_asn"] = peer_asn_data
    
    record["ifid"] = ifid
 

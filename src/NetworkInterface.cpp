@@ -6268,8 +6268,8 @@ static bool flow_search_walker(GenericHashEntry* h, void* user_data,
         retriever->elems[retriever->actNumEntries++].numericValue = as;
         break;
       case column_peer_asn:
-        f->getPeerASType();
-        retriever->elems[retriever->actNumEntries++].numericValue = as;
+        retriever->elems[retriever->actNumEntries++].numericValue =
+            f->getPeerAS();
         break;
       case column_score: {
         u_int16_t s = f->getScore();
