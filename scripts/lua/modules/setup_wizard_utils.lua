@@ -88,7 +88,33 @@ end
 
 -- The wizard opens by itself at the first login of an administrator until it is finished or skipped
 function setup_wizard_utils.mustRun()
-   return not ntop.isWindows() and isEmptyString(ntop.getPref(STATE_KEY))
+   if ntop.isWindows() or not isEmptyString(ntop.getPref(STATE_KEY)) then
+      return false
+   end
+
+   -- Something is already set up (configuration file edited by hand): nothing to ask
+   for _, is_configured in pairs(setup_wizard_utils.getConfigured(setup_wizard_utils.readConf())) do
+      if is_configured then
+         return false
+      end
+   end
+
+   return true
+end
+
+-- Steps of the wizard whose options are already in the configuration file: the wizard skips them.
+-- An interface like tcp://... or kafka://... is the endpoint of an nProbe, the others are ntopng interfaces.
+function setup_wizard_utils.getConfigured(conf)
+   local configured = { interfaces = false, nprobe = false }
+
+   for _, name in ipairs(conf.values.interfaces or {}) do
+      configured[name:find("^%a+://") and "nprobe" or "interfaces"] = true
+   end
+
+   configured.local_networks = not isEmptyString(conf.values.local_networks)
+   configured.flows_dump = not isEmptyString(conf.values.dump_flows)
+
+   return configured
 end
 
 -- ##############################################

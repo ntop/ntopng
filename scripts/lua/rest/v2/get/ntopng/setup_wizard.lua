@@ -24,10 +24,10 @@ if not isAdministrator() then
 end
 
 local enterprise_m = (ntop.isEnterpriseM and ntop.isEnterpriseM()) or false
-local limits = ntop.getLicenseLimits()
+local limits = ntop.getLicenseLimits() or { max = {} }
 local system_interfaces = {}
 
-for interface_name, details in pairs(ntop.listInterfaces()) do
+for interface_name, details in pairs(ntop.listInterfaces() or {}) do
    system_interfaces[#system_interfaces + 1] = {
       name = interface_name,
       module = details.module,
@@ -37,14 +37,17 @@ end
 
 table.sort(system_interfaces, function(a, b) return a.name < b.name end)
 
+local conf = setup_wizard_utils.readConf()
+
 rest_utils.answer(rest_utils.consts.success.ok, {
    state = setup_wizard_utils.getState(),
+   configured = setup_wizard_utils.getConfigured(conf),
    license = {
       enterprise_m = enterprise_m,
       max_flows = limits.max.num_flows,
       max_hosts = limits.max.num_hosts,
    },
-   conf = setup_wizard_utils.readConf(),
+   conf = conf,
    restart_supported = ntop.serviceRestart ~= nil,
    system_interfaces = system_interfaces,
    active_interfaces = interface.getIfNames(),
