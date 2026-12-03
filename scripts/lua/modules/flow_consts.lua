@@ -789,6 +789,19 @@ flow_consts.minor_connection_states = {
    ["OTH"] =      13
 }
 
+-- Post-quantum state of the key exchange of a flow (PQC_STATE): ndpi-pro enum pqc_state
+flow_consts.pqc_states = {
+   ["UNKNOWN"]                  = 0,
+   ["CLEARTEXT"]                = 1,
+   ["NOT_ANALYSED"]             = 2,
+   ["CLASSICAL_CLIENT"]         = 3,
+   ["CLASSICAL_SERVER"]         = 4,
+   ["CLASSICAL"]                = 5,
+   ["CLIENT_PQ_SERVER_UNKNOWN"] = 6,
+   ["HYBRID"]                   = 7,
+   ["PQ"]                       = 8
+}
+
 flow_consts.major_connection_states = {
    ["NO_STATE"]    = 0,
    ["ATTEMPTED"]   = 1,

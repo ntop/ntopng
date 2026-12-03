@@ -124,6 +124,14 @@ typedef struct {
   } nat;
 } FlowCollectionInfo;
 
+/* TLS/QUIC key exchange offered by the client and selected by the server:
+   ids of the IANA TLS registries, from nDPI */
+typedef struct {
+  std::vector<u_int16_t> client_ciphers, client_supported_groups,
+      client_key_share_groups, client_signature_algorithms;
+  u_int16_t server_cipher; /* 0 if unknown */
+} TLSNegotiation;
+
 /* ******************************************************** */
 
 class FlowAlert;
@@ -223,6 +231,15 @@ class Flow : public GenericHashEntry {
 
   char *json_protocol_info, *alerts_json, *alerts_json_shadow, *riskInfo,
       *end_reason;
+
+#ifdef NTOPNG_PRO
+  /* Key exchange negotiated by the peers and version of the protocol carrying
+     it (e.g. X25519MLKEM768 and TLSv1.3), NULL if unknown: set only
+     with nDPI Pro on Enterprise XL and above (FlowPro.cpp) */
+  char *negotiated_group, *l7_transport_version;
+  u_int8_t pqc_state; /* Post-quantum state of the key exchange, 0 if unknown (ndpi-pro flow_pqc_state()) */
+  TLSNegotiation *tls_negotiation; /* TLS/QUIC flows only */
+#endif
 
   u_int32_t hash_entry_id; /* Uniquely identify this flow inside the flows_hash
                               hash table */
@@ -493,6 +510,10 @@ class Flow : public GenericHashEntry {
   void updateCliJA4();
   void updateHASSH(bool as_client);
   void processExtraDissectedInformation();
+#ifdef NTOPNG_PRO
+  void setKeyExchangeInfo();
+  void serializeTLSNegotiation(ndpi_serializer* serializer) const;
+#endif
   void processDetectedProtocol(
       u_int8_t* payload, u_int16_t payload_len); /* nDPI detected protocol */
   void processDetectedProtocolData(); /* nDPI detected protocol data (e.g.,
@@ -633,6 +654,11 @@ class Flow : public GenericHashEntry {
   void updateAlertsJSON();
   inline char* getAlertJSON() { return alerts_json; };
   char *getRequestedServerName();
+#ifdef NTOPNG_PRO
+  inline char* getNegotiatedGroup() { return (negotiated_group); }
+  inline char* getL7TransportVersion() { return (l7_transport_version); }
+  inline u_int8_t getPQCState() { return (pqc_state); }
+#endif
   const char *getDomainName(char *buf, u_int buf_len);
   static bool isValidDomainName(const char *domain);
   void callFlowUpdate(time_t t);
