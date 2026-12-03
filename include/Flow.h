@@ -124,6 +124,14 @@ typedef struct {
   } nat;
 } FlowCollectionInfo;
 
+/* TLS/QUIC key exchange offered by the client and selected by the server:
+   ids of the IANA TLS registries, from nDPI */
+typedef struct {
+  std::vector<u_int16_t> client_ciphers, client_supported_groups,
+      client_key_share_groups, client_signature_algorithms;
+  u_int16_t server_cipher; /* 0 if unknown */
+} TLSNegotiation;
+
 /* ******************************************************** */
 
 class FlowAlert;
@@ -227,6 +235,7 @@ class Flow : public GenericHashEntry {
   /* Key exchange negotiated by the peers and version of the protocol carrying
      it (e.g. X25519MLKEM768 and TLSv1.3), set by nDPI (NULL if unknown) */
   char *negotiated_group, *l7_transport_version;
+  TLSNegotiation *tls_negotiation; /* TLS/QUIC flows only */
 
   u_int32_t hash_entry_id; /* Uniquely identify this flow inside the flows_hash
                               hash table */

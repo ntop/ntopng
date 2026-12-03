@@ -129,6 +129,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
 
   riskInfo = NULL, json_protocol_info = NULL;
   negotiated_group = l7_transport_version = NULL;
+  tls_negotiation = NULL;
   alerts_json = NULL, alerts_json_shadow = NULL;
   end_reason = NULL;
   ndpiFlowRiskName = NULL;
@@ -827,6 +828,7 @@ Flow::~Flow() {
   if (json_protocol_info) free(json_protocol_info);
   if (negotiated_group) free(negotiated_group);
   if (l7_transport_version) free(l7_transport_version);
+  if (tls_negotiation) delete tls_negotiation;
   if (alerts_json) free(alerts_json);
   if (alerts_json_shadow) free(alerts_json_shadow);
   if (external_alert.json) json_object_put(external_alert.json);
@@ -1029,7 +1031,7 @@ void Flow::processDetectedProtocolData() {
 void Flow::setKeyExchangeInfo() {
   char buf[64];
 
-  if (negotiated_group || l7_transport_version) return; /* Already set */
+  if (negotiated_group || l7_transport_version || tls_negotiation) return; /* Already set */
 
   if (isTLS()) {
     struct ndpi_flow_tls_quic_metadata_struct* tls = &ndpiFlow->metadata.protos.tls_quic;
@@ -1051,6 +1053,25 @@ void Flow::setKeyExchangeInfo() {
       negotiated_group = strdup(ndpi_tls_supported_groups2str(tls->key_exchange_group, unknown_group));
     }
 
+    if ((tls->ja_client || tls->server_cipher) &&
+        ((tls_negotiation = new (std::nothrow) TLSNegotiation()) != NULL)) {
+      if (tls->ja_client) {
+        ndpi_tls_client_info* c = tls->ja_client;
+
+        tls_negotiation->client_ciphers.assign(c->cipher, c->cipher + c->num_ciphers);
+        tls_negotiation->client_supported_groups.assign(c->supported_group,
+                                                        c->supported_group + c->num_supported_groups);
+        tls_negotiation->client_key_share_groups.assign(c->key_share_group,
+                                                        c->key_share_group + c->num_key_share_groups);
+
+        /* nDPI keeps the GREASE signature algorithms as they are part of JA4 */
+        for (u_int16_t i = 0; i < c->num_signature_algorithms; i++)
+          if (!ndpi_is_grease_value(c->signature_algorithm[i]))
+            tls_negotiation->client_signature_algorithms.push_back(c->signature_algorithm[i]);
+      }
+
+      tls_negotiation->server_cipher = tls->server_cipher;
+    }
   } else if (isSSH()) {
     if (ndpiFlow->metadata.protos.ssh.key_exchange_method)
       negotiated_group = strdup(ndpiFlow->metadata.protos.ssh.key_exchange_method);
@@ -8533,6 +8554,22 @@ void Flow::lua_get_tls_info(lua_State* vm) const {
 
 /* ***************************************************** */
 
+/* JSON list with the names of TLS registry ids, e.g. the cipher suites */
+static void serializeTLSNames(ndpi_serializer* serializer, const char* key,
+                              const std::vector<u_int16_t>& ids,
+                              const char* (*id2str)(u_int16_t id, char unknown[8])) {
+  char unknown[8];
+
+  if (ids.empty()) return;
+
+  ndpi_serialize_start_of_list(serializer, key);
+  for (u_int16_t id : ids)
+    ndpi_serialize_string_string(serializer, "", id2str(id, unknown));
+  ndpi_serialize_end_of_list(serializer);
+}
+
+/* ***************************************************** */
+
 void Flow::getTLSInfo(ndpi_serializer* serializer) const {
   if (isTLS()) {
 
@@ -8574,6 +8611,23 @@ void Flow::getTLSInfo(ndpi_serializer* serializer) const {
         ndpi_serialize_string_boolean(serializer, "ja4_client_malicious", true);
     }
 
+    if (tls_negotiation) {
+      serializeTLSNames(serializer, "client_ciphers", tls_negotiation->client_ciphers,
+                        [](u_int16_t id, char unknown[8]) { return ndpi_cipher2str(id, unknown); });
+      serializeTLSNames(serializer, "client_supported_groups",
+                        tls_negotiation->client_supported_groups, ndpi_tls_supported_groups2str);
+      serializeTLSNames(serializer, "client_key_share_groups",
+                        tls_negotiation->client_key_share_groups, ndpi_tls_key_share_group2str);
+      serializeTLSNames(serializer, "client_signature_algorithms",
+                        tls_negotiation->client_signature_algorithms, ndpi_tls_signature_algo2str);
+
+      if (tls_negotiation->server_cipher) {
+        char unknown[8];
+
+        ndpi_serialize_string_string(serializer, "server_cipher",
+                                     ndpi_cipher2str(tls_negotiation->server_cipher, unknown));
+      }
+    }
   }
 }
 
