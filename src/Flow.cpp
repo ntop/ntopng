@@ -128,6 +128,11 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   user_tags_bitmap = alert_tags_bitmap = 0;
 
   riskInfo = NULL, json_protocol_info = NULL;
+#ifdef NTOPNG_PRO
+  negotiated_group = l7_transport_version = NULL;
+  pqc_state = 0;
+  tls_negotiation = NULL;
+#endif
   alerts_json = NULL, alerts_json_shadow = NULL;
   end_reason = NULL;
   ndpiFlowRiskName = NULL;
@@ -824,6 +829,11 @@ Flow::~Flow() {
 
   if (icmp_info) delete (icmp_info);
   if (json_protocol_info) free(json_protocol_info);
+#ifdef NTOPNG_PRO
+  if (negotiated_group) free(negotiated_group);
+  if (l7_transport_version) free(l7_transport_version);
+  if (tls_negotiation) delete tls_negotiation;
+#endif
   if (alerts_json) free(alerts_json);
   if (alerts_json_shadow) free(alerts_json_shadow);
   if (external_alert.json) json_object_put(external_alert.json);
@@ -3837,6 +3847,13 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
       if (isSIP())  lua_get_sip_info(vm);
       if (isSMB())  lua_push_str_table_entry(vm, "protos.smb.filename", protos.smb.filename);
       if (isKerberos()) lua_get_kerberos_info(vm);
+
+#ifdef NTOPNG_PRO
+      /* Key exchange negotiated by the peers (TLS, QUIC, SSH, IKE) */
+      if (negotiated_group) lua_push_str_table_entry(vm, "negotiated_group", negotiated_group);
+      if (l7_transport_version) lua_push_str_table_entry(vm, "l7_transport_version", l7_transport_version);
+      if (getPQCState()) lua_push_uint64_table_entry(vm, "pqc_state", getPQCState());
+#endif
     }
 
     if (!getInterface()->isPacketInterface()) lua_snmp_info(vm);
@@ -8520,6 +8537,10 @@ void Flow::getTLSInfo(ndpi_serializer* serializer) const {
       if (has_malicious_cli_signature)
         ndpi_serialize_string_boolean(serializer, "ja4_client_malicious", true);
     }
+
+#ifdef NTOPNG_PRO
+    if (tls_negotiation) serializeTLSNegotiation(serializer);
+#endif
   }
 }
 

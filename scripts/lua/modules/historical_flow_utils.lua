@@ -857,6 +857,12 @@ local function dt_format_connection_state(id, major)
    return conn_state_tag
 end
 
+local function dt_format_pqc_state(id)
+   local name = ternary(tonumber(id) == 0, "", i18n(string.format("flow_fields_description.pqc_states.%u", id)))
+
+   return { value = id, label = name, title = name }
+end
+
 local function dt_format_major_connection_state(id)
    return dt_format_connection_state(id, true --[[ major ]])
 end
@@ -1439,6 +1445,9 @@ local flow_columns = {
    --['WTP_MAC_ADDRESS']        = { flowfilter = "apn_mac", dt_func = dt_format_mac_obj, db_type = "Number", db_raw_type = "Uint64" },
    ['DOMAIN_NAME']            = { flowfilter = "domain_name", dt_func = dt_format_generic, db_type = "String", db_raw_type = "String" },
    ['REQUESTED_SERVER_NAME']  = { flowfilter = "requested_server_name", dt_func = dt_format_generic, db_type = "String", db_raw_type = "String" },
+   ['NEGOTIATED_GROUP']       = { flowfilter = "negotiated_group", dt_func = dt_format_generic, db_type = "String", db_raw_type = "String" },
+   ['L7_TRANSPORT_VERSION']   = { flowfilter = "l7_transport_version", dt_func = dt_format_generic, db_type = "String", db_raw_type = "String" },
+   ['PQC_STATE']              = { flowfilter = "pqc_state", dt_func = dt_format_pqc_state, db_type = "Number", db_raw_type = "Uint8" },
    ['VRF_ID']                 = { flowfilter = "vrf_id", dt_func = dt_format_generic, db_type = "Number", db_raw_type = "Uint32" },
    ['IS_FIRST_DUMP']          = { flowfilter = "first_flow_dump", dt_func = dt_format_first_flow_dump, db_type = "Boolean", db_raw_type = "Boolean" },
    

@@ -411,6 +411,9 @@ local all_datatable_columns_def_by_tag = {
    },
    ['domain_name'] = build_datatable_column_def_obj('domain_name', "db_search.flowfilters.domain_name"),
    ['requested_server_name'] = build_datatable_column_def_obj('requested_server_name', "db_search.flowfilters.requested_server_name"),
+   ['negotiated_group'] = build_datatable_column_def_obj('negotiated_group', "db_search.flowfilters.negotiated_group"),
+   ['l7_transport_version'] = build_datatable_column_def_obj('l7_transport_version', "db_search.flowfilters.l7_transport_version"),
+   ['pqc_state'] = build_datatable_column_def_obj('pqc_state', "db_search.flowfilters.pqc_state"),
    ['vrf_id'] = build_datatable_column_def_obj('vrf_id', "db_search.flowfilters.vrf_id"),
 }
 
