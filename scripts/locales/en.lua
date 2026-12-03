@@ -1047,7 +1047,7 @@ local lang = {
       ["intro"] = "Your networks, to tell local traffic from remote.",
       ["placeholder"] = "192.168.1.0/24",
     },
-    ["already_configured"] = "Already configured in %{file}: this step is skipped. Change it here if needed.",
+    ["already_configured"] = "Already configured: this step is skipped. Change it here if needed.",
     ["load_failed"] = "The Setup Wizard could not be loaded.",
     ["missing_fields"] = "Fill in the missing fields to continue.",
     ["steps_skipped"] = "Already configured, skipped: %{steps}.",
