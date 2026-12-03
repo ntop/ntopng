@@ -2950,7 +2950,7 @@ extern "C" { int RAND_bytes(unsigned char* buf, int num); };
 bool Ntop::generateTOTPSecret(char* secret, size_t secret_len) const {
   /* Generate 20 random bytes and Base32-encode them */
   uint8_t raw[20];
-  
+
   if (RAND_bytes(raw, sizeof(raw)) != 1) return false;
   base32_encode(raw, sizeof(raw), secret, (int)secret_len);
   return true;
@@ -4590,6 +4590,8 @@ int Ntop::getInterfaceIdByName(lua_State* vm, const char* name) {
 /* NOTE: the interface is deleted when this method returns false */
 bool Ntop::registerInterface(NetworkInterface* _if) {
   bool rv = true;
+  u_int num_zmq_interfaces = 0;
+  bool all_ok = true;
 
   /* Needed as can be called concurrently by
    * NetworkInterface::registerSubInterface */
@@ -4604,9 +4606,17 @@ bool Ntop::registerInterface(NetworkInterface* _if) {
       rv = false;
       goto out;
     }
-  }
 
-  if (num_defined_interfaces < MAX_NUM_DEFINED_INTERFACES) {
+    if(iface[i]->isZMQInterface()) num_zmq_interfaces++;
+  } /* for */
+
+
+#ifdef NTOPNG_PRO
+  if((!pro->has_valid_license()) && (num_zmq_interfaces > 0) && _if->isZMQInterface())
+    all_ok = false; /* At most one ZMQ interface */
+#endif
+
+  if(all_ok && (num_defined_interfaces < MAX_NUM_DEFINED_INTERFACES)) {
     ntop->getTrace()->traceEvent(TRACE_NORMAL,
                                  "Registered interface '%s' [id: %d]",
                                  _if->get_description(), _if->get_id());
@@ -6122,7 +6132,7 @@ void Ntop::setZoneInfo() {
   if (tz == NULL) {
     // Resolve the real path of /etc/localtime
     char *real_path = realpath("/etc/localtime", NULL);
-    
+
     if (real_path != NULL) {
       // Search for zoneinfo string
       const char *zi = strstr(real_path, "zoneinfo/");
@@ -6135,15 +6145,15 @@ void Ntop::setZoneInfo() {
         if (last_slash != NULL) {
           // Temporarily cut the string at the last slash, so an other strrchar can be done
           // to find the penultimate slash, last fallback if available
-          *last_slash = '\0'; 
+          *last_slash = '\0';
           char *penultimate_slash = strrchr(real_path, '/');
           *last_slash = '/';
-          // Two cases, penultimate_slash is null, no penultimate_slash, 
+          // Two cases, penultimate_slash is null, no penultimate_slash,
           // last fallback on the last_slash or, penultimate_slash is okay
           if (penultimate_slash != NULL) {
-            zoneinfo = strdup(penultimate_slash + 1); 
+            zoneinfo = strdup(penultimate_slash + 1);
           } else {
-            zoneinfo = strdup(last_slash + 1); 
+            zoneinfo = strdup(last_slash + 1);
           }
         }
       }
