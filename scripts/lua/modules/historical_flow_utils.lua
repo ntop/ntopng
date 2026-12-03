@@ -1843,6 +1843,7 @@ function historical_flow_utils.get_flowfilters()
    flow_defined_filters["cli_site"] = flowfilter_utils.defined_filters["cli_site"]
    flow_defined_filters["srv_site"] = flowfilter_utils.defined_filters["srv_site"]
    flow_defined_filters["asn"] = flowfilter_utils.defined_filters["asn"]
+   flow_defined_filters["peer_asn"] = flowfilter_utils.defined_filters["peer_asn"]
    flow_defined_filters["tag"] = flowfilter_utils.defined_filters["tag"]
    flow_defined_filters["cli_tag"] = flowfilter_utils.defined_filters["cli_tag"]
    flow_defined_filters["srv_tag"] = flowfilter_utils.defined_filters["srv_tag"]

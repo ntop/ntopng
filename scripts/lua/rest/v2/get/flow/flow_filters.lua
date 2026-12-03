@@ -167,10 +167,15 @@ local ndpicatstats = flowstats["ndpi_categories"]
 local tmp_list = {}
 local max_asn_len = 32
 
+-- The AS name known by the flows (keyed by string), the ASN alone without a name. No lookup of the
+-- missing names: format_utils.getASDisplayName can query the DB and RIPE, too slow for every AS
 local function formatASN(asn, asn_cache)
-	local name = shortenString(asn_cache[asn] or "", max_asn_len)
+	local name = asn_cache[tostring(asn)]
+	if isEmptyString(name) then
+		return tostring(asn)
+	end
 
-	return (string.format("%d (%s)", asn, name))
+	return (string.format("%d (%s)", asn, shortenString(name, max_asn_len)))
 end
 
 for key, value in pairs(ndpicatstats) do
@@ -550,73 +555,54 @@ if not isEmptyString(asn) then
 	}
 end
 
--- Source AS filter
-if flowstats["src_asn"] and table.len(flowstats["src_asn"]) > 0 then
-	local src_as_filters = { {
-		key = "src_asn",
-		value = "",
-		label = i18n("all"),
-	} }
-	tmp_list = {}
+-- AS filter of the flows: as_bytes = { [ASN] = bytes }. The selected AS is an option also without
+-- active flows (e.g. a peer AS of the client), otherwise the filter would be applied without being shown
+local function addASFilter(key, label, as_bytes)
+	local selected = _GET[key]
+	local options = {}
 
-	for as_num, count in pairsByKeys(flowstats["src_asn"], asc) do
-		if tonumber(as_num) and tonumber(as_num) > 0 then
+	for as_num, bytes in pairs(as_bytes or {}) do
+		if (tonumber(as_num) or 0) > 0 then
 			local as_label = formatASN(as_num, flowstats.asn_names)
-			tmp_list[as_label] = {
-				key = "src_asn",
+			options[as_label] = {
+				key = key,
 				value = as_num,
-				label = as_label .. " (" .. format_utils.formatValue(count) .. ")",
+				label = as_label .. " (" .. format_utils.formatValue(bytes) .. ")",
 			}
 		end
 	end
 
-	for _, value in pairsByKeys(tmp_list, asc) do
-		src_as_filters[#src_as_filters + 1] = value
+	if not isEmptyString(selected) and not (as_bytes and as_bytes[selected]) then
+		local as_label = formatASN(selected, flowstats.asn_names)
+		options[as_label] = { key = key, value = selected, label = as_label }
 	end
 
-	if #src_as_filters > 1 then
-		rsp[#rsp + 1] = {
-			action = "src_asn",
-			label = i18n("as_overview.src_as"),
-			name = "src_asn",
-			value = src_as_filters,
-		}
+	if table.len(options) == 0 then
+		return
 	end
-end
 
--- Destination AS filter
-if flowstats["dst_asn"] and table.len(flowstats["dst_asn"]) > 0 then
-	local dst_as_filters = { {
-		key = "dst_asn",
+	local filters = { {
+		key = key,
 		value = "",
 		label = i18n("all"),
 	} }
-	tmp_list = {}
 
-	for as_num, count in pairsByKeys(flowstats["dst_asn"], asc) do
-		if tonumber(as_num) and tonumber(as_num) > 0 then
-			local as_label = formatASN(as_num, flowstats.asn_names)
-			tmp_list[as_label] = {
-				key = "dst_asn",
-				value = as_num,
-				label = as_label .. " (" .. format_utils.formatValue(count) .. ")",
-			}
-		end
+	for _, option in pairsByKeys(options, asc) do
+		filters[#filters + 1] = option
 	end
 
-	for _, value in pairsByKeys(tmp_list, asc) do
-		dst_as_filters[#dst_as_filters + 1] = value
-	end
-
-	if #dst_as_filters > 1 then
-		rsp[#rsp + 1] = {
-			action = "dst_asn",
-			label = i18n("as_overview.dst_as"),
-			name = "dst_asn",
-			value = dst_as_filters,
-		}
-	end
+	rsp[#rsp + 1] = {
+		action = key,
+		label = label,
+		name = key,
+		value = filters,
+	}
 end
+
+addASFilter("src_asn", i18n("as_overview.src_as"), flowstats["src_asn"])
+addASFilter("dst_asn", i18n("as_overview.dst_as"), flowstats["dst_asn"])
+-- The peer ASNs other than the AS of the flow endpoint (transit)
+addASFilter("peer_asn", i18n("peer_as"), flowstats["transit_asn"])
 
 local wlan_ssid_filters = { {
 	key = "wlan_ssid",

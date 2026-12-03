@@ -29,6 +29,12 @@
 					"icon": "fas fa-file-export",
 					"title_i18n": "as_stats.transit_traffic",
 					"event_id": "click_button_transit_traffic"
+				},
+				{
+					"id": "transit_flows",
+					"icon": "fas fa-stream",
+					"title_i18n": "as_stats.transit_flows",
+					"event_id": "click_button_transit_flows"
 				}
 			]
 		},

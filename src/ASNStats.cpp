@@ -107,7 +107,7 @@ void ASNStats::lua(lua_State* vm, bool show_all_stats) {
   std::unordered_map<u_int32_t, u_int64_t>::iterator dst_it;
   std::unordered_map<u_int32_t, ASNTrafficStats>::iterator it2;
 
-  /* Transit ASN: { [transit ASN] = 1 }, or { [transit ASN] = { [destination ASN] = bytes } } with all the stats */
+  /* Transit ASN: { [transit ASN] = bytes }, or { [transit ASN] = { [destination ASN] = bytes } } with all the stats */
   lua_newtable(vm);
   for (it = transit_asn.begin(); it != transit_asn.end(); it++) {
     if (show_all_stats) {
@@ -117,8 +117,13 @@ void ASNStats::lua(lua_State* vm, bool show_all_stats) {
       lua_pushstring(vm, std::to_string(it->first).c_str());
       lua_insert(vm, -2);
       lua_settable(vm, -3);
-    } else
-      lua_push_uint32_table_entry(vm, std::to_string(it->first).c_str(), 1);
+    } else {
+      u_int64_t transit_bytes = 0;
+
+      for (dst_it = it->second.begin(); dst_it != it->second.end(); dst_it++)
+        transit_bytes += dst_it->second;
+      lua_push_uint64_table_entry(vm, std::to_string(it->first).c_str(), transit_bytes);
+    }
   }
   lua_pushstring(vm, "transit_asn");
   lua_insert(vm, -2);

@@ -313,6 +313,12 @@ flowfilter_utils.defined_filters = {
         operators = {'eq', 'neq'},
         hourly_available = false
     },
+    peer_asn = {
+        value_type = 'asn',
+        i18n_label = i18n('db_search.flowfilters.peer_asn'),
+        operators = {'eq', 'neq'},
+        hourly_available = false
+    },
     cli_nw_latency = {
         value_type = 'nw_latency_type',
         i18n_label = i18n('db_search.flowfilters.cli_nw_latency'),
