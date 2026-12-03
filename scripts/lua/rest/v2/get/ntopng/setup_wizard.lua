@@ -52,4 +52,5 @@ rest_utils.answer(rest_utils.consts.success.ok, {
    system_interfaces = system_interfaces,
    active_interfaces = interface.getIfNames(),
    runtime = setup_wizard_utils.getRuntimePrefs(),
+   clickhouse_enabled = ntop.isClickHouseEnabled(),
 })

@@ -112,7 +112,8 @@ function setup_wizard_utils.getConfigured(conf)
    end
 
    configured.local_networks = not isEmptyString(conf.values.local_networks)
-   configured.flows_dump = not isEmptyString(conf.values.dump_flows)
+   -- ClickHouse can also be enabled by the command line, not only by the file
+   configured.flows_dump = not isEmptyString(conf.values.dump_flows) or ntop.isClickHouseEnabled()
 
    return configured
 end
