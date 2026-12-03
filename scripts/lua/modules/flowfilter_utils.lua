@@ -780,6 +780,24 @@ flowfilter_utils.defined_filters = {
         operators = {'eq', 'neq', 'in', 'nin', 'empty', 'nempty'},
         hourly_available = false
     },
+    negotiated_group = {
+        value_type = 'text',
+        i18n_label = i18n('db_search.flowfilters.negotiated_group'),
+        operators = {'eq', 'neq', 'in', 'nin', 'empty', 'nempty'},
+        hourly_available = true
+    },
+    l7_transport_version = {
+        value_type = 'text',
+        i18n_label = i18n('db_search.flowfilters.l7_transport_version'),
+        operators = {'eq', 'neq', 'in', 'nin', 'empty', 'nempty'},
+        hourly_available = true
+    },
+    pqc_state = {
+        value_type = 'number',
+        i18n_label = i18n('db_search.flowfilters.pqc_state'),
+        operators = {'eq', 'neq', 'lt', 'gt', 'gte', 'lte'},
+        hourly_available = true
+    },
     custom_script = {
         value_type = 'text',
         i18n_label = i18n('db_search.flowfilters.custom_script'),

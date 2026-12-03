@@ -296,6 +296,36 @@
 			]
 		},
 		{
+			"title_i18n": "db_search.flowfilters.negotiated_group",
+			"data_field": "negotiated_group",
+			"min-width": "100px",
+			"sortable": true,
+			"render_generic": "negotiated_group",
+			"class": [
+				"no-wrap"
+			]
+		},
+		{
+			"title_i18n": "db_search.flowfilters.l7_transport_version",
+			"data_field": "l7_transport_version",
+			"min-width": "100px",
+			"sortable": true,
+			"render_generic": "l7_transport_version",
+			"class": [
+				"no-wrap"
+			]
+		},
+		{
+			"title_i18n": "db_search.flowfilters.pqc_state",
+			"data_field": "pqc_state",
+			"sortable": true,
+			"render_generic": "pqc_state",
+			"class": [
+				"no-wrap",
+				"text-center"
+			]
+		},
+		{
 			"title_i18n": "db_search.src2dst_tcp_flags",
 			"data_field": "src2dst_tcp_flags",
 			"min-width": "140px",
