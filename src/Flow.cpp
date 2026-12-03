@@ -128,6 +128,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   user_tags_bitmap = alert_tags_bitmap = 0;
 
   riskInfo = NULL, json_protocol_info = NULL;
+  negotiated_group = l7_transport_version = NULL;
   alerts_json = NULL, alerts_json_shadow = NULL;
   end_reason = NULL;
   ndpiFlowRiskName = NULL;
@@ -824,6 +825,8 @@ Flow::~Flow() {
 
   if (icmp_info) delete (icmp_info);
   if (json_protocol_info) free(json_protocol_info);
+  if (negotiated_group) free(negotiated_group);
+  if (l7_transport_version) free(l7_transport_version);
   if (alerts_json) free(alerts_json);
   if (alerts_json_shadow) free(alerts_json_shadow);
   if (external_alert.json) json_object_put(external_alert.json);
@@ -1019,8 +1022,58 @@ void Flow::processDetectedProtocolData() {
 /* This is called only once per Flow, when all the protocol information,
  * including extra dissection information (e.g. the TLS certificate), is
  * available. */
+/*
+  Key exchange negotiated by the peers and version of the protocol carrying it
+  (TLS after the ServerHello, QUIC, IKE), saved before the nDPI flow is freed
+*/
+void Flow::setKeyExchangeInfo() {
+  char buf[64];
+
+  if (negotiated_group || l7_transport_version) return; /* Already set */
+
+  if (isTLS()) {
+    struct ndpi_flow_tls_quic_metadata_struct* tls = &ndpiFlow->metadata.protos.tls_quic;
+
+    if (isQUIC()) {
+      char version[32];
+
+      if (tls->quic_version) {
+        snprintf(buf, sizeof(buf), "QUIC %s",
+                 ndpi_quic_version2str(version, sizeof(version), tls->quic_version));
+        l7_transport_version = strdup(buf);
+      }
+    } else if (tls->server_hello_processed /* Before it is the version proposed by the client */)
+      l7_transport_version = strdup(ndpi_ssl_version2str(buf, sizeof(buf), tls->ssl_version, NULL));
+
+    if (tls->key_exchange_group) {
+      char unknown_group[8];
+
+      negotiated_group = strdup(ndpi_tls_supported_groups2str(tls->key_exchange_group, unknown_group));
+    }
+
+  } else if (isSSH()) {
+    if (ndpiFlow->metadata.protos.ssh.key_exchange_method)
+      negotiated_group = strdup(ndpiFlow->metadata.protos.ssh.key_exchange_method);
+  } else if (isProto(NDPI_PROTOCOL_IPSEC)) {
+    struct ndpi_ipsec_details* ipsec = &ndpiFlow->metadata.protos.ipsec;
+    struct ndpi_ipsec_proposal* response = &ipsec->proposal[NDPI_IKEV2_RESPONSE_PROPOSAL];
+
+    if (response->proto_id && (ndpi_ikev2_proposal_kex2str(response, buf, sizeof(buf))[0] != '\0'))
+      negotiated_group = strdup(buf);
+
+    if (ipsec->version) {
+      snprintf(buf, sizeof(buf), "IKEv%u", ipsec->version >> 4 /* Major version */);
+      l7_transport_version = strdup(buf);
+    }
+  }
+}
+
+/* *************************************** */
+
 void Flow::processExtraDissectedInformation() {
   if (ndpiFlow) {
+    setKeyExchangeInfo();
+
     if (isSSH()) {
       if (protos.ssh.client_signature == NULL &&
           !Utils::isEmptyString(ndpiFlow->metadata.protos.ssh.client_signature))
@@ -8520,6 +8573,7 @@ void Flow::getTLSInfo(ndpi_serializer* serializer) const {
       if (has_malicious_cli_signature)
         ndpi_serialize_string_boolean(serializer, "ja4_client_malicious", true);
     }
+
   }
 }
 

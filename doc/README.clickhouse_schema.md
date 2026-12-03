@@ -63,6 +63,7 @@ The central table. Every bidirectional network flow observed by ntopng — wheth
 | Threat intel flags | `IS_CLI_ATTACKER`, `IS_CLI_VICTIM`, `IS_CLI_BLACKLISTED`, `IS_SRV_ATTACKER`, `IS_SRV_VICTIM`, `IS_SRV_BLACKLISTED` |
 | User annotation | `USER_LABEL`, `USER_LABEL_TSTAMP`, `PROFILE`, `REQUIRE_ATTENTION` |
 | Protocol detail | `PROTOCOL_INFO_JSON`, `DOMAIN_NAME`, `REQUESTED_SERVER_NAME` |
+| Key exchange | `NEGOTIATED_GROUP` (e.g. `X25519MLKEM768`, `mlkem768x25519-sha256`, `CURVE25519+ML_KEM_768`), `L7_TRANSPORT_VERSION` (e.g. `TLSv1.3`, `QUIC V-1`, `IKEv2`), `PQC_STATE` (`0` = unknown) |
 
 > **Note on alert flows**: A flow row doubles as an alert record when `STATUS != 0`. The `flow_alerts_view` filters for these rows and joins them with `mitre_table_info` for ATT&CK enrichment.
 
@@ -77,6 +78,8 @@ Hourly rollup of the `flows` table. Multiple raw flows sharing the same 5-tuple 
 Compared to `flows` it omits per-flow alert fields, process info, fingerprints, TCP flags, and NAT columns, and adds:
 
 - `NUM_FLOWS UInt32` — number of raw flows collapsed into this row.
+
+The key exchange columns (`NEGOTIATED_GROUP`, `L7_TRANSPORT_VERSION`, `PQC_STATE`) are part of the grouping key: flows with a different key exchange are kept in different rows.
 
 ---
 

@@ -224,6 +224,10 @@ class Flow : public GenericHashEntry {
   char *json_protocol_info, *alerts_json, *alerts_json_shadow, *riskInfo,
       *end_reason;
 
+  /* Key exchange negotiated by the peers and version of the protocol carrying
+     it (e.g. X25519MLKEM768 and TLSv1.3), set by nDPI (NULL if unknown) */
+  char *negotiated_group, *l7_transport_version;
+
   u_int32_t hash_entry_id; /* Uniquely identify this flow inside the flows_hash
                               hash table */
   u_int32_t periodicity; /* When is_periodic_flow is set, specifies how periodic
@@ -493,6 +497,7 @@ class Flow : public GenericHashEntry {
   void updateCliJA4();
   void updateHASSH(bool as_client);
   void processExtraDissectedInformation();
+  void setKeyExchangeInfo();
   void processDetectedProtocol(
       u_int8_t* payload, u_int16_t payload_len); /* nDPI detected protocol */
   void processDetectedProtocolData(); /* nDPI detected protocol data (e.g.,
@@ -633,6 +638,10 @@ class Flow : public GenericHashEntry {
   void updateAlertsJSON();
   inline char* getAlertJSON() { return alerts_json; };
   char *getRequestedServerName();
+  inline char* getNegotiatedGroup() { return (negotiated_group); }
+  inline char* getL7TransportVersion() { return (l7_transport_version); }
+  /* Post-quantum state of the key exchange: 0 (unknown) until nDPI classifies it */
+  inline u_int8_t getPQCState() { return (0); }
   const char *getDomainName(char *buf, u_int buf_len);
   static bool isValidDomainName(const char *domain);
   void callFlowUpdate(time_t t);

@@ -106,6 +106,9 @@ CREATE TABLE IF NOT EXISTS `flows` (
 `IS_FIRST_DUMP` Boolean,
 `REQUESTED_SERVER_NAME` String,
 `VRF_ID` UInt32,
+`NEGOTIATED_GROUP` LowCardinality(String),
+`L7_TRANSPORT_VERSION` LowCardinality(String),
+`PQC_STATE` UInt8,
 ) ENGINE = MergeTree() PARTITION BY toYYYYMMDD(FIRST_SEEN) ORDER BY (FIRST_SEEN, IPV4_SRC_ADDR, IPV4_DST_ADDR);
 @
 ALTER TABLE `flows`
@@ -168,7 +171,10 @@ ALTER TABLE `flows`
   ADD COLUMN IF NOT EXISTS `DST_SITE_ID` UInt16,
   ADD COLUMN IF NOT EXISTS `PROBE_IP` IPv6,
   ADD COLUMN IF NOT EXISTS `REQUESTED_SERVER_NAME` String,
-  ADD COLUMN IF NOT EXISTS `VRF_ID` UInt32;
+  ADD COLUMN IF NOT EXISTS `VRF_ID` UInt32,
+  ADD COLUMN IF NOT EXISTS `NEGOTIATED_GROUP` LowCardinality(String),
+  ADD COLUMN IF NOT EXISTS `L7_TRANSPORT_VERSION` LowCardinality(String),
+  ADD COLUMN IF NOT EXISTS `PQC_STATE` UInt8;
 @
 ALTER TABLE `flows`
   DROP COLUMN IF EXISTS `PRE_NAT_IPV4_SRC_ADDR`,
@@ -283,7 +289,10 @@ ALTER TABLE `flows`
   MODIFY COLUMN `HR_DST2SRC_BYTES` COMMENT '15-second delta byte counters dst->src from nProbe high-resolution counters',
   MODIFY COLUMN `IS_FIRST_DUMP` COMMENT 'True if this is the first time this flow is dumped to DB (i.e. it is a new flow), or false if this flows has been previously dumped (i.e. it is a continuation)',
   MODIFY COLUMN `REQUESTED_SERVER_NAME` COMMENT 'Requested server name (SNI) as sent by the client',
-  MODIFY COLUMN `VRF_ID` COMMENT 'VRF (Virtual Routing Function) used by this flow';
+  MODIFY COLUMN `VRF_ID` COMMENT 'VRF (Virtual Routing Function) used by this flow',
+  MODIFY COLUMN `NEGOTIATED_GROUP` COMMENT 'Key exchange negotiated by client and server: TLS/QUIC group (e.g. X25519MLKEM768), SSH key exchange method (e.g. mlkem768x25519-sha256), IKE key exchange methods (e.g. CURVE25519+ML_KEM_768); empty if unknown',
+  MODIFY COLUMN `L7_TRANSPORT_VERSION` COMMENT 'Negotiated version of the protocol carrying the key exchange (e.g. TLSv1.3, QUIC V-1, IKEv2); empty if unknown or not applicable',
+  MODIFY COLUMN `PQC_STATE` COMMENT 'Post-quantum state of the key exchange (0 = unknown)';
 @
 
 CREATE TABLE IF NOT EXISTS `active_monitoring_alerts` (
@@ -1358,7 +1367,10 @@ ALTER TABLE `hourly_flows`
   ADD COLUMN IF NOT EXISTS `EXPORTER_SITE` UInt16,
   ADD COLUMN IF NOT EXISTS `NEXT_HOP_SITE` UInt16,
   ADD COLUMN IF NOT EXISTS `NEXT_HOP_IP` IPv6,
-  ADD COLUMN IF NOT EXISTS `PROBE_IP` IPv6;
+  ADD COLUMN IF NOT EXISTS `PROBE_IP` IPv6,
+  ADD COLUMN IF NOT EXISTS `NEGOTIATED_GROUP` LowCardinality(String),
+  ADD COLUMN IF NOT EXISTS `L7_TRANSPORT_VERSION` LowCardinality(String),
+  ADD COLUMN IF NOT EXISTS `PQC_STATE` UInt8;
 @
 ALTER TABLE `hourly_flows` MODIFY COMMENT 'Hourly aggregated flow summaries. Multiple raw flows sharing the same 5-tuple are collapsed into one row per hour with summed byte/packet counters and OR-ed risk bitmaps. Used for long-term trend analysis and reduced-resolution historical queries.';
 @
@@ -1407,7 +1419,10 @@ ALTER TABLE `hourly_flows`
   MODIFY COLUMN `SRC_HOST_POOL_ID` COMMENT 'ntopng host-pool ID of the source host',
   MODIFY COLUMN `DST_HOST_POOL_ID` COMMENT 'ntopng host-pool ID of the destination host',
   MODIFY COLUMN `SRC2DST_PACKETS` COMMENT 'Packet count from client (source) to server (destination)',
-  MODIFY COLUMN `DST2SRC_PACKETS` COMMENT 'Packet count from server (destination) to client (source)';
+  MODIFY COLUMN `DST2SRC_PACKETS` COMMENT 'Packet count from server (destination) to client (source)',
+  MODIFY COLUMN `NEGOTIATED_GROUP` COMMENT 'Key exchange negotiated by client and server: TLS/QUIC group (e.g. X25519MLKEM768), SSH key exchange method (e.g. mlkem768x25519-sha256), IKE key exchange methods (e.g. CURVE25519+ML_KEM_768); empty if unknown',
+  MODIFY COLUMN `L7_TRANSPORT_VERSION` COMMENT 'Negotiated version of the protocol carrying the key exchange (e.g. TLSv1.3, QUIC V-1, IKEv2); empty if unknown or not applicable',
+  MODIFY COLUMN `PQC_STATE` COMMENT 'Post-quantum state of the key exchange (0 = unknown)';
 @
 
 /* VS */
