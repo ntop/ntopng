@@ -186,7 +186,8 @@ ALTER TABLE `flows` ON CLUSTER '$CLUSTER'
   DROP COLUMN IF EXISTS `WLAN_SSID`,
   DROP COLUMN IF EXISTS `WTP_MAC_ADDRESS`,
   DROP COLUMN IF EXISTS `LABELS_MAP`,
-  DROP COLUMN IF EXISTS `NEXT_ADJACENT_ASN`;
+  DROP COLUMN IF EXISTS `NEXT_ADJACENT_ASN`
+  SETTINGS alter_sync = 0;
 @
 ALTER TABLE `flows` ON CLUSTER '$CLUSTER' MODIFY COMMENT 'Per-flow telemetry records captured locally or received via NetFlow/sFlow/IPFIX. Each row represents one bidirectional network flow with 5-tuple (src/dst IP, src/dst port, protocol), byte/packet counters, L7 application identification, flow-risk bitmap, DSCP, NAT addresses, process info, and optional alert metadata. Partitioned by day on FIRST_SEEN.';
 @
@@ -453,7 +454,8 @@ ALTER TABLE `host_alerts` ON CLUSTER '$CLUSTER'
   ADD COLUMN IF NOT EXISTS `tags_map` String DEFAULT '';
 @
 ALTER TABLE `host_alerts` ON CLUSTER '$CLUSTER'
-  DROP COLUMN IF EXISTS `labels_map`;
+  DROP COLUMN IF EXISTS `labels_map`
+  SETTINGS alter_sync = 0;
 @
 ALTER TABLE `host_alerts` ON CLUSTER '$CLUSTER' ADD COLUMN IF NOT EXISTS `issue_id` UInt64 DEFAULT 0 COMMENT 'Identifier of the issue this alert is linked to (0 if none)';
 @
