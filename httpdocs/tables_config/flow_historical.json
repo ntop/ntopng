@@ -231,7 +231,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.src_peer_asn",
-			"data_field": "src_peer_as",
+			"data_field": "src_peer_asn",
 			"min-width": "100px",
 			"sortable": true,
 			"class": [
@@ -249,7 +249,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.dst_peer_asn",
-			"data_field": "dst_peer_as",
+			"data_field": "dst_peer_asn",
 			"min-width": "100px",
 			"sortable": true,
 			"class": [

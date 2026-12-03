@@ -277,14 +277,14 @@ if table.len(flowstats["transit_asn"]) > 0 then
 		key = "status",
 		value = "direct",
 		label = i18n("direct"),
-		group = i18n("transit_as"),
+		group = i18n("peer_as"),
 	}
 
 	status_filters[#status_filters + 1] = {
 		key = "status",
 		value = "transit",
 		label = i18n("transit"),
-		group = i18n("transit_as"),
+		group = i18n("peer_as"),
 	}
 end
 
