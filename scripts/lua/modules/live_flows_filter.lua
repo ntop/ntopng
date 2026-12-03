@@ -45,9 +45,9 @@ function getFlowsFilter()
     local icmp_code = _GET["icmp_cod"]
     local dscp_filter = _GET["dscp"]
     local wlan_ssid_filter = _GET["wlan_ssid"]
-    local transit_as_filter = _GET["transit_as_filter"]
     local src_asn = _GET["src_asn"]
     local dst_asn = _GET["dst_asn"]
+    local peer_asn = _GET["peer_asn"]
     local host_pool = _GET["host_pool_id"]
     local flow_status = _GET["flow_status"]
     local flow_status_severity = _GET["flow_status_severity"]
@@ -282,16 +282,16 @@ function getFlowsFilter()
         pageinfo["wlanSSIDFilter"] = wlan_ssid_filter
     end
 
-    if not isEmptyString(transit_as_filter) then
-        pageinfo["transitASFilter"] = transit_as_filter
-    end
-
     if not isEmptyString(src_asn) then
         pageinfo["asnSrcFilter"] = tonumber(src_asn)
     end
 
     if not isEmptyString(dst_asn) then
         pageinfo["asnDstFilter"] = tonumber(dst_asn)
+    end
+
+    if not isEmptyString(peer_asn) then
+        pageinfo["asnPeerFilter"] = tonumber(peer_asn)
     end
 
     if not isEmptyString(talking_with) then

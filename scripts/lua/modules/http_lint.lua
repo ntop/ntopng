@@ -2430,6 +2430,7 @@ local known_parameters = {
    ["asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
    ["src_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
    ["dst_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
+   ["peer_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- A peer ASN number
    ["country_id"] = validateNumber, -- A Country Code
    ["module"] = validateTopModule, -- A top script module
    ["step"] = validateNumber, -- A step value

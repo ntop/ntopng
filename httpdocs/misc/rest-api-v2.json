@@ -25899,6 +25899,13 @@
             "type": "integer"
           },
           {
+            "name": "peer_asn",
+            "in": "query",
+            "description": "Peer AS number of either the client or the server",
+            "required": false,
+            "type": "integer"
+          },
+          {
             "name": "qoe",
             "in": "query",
             "description": "Quality of Experience class, 0 (worst) to 5 (best)",

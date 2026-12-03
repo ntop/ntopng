@@ -5678,6 +5678,7 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
   u_int32_t asn_filter = (u_int32_t)-1;
   u_int32_t asn_src_filter = (u_int32_t)-1;
   u_int32_t asn_dst_filter = (u_int32_t)-1;
+  u_int32_t asn_peer_filter = (u_int32_t)-1;
   char* username_filter;
   char* pidname_filter;
   char* wlan_ssid_filter;
@@ -5985,6 +5986,12 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
       f->getDstAS(&dst_asn, &asname);
       if (dst_asn != asn_dst_filter) return (false);
     }
+
+    /* Peer ASN of either the client or the server */
+    if (retriever->pag && retriever->pag->asnPeerFilter(&asn_peer_filter) &&
+        (f->getSrcPeerAS() != asn_peer_filter) &&
+        (f->getDstPeerAS() != asn_peer_filter))
+      return (false);
 #ifdef DEBUG
     char* asname = NULL;
     u_int32_t src_asn = 0, dst_asn = 0;
