@@ -125,9 +125,9 @@ for _, k in ipairs({ "src_peer_as", "dst_peer_as", "prev_adjacent_as", "next_adj
    end
 end
 
--- Site names of the peers, the exporter, the next hop and the exporters
+-- Site names of the peers and of the exporters (each one with its next hop)
 local site_ids = {}
-for _, k in ipairs({ "cli.site_id", "srv.site_id", "exporter_site_id", "next_hop_site_id" }) do
+for _, k in ipairs({ "cli.site_id", "srv.site_id" }) do
    local id = flow[k]
    if id and id ~= 0 then site_ids[id] = true end
 end
