@@ -603,6 +603,22 @@ end
 
 -- #####################################
 
+-- Peer ASN: no IP to resolve the name from, looked up by ASN. 0 (no peer ASN) leaves the cell empty
+local function dt_format_peer_asn(asn)
+   asn = tonumber(asn)
+   if not asn or asn == 0 then
+      return nil
+   end
+
+   return {
+      value = asn,
+      label = format_utils.formatASN(asn, false, false),
+      title = format_utils.formatASN(asn, true, false)
+   }
+end
+
+-- #####################################
+
 local function dt_format_asn(processed_record, record)
 
    -- Client
@@ -1462,8 +1478,8 @@ local flow_columns = {
    ['REQUIRE_ATTENTION'] =    { flowfilter = "require_attention" },
    ['USER_LABEL'] =           { flowfilter = "user_label" },
    ['USER_LABEL_TSTAMP'] =    { flowfilter = "user_label_tstamp" },
-   ['SRC_PEER_ASN'] =         { flowfilter = "src_peer_asn" },
-   ['DST_PEER_ASN'] =         { flowfilter = "dst_peer_asn" },
+   ['SRC_PEER_ASN'] =         { flowfilter = "src_peer_asn", dt_func = dt_format_peer_asn },
+   ['DST_PEER_ASN'] =         { flowfilter = "dst_peer_asn", dt_func = dt_format_peer_asn },
    ['INPUT_INTERFACE_ROLE'] =   { flowfilter = "in_iface_role", simple_dt_func = simple_format_interface_role, db_type = "Number", db_raw_type = "Uint8" },
    ['OUTPUT_INTERFACE_ROLE'] =  { flowfilter = "out_iface_role", simple_dt_func = simple_format_interface_role, db_type = "Number", db_raw_type = "Uint8" },
 }
