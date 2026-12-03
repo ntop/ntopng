@@ -3911,6 +3911,11 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
       if (isSIP())  lua_get_sip_info(vm);
       if (isSMB())  lua_push_str_table_entry(vm, "protos.smb.filename", protos.smb.filename);
       if (isKerberos()) lua_get_kerberos_info(vm);
+
+      /* Key exchange negotiated by the peers (TLS, QUIC, SSH, IKE) */
+      if (negotiated_group) lua_push_str_table_entry(vm, "negotiated_group", negotiated_group);
+      if (l7_transport_version) lua_push_str_table_entry(vm, "l7_transport_version", l7_transport_version);
+      if (getPQCState()) lua_push_uint64_table_entry(vm, "pqc_state", getPQCState());
     }
 
     if (!getInterface()->isPacketInterface()) lua_snmp_info(vm);
