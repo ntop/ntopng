@@ -330,9 +330,9 @@ An RX-only host only receives traffic and never answers (e.g. an unused address)
 
 *Enabled by Default*
 
-## Unexpected Gateway {#unexpected-gateway}
+## Unexpected (Rogue) Gateway {#unexpected-gateway}
 
-Checks for unexpected gateways.
+Checks for unexpected (rogue) gateways.
 
 The alert is sent when a gateway not allowed in Policies -> Network Configuration is detected.
 

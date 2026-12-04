@@ -115,13 +115,13 @@ if (flow["protos.tls_version"] or 0) ~= 0 then
    ext.tls_version_name = ntop.getTLSVersionName(flow["protos.tls_version"])
 end
 
--- Names of the AS of the flow (src/dst names are in the flow: peer and adjacent ones)
+-- Names of the AS of the flow: client/server, peer and adjacent ones
+local format_utils = require "format_utils"
 ext.as_names = {}
-for _, k in ipairs({ "src_peer_as", "dst_peer_as", "prev_adjacent_as", "next_adjacent_as" }) do
+for _, k in ipairs({ "src_as", "dst_as", "src_peer_as", "dst_peer_as", "prev_adjacent_as", "next_adjacent_as" }) do
    local asn = tonumber(flow[k])
    if asn and asn ~= 0 then
-      local info = ntop.getASNameFromASN(asn)
-      ext.as_names[tostring(asn)] = info and (info.description or info.handle) or nil
+      ext.as_names[tostring(asn)] = format_utils.getASDisplayName(asn)
    end
 end
 

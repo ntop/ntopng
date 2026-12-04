@@ -38,7 +38,7 @@ some ntopng alerts are available with a specific license. Here a list of all the
 | Suspicious Domain Scan         |           |     | x            | x            | x             |
 | TCP FIN Scan                   | x         | x   | x            | x            | x             |
 | Too Many RX-only Host Contacts |           |     | x            | x            | x             |
-| Unexpected Gateway             | x         | x   | x            | x            | x             |
+| Unexpected (Rogue) Gateway     | x         | x   | x            | x            | x             |
 | VPN Detection                  |           | x   | x            | x            | x             |
 | Wazuh Info Changed             |           |     | x            | x            | x             |
 
@@ -184,10 +184,10 @@ some ntopng alerts are available with a specific license. Here a list of all the
 | TLS Suspicious Extension              |           | x   | x            | x            | x             |
 | TLS Uncommon ALPN                     |           | x   | x            | x            | x             |
 | TLS Unsafe Ciphers                    |           | x   | x            | x            | x             |
-| Unexpected DHCP                       | x         | x   | x            | x            | x             |
+| Unexpected (Rogue) DHCP Server        | x         | x   | x            | x            | x             |
 | Unexpected DNS server                 | x         | x   | x            | x            | x             |
 | Unexpected NTP                        | x         | x   | x            | x            | x             |
-| Unexpected OT Server                  |           |     |              | x            | x             |
+| Unexpected (Rogue) OT Server          |           |     |              | x            | x             |
 | Unexpected SMTP                       | x         | x   | x            | x            | x             |
 | Unidirectional Flow                   | x         | x   | x            | x            | x             |
 | Unresolved Hostname                   |           | x   | x            | x            | x             |
