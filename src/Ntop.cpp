@@ -5031,8 +5031,8 @@ void Ntop::checkShutdownWhenDone() {
       /* Check all the interfaces reading from pcap files if they are done with
        * their activities. NOTE: pcap_dump_processing_done() (not just
        * read_from_pcap_dump_done()) is required here: packets can be fully
-       * read while flow-end housekeeping (flow_end_housekeeping_walker in
-       * PcapInterface.cpp, which runs the flow-end checks that can still
+       * read while flow-end housekeeping (runFlowEndHousekeeping() in
+       * NetworkInterface.cpp, which runs the flow-end checks that can still
        * raise alerts) hasn't run yet. Gating on the earlier flag let the
        * runtime/post test scripts observe an interface as "done" before its
        * last flows had actually been checked, silently dropping alerts for
@@ -5040,9 +5040,15 @@ void Ntop::checkShutdownWhenDone() {
       if (iface->read_from_pcap_dump() && !iface->pcap_dump_processing_done())
         /* iface isn't done yet */
         return;
+
+      /* Collector interfaces: done when their publishers (e.g. nProbe reading
+       * a pcap file) sent everything and disconnected, and the flow-end
+       * housekeeping has run as for pcap files */
+      if (!iface->collection_done())
+        return;
     }
 
-    /* Here all interface reading from pcap files are done. */
+    /* Here all interface reading from pcap files or collecting are done. */
 
     if (!views_drained()) {
       /* The view interfaces have not yet processed all the flows of the
@@ -5116,6 +5122,54 @@ void Ntop::checkShutdownWhenDone() {
 
     ntop->getGlobals()->shutdown();
   }
+}
+
+/* ******************************************* */
+
+/*
+  Test Script (Pre Analysis): run once, before any interface processes its
+  input (pcap files or collected flows). The poller threads calling it wait
+  until it has completed, so that all of them see what it configured.
+*/
+void Ntop::runTestPreScript() {
+  const char* test_pre_script_path = prefs->get_test_pre_script_path();
+
+  if (!test_pre_script_path) return;
+
+  std::call_once(test_pre_script_once, [this, test_pre_script_path]() {
+    u_int max_wait_sec = prefs->get_housekeeping_frequency() * 6;
+
+    /* Wait for the HTTP server to be able to serve requests
+     * from the pre script, if any */
+    while (!get_HTTPserver()->accepts_requests() && !globals->isShutdown())
+      sleep(1);
+
+    /* Execute as Bash script */
+    getTrace()->traceEvent(TRACE_NORMAL, "Running Pre Script '%s'",
+                           test_pre_script_path);
+    Utils::exec(test_pre_script_path);
+
+    /* If the pre script toggled checks and/or alert exclusions, a hot-reload
+       has been flagged (Ntop::flowChecksReloadInProgress /
+       hostChecksReloadInProgress / alertExclusionsReloadInProgress) but is
+       only applied on the next housekeeping cycle. Poll for its completion
+       instead of guessing a fixed delay: this returns immediately when no
+       reload was requested, and waits exactly as long as needed otherwise. */
+    for (u_int waited = 0; waited < max_wait_sec; waited++) {
+      if (!isFlowChecksReloadPending() && !isHostChecksReloadPending() &&
+          !isAlertExclusionsReloadPending())
+        break;
+
+      sleep(1);
+    }
+
+    if (isFlowChecksReloadPending() || isHostChecksReloadPending() ||
+        isAlertExclusionsReloadPending())
+      getTrace()->traceEvent(
+          TRACE_WARNING,
+          "Timed out after %us waiting for checks reload to complete",
+          max_wait_sec);
+  });
 }
 
 /* ******************************************* */

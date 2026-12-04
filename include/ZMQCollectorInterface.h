@@ -40,11 +40,19 @@ class ZMQCollectorInterface : public ZMQParserInterface {
   char server_public_key[41], server_secret_key[41];
   bool using_default_encryption_key;
 
+  /* With --shutdown-when-done the collection is done when the publishers
+   * (e.g. nProbe reading a pcap file) connected and then all disconnected */
+  bool monitor_publishers, publishers_connected;
+  u_int32_t num_connected_publishers;
+  std::atomic<bool> publishers_done;
+
 #if ZMQ_VERSION >= ZMQ_MAKE_VERSION(4, 1, 0)
   char* findInterfaceEncryptionKeys(char* public_key, char* secret_key,
                                     int public_key_len, int secret_key_len);
 #endif
   void checkIdleProbes(time_t now);
+  void* createMonitor(void* socket, u_int16_t subscriber_id);
+  void readMonitorEvent(void* monitor);
 
  public:
   ZMQCollectorInterface(const char* _endpoint);
@@ -66,6 +74,9 @@ class ZMQCollectorInterface : public ZMQParserInterface {
   bool set_packet_filter(char* filter);
   virtual void lua(lua_State* vm, bool fullStats);
   virtual bool areTrafficDirectionsSupported() { return (true); };
+  virtual bool collection_done() const {
+    return (!monitor_publishers || publishers_done);
+  };
 };
 
 #endif /* HAVE_NEDGE */

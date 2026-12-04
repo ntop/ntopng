@@ -42,6 +42,10 @@ ZMQCollectorInterface::ZMQCollectorInterface(const char* _endpoint)
   server_secret_key[0] = '\0';
   server_public_key[0] = '\0';
   using_default_encryption_key = false;
+  monitor_publishers = ntop->getPrefs()->shutdownWhenDone();
+  publishers_connected = false;
+  num_connected_publishers = 0;
+  publishers_done = false;
 
   context = zmq_ctx_new();
 
@@ -143,8 +147,16 @@ ZMQCollectorInterface::ZMQCollectorInterface(const char* _endpoint)
 	ntop->getTrace()->traceEvent(TRACE_ERROR, "Unable to enable IPv6 support with ZMQ");
     }
 
+    /* Before bind/connect, not to miss the first connection */
+    subscriber[num_subscribers].monitor =
+        monitor_publishers
+            ? createMonitor(subscriber[num_subscribers].socket, num_subscribers)
+            : NULL;
+
     if (is_collector) {
       if (zmq_bind(subscriber[num_subscribers].socket, e) != 0) {
+        if (subscriber[num_subscribers].monitor)
+          zmq_close(subscriber[num_subscribers].monitor);
         zmq_close(subscriber[num_subscribers].socket);
         zmq_ctx_destroy(context);
         ntop->getTrace()->traceEvent(
@@ -156,6 +168,8 @@ ZMQCollectorInterface::ZMQCollectorInterface(const char* _endpoint)
       }
     } else {
       if (zmq_connect(subscriber[num_subscribers].socket, e) != 0) {
+        if (subscriber[num_subscribers].monitor)
+          zmq_close(subscriber[num_subscribers].monitor);
         zmq_close(subscriber[num_subscribers].socket);
         zmq_ctx_destroy(context);
         ntop->getTrace()->traceEvent(
@@ -170,6 +184,8 @@ ZMQCollectorInterface::ZMQCollectorInterface(const char* _endpoint)
     for (int i = 0; topics[i] != NULL; i++) {
       if (zmq_setsockopt(subscriber[num_subscribers].socket, ZMQ_SUBSCRIBE,
                          topics[i], strlen(topics[i])) != 0) {
+        if (subscriber[num_subscribers].monitor)
+          zmq_close(subscriber[num_subscribers].monitor);
         zmq_close(subscriber[num_subscribers].socket);
         zmq_ctx_destroy(context);
         ntop->getTrace()->traceEvent(
@@ -217,6 +233,7 @@ ZMQCollectorInterface::~ZMQCollectorInterface() {
 
   for (int i = 0; i < num_subscribers; i++) {
     if (subscriber[i].endpoint) free(subscriber[i].endpoint);
+    if (subscriber[i].monitor) zmq_close(subscriber[i].monitor);
     zmq_close(subscriber[i].socket);
   }
 
@@ -282,16 +299,91 @@ void ZMQCollectorInterface::checkIdleProbes(time_t now) {
 
 /* **************************************************** */
 
+/*
+  Monitor the connections of socket: the events are read from a PAIR socket
+  connected to the monitor endpoint. On error --shutdown-when-done does not wait
+  for the collection, as without the events it cannot tell when it is over.
+*/
+void* ZMQCollectorInterface::createMonitor(void* socket,
+                                           u_int16_t subscriber_id) {
+  char monitor_endpoint[64];
+  void* monitor;
+
+  snprintf(monitor_endpoint, sizeof(monitor_endpoint), "inproc://monitor-%u",
+           subscriber_id);
+
+  if (zmq_socket_monitor(socket, monitor_endpoint,
+                         ZMQ_EVENT_CONNECTED | ZMQ_EVENT_ACCEPTED |
+                             ZMQ_EVENT_DISCONNECTED) != 0) {
+    ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                 "Unable to monitor the ZMQ socket: %s",
+                                 strerror(errno));
+    monitor_publishers = false;
+    return (NULL);
+  }
+
+  monitor = zmq_socket(context, ZMQ_PAIR);
+
+  if ((monitor == NULL) || (zmq_connect(monitor, monitor_endpoint) != 0)) {
+    ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                 "Unable to read the ZMQ socket events: %s",
+                                 strerror(errno));
+    if (monitor) zmq_close(monitor);
+    monitor_publishers = false;
+    return (NULL);
+  }
+
+  return (monitor);
+}
+
+/* **************************************************** */
+
+/*
+  Count the connected publishers. A monitor event has two frames: the event
+  (16 bit id followed by a 32 bit value) and the endpoint.
+*/
+void ZMQCollectorInterface::readMonitorEvent(void* monitor) {
+  zmq_msg_t event_msg, endpoint_msg;
+  u_int16_t event;
+
+  zmq_msg_init(&event_msg);
+  zmq_msg_init(&endpoint_msg);
+
+  if ((zmq_msg_recv(&event_msg, monitor, ZMQ_DONTWAIT) >= (int)sizeof(event)) &&
+      (zmq_msg_recv(&endpoint_msg, monitor, 0) >= 0)) {
+    memcpy(&event, zmq_msg_data(&event_msg), sizeof(event));
+
+    if (event == ZMQ_EVENT_DISCONNECTED) {
+      if (num_connected_publishers > 0) num_connected_publishers--;
+    } else
+      num_connected_publishers++, publishers_connected = true;
+
+    ntop->getTrace()->traceEvent(
+        TRACE_NORMAL, "ZMQ publisher %s [%.*s][connected publishers: %u]",
+        (event == ZMQ_EVENT_DISCONNECTED) ? "disconnected" : "connected",
+        (int)zmq_msg_size(&endpoint_msg), (char*)zmq_msg_data(&endpoint_msg),
+        num_connected_publishers);
+  }
+
+  zmq_msg_close(&event_msg);
+  zmq_msg_close(&endpoint_msg);
+}
+
+/* **************************************************** */
+
 void ZMQCollectorInterface::collect_flows() {
   struct zmq_msg_hdr_v0 h0;
   struct zmq_msg_hdr_v1* h =
       (struct zmq_msg_hdr_v1*)&h0; /* NOTE: in network-byte-order format */
   char* zmq_payload = NULL;
-  zmq_pollitem_t items[MAX_ZMQ_SUBSCRIBERS];
+  zmq_pollitem_t items[2 * MAX_ZMQ_SUBSCRIBERS /* sockets + monitors */];
+  int num_items = 0;
   u_int32_t zmq_max_num_polls_before_purge = MAX_ZMQ_POLLS_BEFORE_PURGE;
   u_int32_t now = (u_int32_t)time(NULL);
   u_int32_t next_purge_idle = now + FLOW_PURGE_FREQUENCY;
   int rc, size;
+
+  ntop->runTestPreScript();
 
   ntop->getTrace()->traceEvent(TRACE_NORMAL, "Collecting flows on %s", ifname);
 
@@ -310,9 +402,16 @@ void ZMQCollectorInterface::collect_flows() {
     }
   }
 
-  for (int i = 0; i < num_subscribers; i++)
-    items[i].socket = subscriber[i].socket, items[i].fd = 0,
-    items[i].events = ZMQ_POLLIN, items[i].revents = 0;
+  for (int i = 0; i < num_subscribers; i++, num_items++)
+    items[num_items].socket = subscriber[i].socket, items[num_items].fd = 0,
+    items[num_items].events = ZMQ_POLLIN, items[num_items].revents = 0;
+
+  /* The monitors follow the sockets */
+  if (monitor_publishers) {
+    for (int i = 0; i < num_subscribers; i++, num_items++)
+      items[num_items].socket = subscriber[i].monitor, items[num_items].fd = 0,
+      items[num_items].events = ZMQ_POLLIN, items[num_items].revents = 0;
+  }
 
   while (isRunning()) {
     /* Check if State has been switched from Active to Paused from the interface
@@ -333,9 +432,9 @@ void ZMQCollectorInterface::collect_flows() {
 
     /* Poll ZMQ sockets for new messages */
     do {
-      for (int i = 0; i < num_subscribers; i++) items[i].revents = 0;
+      for (int i = 0; i < num_items; i++) items[i].revents = 0;
 
-      rc = zmq_poll(items, num_subscribers, MAX_ZMQ_POLL_WAIT_MS);
+      rc = zmq_poll(items, num_items, MAX_ZMQ_POLL_WAIT_MS);
 
       now = (u_int32_t)time(NULL);
       zmq_max_num_polls_before_purge--;
@@ -356,7 +455,32 @@ void ZMQCollectorInterface::collect_flows() {
         next_purge_idle = now + FLOW_PURGE_FREQUENCY;
         zmq_max_num_polls_before_purge = MAX_ZMQ_POLLS_BEFORE_PURGE;
       }
+
+      /* Nothing left to read after the last publisher disconnected: the
+       * messages it sent before closing can be read after the disconnection
+       * event, which comes from another socket */
+      if ((rc == 0) && monitor_publishers && publishers_connected &&
+          (num_connected_publishers == 0) && !publishers_done) {
+        /* Flow-end housekeeping as for pcap files, also on the sub-interfaces
+         * whose flows are filled by this thread */
+        runFlowEndHousekeeping();
+
+        for (std::map<u_int64_t, NetworkInterface*>::iterator it =
+                 flowHashing.begin();
+             it != flowHashing.end(); ++it)
+          it->second->runFlowEndHousekeeping();
+
+        publishers_done = true;
+        ntop->getTrace()->traceEvent(
+            TRACE_NORMAL,
+            "Flow collection on %s is done: the publishers disconnected",
+            ifname);
+      }
     } while (rc == 0);
+
+    for (int i = num_subscribers; i < num_items; i++) {
+      if (items[i].revents & ZMQ_POLLIN) readMonitorEvent(items[i].socket);
+    }
 
     /* Receive messages */
     for (int subscriber_id = 0; subscriber_id < num_subscribers;
