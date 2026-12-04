@@ -5616,12 +5616,12 @@ static bool flows_search(Flow* f, char* search) {
   u_int32_t src_asn = 0, dst_asn = 0;
 
   f->getSrcAS(&src_asn, &asname);
-  if (strstr(asname, search) != nullptr) {
+  if (asname && strstr(asname, search) != nullptr) {
     f->setSearchedField("cli_asn");
     return true;
   }
   f->getDstAS(&dst_asn, &asname);
-  if (strstr(asname, search) != nullptr) {
+  if (asname && strstr(asname, search) != nullptr) {
     f->setSearchedField("srv_asn");
     return true;
   }
@@ -5995,8 +5995,8 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
 #ifdef DEBUG
     char* asname = NULL;
     u_int32_t src_asn = 0, dst_asn = 0;
-    f->getSrcAS(&src_asn, asname);
-    f->getDstAS(&dst_asn, asname);
+    f->getSrcAS(&src_asn, &asname);
+    f->getDstAS(&dst_asn, &asname);
     ntop->getTrace()->traceEvent(
         TRACE_WARNING,
         "Interface: %u | Filtering ASN: %u | Client ASN: %u | Server ASN: %u",

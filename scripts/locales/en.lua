@@ -5617,6 +5617,7 @@ local lang = {
       ["6"] = "PQ offered (server unknown)",
       ["7"] = "Hybrid PQ",
       ["8"] = "PQ",
+      ["9"] = "Encrypted (handshake not seen)",
     },
     ["minor_connection_states_info"] = {
       ["0"] = "NO_STATE",

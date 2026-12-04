@@ -24,7 +24,7 @@ with the Autonomous System timeseries of the interface. *Historical Data* is gre
 timeseries are enabled in *Settings* > *Preferences* > *Timeseries*.
 
 When ClickHouse is enabled, the time picker at the top of the page sets the period of both the chart and the table.
-The page opens on the last 12 hours. You can choose another preset, `Live`, or any start and end date.
+The page opens on `Live`. You can choose a past preset (from 30 minutes to one week) or any start and end date.
 
 The filters above the chart apply to both the chart and the table:
 
