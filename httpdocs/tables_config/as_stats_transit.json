@@ -7,7 +7,7 @@
 	"display_empty_rows": false,
 	"empty_message_i18n": "table_empty.as_stats_transit",
 	"default_sort": {
-		"column_id": "transit_traffic",
+		"column_id": "traffic",
 		"sort": 2
 	},
 	"columns": [
@@ -84,16 +84,6 @@
 			"class": [
 				"text-nowrap",
 				"text-center"
-			]
-		},
-		{
-			"id": "transit_traffic",
-			"title_i18n": "as_stats.transit_traffic",
-			"data_field": "transit_traffic",
-			"sortable": true,
-			"class": [
-				"text-nowrap",
-				"text-right"
 			]
 		},
 		{
