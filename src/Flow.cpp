@@ -52,7 +52,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   collected_qoe.src_to_dst = collected_qoe.dst_to_src = NTOP_QOE_UNKNOWN,
   has_collected_qoe = 0;
   tcp = NULL;
-  asn_already_computed = false; 
+  asn_already_computed = false;
   flow_category = NDPI_PROTOCOL_CATEGORY_UNSPECIFIED,
   flow_breed = NDPI_PROTOCOL_UNRATED;
   c_mac_updated = s_mac_updated = false;
@@ -1614,7 +1614,7 @@ void Flow::checkSMBFileName() {
 
      TODO TODO TODO TODO TODO
   */
-     
+
 }
 
 /* *************************************** */
@@ -3681,7 +3681,7 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
     lua_push_uint32_table_entry(vm, "dst_peer_as", getDstPeerAS());
 
   // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[Peer AS] %u/%u", srcPeerAS, dstPeerAS);
-  
+
   lua_snmp_info(vm);
 
   /* Client and server swapped by the direction heuristics (also in the list) */
@@ -3709,7 +3709,7 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
     /* See VLANAddressTree.h for details */
     lua_push_uint32_table_entry(vm, "observation_point_id",
                                 getObservationPointId());
-    
+
     lua_tos(vm);
     lua_get_protocols(vm);
     lua_push_str_table_entry(
@@ -11665,7 +11665,7 @@ void Flow::setSrcPeerAS(u_int32_t v) {
 /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
 void Flow::setDstPeerAS(u_int32_t v) {
   if(v != dstAS) dstPeerAS = v;
-} 
+}
 
 /* *************************************** */
 
@@ -11673,7 +11673,7 @@ u_int32_t Flow::getPeerASFromBGP(char *bgpInfo) {
   enum json_tokener_error jerr;
   struct json_object *root = json_tokener_parse_verbose(bgpInfo, &jerr);
   u_int32_t peer_asn = 0;
- 
+
   if(root != NULL) {
     json_object_object_foreach(root, prefix, peers) {
       ntop->getTrace()->traceEvent(TRACE_INFO, "prefix: %s\n", prefix);
@@ -11684,7 +11684,7 @@ u_int32_t Flow::getPeerASFromBGP(char *bgpInfo) {
 	size_t n;
 
 	ntop->getTrace()->traceEvent(TRACE_INFO, "peer: %s", peer_ip);
-	
+
 	json_object_object_get_ex(entry, "as_path", &as_path);
 	n = json_object_array_length(as_path);
 
@@ -11695,13 +11695,13 @@ u_int32_t Flow::getPeerASFromBGP(char *bgpInfo) {
 	    peer_asn = (u_int32_t)json_object_get_int64(hop);
 	}
       }
-    }  
+    }
 
     json_object_put(root);
   }
 
   ntop->getTrace()->traceEvent(TRACE_INFO, "%s / peer_asn=%u", bgpInfo, peer_asn);
-  
+
   return(peer_asn);
 }
 
@@ -11713,9 +11713,9 @@ void Flow::computeASN() {
   Host* h;
 
   if(asn_already_computed) return;
-  
+
   h = get_cli_host();
-  
+
   if (h) {
     srcAS = h->get_asn();
     srcASName = h->get_asname(); /* Not to free */
@@ -11723,7 +11723,7 @@ void Flow::computeASN() {
     /* View Interface */
     u_int32_t asn;
     char* asname;
-    
+
     ntop->getGeolocation()->getAS(get_cli_ip_addr(), &asn,
 				  &asname /* to free */);
     srcAS = asn;
@@ -11732,11 +11732,13 @@ void Flow::computeASN() {
 
   if(srcPeerAS == srcAS) srcPeerAS = 0;
 
-  if(srcPeerAS == 0)
-    srcPeerAS = getPeerASFromBGP(getClientBGPInfo());  
-  
+  if(srcPeerAS == 0) {
+    srcPeerAS = getPeerASFromBGP(getClientBGPInfo());
+    if(srcPeerAS == srcAS) srcPeerAS = 0;
+  }
+
   /* ********* */
-  
+
   h = get_srv_host();
 
   if (h) {
@@ -11753,10 +11755,12 @@ void Flow::computeASN() {
     dstASName = _dstASNameBuf = asname;
   }
 
-  if(dstPeerAS == dstAS) dstPeerAS = 0;     
+  if(dstPeerAS == dstAS) dstPeerAS = 0;
 
-  if(dstPeerAS == 0)
-    dstPeerAS = getPeerASFromBGP(getServerBGPInfo());  
+  if(dstPeerAS == 0) {
+    dstPeerAS = getPeerASFromBGP(getServerBGPInfo());
+    if(dstPeerAS == dstAS) dstPeerAS = 0;
+  }
 
   /* ********* */
 
