@@ -226,6 +226,8 @@ class Utils {
                                            int bits);
   static ndpi_patricia_node_t* ptree_add_rule(ndpi_patricia_tree_t* ptree,
                                               const char* line);
+  static int ipv4RangeToHosts(const char* range,
+                              std::vector<std::string>* hosts);
   static bool ptree_prefix_print(ndpi_prefix_t* prefix, char* buffer,
                                  size_t bufsize);
 
