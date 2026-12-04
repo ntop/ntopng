@@ -11680,15 +11680,15 @@ u_int32_t Flow::getPeerASFromBGP(char *bgpInfo) {
       /* Inner level: peer_ip -> entry */
       json_object_object_foreach(peers, peer_ip, entry) {
 	json_object *as_path;
-	size_t n;
 
 	ntop->getTrace()->traceEvent(TRACE_INFO, "peer: %s", peer_ip);
-	
-	json_object_object_get_ex(entry, "as_path", &as_path);
-	n = json_object_array_length(as_path);
 
-	if(n >= 2) {
-	  json_object *hop = json_object_array_get_idx(as_path, 1 /* 2nd entry */);
+	/* The AS path starts from the peer AS and ends with the origin AS
+	   (e.g. [peer, origin]): the peer is the 1st entry. An empty path
+	   is a locally originated prefix (no peer) */
+	if(json_object_object_get_ex(entry, "as_path", &as_path)
+	   && (json_object_array_length(as_path) > 0)) {
+	  json_object *hop = json_object_array_get_idx(as_path, 0 /* 1st entry */);
 
 	  if(hop != NULL)
 	    peer_asn = (u_int32_t)json_object_get_int64(hop);
@@ -11729,10 +11729,11 @@ void Flow::computeASN() {
     srcASName = _srcASNameBuf = asname;
   }
 
-  if(srcPeerAS == srcAS) srcPeerAS = 0;
-
   if(srcPeerAS == 0)
-    srcPeerAS = getPeerASFromBGP(getClientBGPInfo());  
+    srcPeerAS = getPeerASFromBGP(getClientBGPInfo());
+
+  /* The AS of the host itself is not a peer AS */
+  if(srcPeerAS == srcAS) srcPeerAS = 0;
   
   /* ********* */
   
@@ -11752,10 +11753,11 @@ void Flow::computeASN() {
     dstASName = _dstASNameBuf = asname;
   }
 
-  if(dstPeerAS == dstAS) dstPeerAS = 0;     
-
   if(dstPeerAS == 0)
-    dstPeerAS = getPeerASFromBGP(getServerBGPInfo());  
+    dstPeerAS = getPeerASFromBGP(getServerBGPInfo());
+
+  /* The AS of the host itself is not a peer AS */
+  if(dstPeerAS == dstAS) dstPeerAS = 0;
 
   /* ********* */
 

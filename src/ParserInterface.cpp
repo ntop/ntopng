@@ -779,11 +779,15 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
     if (zflow->vrfId)  flow->setVRFid(zflow->vrfId);
 
-    /* First set ASN as peerAS and validate with GeoIP... */
+    /* First set the peer AS (validated with GeoIP in computeASN). The
+       adjacent AS is the peer AS, SRC_AS/DST_AS can be the origin AS (e.g.
+       computed by nProbe or exported by routers with origin-as), so they
+       are used only when neither the adjacent AS nor the BGP info is
+       available */
     if (zflow->prev_adjacent_as) flow->setSrcPeerAS(zflow->prev_adjacent_as);
+    else if (zflow->src_as && (zflow->getClientBGPInfo()[0] == '\0')) flow->setSrcPeerAS(zflow->src_as);
     if (zflow->next_adjacent_as) flow->setDstPeerAS(zflow->next_adjacent_as);
-    if (zflow->src_as) flow->setSrcPeerAS(zflow->src_as);
-    if (zflow->dst_as) flow->setDstPeerAS(zflow->dst_as);
+    else if (zflow->dst_as && (zflow->getServerBGPInfo()[0] == '\0')) flow->setDstPeerAS(zflow->dst_as);
 
     /* ...then set BGP info if available */
     if (zflow->getClientBGPInfo()) flow->setClientBGPInfo(zflow->getClientBGPInfo());
