@@ -10400,6 +10400,7 @@ void Flow::swap() {
 
   Utils::swap16(&cli_port, &srv_port), Utils::swap32(&srcAS, &dstAS),
       Utils::swap32(&srcPeerAS, &dstPeerAS);
+  std::swap(srcASName, dstASName), std::swap(_srcASNameBuf, _dstASNameBuf);
   Utils::swap8(&src2dst_tcp_flags, &dst2src_tcp_flags);
 
   if (collection) {
