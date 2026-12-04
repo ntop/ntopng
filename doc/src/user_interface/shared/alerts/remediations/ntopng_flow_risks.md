@@ -714,7 +714,7 @@ This alert is considered high severity due to the potential security risks assoc
 
 <a id="risk-032"></a>
 
-## UNEXPECTED DHCP SERVER {#unexpected-dhcp-server}
+## UNEXPECTED (ROGUE) DHCP SERVER {#unexpected-dhcp-server}
 
 #. **Description:**
 This alert triggers when an unexpected DHCP server is detected on the network, i.e., a DHCP server other than those configured in the system's trusted DHCP servers list.
@@ -770,7 +770,7 @@ Detecting this alert may indicate that the client is attempting to bypass standa
 
 <a id="risk-116"></a>
 
-## UNEXPECTED OT SERVER {#unexpected-ot-server}
+## UNEXPECTED (ROGUE) OT SERVER {#unexpected-ot-server}
 
 #. **Description:**
 This alert triggers when a host that is not in the configured OT servers answers an OT protocol (Modbus, S7Comm or PROFINET). The host of the alert is the server.

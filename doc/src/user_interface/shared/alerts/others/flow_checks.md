@@ -1359,7 +1359,7 @@ The Alert is sent when unsafe ciphers are seen.
 
 *Enabled by Default*
 
-## Unexpected DHCP {#unexpected-dhcp}
+## Unexpected (Rogue) DHCP Server {#unexpected-dhcp}
 
 Checks for unusual DHCP.
 
@@ -1405,7 +1405,7 @@ Category: Cybersecurity\*
 
 *Enabled by Default*
 
-## Unexpected OT Server {#unexpected-ot-server}
+## Unexpected (Rogue) OT Server {#unexpected-ot-server}
 
 Triggers an alert when a host that is not in the *OT Servers* of *Settings -> Network Configuration* answers an OT protocol: Modbus, S7Comm or PROFINET. The host of the alert is the server, e.g. a PLC missing from the list, a simulator or a rogue device impersonating a PLC. Clients probing a host that does not answer do not trigger it. No alert is triggered while the list is empty. See [Industrial Monitoring](/scada/index.md#industrial-monitoring).
 
