@@ -799,7 +799,8 @@ flow_consts.pqc_states = {
    ["CLASSICAL"]                = 5,
    ["CLIENT_PQ_SERVER_UNKNOWN"] = 6,
    ["HYBRID"]                   = 7,
-   ["PQ"]                       = 8
+   ["PQ"]                       = 8,
+   ["HANDSHAKE_NOT_SEEN"]       = 9
 }
 
 flow_consts.major_connection_states = {
