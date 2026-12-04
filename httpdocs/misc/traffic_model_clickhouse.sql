@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS `traffic_model_daily_v4` (
 `IPV4_SRC_ADDR` IPv4,
 `IPV4_DST_ADDR` IPv4,
 `L7_PROTO` UInt16,
+`L7_CATEGORY` UInt16,
 `IP_DST_PORT` UInt16,
 `PROTOCOL` UInt8,
 `MODEL_TYPE` UInt8,
@@ -39,12 +40,17 @@ ALTER TABLE `traffic_model_daily_v4` ADD COLUMN IF NOT EXISTS `DST_LABEL` String
 
 @
 
+ALTER TABLE `traffic_model_daily_v4` ADD COLUMN IF NOT EXISTS `L7_CATEGORY` UInt16;
+
+@
+
 CREATE TABLE IF NOT EXISTS `traffic_model_daily_v6` (
 `WHEN` Date,
 `INTERFACE_ID` UInt16,
 `IPV6_SRC_ADDR` IPv6,
 `IPV6_DST_ADDR` IPv6,
 `L7_PROTO` UInt16,
+`L7_CATEGORY` UInt16,
 `IP_DST_PORT` UInt16,
 `PROTOCOL` UInt8,
 `MODEL_TYPE` UInt8,
@@ -67,11 +73,15 @@ ALTER TABLE `traffic_model_daily_v6` ADD COLUMN IF NOT EXISTS `DST_LABEL` String
 
 @
 
+ALTER TABLE `traffic_model_daily_v6` ADD COLUMN IF NOT EXISTS `L7_CATEGORY` UInt16;
+
+@
+
 -- Daily server model: which hosts acted as which type of server (see scripts/lua/modules/server_types.lua for the enum)
 --
 -- MODEL_TYPE encoding (same as traffic_model_daily_*, bidirectional only):
 --   1 = working-hours bidirectional      2 = non-working-hours bidirectional
--- SERVER_TYPE: server_types.lua server_type_id (1 DNS, 2 NTP, 3 DHCP, 4 SMTP, 5 FTP, 6 Windows DC, 7 SSH, 8 PowerShell, 9 Gateway, 10 HTTP(S))
+-- SERVER_TYPE: server_types.lua server_type_id (1 DNS, 2 NTP, 3 DHCP, 4 SMTP, 5 FTP, 6 Windows DC, 7 SSH, 8 PowerShell, 9 Gateway, 10 HTTP(S), 11 OT/SCADA)
 -- Insert each (WHEN, key) only once per day: the table is a SummingMergeTree.
 
 -- DROP TABLE `server_model_daily_v4`;
@@ -117,7 +127,7 @@ ALTER TABLE `server_model_daily_v6` ADD COLUMN IF NOT EXISTS `HOST_LABEL` String
 
 -- IPv4: one scan of yesterday's flows produces all 4 model types
 INSERT INTO traffic_model_daily_v4
-(WHEN, INTERFACE_ID, IPV4_SRC_ADDR, IPV4_DST_ADDR, L7_PROTO, IP_DST_PORT, PROTOCOL, MODEL_TYPE,
+(WHEN, INTERFACE_ID, IPV4_SRC_ADDR, IPV4_DST_ADDR, L7_PROTO, L7_CATEGORY, IP_DST_PORT, PROTOCOL, MODEL_TYPE,
  NUM_FLOWS, TOT_KB, AVG_KB_PER_FLOW, STDDEV_KB_PER_FLOW, SRC_LABEL, DST_LABEL)
 SELECT
     yesterday() AS WHEN,
@@ -125,6 +135,7 @@ SELECT
     IPV4_SRC_ADDR,
     IPV4_DST_ADDR,
     L7_PROTO,
+    L7_CATEGORY,
     IP_DST_PORT,
     PROTOCOL,
     -- MODEL_TYPE is set to (bidirectional ? 0 : 2) + (working hours ? 1 : 2)
@@ -154,13 +165,13 @@ WHERE SERVER_LOCATION = 1 AND CLIENT_LOCATION = 1
   AND FIRST_SEEN >= toDateTime(yesterday())
   AND FIRST_SEEN <  toDateTime(today())
   AND (SELECT count() FROM traffic_model_daily_v4 WHERE WHEN = yesterday()) = 0
-GROUP BY INTERFACE_ID, IPV4_SRC_ADDR, IPV4_DST_ADDR, SRC_LABEL, DST_LABEL, L7_PROTO, IP_DST_PORT, PROTOCOL, MODEL_TYPE;
+GROUP BY INTERFACE_ID, IPV4_SRC_ADDR, IPV4_DST_ADDR, SRC_LABEL, DST_LABEL, L7_PROTO, L7_CATEGORY, IP_DST_PORT, PROTOCOL, MODEL_TYPE;
 
 @
 
 -- IPv6: same, excluding link-local (fe80::/10) on either side
 INSERT INTO traffic_model_daily_v6
-(WHEN, INTERFACE_ID, IPV6_SRC_ADDR, IPV6_DST_ADDR, L7_PROTO, IP_DST_PORT, PROTOCOL, MODEL_TYPE,
+(WHEN, INTERFACE_ID, IPV6_SRC_ADDR, IPV6_DST_ADDR, L7_PROTO, L7_CATEGORY, IP_DST_PORT, PROTOCOL, MODEL_TYPE,
  NUM_FLOWS, TOT_KB, AVG_KB_PER_FLOW, STDDEV_KB_PER_FLOW, SRC_LABEL, DST_LABEL)
 SELECT
     yesterday() AS WHEN,
@@ -168,6 +179,7 @@ SELECT
     IPV6_SRC_ADDR,
     IPV6_DST_ADDR,
     L7_PROTO,
+    L7_CATEGORY,
     IP_DST_PORT,
     PROTOCOL,
     toUInt8(if(SRC2DST_PACKETS > 0 AND DST2SRC_PACKETS > 0
@@ -190,7 +202,7 @@ WHERE SERVER_LOCATION = 1 AND CLIENT_LOCATION = 1
   AND NOT (IPV6_SRC_ADDR BETWEEN toIPv6('fe80::') AND toIPv6('febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff'))
   AND NOT (IPV6_DST_ADDR BETWEEN toIPv6('fe80::') AND toIPv6('febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff'))
   AND (SELECT count() FROM traffic_model_daily_v6 WHERE WHEN = yesterday()) = 0
-GROUP BY INTERFACE_ID, IPV6_SRC_ADDR, IPV6_DST_ADDR, SRC_LABEL, DST_LABEL, L7_PROTO, IP_DST_PORT, PROTOCOL, MODEL_TYPE;
+GROUP BY INTERFACE_ID, IPV6_SRC_ADDR, IPV6_DST_ADDR, SRC_LABEL, DST_LABEL, L7_PROTO, L7_CATEGORY, IP_DST_PORT, PROTOCOL, MODEL_TYPE;
 
 @
 
@@ -589,4 +601,46 @@ WHERE WHEN = yesterday()
   -- HTTP only on port 80, HTTPS only on 443, all other options ignored
   AND ((L7_PROTO = 7 AND IP_DST_PORT = 80) OR (L7_PROTO = 91 AND IP_DST_PORT = 443))
   AND (SELECT count() FROM server_model_daily_v6 WHERE WHEN = yesterday() AND SERVER_TYPE = 10) = 0
+GROUP BY WHEN, INTERFACE_ID, ADDR, DST_LABEL, MODEL_TYPE;
+
+@
+
+-- 11 nDPI IoT Scada category: id 31 - IPv4
+INSERT INTO server_model_daily_v4
+(WHEN, INTERFACE_ID, IPV4_ADDR, MODEL_TYPE, SERVER_TYPE, NUM_FLOWS, TOT_KB, HOST_LABEL)
+SELECT
+    WHEN,
+    INTERFACE_ID,
+    IPV4_DST_ADDR AS ADDR,
+    MODEL_TYPE,
+    toUInt8(11) AS SERVER_TYPE,
+    sum(NUM_FLOWS) AS FLOWS,
+    sum(TOT_KB) AS KB,
+    DST_LABEL AS HOST_LABEL
+FROM traffic_model_daily_v4
+WHERE WHEN = yesterday()
+  AND MODEL_TYPE IN (1, 2)
+  AND L7_CATEGORY = 31
+  AND (SELECT count() FROM server_model_daily_v4 WHERE WHEN = yesterday() AND SERVER_TYPE = 11) = 0
+GROUP BY WHEN, INTERFACE_ID, ADDR, DST_LABEL, MODEL_TYPE;
+
+@
+
+-- 11 nDPI IoT Scada category: id 31 - IPv6
+INSERT INTO server_model_daily_v6
+(WHEN, INTERFACE_ID, IPV6_ADDR, MODEL_TYPE, SERVER_TYPE, NUM_FLOWS, TOT_KB, HOST_LABEL)
+SELECT
+    WHEN,
+    INTERFACE_ID,
+    IPV6_DST_ADDR AS ADDR,
+    MODEL_TYPE,
+    toUInt8(11) AS SERVER_TYPE,
+    sum(NUM_FLOWS) AS FLOWS,
+    sum(TOT_KB) AS KB,
+    DST_LABEL AS HOST_LABEL
+FROM traffic_model_daily_v6
+WHERE WHEN = yesterday()
+  AND MODEL_TYPE IN (1, 2)
+  AND L7_CATEGORY = 31
+  AND (SELECT count() FROM server_model_daily_v6 WHERE WHEN = yesterday() AND SERVER_TYPE = 11) = 0
 GROUP BY WHEN, INTERFACE_ID, ADDR, DST_LABEL, MODEL_TYPE;
