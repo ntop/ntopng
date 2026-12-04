@@ -1137,33 +1137,45 @@ function driver:migrateToEntityTable(ts_utils)
 
    table.sort(partitions, function(a, b) return a > b end)
 
+   -- Rows read from the parts metadata, not from the data
+   local function count_rows(table_name, partition)
+      local where = partition and string.format(" WHERE _partition_id = '%u'", partition) or ""
+      local rows = ch_query(string.format(
+         "SELECT count() AS rows FROM `%s`.`%s`%s", db, table_name, where)) or {}
+      return tonumber(rows[1] and rows[1]["rows"])
+   end
+
+   local new_rows = 0
+
+   -- Copy by partition, not by toYYYYMMDD(tstamp): a partition written with another server
+   -- timezone holds rows of the near day, that a day filter would skip. In the new table they
+   -- go to the partition of their day in the current timezone
    for i, partition in ipairs(partitions) do
       local partition_begin = os.time()
 
       if not ch_write(string.format(
             "INSERT INTO `%s`.`%s` (schema_name, ifid, ntopng_instance_name, tstamp, tags, metrics, entity) "
             .. "SELECT schema_name, ifid, ntopng_instance_name, tstamp, tags, metrics, %s "
-            .. "FROM `%s`.`%s` WHERE toYYYYMMDD(tstamp) = %u",
+            .. "FROM `%s`.`%s` WHERE _partition_id = '%u'",
             db, new_table, entity_sql, db, old_table, partition)) then
          return failed(string.format("copy of the day %u failed", partition))
       end
 
+      -- 4. Check, right after the copy: every row of the partition copied
+      local day_old_rows = count_rows(old_table, partition)
+      local total_new_rows = count_rows(new_table)
+      local day_new_rows = total_new_rows and (total_new_rows - new_rows)
+
+      if (not day_old_rows) or (day_old_rows ~= day_new_rows) then
+         return failed(string.format("day %u: rows copied %s, expected %s",
+            partition, tostring(day_new_rows), tostring(day_old_rows)))
+      end
+
+      new_rows = new_rows + day_new_rows
+
       traceError(TRACE_NORMAL, TRACE_CONSOLE, string.format(
-         "[ClickHouse TS] Migration: day %u copied (%u/%u) in %u sec",
-         partition, i, #partitions, os.time() - partition_begin))
-   end
-
-   -- 4. Check: every row copied
-   local function count_rows(table_name)
-      local rows = ch_query(string.format("SELECT count() AS rows FROM `%s`.`%s`", db, table_name)) or {}
-      return tonumber(rows[1] and rows[1]["rows"])
-   end
-
-   local old_rows = count_rows(old_table)
-   local new_rows = count_rows(new_table)
-
-   if (not old_rows) or (old_rows ~= new_rows) then
-      return failed(string.format("rows copied %s, expected %s", tostring(new_rows), tostring(old_rows)))
+         "[ClickHouse TS] Migration: day %u copied (%u/%u, %u rows) in %u sec",
+         partition, i, #partitions, day_new_rows, os.time() - partition_begin))
    end
 
    -- 5. Atomic exchange (Atomic database engine): from now on the copy is the timeseries table
