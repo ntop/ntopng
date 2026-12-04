@@ -53,6 +53,11 @@ Prefs::Prefs(Ntop* _ntop) {
   enable_dns_resolution = sniff_dns_responses = sniff_name_responses =
     sniff_local_name_responses = true,
     limited_resources_mode = false;
+
+#ifdef NTOPNG_PRO
+  if(ntop->getPro()->is_embedded_version()) limited_resources_mode = true;
+#endif
+  
   use_promiscuous_mode = true, do_reforge_timestamps = false;
   resolve_all_host_ip = false, service_license_check = false;
   add_vlan_tags_to_cloud_exporters = false, disable_purge = false,
