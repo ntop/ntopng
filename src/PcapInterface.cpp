@@ -29,6 +29,63 @@ xo */
 
 #ifndef HAVE_NEDGE
 
+#ifndef DLT_PKTAP
+#define DLT_PKTAP 258 /* macOS packet tap: header with PID/process name */
+#endif
+
+/* Offsets in macOS struct pktap_header */
+#define PKTAP_LEN_OFFSET 0
+#define PKTAP_DLT_OFFSET 8
+#define PKTAP_FLAGS_OFFSET 36
+#define PKTAP_PID_OFFSET 52
+#define PKTAP_COMM_OFFSET 56
+#define PKTAP_COMM_LEN 20
+#define PKTAP_MIN_LEN (PKTAP_COMM_OFFSET + PKTAP_COMM_LEN)
+#define PKTAP_FLAG_DIR_OUT 0x2
+
+/* **************************************************** */
+
+#ifdef __APPLE__
+/* Exported by Apple's libpcap but not declared in its headers */
+extern "C" int pcap_set_want_pktap(pcap_t*, int);
+#endif
+
+/* On macOS PKTAP adds the PID/name of the process owning the packet, as
+   Wireshark does: it is enabled on the handle, not via the device name */
+static pcap_t* openLive(const char* dev, char* errbuf) {
+#ifdef __APPLE__
+  char mydev[64];
+  pcap_t* pd;
+
+  snprintf(mydev, sizeof(mydev), "pktap,%s", dev);
+  pd = pcap_create(mydev, errbuf);
+
+  if (pd) {
+    // Configure options (avoid promiscuous mode on pktap)
+    pcap_set_snaplen(pd, ntop->getGlobals()->getSnaplen(dev));
+    pcap_set_promisc(pd, ntop->getPrefs()->use_promiscuous());
+    pcap_set_timeout(pd, 1000 /* 1 sec */);
+
+    // Enable Apple PKTAP metadata if supported by the SDK
+#ifdef PCAP_ERROR_PROMISC_PERM_DENIED
+    if (pcap_set_want_pktap(pd, 1) == 0 && pcap_activate(pd) >= 0 &&
+        pcap_datalink(pd) == DLT_PKTAP)
+      return (pd);
+#endif
+
+    pcap_close(pd);
+  } else
+    ntop->getTrace()->traceEvent(TRACE_WARNING, "Unable to open '%s': %s. Fallback tp libpcap",
+				 mydev, errbuf);
+#endif
+
+  return (pcap_open_live(dev, ntop->getGlobals()->getSnaplen(dev),
+                         ntop->getPrefs()->use_promiscuous(),
+                         1000 /* 1 sec */, errbuf));
+}
+
+/* **************************************************** */
+
 /* **************************************************** */
 
 PcapInterface::PcapInterface(const char* name, u_int8_t ifIdx,
@@ -148,10 +205,7 @@ PcapInterface::PcapInterface(const char* name, u_int8_t ifIdx,
         break;
       }
 
-      pcap_handle[num_ifaces] =
-          pcap_open_live(dev, ntop->getGlobals()->getSnaplen(dev),
-                         ntop->getPrefs()->use_promiscuous(), 1000 /* 1 sec */,
-                         pcap_error_buffer);
+      pcap_handle[num_ifaces] = openLive(dev, pcap_error_buffer);
 
       if (pcap_handle[num_ifaces] != NULL) {
         iface_datalink[num_ifaces] = pcap_datalink(pcap_handle[num_ifaces]);
@@ -577,7 +631,7 @@ static void* packetPollLoop(void* ptr) {
              NULL /* user_data */);
   }
 
-  /* Do two full scans to make sure all stats are updated 
+  /* Do two full scans to make sure all stats are updated
    * Note: is_purge_idle_interface() together with force_idle=false in all calls to iface->purgeIdle()
    * is preventing ntopng from moving flows to idle. Only in NetworkInterface::shutdown this is forced. */
   for (int i = 0; i < 2; i++)
@@ -785,11 +839,7 @@ bool PcapInterface::reopen(u_int8_t iface_id) {
     ntop->getTrace()->traceEvent(TRACE_INFO, "Trying to open %s",
                                  pcap_ifaces[iface_id]);
 
-    pcap_handle[iface_id] =
-        pcap_open_live(pcap_ifaces[iface_id],
-                       ntop->getGlobals()->getSnaplen(pcap_ifaces[iface_id]),
-                       ntop->getPrefs()->use_promiscuous(), 1000 /* 1 sec */,
-                       pcap_error_buffer);
+    pcap_handle[iface_id] = openLive(pcap_ifaces[iface_id], pcap_error_buffer);
 
     if (pcap_handle[iface_id]) {
       ntop->getTrace()->traceEvent(TRACE_NORMAL, "Interface %s is back",
@@ -886,6 +936,29 @@ bool PcapInterface::processNextPacket(pcap_t* pd, int32_t if_index,
                     NULL, &hdr_copy, (const u_char*)pkt_copy, &p, &srcHost,
                     &dstHost, &flow);
 #else
+      bool has_proc = false, proc_on_src = false;
+      u_int32_t proc_pid = 0;
+      char proc_name[PKTAP_COMM_LEN + 1] = {0};
+
+      if (datalink_type == DLT_PKTAP && hdr->caplen >= PKTAP_MIN_LEN) {
+        u_int32_t pktap_len, flags;
+        int32_t pid;
+
+        memcpy(&pktap_len, pkt + PKTAP_LEN_OFFSET, sizeof(pktap_len));
+        memcpy(&datalink_type, pkt + PKTAP_DLT_OFFSET, sizeof(u_int32_t));
+        memcpy(&flags, pkt + PKTAP_FLAGS_OFFSET, sizeof(flags));
+        memcpy(&pid, pkt + PKTAP_PID_OFFSET, sizeof(pid));
+        memcpy(proc_name, pkt + PKTAP_COMM_OFFSET, PKTAP_COMM_LEN);
+
+        if (pktap_len < PKTAP_MIN_LEN || pktap_len >= hdr->caplen ||
+            pktap_len > hdr->len)
+          return (true); /* Malformed header */
+
+        has_proc = pid > 0, proc_pid = pid;
+        proc_on_src = (flags & PKTAP_FLAG_DIR_OUT) != 0;
+        pkt += pktap_len, hdr->caplen -= pktap_len, hdr->len -= pktap_len;
+      }
+
       hdr->caplen = min_val(hdr->caplen, getMTU());
 
       dissectPacket(if_index, DUMMY_BRIDGE_INTERFACE_ID, datalink_type,
@@ -893,6 +966,23 @@ bool PcapInterface::processNextPacket(pcap_t* pd, int32_t if_index,
                             packet direction */
                     ,
                     NULL, hdr, pkt, &p, &srcHost, &dstHost, &flow);
+
+      if (flow && !flow->getClientProcessInfo() &&
+          !flow->getServerProcessInfo()) {
+        if (has_proc) {
+          Host* proc_host = proc_on_src ? srcHost : dstHost;
+
+          Utils::setFlowProcess(flow, proc_host == flow->get_cli_host(), proc_pid,
+                         proc_name);
+        }
+#ifdef __linux__
+        else if (ntop->getPrefs()->is_flow_process_lookup_enabled() &&
+                 flow->get_packets() <= 5 /* Socket may not exist yet */ &&
+                 (flow->get_protocol() == IPPROTO_TCP ||
+                  flow->get_protocol() == IPPROTO_UDP))
+          Utils::setFlowProcessFromProc(flow);
+#endif
+      }
 #endif
     } else {
       incStats(true /* ingressPacket */, hdr->ts.tv_sec, 0,

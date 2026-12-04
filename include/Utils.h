@@ -34,6 +34,8 @@ typedef unsigned long long ticks;
 
 /* ******************************* */
 
+class Flow;
+
 class Utils {
  private:
   static bool validInterfaceName(const char* name);
@@ -154,6 +156,12 @@ class Utils {
   static bool readIPv6(char* ifname, struct in6_addr* sin);
   static u_int32_t getMaxIfSpeed(const char* ifname);
   static u_int16_t getIfMTU(const char* ifname);
+  /* Attach process PID/name and owner (uid/name) to a flow */
+  static void setFlowProcess(Flow* flow, bool client_side, u_int32_t pid,
+                             const char* name);
+#ifdef __linux__
+  static void setFlowProcessFromProc(Flow* flow);
+#endif
   static int ethtoolGet(const char* ifname, int cmd, uint32_t* v);
   static int ethtoolSet(const char* ifname, int cmd, uint32_t v);
   static int disableOffloads(const char* ifname);

@@ -108,6 +108,7 @@ class Prefs {
   u_int32_t housekeeping_frequency;
   bool disable_alerts, enable_top_talkers, enable_sites_collection,
       enable_active_local_hosts_cache, enable_dns_cache, split_ts_direction;
+  bool enable_flow_process_lookup; /* Process/user of packet capture flows */
   bool enable_flow_device_port_rrd_creation,
       enable_observation_points_rrd_creation,
       enable_intranet_traffic_rrd_creation;
@@ -655,6 +656,9 @@ class Prefs {
 
   inline bool is_tiny_flows_export_enabled() {
     return (enable_tiny_flows_export);
+  };
+  inline bool is_flow_process_lookup_enabled() {
+    return (enable_flow_process_lookup);
   };
   inline bool is_flow_device_port_rrd_creation_enabled() {
     return (enable_flow_device_port_rrd_creation);

@@ -1034,6 +1034,8 @@ typedef enum {
   NTOPNG_PREFS_PREFIX ".intranet_traffic_rrd_creation" /* 0 / 1 */
 #define CONST_RUNTIME_PREFS_FLOW_DEVICE_PORT_RRD_CREATION \
   NTOPNG_PREFS_PREFIX ".flow_device_port_rrd_creation" /* 0 / 1 */
+#define CONST_RUNTIME_PREFS_FLOW_PROCESS_LOOKUP \
+  NTOPNG_PREFS_PREFIX ".flow_process_lookup" /* 0 / 1 */
 #define CONST_RUNTIME_PREFS_THPT_CONTENT \
   NTOPNG_PREFS_PREFIX ".thpt_content" /* bps / pps */
 #define CONST_RUNTIME_PREFS_HOSTS_ALERTS_CONFIG \
