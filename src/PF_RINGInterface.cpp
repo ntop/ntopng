@@ -221,7 +221,7 @@ void PF_RINGInterface::singlePacketPollLoop() {
                       &srcHost, &dstHost, &flow);
 	
 #ifdef __linux__
-	if(!iface->isTrafficMirrored()) {
+	if(!isTrafficMirrored()) {
 	  if (flow && ntop->getPrefs()->is_flow_process_lookup_enabled() &&
 	      !flow->getClientProcessInfo() &&
 	      !flow->getServerProcessInfo() && flow->get_packets() <= 5 &&
