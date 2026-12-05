@@ -25,7 +25,11 @@
 #include <net/if_dl.h>
 #endif
 
+#ifdef __APPLE__
+#include <libproc.h>
+#endif
 #ifndef WIN32
+#include <pwd.h>
 #include <ifaddrs.h>
 #include <sys/resource.h>
 #else
@@ -3949,6 +3953,44 @@ ndpi_patricia_node_t* Utils::ptree_match(ndpi_patricia_tree_t* tree, int family,
   }
 
   return (ndpi_patricia_search_best(tree, &prefix));
+}
+
+/* ******************************************* */
+
+/* Host range: a.b.c.[x-y] (e.g. 192.168.2.[25-30]) is converted into the list
+ * of its hosts (192.168.2.25, 192.168.2.26, ..., 192.168.2.30).
+ * Return 0 if this is not a range, 1 if it has been converted, -1 if the
+ * range is invalid */
+int Utils::ipv4RangeToHosts(const char* range,
+                            std::vector<std::string>* hosts) {
+  char n[5][4], buf[32];
+  u_int a, b, c, first, last;
+  int len = 0;
+
+  if ((range == NULL) || (range[0] == '[') /* [address] */ ||
+      (strchr(range, '[') == NULL) || (strchr(range, ':') != NULL) /* IPv6 */)
+    return (0);
+
+  /* Digits only (%u would also accept spaces and signs) */
+  if ((sscanf(range, "%3[0-9].%3[0-9].%3[0-9].[%3[0-9]-%3[0-9]]%n", n[0], n[1],
+              n[2], n[3], n[4], &len) != 5) ||
+      (range[len] != '\0'))
+    return (-1);
+
+  a = atoi(n[0]), b = atoi(n[1]), c = atoi(n[2]), first = atoi(n[3]),
+  last = atoi(n[4]);
+
+  if ((a > 255) || (b > 255) || (c > 255) || (first > last) || (last > 255))
+    return (-1);
+
+  hosts->clear();
+
+  for (u_int d = first; d <= last; d++) {
+    snprintf(buf, sizeof(buf), "%u.%u.%u.%u", a, b, c, d);
+    hosts->push_back(std::string(buf));
+  }
+
+  return (1);
 }
 
 /* ******************************************* */
@@ -8654,3 +8696,168 @@ ndpi_protocol_category_t Utils::unpackCustomCategory(
               ? static_cast<ndpi_protocol_category_t>(value)
               : NDPI_PROTOCOL_CATEGORY_UNSPECIFIED);
 }
+
+/* *************************************** */
+
+void Utils::setFlowProcess(Flow* flow, bool client_side, u_int32_t pid,
+                           const char* name) {
+  ParsedeBPF info;
+  ProcessInfo* proc = client_side ? &info.src_process_info : &info.dst_process_info;
+
+  /* ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s (%u)", name, pid); */
+
+  struct passwd pw, *res = NULL;
+  char buf[1024];
+  bool uid_found = false;
+  u_int32_t uid = 0;
+
+#ifdef __APPLE__
+  struct proc_bsdinfo bsd;
+
+  if (proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bsd, sizeof(bsd)) ==
+      sizeof(bsd))
+    uid = bsd.pbi_uid, uid_found = true;
+#else
+  struct stat st;
+  char path[32];
+
+  snprintf(path, sizeof(path), "/proc/%u", pid);
+  if (stat(path, &st) == 0) uid = st.st_uid, uid_found = true;
+#endif
+
+  proc->pid = pid, proc->process_name = strdup(name);
+
+  if (uid_found) {
+    proc->uid = uid;
+    if (getpwuid_r(uid, &pw, buf, sizeof(buf), &res) == 0 && res)
+      proc->uid_name = strdup(pw.pw_name);
+  }
+
+  info.process_info_set = true;
+  flow->setParsedeBPFInfo(&info, false);
+}
+
+/* **************************************************** */
+
+#ifdef __linux__
+/* Returns the inode of the socket with the given local/remote endpoints */
+static u_int64_t findSocketInode(const char* proc_file, bool is_v6,
+                                 const IpAddress* local, u_int16_t lport,
+                                 const IpAddress* remote, u_int16_t rport) {
+  FILE* f = fopen(proc_file, "r");
+  char line[512];
+  u_int64_t inode = 0;
+
+  if (!f) return (0);
+
+  fgets(line, sizeof(line), f); /* Header */
+
+  while (fgets(line, sizeof(line), f)) {
+    u_int32_t l[4] = {0}, r[4] = {0};
+    u_int32_t lp, rp;
+    u_int64_t ino;
+    int n;
+
+    if (is_v6)
+      n = sscanf(line,
+                 " %*d: %8x%8x%8x%8x:%x %8x%8x%8x%8x:%x %*x %*x:%*x %*x:%*x "
+                 "%*x %*d %*d %" SCNu64,
+                 &l[0], &l[1], &l[2], &l[3], &lp, &r[0], &r[1], &r[2], &r[3],
+                 &rp, &ino);
+    else
+      n = sscanf(line,
+                 " %*d: %8x:%x %8x:%x %*x %*x:%*x %*x:%*x %*x %*d %*d "
+                 "%" SCNu64,
+                 &l[0], &lp, &r[0], &rp, &ino);
+
+    if ((is_v6 ? n != 11 : n != 5) || ino == 0 || lp != lport) continue;
+
+    /* rport == 0: unconnected UDP socket */
+    if (rp != rport && rp != 0) continue;
+
+    if (is_v6 ? (memcmp(l, local->get_ipv6(), 16) != 0 ||
+                 (rp && memcmp(r, remote->get_ipv6(), 16) != 0))
+              : (l[0] != local->get_ipv4() ||
+                 (rp && r[0] != remote->get_ipv4())))
+      continue;
+
+    inode = ino;
+    break;
+  }
+
+  fclose(f);
+  return (inode);
+}
+
+/* **************************************************** */
+
+static bool findInodeOwner(u_int64_t inode, u_int32_t* pid, char* name,
+                           size_t name_len) {
+  char target[64], path[PATH_MAX], link[64];
+  DIR *proc_dir = opendir("/proc"), *fd_dir;
+  struct dirent *p, *fd;
+  bool found = false;
+
+  if (!proc_dir) return (false);
+
+  snprintf(target, sizeof(target), "socket:[%" PRIu64 "]", inode);
+
+  while (!found && (p = readdir(proc_dir))) {
+    if (!isdigit(p->d_name[0])) continue;
+
+    snprintf(path, sizeof(path), "/proc/%s/fd", p->d_name);
+    if (!(fd_dir = opendir(path))) continue;
+
+    while ((fd = readdir(fd_dir))) {
+      char fd_path[PATH_MAX];
+      ssize_t len;
+
+      snprintf(fd_path, sizeof(fd_path), "%s/%s", path, fd->d_name);
+      len = readlink(fd_path, link, sizeof(link) - 1);
+
+      if (len > 0 && (link[len] = '\0', strcmp(link, target) == 0)) {
+        FILE* f;
+
+        *pid = atoi(p->d_name), found = true;
+        snprintf(path, sizeof(path), "/proc/%s/comm", p->d_name);
+
+        if ((f = fopen(path, "r"))) {
+          if (fgets(name, name_len, f)) name[strcspn(name, "\n")] = '\0';
+          fclose(f);
+        }
+        break;
+      }
+    }
+
+    closedir(fd_dir);
+  }
+
+  closedir(proc_dir);
+  return (found);
+}
+
+/* **************************************************** */
+
+/* Linux does not tag packets with the process: find the owner of the flow
+   socket via /proc, as the flow client or as the flow server */
+void Utils::setFlowProcessFromProc(Flow* flow) {
+  const IpAddress *cli = flow->get_cli_ip_addr(), *srv = flow->get_srv_ip_addr();
+  u_int16_t cp = flow->get_cli_port(), sp = flow->get_srv_port();
+  bool is_v6 = cli->isIPv6(), is_tcp = flow->get_protocol() == IPPROTO_TCP;
+  const char* file = is_tcp ? (is_v6 ? "/proc/net/tcp6" : "/proc/net/tcp")
+                            : (is_v6 ? "/proc/net/udp6" : "/proc/net/udp");
+  char name[64] = {0};
+  u_int32_t pid;
+
+  for (int client_side = 1; client_side >= 0; client_side--) {
+    u_int64_t inode =
+        client_side ? findSocketInode(file, is_v6, cli, cp, srv, sp)
+                    : findSocketInode(file, is_v6, srv, sp, cli, cp);
+
+    if (inode && findInodeOwner(inode, &pid, name, sizeof(name))) {
+      setFlowProcess(flow, client_side, pid, name);
+      return;
+    }
+  }
+}
+#endif /* __linux__ */

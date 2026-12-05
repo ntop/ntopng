@@ -82,6 +82,7 @@ Prefs::Prefs(Ntop* _ntop) {
   influx_internal_available = true;
   enable_access_log = false, enable_assets_log = false, enable_sql_log = false;
   asset_tags_ttl_test_mode = false;
+  enable_flow_process_lookup = true;
   enable_flow_device_port_rrd_creation =
     enable_observation_points_rrd_creation =
     enable_intranet_traffic_rrd_creation = false;
@@ -1093,6 +1094,8 @@ void Prefs::reloadPrefsFromRedis() {
 								      CONST_RUNTIME_PREFS_OBSERVATION_POINTS_RRD_CREATION, false),
     enable_intranet_traffic_rrd_creation = getDefaultBoolPrefsValue(
 								    CONST_RUNTIME_PREFS_INTRANET_TRAFFIC_RRD_CREATION, false),
+    enable_flow_process_lookup = getDefaultBoolPrefsValue(
+        CONST_RUNTIME_PREFS_FLOW_PROCESS_LOOKUP, true),
     enable_flow_device_port_rrd_creation = getDefaultBoolPrefsValue(
 								    CONST_RUNTIME_PREFS_FLOW_DEVICE_PORT_RRD_CREATION, false),
     disable_alerts = getDefaultBoolPrefsValue(CONST_ALERT_DISABLED_PREFS, false),

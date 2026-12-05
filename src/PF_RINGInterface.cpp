@@ -219,6 +219,17 @@ void PF_RINGInterface::singlePacketPollLoop() {
                                                            : false /* egress */,
                       NULL, (const struct pcap_pkthdr*)&hdr, buffer, &p,
                       &srcHost, &dstHost, &flow);
+	
+#ifdef __linux__
+	if(!iface->isTrafficMirrored()) {
+	  if (flow && ntop->getPrefs()->is_flow_process_lookup_enabled() &&
+	      !flow->getClientProcessInfo() &&
+	      !flow->getServerProcessInfo() && flow->get_packets() <= 5 &&
+	      (flow->get_protocol() == IPPROTO_TCP ||
+	       flow->get_protocol() == IPPROTO_UDP))
+	    Utils::setFlowProcessFromProc(flow);
+	}
+#endif
         sleep_time = step_sleep;
       } catch (std::bad_alloc& ba) {
         static bool oom_warning_sent = false;
@@ -269,6 +280,14 @@ void PF_RINGInterface::multiPacketPollLoop() {
                       (idx == 0) /* Assuming 0 ingress, 1 egress (TAP) */, NULL,
                       (const struct pcap_pkthdr*)&hdr, buffer, &p, &srcHost,
                       &dstHost, &flow);
+#ifdef __linux__
+        if (flow && ntop->getPrefs()->is_flow_process_lookup_enabled() &&
+            !flow->getClientProcessInfo() &&
+            !flow->getServerProcessInfo() && flow->get_packets() <= 5 &&
+            (flow->get_protocol() == IPPROTO_TCP ||
+             flow->get_protocol() == IPPROTO_UDP))
+          Utils::setFlowProcessFromProc(flow);
+#endif
         sleep_time = step_sleep;
       } catch (std::bad_alloc& ba) {
         static bool oom_warning_sent = false;
