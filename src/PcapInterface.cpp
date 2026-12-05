@@ -967,21 +967,23 @@ bool PcapInterface::processNextPacket(pcap_t* pd, int32_t if_index,
                     ,
                     NULL, hdr, pkt, &p, &srcHost, &dstHost, &flow);
 
-      if (flow && !flow->getClientProcessInfo() &&
-          !flow->getServerProcessInfo()) {
-        if (has_proc) {
-          Host* proc_host = proc_on_src ? srcHost : dstHost;
-
-          Utils::setFlowProcess(flow, proc_host == flow->get_cli_host(), proc_pid,
+      if(!isTrafficMirrored()) {
+	if (flow && !flow->getClientProcessInfo() &&
+	    !flow->getServerProcessInfo()) {
+	  if (has_proc) {
+	    Host* proc_host = proc_on_src ? srcHost : dstHost;
+	    
+	    Utils::setFlowProcess(flow, proc_host == flow->get_cli_host(), proc_pid,
                          proc_name);
-        }
+	  }
 #ifdef __linux__
-        else if (ntop->getPrefs()->is_flow_process_lookup_enabled() &&
-                 flow->get_packets() <= 5 /* Socket may not exist yet */ &&
-                 (flow->get_protocol() == IPPROTO_TCP ||
-                  flow->get_protocol() == IPPROTO_UDP))
-          Utils::setFlowProcessFromProc(flow);
+	  else if (ntop->getPrefs()->is_flow_process_lookup_enabled() &&
+		   flow->get_packets() <= 5 /* Socket may not exist yet */ &&
+		   (flow->get_protocol() == IPPROTO_TCP ||
+		    flow->get_protocol() == IPPROTO_UDP))
+	    Utils::setFlowProcessFromProc(flow);
 #endif
+	}
       }
 #endif
     } else {
