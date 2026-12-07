@@ -1,0 +1,36 @@
+{
+	"id": "pqc_ciphers",
+	"data_url": "lua/pro/rest/v2/get/pqc/ciphers.lua",
+	"use_current_page": false,
+	"enable_search": false,
+	"paging": true,
+	"display_empty_rows": true,
+	"empty_message_i18n": "table_empty.pqc_ciphers",
+	"default_sort": {
+		"column_id": "selected",
+		"sort": 2
+	},
+	"columns": [
+		{
+			"id": "cipher",
+			"title_i18n": "pqc_posture.dimension.cipher",
+			"data_field": "cipher",
+			"sortable": true,
+			"class": ["text-nowrap"]
+		},
+		{
+			"id": "selected",
+			"title_i18n": "pqc_posture.cipher_selected",
+			"data_field": "selected",
+			"sortable": true,
+			"class": ["text-end", "text-nowrap"]
+		},
+		{
+			"id": "offered",
+			"title_i18n": "pqc_posture.cipher_offered",
+			"data_field": "offered",
+			"sortable": true,
+			"class": ["text-end", "text-nowrap"]
+		}
+	]
+}

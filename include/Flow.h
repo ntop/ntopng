@@ -132,6 +132,13 @@ typedef struct {
   u_int16_t server_cipher; /* 0 if unknown */
 } TLSNegotiation;
 
+/* SSH ciphers from the KEXINIT messages (nDPI): negotiated and proposed by the client and by the server
+   (comma separated lists). The member names are the keys of the flow JSON */
+typedef struct {
+  std::string cipher_c2s, cipher_s2c, client_ciphers_c2s, client_ciphers_s2c,
+      server_ciphers_c2s, server_ciphers_s2c;
+} SSHCiphers;
+
 /* ******************************************************** */
 
 class FlowAlert;
@@ -235,10 +242,11 @@ class Flow : public GenericHashEntry {
 #ifdef NTOPNG_PRO
   /* Key exchange negotiated by the peers and version of the protocol carrying
      it (e.g. X25519MLKEM768 and TLSv1.3), NULL if unknown: set only
-     with nDPI Pro on Enterprise XL and above (FlowPro.cpp) */
+     with nDPI Pro on Enterprise XXL and above (FlowPro.cpp) */
   char *negotiated_group, *l7_transport_version;
   u_int8_t pqc_state; /* Post-quantum state of the key exchange, 0 if unknown (ndpi-pro flow_pqc_state()) */
   TLSNegotiation *tls_negotiation; /* TLS/QUIC flows only */
+  SSHCiphers *ssh_ciphers; /* SSH flows only */
 #endif
 
   u_int32_t hash_entry_id; /* Uniquely identify this flow inside the flows_hash
@@ -513,6 +521,10 @@ class Flow : public GenericHashEntry {
 #ifdef NTOPNG_PRO
   void setKeyExchangeInfo();
   void serializeTLSNegotiation(ndpi_serializer* serializer) const;
+  void luaTLSCiphers(lua_State* vm) const;
+  void setSSHCiphers();
+  void serializeSSHCiphers(ndpi_serializer* serializer) const;
+  void luaSSHCiphers(lua_State* vm) const;
 #endif
   void processDetectedProtocol(
       u_int8_t* payload, u_int16_t payload_len); /* nDPI detected protocol */

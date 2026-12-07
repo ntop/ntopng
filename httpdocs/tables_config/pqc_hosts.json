@@ -1,0 +1,54 @@
+{
+	"id": "pqc_hosts",
+	"data_url": "lua/pro/rest/v2/get/pqc/hosts.lua",
+	"use_current_page": false,
+	"enable_search": false,
+	"paging": true,
+	"display_empty_rows": true,
+	"empty_message_i18n": "table_empty.pqc_drilldown",
+	"default_sort": {
+		"column_id": "non_pq_flows",
+		"sort": 2
+	},
+	"columns": [
+		{
+			"id": "ip",
+			"title_i18n": "ip_address",
+			"data_field": "ip",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "non_pq_flows",
+			"title_i18n": "pqc_posture.non_pq_flows",
+			"data_field": "non_pq_flows",
+			"sortable": true,
+			"class": [
+				"text-end",
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "pq_flows",
+			"title_i18n": "pqc_posture.pq_flows",
+			"data_field": "pq_flows",
+			"sortable": true,
+			"class": [
+				"text-end",
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "flows",
+			"title_i18n": "flows",
+			"data_field": "flows",
+			"sortable": true,
+			"class": [
+				"text-end",
+				"text-nowrap"
+			]
+		}
+	]
+}
