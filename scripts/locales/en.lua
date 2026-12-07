@@ -8255,7 +8255,7 @@ local lang = {
     ["compliance"] = {
       ["pq"] = "Post-quantum",
       ["non_pq"] = "Non-PQ",
-      ["unknown"] = "Unknown",
+      ["unknown"] = "Not Analysed",
     },
     ["drilldown_title"] = "Assets by %{dimension}: %{value}",
     ["pq_flows"] = "PQ Flows",
@@ -8278,6 +8278,7 @@ local lang = {
     ["ssh_server_ciphers_c2s"] = "Server Ciphers (Client to Server)",
     ["ssh_server_ciphers_s2c"] = "Server Ciphers (Server to Client)",
     ["flow_ciphers"] = "Ciphers",
+    ["not_detected"] = "Not Detected",
     ["cipher_selected_tooltip"] = "Cipher negotiated for this flow",
     ["key_exchange_tooltip"] = {
       ["classical"] = "Classical key exchange: traffic recorded today could be decrypted by a future quantum computer.",
@@ -8290,7 +8291,7 @@ local lang = {
       ["client_ready"] = "Client PQ-Ready",
       ["hybrid"] = "Hybrid",
       ["pq"] = "Post-quantum",
-      ["unknown"] = "Unknown",
+      ["unknown"] = "Not Analysed",
     },
   },
   ["ai_stats_page"] = {
