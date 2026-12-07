@@ -602,6 +602,13 @@ function M.get_sections(flags)
                 type = "toggle",
                 redis_key = "ntopng.prefs.sites_collection",
                 default = "0"
+            }, {
+                key = "toggle_process_collection",
+                title = i18n("prefs.toggle_process_collection_title"),
+                description = i18n("prefs.toggle_process_collection_description"),
+                type = "toggle",
+                redis_key = "ntopng.prefs.flow_process_lookup",
+                default = "1"
             }}
         },
 
