@@ -200,6 +200,11 @@ page_utils.menu_entries = {
         section = "dashboard",
         help_link = "https://www.ntop.org/guides/ntopng/flow_dump/clickhouse/reports.html?utm_source=ntopng"
     },
+    pqc_posture = {
+        key = "pqc_posture",
+        i18n_title = "pqc_posture.title",
+        section = "dashboard"
+    },
     sites_dashboard = {
         key = "sites_dashboard",
         i18n_title = "sites_dashboard.sites",

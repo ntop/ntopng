@@ -1,0 +1,44 @@
+{
+	"id": "pqc_drilldown",
+	"data_url": "lua/pro/rest/v2/get/pqc/drilldown.lua",
+	"use_current_page": false,
+	"enable_search": false,
+	"paging": true,
+	"display_empty_rows": true,
+	"empty_message_i18n": "table_empty.pqc_drilldown",
+	"default_sort": {
+		"column_id": "flows",
+		"sort": 2
+	},
+	"columns": [
+		{
+			"id": "asset",
+			"title_i18n": "asset",
+			"data_field": "asset",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "clients",
+			"title_i18n": "clients",
+			"data_field": "clients",
+			"sortable": true,
+			"class": [
+				"text-end",
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "flows",
+			"title_i18n": "flows",
+			"data_field": "flows",
+			"sortable": true,
+			"class": [
+				"text-end",
+				"text-nowrap"
+			]
+		}
+	]
+}

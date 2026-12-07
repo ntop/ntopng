@@ -132,6 +132,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   negotiated_group = l7_transport_version = NULL;
   pqc_state = 0;
   tls_negotiation = NULL;
+  ssh_ciphers = NULL;
 #endif
   alerts_json = NULL, alerts_json_shadow = NULL;
   end_reason = NULL;
@@ -833,6 +834,7 @@ Flow::~Flow() {
   if (negotiated_group) free(negotiated_group);
   if (l7_transport_version) free(l7_transport_version);
   if (tls_negotiation) delete tls_negotiation;
+  if (ssh_ciphers) delete ssh_ciphers;
 #endif
   if (alerts_json) free(alerts_json);
   if (alerts_json_shadow) free(alerts_json_shadow);
@@ -1054,6 +1056,10 @@ void Flow::processExtraDissectedInformation() {
             strdup(ndpiFlow->metadata.protos.ssh.hassh_server);
         updateHASSH(false /* As server */);
       }
+
+#ifdef NTOPNG_PRO
+      if (ntop->getPro()->is_enterprise_xxl_edition()) setSSHCiphers();
+#endif
     } else if (isTLS()) {
       protos.tls.tls_version = ndpiFlow->metadata.protos.tls_quic.ssl_version;
 
@@ -3853,6 +3859,7 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
       if (negotiated_group) lua_push_str_table_entry(vm, "negotiated_group", negotiated_group);
       if (l7_transport_version) lua_push_str_table_entry(vm, "l7_transport_version", l7_transport_version);
       if (getPQCState()) lua_push_uint64_table_entry(vm, "pqc_state", getPQCState());
+      if (tls_negotiation) luaTLSCiphers(vm);
 #endif
     }
 
@@ -8617,6 +8624,10 @@ void Flow::lua_get_ssh_info(lua_State* vm) const {
     if (protos.ssh.hassh.server_hash)
       lua_push_str_table_entry(vm, "protos.ssh.hassh.server_hash",
                                protos.ssh.hassh.server_hash);
+
+#ifdef NTOPNG_PRO
+    if (ssh_ciphers) luaSSHCiphers(vm);
+#endif
   }
 }
 
@@ -8666,6 +8677,10 @@ void Flow::getSSHInfo(ndpi_serializer* serializer) const {
     if (protos.ssh.hassh.server_hash)
       ndpi_serialize_string_string(serializer, "server_hash_hassh",
                                    protos.ssh.hassh.server_hash);
+
+#ifdef NTOPNG_PRO
+    if (ssh_ciphers) serializeSSHCiphers(serializer);
+#endif
   }
 }
 
