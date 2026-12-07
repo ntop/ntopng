@@ -21348,7 +21348,7 @@
           {
             "name": "query",
             "in": "query",
-            "description": "Tag used to retrieve the timeseries; currently available: iface, host, mac, subnet, asn, country, os, vlan, host_pool, pod, container, ht, system, profile, redis, influxdb, am, snmp_interface, snmp_device, obs_point, sflowdev_port, flowdev, flowdev_port",
+            "description": "Tag used to retrieve the timeseries; currently available: iface, host, mac, subnet, asn, all_asn, country, os, vlan, host_pool, pod, container, ht, system, profile, redis, influxdb, am, snmp_interface, snmp_device, obs_point, sflowdev_port, flowdev, flowdev_port",
             "required": true,
             "type": "string"
           },
@@ -21362,7 +21362,7 @@
           {
             "name": "asn",
             "in": "query",
-            "description": "ASN identifier, REQUIRED in case of timeseries regarding Autonomous Systems",
+            "description": "ASN identifier, REQUIRED in case of timeseries regarding Autonomous Systems (query=asn). With query=all_asn: the traffic metric of this ASN, without it the one of the top AS by live traffic",
             "required": false,
             "type": "integer",
             "format": "int32"
