@@ -965,6 +965,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 
   virtual void purgeIdle(time_t when, bool force_idle = false,
                          bool full_scan = false);
+  void runFlowEndHousekeeping();
   u_int purgeIdleFlows(bool force_idle, bool full_scan);
   u_int purgeIdleHosts(bool force_idlei, bool full_scan);
   u_int purgeIdleMacsASesCountriesVLANs(bool force_idle, bool full_scan);
@@ -1347,6 +1348,10 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 
   virtual bool pcap_dump_processing_done() const { return (false); };
   virtual void set_pcap_dump_processing_done() { ; };
+
+  /* Collector interfaces with --shutdown-when-done: all the collected data
+   * has been processed */
+  virtual bool collection_done() const { return (true); };
   /*
     Issue a request for user scripts reload. This is called by ntopng when user
     scripts should be reloaded, e.g., after a configuration change.

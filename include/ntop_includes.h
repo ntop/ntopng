@@ -193,6 +193,7 @@ https://translate.google.co.uk/translate?sl=auto&tl=en&u=http%3A%2F%2Fbugsfixed.
 #else
 #include <atomic>
 #endif
+#include <mutex>
 
 #include <utility>
 #include <set>
