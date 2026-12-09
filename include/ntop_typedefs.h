@@ -1342,6 +1342,7 @@ struct HttpGetPostOptions {
   char*             extra_header;
   const char**      extra_headers; /* "Name: value" lines, num_extra_headers entries */
   u_int             num_extra_headers;
+  int               stream_callback_ref; /* Lua registry ref (0 = none) called with each body chunk */
 };
 
 typedef enum {
