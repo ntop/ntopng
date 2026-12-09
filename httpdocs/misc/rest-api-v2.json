@@ -2656,7 +2656,7 @@
           "SNMP"
         ],
         "summary": "Import SNMP devices",
-        "description": "Adds the devices of a configuration export (devices, JSON as produced by export/snmp/config.lua) or of a CSV (devices_csv, one device per line: ip, read_community, write_community, version, level, username, auth_protocol, auth_passphrase, privacy_protocol, privacy_passphrase, context). POST (form data, CSRF checked). Administrators only.",
+        "description": "Adds the devices of a configuration export (devices, JSON as produced by export/snmp/config.lua) or of a CSV (devices_csv, one device per line: ip, read_community, write_community, version, level, username, auth_protocol, auth_passphrase, privacy_protocol, privacy_passphrase, context). Devices already configured are skipped. rsp.feedback is the message for the user (the number of new devices on success); rsp.err is -1 when the import failed. POST (form data, CSRF checked). Administrators only.",
         "operationId": "import_snmp_devices",
         "produces": [
           "application/json"
@@ -2871,7 +2871,7 @@
           "SNMP"
         ],
         "summary": "List the SNMP devices",
-        "description": "The configured SNMP devices with their polling status (name, description, version, last poll, interfaces with errors, unreachable). Requires the SNMP capability.",
+        "description": "The configured SNMP devices with their polling status (name, description, version, last poll, interfaces with errors, unreachable). has_unresponsive_devices (next to rsp) is true when at least one configured device is unreachable, whatever the device_responsiveness filter. Requires the SNMP capability.",
         "operationId": "get_snmp_devices",
         "produces": [
           "application/json"
