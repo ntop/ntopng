@@ -129,6 +129,7 @@ typedef struct {
   u_int num_bytes, outbuf_len;
   lua_State* vm;
   bool return_content;
+  int stream_callback_ref; /* Lua registry ref of a function(chunk) called on every body chunk, 0 = none */
 } DownloadState;
 
 #ifdef HAVE_LIBCAP
@@ -2391,6 +2392,24 @@ static size_t curl_writefunc_to_lua(char* buffer, size_t size, size_t nitems,
     state->num_bytes = 0, state->header_over = 1;
   }
 
+  if (state->stream_callback_ref) {
+    /* Hand the chunk to Lua as it arrives; returning false aborts the transfer */
+    bool keep_going = true;
+
+    lua_rawgeti(state->vm, LUA_REGISTRYINDEX, state->stream_callback_ref);
+    lua_pushlstring(state->vm, buffer, len);
+
+    if (lua_pcall(state->vm, 1, 1, 0) != LUA_OK) {
+      ntop->getTrace()->traceEvent(TRACE_WARNING, "Stream callback error: %s",
+                                   lua_tostring(state->vm, -1));
+      keep_going = false;
+    } else if (lua_type(state->vm, -1) == LUA_TBOOLEAN && !lua_toboolean(state->vm, -1))
+      keep_going = false;
+
+    lua_pop(state->vm, 1);
+    if (!keep_going) return (0);
+  }
+
   if (state->return_content) {
     avail_space = state->outbuf_len - state->num_bytes - 1;
 
@@ -2685,7 +2704,8 @@ bool Utils::httpGetPostPutPatch(lua_State* vm, char* url, HttpMethod method,
         curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, curl_hdf);
 
         state->vm = vm, state->header_over = 0,
-        state->return_content = opts.return_content;
+        state->return_content = opts.return_content,
+        state->stream_callback_ref = opts.stream_callback_ref;
       } else {
         ntop->getTrace()->traceEvent(TRACE_WARNING, "Out of memory");
         curl_easy_cleanup(curl);

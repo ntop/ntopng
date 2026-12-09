@@ -8529,6 +8529,7 @@ local lang = {
     ["tool_annotations"] = "Annotations",
     ["tool_call_cost"] = "Tool Usage Cost",
     ["tool_call_sequence"] = "Tool call sequence",
+    ["thought_for"] = "Thought for %{seconds}s",
     ["tool_calls_made"] = "tool calls",
     ["tool_chart"] = "Draw Chart",
     ["tool_chord"] = "Draw Chord",

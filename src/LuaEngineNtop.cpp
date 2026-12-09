@@ -3520,10 +3520,19 @@ static int ntop_http_post(lua_State* vm) {
 
     opts.extra_headers     = extra_headers;
     opts.num_extra_headers = num_extra_headers;
+
+    /* function(chunk) -> false to abort: lets Lua consume the body while it is received (streaming) */
+    lua_getfield(vm, 3, "stream_callback");
+    if (lua_type(vm, -1) == LUA_TFUNCTION)
+      opts.stream_callback_ref = luaL_ref(vm, LUA_REGISTRYINDEX); /* pops the function */
+    else
+      lua_pop(vm, 1);
   }
 
   Utils::httpGetPostPutPatch(vm, url, method_post,
 			     getLuaVMUservalue(vm, can_https_be_insecure), opts);
+
+  if (opts.stream_callback_ref) luaL_unref(vm, LUA_REGISTRYINDEX, opts.stream_callback_ref);
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
