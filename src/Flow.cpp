@@ -514,7 +514,7 @@ void Flow::freeDPIMemory() {
     setRisk(ndpi_flow_risk_bitmap | ndpiFlow->core.risk);
     ndpi_confidence = ndpiFlow->core.confidence;
 
-    if ((tcp_fingerprint == NULL) && ndpiFlow->metadata.l4.tcp.fingerprint)
+    if ((protocol == IPPROTO_TCP) && (tcp_fingerprint == NULL) && ndpiFlow->metadata.l4.tcp.fingerprint)
       setHostTCPFingerprint(ndpiFlow->metadata.l4.tcp.fingerprint, ndpiFlow->metadata.l4.tcp.os_hint);
 
     if ((ndpi_fingerprint == NULL) && ndpiFlow->metadata.ndpi.client_fingerprint)
@@ -898,7 +898,8 @@ void Flow::processDetectedProtocol(u_int8_t* payload, u_int16_t payload_len) {
   if (cli_h && domain_name && domain_name[0] != '\0')
     cli_h->addContactedDomainName(domain_name);
 
-  if (ndpiFlow && (ndpiFlow->metadata.l4.tcp.os_hint != ndpi_os_unknown))
+  if (ndpiFlow && (protocol == IPPROTO_TCP) &&
+      (ndpiFlow->metadata.l4.tcp.os_hint != ndpi_os_unknown))
     setClientOSHint(ndpiFlow->metadata.l4.tcp.os_hint);
 }
 
