@@ -1360,6 +1360,7 @@ typedef enum {
   role_ix,
   role_customer_interface,
   role_internet_connectivity,
+  role_wholesale,
   role_max_value /* Leave as last member */
 } SNMPInterfaceRole;
 

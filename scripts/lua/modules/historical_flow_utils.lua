@@ -1113,6 +1113,7 @@ local function simple_format_interface_role(value)
       [4] = i18n("prefs.snmp_interface_role_list.ix"),
       [5] = i18n("prefs.snmp_interface_role_list.customer_interface"),
       [6] = i18n("prefs.snmp_interface_role_list.internet_connectivity"),
+      [7] = i18n("prefs.snmp_interface_role_list.wholesale"),
    }
    return role_labels[tonumber(value)] or tostring(value)
 end

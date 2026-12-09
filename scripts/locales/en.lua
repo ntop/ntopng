@@ -11222,6 +11222,7 @@ local lang = {
       ["other"] = "Other",
       ["peering"] = "Peering",
       ["transit"] = "Transit",
+      ["wholesale"] = "Wholesale",
     },
     ["vue_prefs"] = {
       ["advanced_group_label"] = "Advanced",

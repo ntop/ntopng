@@ -6803,7 +6803,7 @@
           {
             "name": "interface_role",
             "in": "query",
-            "description": "Only the interfaces with this SNMP role (other, transit, ix, peering, customer_interface, internet_connectivity, internal_interface)",
+            "description": "Only the interfaces with this SNMP role (other, transit, ix, peering, customer_interface, internet_connectivity, internal_interface, wholesale)",
             "required": false,
             "type": "string"
           },
@@ -6851,7 +6851,7 @@
           {
             "name": "interface_role",
             "in": "query",
-            "description": "Only the interfaces with this SNMP role (other, transit, ix, peering, customer_interface, internet_connectivity, internal_interface)",
+            "description": "Only the interfaces with this SNMP role (other, transit, ix, peering, customer_interface, internet_connectivity, internal_interface, wholesale)",
             "required": false,
             "type": "string"
           },
