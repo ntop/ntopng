@@ -16,8 +16,10 @@ local noHtmlEntityMap = {
 }
 
 local function noHtmlEntitySwap(orig, n, s)
-   return (n == '' and noHtmlEntityMap[s]) or (n == "#" and tonumber(s)) and string.char(s) or
-              (n == "#x" and tonumber(s, 16)) and string.char(tonumber(s, 16)) or orig
+   local code = (n == "#" and tonumber(s, 10)) or (n == "#x" and tonumber(s, 16))
+
+   -- string.char() raises an error with values that do not fit a byte: leave them untouched
+   return (n == '' and noHtmlEntityMap[s]) or (code and code >= 0 and code <= 255 and string.char(code)) or orig
 end
 
 function noHtml(s)

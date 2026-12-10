@@ -34,13 +34,17 @@ function newParser()
     end
 
     function XmlParser:FromXmlString(value)
+        -- string.char() raises an error with values that do not fit a byte: leave them untouched
+        local function toChar(code)
+            return (code >= 0 and code <= 255) and string.char(code) or nil
+        end
         value = string.gsub(value, "&#x([%x]+)%;",
             function(h)
-                return string.char(tonumber(h, 16))
+                return toChar(tonumber(h, 16))
             end);
         value = string.gsub(value, "&#([0-9]+)%;",
             function(h)
-                return string.char(tonumber(h, 10))
+                return toChar(tonumber(h, 10))
             end);
         value = string.gsub(value, "&quot;", "\"");
         value = string.gsub(value, "&apos;", "'");
