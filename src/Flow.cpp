@@ -1818,7 +1818,8 @@ void Flow::setExtraDissectionCompleted(bool src2dst_direction) {
         ndpi_fill_ip_protocol_category(
             iface->get_ndpi_struct(), ndpiFlow, get_cli_ip_addr()->get_ipv4(),
             get_srv_ip_addr()->get_ipv4(), &ndpiDetectedProtocol);
-      else if (get_cli_ip_addr()->get_ipv6()) /* IPv6 */
+      else if (get_cli_ip_addr()->get_ipv6() &&
+               get_srv_ip_addr()->get_ipv6()) /* IPv6 (NULL for IPv4) */
         ndpi_fill_ipv6_protocol_category(
             iface->get_ndpi_struct(), ndpiFlow,
             (struct in6_addr*)get_cli_ip_addr()->get_ipv6(),
@@ -5408,7 +5409,12 @@ u_char* Flow::getCommunityId(u_char* community_id, u_int community_id_len) {
     IpAddress *c = cli_host->get_ip(), *s = srv_host->get_ip();
     u_int8_t icmp_type = 0, icmp_code = 0;
 
-    if (c->isIPv4()) {
+    /*
+      Collected flows may have client and server with different IP versions:
+      get_ipv6() returns NULL for an IPv4 address, so make sure both peers
+      share the same version before hashing them
+    */
+    if (c->isIPv4() && s->isIPv4()) {
       if (get_protocol() == IPPROTO_ICMP)
         icmp_type = protos.icmp.cli2srv.icmp_type,
         icmp_code = protos.icmp.cli2srv.icmp_code;
@@ -5418,19 +5424,17 @@ u_char* Flow::getCommunityId(u_char* community_id, u_int community_id_len) {
                                 get_srv_port(), icmp_type, icmp_code,
                                 community_id, community_id_len) == 0)
         return (community_id);
-    } else {
+    } else if (c->isIPv6() && s->isIPv6()) {
       if (get_protocol() == IPPROTO_ICMPV6)
         icmp_type = protos.icmp.cli2srv.icmp_type,
         icmp_code = protos.icmp.cli2srv.icmp_code;
 
-      if (c->isIPv6()) {
-        if (ndpi_flowv6_flow_hash(
-                protocol, (struct ndpi_in6_addr*)c->get_ipv6(),
-                (struct ndpi_in6_addr*)s->get_ipv6(), get_cli_port(),
-                get_srv_port(), icmp_type, icmp_code, community_id,
-                community_id_len) == 0)
-          return (community_id);
-      }
+      if (ndpi_flowv6_flow_hash(protocol, (struct ndpi_in6_addr*)c->get_ipv6(),
+                                (struct ndpi_in6_addr*)s->get_ipv6(),
+                                get_cli_port(), get_srv_port(), icmp_type,
+                                icmp_code, community_id,
+                                community_id_len) == 0)
+        return (community_id);
     }
   }
 

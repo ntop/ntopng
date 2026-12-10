@@ -1527,6 +1527,13 @@ Flow* NetworkInterface::getFlow(
   if (ret == NULL) {
     if (!create_if_missing) return (NULL);
 
+    /*
+      Collected flows (e.g. syslog events injected from Lua) carry client and
+      server parsed independently: discard those mixing IPv4 and IPv6 as the
+      Flow code assumes both peers share the same IP version
+    */
+    if (src_ip->getVersion() != dst_ip->getVersion()) return (NULL);
+
     *new_flow = true;
     num_new_flows++;
 
