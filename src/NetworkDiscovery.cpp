@@ -953,7 +953,12 @@ void NetworkDiscovery::discover(lua_State* vm, u_int timeout) {
           if (strncasecmp(line, "Location:", 9) == 0) {
             // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[%s] %s", host,
             // &line[10]);
-            lua_push_str_table_entry(vm, &line[10], host);
+            char* location = &line[9];
+
+            while ((location[0] == ' ') || (location[0] == '\t')) location++;
+
+            if (location[0] != '\0')
+              lua_push_str_table_entry(vm, location, host);
           }
         }
       }
