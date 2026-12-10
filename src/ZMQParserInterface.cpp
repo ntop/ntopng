@@ -3591,22 +3591,21 @@ u_int8_t ZMQParserInterface::parseListeningPorts(const char* payload,
 
   if (o != NULL) {
     json_object* z;
-    ListeningPorts pinfo;
+    /* Parsed once and shared, not copied, by all the hosts of the message */
+    std::shared_ptr<ListeningPorts> pinfo = std::make_shared<ListeningPorts>();
     u_int16_t vlan_id = 0;
 
     /* Parse port information */
     if (json_object_object_get_ex(o, "listening-ports", &z)) {
       enum json_type o_type = json_object_get_type(z);
       if (o_type == json_type_object) {
-        pinfo.parsePorts(z);
+        pinfo->parsePorts(z);
 
         /* Parse list of IP addresses */
         if (json_object_object_get_ex(o, "ip-addresses", &z)) {
           enum json_type o_type = json_object_get_type(z);
 
           if (o_type == json_type_array) {
-            time_t now = time(NULL);
-
             for (u_int i = 0; i < (u_int)json_object_array_length(z); i++) {
               Host* h = NULL;
               json_object* host = json_object_array_get_idx(z, i);
@@ -3621,7 +3620,7 @@ u_int8_t ZMQParserInterface::parseListeningPorts(const char* payload,
               h = getHost((char*)ip_addr, vlan_id, 0 /* observationPointId */,
                           true /* inline */);
               if (h) {
-                h->setListeningPorts(pinfo, now);
+                h->setListeningPorts(pinfo);
               } else {
                 // ntop->getTrace()->traceEvent(TRACE_INFO, "Unable to find host
                 // %s", (char *)ip_addr);

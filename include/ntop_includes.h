@@ -192,6 +192,7 @@ https://translate.google.co.uk/translate?sl=auto&tl=en&u=http%3A%2F%2Fbugsfixed.
 #include <cstdatomic>
 #else
 #include <atomic>
+#include <memory>
 #endif
 
 #include <utility>

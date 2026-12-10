@@ -184,9 +184,9 @@ class Host : public GenericHashEntry,
   time_t disabled_alerts_tstamp;
 
 #ifndef HAVE_NEDGE
-  std::atomic<ListeningPorts*> listening_ports;
-  ListeningPorts* listening_ports_shadow;
-  time_t listening_ports_last_update;
+  /* Shared by all the hosts of the same message. Replaced by the collector
+     and read by the web threads: use it with std::atomic_load/store only */
+  std::shared_ptr<ListeningPorts> listening_ports;
 #endif
 
   void initialize(Mac* _mac, int32_t _iface_idx, u_int16_t _vlan_id,
@@ -905,17 +905,8 @@ class Host : public GenericHashEntry,
 #endif
 
 #ifndef HAVE_NEDGE
-  inline void setListeningPorts(ListeningPorts& lp, time_t now) {
-    ListeningPorts* new_ports;
-
-    if (now < listening_ports_last_update + 10 /* min update interval (sec) */)
-      return;
-
-    if ((new_ports = new (std::nothrow) ListeningPorts(lp)) == NULL) return;
-
-    if (listening_ports_shadow) delete listening_ports_shadow;
-    listening_ports_shadow = listening_ports.exchange(new_ports);
-    listening_ports_last_update = now;
+  inline void setListeningPorts(const std::shared_ptr<ListeningPorts>& lp) {
+    std::atomic_store(&listening_ports, lp);
   }
 #endif
 

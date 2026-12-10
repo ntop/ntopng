@@ -126,11 +126,6 @@ Host::~Host() {
   if (stats) delete stats;
   if (stats_shadow) delete stats_shadow;
 
-#ifndef HAVE_NEDGE
-  if (listening_ports) delete listening_ports;
-  if (listening_ports_shadow) delete listening_ports_shadow;
-#endif
-
   if (blacklist_name) free(blacklist_name);
 
   /*
@@ -294,10 +289,6 @@ void Host::initialize(Mac* _mac, int32_t _iface_idx, u_int16_t _vlanId,
    */
   stats = stats_shadow = NULL;
   is_mac_meaningful = false;
-#ifndef HAVE_NEDGE
-  listening_ports = listening_ports_shadow = NULL;
-  listening_ports_last_update = 0;
-#endif
   data_delete_requested = 0, stats_reset_requested = 0,
   name_reset_requested = 0, prefs_loaded = 0;
   host_services_bitmap = 0, disabled_alerts_tstamp = 0, num_remote_access = 0,
@@ -897,7 +888,7 @@ void Host::lua_blacklisted_flows(lua_State* vm) const {
 
 #ifndef HAVE_NEDGE
 void Host::lua_get_listening_ports(lua_State* vm) {
-  ListeningPorts* lp = listening_ports.load();
+  std::shared_ptr<ListeningPorts> lp = std::atomic_load(&listening_ports);
 
   if (lp == NULL) return;
 
