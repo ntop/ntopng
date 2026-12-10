@@ -5184,6 +5184,8 @@ struct mac_find_info {
   DeviceType dtype;
   bool verbose;
   lua_State* vm;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
 };
 
 /* **************************************************** */
@@ -5508,6 +5510,7 @@ struct flowHostRetriever {
   u_int16_t observationPointId;
   u_int8_t *mac, bridge_iface_idx;
   u_int8_t mac_buf[6]; /* Storage backing `mac` when set from a filter */
+  std::set<Mac*>* allowed_macs; /* NULL = unrestricted */
   char* manufacturer;
   char* map_search;
   char map_search_buf[128]; /* Storage backing `map_search` when lowercased */
@@ -6691,6 +6694,79 @@ static bool host_search_walker(GenericHashEntry* he, void* user_data,
 
 /* **************************************************** */
 
+static inline bool is_host_allowed(Host* h, AddressTree* allowed_nets,
+                                   Bitmap4096* allowed_pools) {
+  return (h->match(allowed_nets) &&
+          (!allowed_pools || allowed_pools->isSetBit(h->get_host_pool())));
+}
+
+/* **************************************************** */
+
+struct allowed_macs_retriever {
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools;
+  Mac* mac; /* NULL = all MACs */
+  std::set<Mac*>* allowed_macs;
+};
+
+static bool allowed_macs_walker(GenericHashEntry* he, void* user_data,
+                                bool* matched) {
+  struct allowed_macs_retriever* r = (struct allowed_macs_retriever*)user_data;
+  Host* h = (Host*)he;
+  Mac* m = h->getMac();
+
+  if (!m || (r->mac && (r->mac != m)) ||
+      !is_host_allowed(h, r->allowed_nets, r->allowed_pools))
+    return (false); /* false = keep on walking */
+
+  r->allowed_macs->insert(m);
+  *matched = true;
+
+  return (r->mac != NULL); /* Stop when the searched MAC has been found */
+}
+
+/* **************************************************** */
+
+/*
+  User restrictions (allowed networks and host pools) apply to hosts: a MAC is
+  visible to a restricted user only if a host the user can see is behind it.
+  Fills allowed_macs with such MACs (only mac, when specified) and returns it,
+  or returns NULL if the user has no restrictions.
+*/
+static std::set<Mac*>* get_allowed_macs(NetworkInterface* iface, lua_State* vm,
+                                        std::set<Mac*>* allowed_macs,
+                                        Mac* mac = NULL) {
+  struct allowed_macs_retriever r;
+  u_int32_t begin_slot = 0;
+
+  r.allowed_nets = get_allowed_nets(vm);
+  r.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
+  r.mac = mac, r.allowed_macs = allowed_macs;
+
+  /* Unrestricted (e.g. administrators, CONST_DEFAULT_ALL_NETS): no need to
+   * walk the hosts */
+  if (!r.allowed_pools &&
+      (!r.allowed_nets || (r.allowed_nets->match((char*)"0.0.0.0/0") &&
+                           r.allowed_nets->match((char*)"::/0"))))
+    return (NULL);
+
+  iface->walker(&begin_slot, true /* walk_all */, walker_hosts,
+                allowed_macs_walker, (void*)&r);
+
+  return (allowed_macs);
+}
+
+/* **************************************************** */
+
+static bool is_mac_allowed(NetworkInterface* iface, lua_State* vm, Mac* mac) {
+  std::set<Mac*> allowed_macs;
+
+  return (!get_allowed_macs(iface, vm, &allowed_macs, mac) ||
+          !allowed_macs.empty());
+}
+
+/* **************************************************** */
+
 static bool mac_search_walker(GenericHashEntry* he, void* user_data,
                               bool* matched) {
   struct flowHostRetriever* r = (struct flowHostRetriever*)user_data;
@@ -6699,6 +6775,7 @@ static bool mac_search_walker(GenericHashEntry* he, void* user_data,
   if (r->actNumEntries >= r->maxNumEntries) return (true); /* Limit reached */
 
   if (!m || m->idle() ||
+      (r->allowed_macs && !r->allowed_macs->count(m)) ||
       (r->min_first_seen >=
        m->get_first_seen()) /* first seen must be greater than or equal to the
                                minimum first seen */
@@ -8187,6 +8264,8 @@ int NetworkInterface::getActiveHostsList(
 struct hosts_get_macs_retriever {
   lua_State* vm;
   int idx;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
 };
 
 static bool hosts_get_macs(GenericHashEntry* he, void* user_data,
@@ -8198,7 +8277,8 @@ static bool hosts_get_macs(GenericHashEntry* he, void* user_data,
   char mac_buf[32], *mac_ptr;
   char ip_buf[64];
 
-  if (mac && !mac->isSpecialMac() && host->get_ip()) {
+  if (mac && !mac->isSpecialMac() && host->get_ip() &&
+      is_host_allowed(host, r->allowed_nets, r->allowed_pools)) {
     mac_ptr = Utils::formatMac(mac->get_mac(), mac_buf, sizeof(mac_buf));
     lua_getfield(r->vm, r->idx, mac_ptr);
 
@@ -8241,6 +8321,8 @@ int NetworkInterface::getMacsIpAddresses(lua_State* vm, int idx) {
 
   retriever.vm = vm;
   retriever.idx = idx;
+  retriever.allowed_nets = get_allowed_nets(vm);
+  retriever.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
 
   walker(&begin_slot, walk_all, walker_hosts, hosts_get_macs,
          (void*)&retriever);
@@ -9463,6 +9545,8 @@ struct search_mac_info {
   lua_State* vm;
   u_int8_t* mac;
   u_int num_matches;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
 };
 
 /* **************************************************** */
@@ -9479,7 +9563,8 @@ static bool macs_search_walker(GenericHashEntry* h, void* user_data,
   Host* host = (Host*)h;
   struct search_mac_info* info = (struct search_mac_info*)user_data;
 
-  if (host->addIfMatching(info->vm, info->mac)) {
+  if (is_host_allowed(host, info->allowed_nets, info->allowed_pools) &&
+      host->addIfMatching(info->vm, info->mac)) {
     info->num_matches++;
     *matched = true;
   }
@@ -9513,6 +9598,8 @@ bool NetworkInterface::findHostsByMac(lua_State* vm, u_int8_t* mac) {
   bool walk_all = true;
 
   info.vm = vm, info.mac = mac, info.num_matches = 0;
+  info.allowed_nets = get_allowed_nets(vm);
+  info.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
 
   lua_newtable(vm);
   walker(&begin_slot, walk_all, walker_hosts, macs_search_walker, (void*)&info);
@@ -10241,9 +10328,11 @@ int NetworkInterface::getActiveMacList(
     u_int16_t pool_filter, u_int8_t devtype_filter, u_int8_t location_filter,
     time_t min_first_seen, const char* map_search) {
   struct flowHostRetriever retriever;
+  std::set<Mac*> allowed_macs;
   bool show_details = true;
 
   retriever.observationPointId = getLuaVMUservalue(vm, observationPointId);
+  retriever.allowed_macs = get_allowed_macs(this, vm, &allowed_macs);
 
   if (sortMacs(begin_slot, walk_all, &retriever, bridge_iface_idx,
                sourceMacsOnly, manufacturer, sortColumn, pool_filter,
@@ -10600,8 +10689,11 @@ int NetworkInterface::getActiveMacManufacturers(
     lua_State* vm, u_int8_t bridge_iface_idx, bool sourceMacsOnly,
     u_int32_t maxHits, u_int8_t devtype_filter, u_int8_t location_filter) {
   struct flowHostRetriever retriever;
+  std::set<Mac*> allowed_macs;
   u_int32_t begin_slot = 0;
   bool walk_all = true;
+
+  retriever.allowed_macs = get_allowed_macs(this, vm, &allowed_macs);
 
   if (sortMacs(&begin_slot, walk_all, &retriever, bridge_iface_idx,
                sourceMacsOnly, NULL, (char*)"column_manufacturer",
@@ -10647,7 +10739,8 @@ static bool find_mac_hosts(GenericHashEntry* h, void* user_data,
   struct mac_find_info* info = (struct mac_find_info*)user_data;
   Host* host = (Host*)h;
 
-  if (host->getMac() == info->m) {
+  if ((host->getMac() == info->m) &&
+      is_host_allowed(host, info->allowed_nets, info->allowed_pools)) {
     host->lua(info->vm, NULL /* Already checked */, false, false, false, false,
               true);
   }
@@ -10669,6 +10762,8 @@ bool NetworkInterface::getActiveMacHosts(lua_State* vm, const char* mac,
   Utils::parseMac(info.mac, mac);
   info.vm = vm;
   info.verbose = verbose;
+  info.allowed_nets = get_allowed_nets(vm);
+  info.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
 
   info.m = macs_hash->get(info.mac, false /* Not an inline call */);
 
@@ -10687,8 +10782,11 @@ int NetworkInterface::getActiveDeviceTypes(
     lua_State* vm, u_int8_t bridge_iface_idx, bool sourceMacsOnly,
     u_int32_t maxHits, const char* manufacturer, u_int8_t location_filter) {
   struct flowHostRetriever retriever;
+  std::set<Mac*> allowed_macs;
   u_int32_t begin_slot = 0;
   bool walk_all = true;
+
+  retriever.allowed_macs = get_allowed_macs(this, vm, &allowed_macs);
 
   if (sortMacs(&begin_slot, walk_all, &retriever, bridge_iface_idx,
                sourceMacsOnly, manufacturer, (char*)"column_device_type",
@@ -10758,7 +10856,7 @@ bool NetworkInterface::getMacInfo(lua_State* vm, char* mac) {
 
   info.m = macs_hash->get(info.mac, false /* Not an inline call */);
 
-  if (info.m) {
+  if (info.m && is_mac_allowed(this, vm, info.m)) {
     info.m->lua(vm, true, false);
     ret = true;
   }
@@ -14872,6 +14970,7 @@ void NetworkInterface::getRxOnlyHostsList(lua_State* vm,
 struct LuaArrayEntryStats {
   lua_State* vm;
   u_int num;
+  std::set<Mac*>* allowed_macs; /* NULL = unrestricted */
 };
 
 static bool active_mac_search_walker(GenericHashEntry* he, void* user_data,
@@ -14879,6 +14978,9 @@ static bool active_mac_search_walker(GenericHashEntry* he, void* user_data,
   struct LuaArrayEntryStats* s = (struct LuaArrayEntryStats*)user_data;
   Mac* m = (Mac*)he;
   char buf[32];
+
+  if (s->allowed_macs && !s->allowed_macs->count(m))
+    return (false); /* false = keep on walking */
 
   lua_pushstring(s->vm, m->print(buf, sizeof(buf)));
   lua_rawseti(s->vm, -2, s->num + 1); /* Array */
@@ -14891,11 +14993,13 @@ static bool active_mac_search_walker(GenericHashEntry* he, void* user_data,
 
 void NetworkInterface::getActiveMacs(lua_State* vm) {
   struct LuaArrayEntryStats s;
+  std::set<Mac*> allowed_macs;
   u_int32_t begin_slot = 0;
 
   lua_newtable(vm);
 
   s.vm = vm, s.num = 0;
+  s.allowed_macs = get_allowed_macs(this, vm, &allowed_macs);
   walker(&begin_slot, true /* walk_all */, walker_macs,
          active_mac_search_walker, (void*)&s);
 }
