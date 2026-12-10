@@ -1526,7 +1526,7 @@ bool Ntop::isUserAdministrator(lua_State* vm) {
     return (false); /* Unknown */
   }
 
-  if (!strncmp(username, NTOP_NOLOGIN_USER, strlen(username))) return (true);
+  if (!strcmp(username, NTOP_NOLOGIN_USER)) return (true);
 
   if ((group = getLuaVMUserdata(vm, group)) != NULL) {
     return (!strcmp(group, NTOP_NOLOGIN_USER) ||

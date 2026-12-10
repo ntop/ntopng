@@ -3909,7 +3909,7 @@ static int ntop_get_user_api_token(lua_State* vm) {
 
   char* curr_user = getLuaVMUserdata(vm, user);
   if (ntop->isUserAdministrator(vm) ||
-      strncmp(curr_user, username, strlen(username)) == 0) {
+      (curr_user && (strcmp(curr_user, username) == 0))) {
     if (ntop->getUserAPIToken(username, api_token, NTOP_SESSION_ID_LENGTH)) {
       lua_pushstring(vm, api_token);
     } else {
