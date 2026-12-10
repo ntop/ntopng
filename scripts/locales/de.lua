@@ -3303,7 +3303,7 @@ local lang = {
     ["network_discovery"] = "Netzwerkerkennung",
     ["network_discovery_datetime"] = "Letzte Netzwerkerkennung",
     ["network_discovery_not_enabled"] = "Netzwerkerkennung wird ausgeführt",
-    ["protocols_note"] = "Zur Erkennung der Geräte werden die folgenden Protokolle verwendet: ARP, SSDP, MDNS, SNMP. Weitere Informationen finden Sie unter <a target=\"_blank\" href=\"https://www.ntop.org/guides/ntopng/user_interface/network_interface/monitoring/network_discovery.html?utm_source=ntopng\">Netzwerkerkennung</a>",
+    ["protocols_note"] = "Zur Erkennung der Geräte werden die folgenden Protokolle verwendet: ARP, SSDP, MDNS, SNMP. Weitere Informationen finden Sie unter <a target=\"_blank\" href=\"https://www.ntop.org/guides/ntopng/ui_guide/monitoring/network_discovery.html?utm_source=ntopng\">Netzwerkerkennung</a>",
     ["start_discovery"] = "Ausführen der Erkennung",
     ["too_many_devices_descr"] = "Zu viele Geräte erkannt. Die Ergebnisse wurden auf 8192 Geräte gekürzt",
   },

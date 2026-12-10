@@ -1,69 +1,93 @@
 ---
-title: "Disk Space Requirements"
-description: "ntopng uses disk space to store: Timeseries storage can be controlled, to a great extent, using the"
+title: "Disk Space Requirements: Timeseries (RRD, InfluxDB, ClickHouse) and Flows"
+description: "How much disk ntopng needs: timeseries per local host with RRD, InfluxDB or ClickHouse, and stored flows and alerts in ClickHouse, with sizing examples."
 outline: [2, 3]
-lastUpdated: 2026-08-26T16:08:25+00:00
 ---
+
 # Disk Space Requirements {#disk-space-requirements}
 
-ntopng uses disk space to store:
+ntopng uses disk space for:
 
-- Timeseries
-- Flows
+- **Timeseries** (the charts): stored with RRD, InfluxDB or ClickHouse, chosen in Settings › Preferences ›
+  Timeseries. Interfaces, networks, pools and the other entities are few: the space is driven by the
+  **local hosts**, so the figures below are per local host.
+- **Flows and alerts**: stored in ClickHouse when ntopng runs with `-F clickhouse`.
 
-Timeseries storage can be controlled, to a great extent, using the
-Preferences page. For example, one can choose to store only the traffic
-timeseries of every host, or can also enable the generation of Layer-7
-application protocol timeseries.
+Which host timeseries are written is set in Settings › Preferences › Timeseries: **Light** (the default) or
+**Full**, plus the per-application and per-category timeseries.
 
-Timeseries are generated for interfaces, local networks, traffic profiles,
-and local hosts, just to name a few. As local hosts are always orders of
-magnitude greater than other timeseries, the space used by ntopng is
-expressed as a function of the number of local hosts in the system.
+| Host timeseries | What is written every 5 minutes, per local host |
+|---|---|
+| **Light** (default) | 5 to 7 series: traffic, packets, score, total flows, total alerts, and engaged alerts and active flows when present. |
+| **Full** | Light, plus about 17 series: TCP and DNS statistics, unreachable and unidirectional flows, contacts, ICMP echo, one series per L4 protocol (TCP, UDP, ICMP) and per DSCP class seen. With Behaviour Analysis on, 5 more. |
+| **Per application** / **Per category** | One more series per application (two with the application flows timeseries on) or per category the host used. |
 
-## Estimating Space Requirements {#estimating-space-requirements}
+## RRD {#rrd}
 
-The following tables summarize the approximate disk space used per local
-host, depending on which timeseries driver and which timeseries are
-enabled.
+An RRD file has a fixed size, set when it is created: it does not grow over time. ntopng keeps 5-minute
+points for 1 day, hourly points for 100 days and daily points for 1 year. Each RRD file takes about
+**25 KB per metric** (a series of 1 to 3 metrics: 25 to 75 KB).
 
-### RRD {#rrd}
+| Host timeseries | Disk space per local host |
+|---|---|
+| Light (default) | 230 to 300 KB |
+| Full | about 1.3 MB (1.6 MB with Behaviour Analysis) |
+| Per application / per category | + 50 KB per application or category used (+ 25 KB per application with the flows timeseries) |
 
-RRD files have a fixed size and do not grow over time. The space needed
-per local host depends on which timeseries are enabled:
+E.g. 1,000 local hosts with Light timeseries need about 300 MB; with Full timeseries and 20 applications per
+host, about 2.3 GB. RRD files are created once per host and kept until deleted, so count the hosts ever seen,
+not only the active ones.
 
-| Enabled Timeseries                                             | Disk Space                                   |
-| -------------------------------------------------------------- | -------------------------------------------- |
-| Host Timeseries "Light" (default)                              | 92 KB / local host (2 RRDs / host)           |
-| Host Timeseries "Full", Layer-7 Applications "None"            | 1.3 MB / local host (approx. 25 RRDs / host) |
-| Host Timeseries "Full", Layer-7 Applications "Per Category"    | 1.6 MB / local host (approx. 30 RRDs / host) |
-| Host Timeseries "Full", Layer-7 Applications "Per Application" | up to 13.8 MB / local host                   |
-| Host Timeseries "Full", Layer-7 Applications "Both"            | up to 14.1 MB / local host                   |
+## InfluxDB {#influxdb}
 
-### InfluxDB {#influxdb}
+InfluxDB grows over time: the space depends on the retention (Timeseries and Top Talkers retention, default
+30 days), the resolution and the timeseries enabled. Measured with the Light host timeseries:
 
-Unlike RRD, InfluxDB timeseries grow over time, so the space required
-also depends on the retention period, in addition to the number of local
-hosts and the chosen resolution:
+| Resolution | Disk space per local host |
+|---|---|
+| 10 seconds | ~450 KB per day |
+| 60 seconds | ~75 KB per day |
 
-| InfluxDB           | 10-second resolution       | 60-second resolution      |
-| ------------------ | -------------------------- | ------------------------- |
-| Timeseries storage | ~450 KB / local host / day | ~75 KB / local host / day |
+E.g. 1,000 local hosts at 60-second resolution kept for 30 days need about 2.2 GB.
 
-## Flows {#flows}
+## ClickHouse {#clickhouse}
 
-Flow storage is optional and disabled by default. As a rough average
-(mostly IPv4 traffic with some IPv6), ntopng uses approximately
-**11 bytes per stored flow**; this can be higher with predominantly IPv6
-traffic or when long metadata strings are stored along with the flows.
+### Timeseries {#clickhouse-timeseries}
 
-::: info
-These figures are indicative averages measured on real production
-deployments and are meant only as a rule of thumb for capacity
-planning. For the full methodology used to derive them, as well as
-more up to date figures, see:
-<https://www.ntop.org/ntopng-disk-requirements-for-timeseries-and-flows/>
+With the [ClickHouse timeseries driver](/advanced_features/clickhouse_timeseries.md) (Enterprise M and up)
+every 5-minute sample of a series is one row of the `timeseries` table, about **6 bytes per row** on disk
+after compression. The table grows until the **Timeseries and Top Talkers Retention** (default 30 days, the
+same preference as InfluxDB).
+
+| Host timeseries | Disk space per local host |
+|---|---|
+| Light (default) | ~12 KB per day (~360 KB with the default 30 days) |
+| Full | ~40 KB per day (~1.2 MB with the default 30 days) |
+| Per application / per category | + ~1.7 KB per day per application or category used |
+
+E.g. 1,000 local hosts with Light timeseries need about 360 MB for 30 days, 4.4 GB for a year.
+
+### Flows and Alerts {#flows}
+
+Stored flows take about **65 bytes per flow** on disk, aggregated hourly flows about 45 bytes and alerts
+about 40 bytes. The size changes with the traffic: IPv6, long names (DNS queries, URLs, TLS server names) and
+the extra fields of the flows collected from nProbe make flows bigger.
+
+E.g. 1,000 flows per second, kept for 30 days: 1,000 × 86,400 × 30 × 65 bytes ≈ 170 GB.
+
+Flows and alerts are kept for the **Flows/Alerts Data Retention** (default 30 days) and can also be capped
+with **Flows/Alerts Max Disk Space** (see [Data Retention](/ui_guide/admin/preferences.md#data-retention)).
+
+::: tip
+The [ClickHouse Status](/ui_guide/health/clickhouse_status.md) page shows the size of the flow and alert
+tables and the average space used by one record on your system: use it to size from your own traffic.
 :::
 
-The same page can also be used to estimate the space required to store
-flows.
+::: info
+How these figures were obtained: RRD sizes are those of files created with the ntopng archives (1 day, 100
+days, 1 year). ClickHouse figures were measured on a test system collecting flows from nProbe (15.8 million
+flows in 1.03 GB, 413 million timeseries rows in 2.3 GB), and the per-host timeseries figures are estimated
+from the number of series written per host. InfluxDB figures come from
+[this ntop article](https://www.ntop.org/ntopng-disk-requirements-for-timeseries-and-flows/), which also
+describes the method.
+:::

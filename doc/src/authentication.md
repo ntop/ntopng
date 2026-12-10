@@ -251,7 +251,7 @@ should add to the ntopng service logs useful information when a login is attempt
 
 One common error logged by ntopng is:
 
-```bash
+```text
 LDAP bind error: Can't contact LDAP server
 ```
 
@@ -427,7 +427,7 @@ curl -v http://localhost:3000/lua/locale.lua -H 'Authorization: Token 39ca319a42
 
 Please check the API documentation for further information about [token] usage.
 
-[configured]: /user_interface/shared/settings/users.md
+[configured]: /ui_guide/admin/manage_users.md
 [faq page]: /faq.md#cannot-login-into-the-gui
 [filter-id]: https://tools.ietf.org/html/rfc2865#section-5.11
 [token]: https://www.ntop.org/guides/ntopng/api/rest/api_v2.html

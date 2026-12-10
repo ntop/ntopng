@@ -112,7 +112,7 @@ Every minute ntopng polls redis for new incoming alerts are processes them accor
 In order to deliver notifications to remote users, you need to configure a Recipient and a Notification Policy:
 
 - Go to left menubar, Alerts -> Notifications and add a Recipient (e.g. an email address).
-- Then, in the Policies tab, add a policy with "Send" set to "Wazuh Alerts" and select the Recipient (see [Notification Policies](/user_interface/shared/alerts/available_endpoints.md#notificationpolicies)).
+- Then, in the Policies tab, add a policy with "Send" set to "Wazuh Alerts" and select the Recipient (see [Notification Policies](/ui_guide/alerts/notifications.md#how-it-works)).
 
 ![Wazuh Alert Recipient](../img/wazuh_recipient.png)
 

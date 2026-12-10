@@ -23,4 +23,4 @@ to correctly serialize them in a DHCP network. This can be set from the
 [interface configuration settings].
 
 [broadcast domain]: https://en.wikipedia.org/wiki/Broadcast_domain
-[interface configuration settings]: /user_interface/network_interface/interface/interfaces.md#settings
+[interface configuration settings]: /ui_guide/if_stats/interface.md#tab-settings

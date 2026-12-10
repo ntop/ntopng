@@ -129,7 +129,7 @@ available flows views:
 > - Top Sender Networks: Displays the top networks with the most sent traffic
 > - Visited Sites: Shows the most visited domains
 > - Major Connection State: Displays TCP Major Connection State (ATTEMPTED, ESTABLISHED, CLOSED)
-> - Minor Connection State: Displays TCP [Major and Minor Connection State](/user_interface/network_interface/flows/flows.md#minor-connection-state)
+> - Minor Connection State: Displays TCP [Major and Minor Connection State](/ui_guide/flows/db_explorer.md#connection-states)
 
 ![Historical Flows Explorer](../../img/historical_flow_explorer_top_l7.png "Top L7 Contacts Table")
 
@@ -242,8 +242,8 @@ L7_PROTO|IP_DST_PORT|FLOW_TIME|BYTES|FIRST_SEEN|LAST_SEEN|IP_SRC_PORT|NTOPNG_INS
 ## Data Retention {#data-retention}
 
 The retention of the flows dump on disk can be configured from the
-[Data Retention](/user_interface/shared/settings/preferences.md#data-retention) preferences setting, in days and, optionally, as a maximum
-disk space in GB (see [Flows/Alerts Max Disk Space](/user_interface/shared/settings/preferences.md#max-disk-space-retention)). When the disk space
+[Data Retention](/ui_guide/admin/preferences.md#data-retention) preferences setting, in days and, optionally, as a maximum
+disk space in GB (see [Flows/Alerts Max Disk Space](/ui_guide/admin/preferences.md)). When the disk space
 limit is reached, the oldest days of flows and alerts are deleted.
 
 ## Hourly Historical Flows {#hourly-historical-flows}

@@ -30,7 +30,7 @@ is enabled again a new *Baseline* is written.
 The journal is shown in two places:
 
 - The *Journal* tab of the *Assets Inventory* page (*Network* menu, see
-  [Assets Inventory](/user_interface/network_interface/interface/assets.md#assets)): the events of all the assets of the selected interface.
+  [Assets Inventory](/ui_guide/if_stats/assets.md)): the events of all the assets of the selected interface.
 - The *Journal* tab of the details page of an asset: the events of that asset
   only.
 
@@ -141,7 +141,7 @@ The VLAN is not a field: an asset is one IP address, with all the VLANs where
 it has been seen. When the IP address is seen on a new VLAN, an *Update* entry
 (`vlan`) tells it, e.g. `Add VLAN 188: <flow>`. When its VLANs report
 different MAC addresses, the MAC address of the asset is cleared
-(`Clear MAC address (was ...)`), see [Assets Inventory](/user_interface/network_interface/interface/assets.md#assets).
+(`Clear MAC address (was ...)`), see [Assets Inventory](/ui_guide/if_stats/assets.md).
 
 ## Causes {#causes}
 
@@ -198,7 +198,7 @@ available, otherwise in the SQLite database of the interface.
 With ClickHouse the entries are kept for the number of days of the *Assets
 Journal Retention* preference (*Settings > Preferences > ClickHouse*, default
 365 days): the check runs daily and deletes the entries, notes included,
-written before then (see [Flows/Alerts Data Retention](/user_interface/shared/settings/preferences.md#days-data-retention)). The journal of an asset
+written before then (see [Flows/Alerts Data Retention](/ui_guide/admin/preferences.md#data-retention)). The journal of an asset
 older than that starts with its oldest entry still kept, without its
 *Baseline* or *New* entry. The ClickHouse database size limit never deletes
 entries of the journal. The instances of ntopng sharing a ClickHouse database
@@ -217,7 +217,7 @@ only the entry reporting the deletion (with the user who did it) is kept:
 The confirmation dialog of each deletion tells it. A duplicated asset deleted
 by ntopng keeps its entries, as its history is the one of the asset kept.
 When the assets recorded
-per VLAN by an older version are converted (see [Assets Inventory](/user_interface/network_interface/interface/assets.md#assets)), their entries
+per VLAN by an older version are converted (see [Assets Inventory](/ui_guide/if_stats/assets.md)), their entries
 move to the asset of their IP address.
 
 Besides the *Journal* tabs (see [Viewing the Journal]), the entries of an

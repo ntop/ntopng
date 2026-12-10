@@ -40,7 +40,7 @@ When monitoring other ntopng instances, ntopng shows users various information a
 It's possible add an instance to monitor by clicking the `+` symbol above the table.
 
 ::: info
-users need the User Authentication Token of the remote ntopng to monitor the remote instance, check [here](https://www.ntop.org/guides/ntopng/user_interface/shared/settings/preferences.html#token-based-authentication).
+users need the User Authentication Token of the remote ntopng to monitor the remote instance, check [here](https://www.ntop.org/guides/ntopng/authentication.html#token-based-authentication).
 :::
 
 This [blog post](https://www.ntop.org/ntopng/infrastructure-monitoring-observing-the-health-and-status-of-multiple-ntopng-instances//) describes in detail this capability.

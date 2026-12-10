@@ -21,9 +21,9 @@ function flow_risk_utils.get_remediation_documentation_link(risk_id, source)
 
    local url = ""
    if (source == "ntopng") then
-      url = string.format("https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/remediations/ntopng_flow_risks.html?utm_source=ntopng#risk-%.3u", risk_id)
+      url = string.format("https://www.ntop.org/guides/ntopng/checks_guide/remediations/ntopng_flow_risks.html?utm_source=ntopng#risk-%.3u", risk_id)
    else
-      url = string.format("https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/remediations/ndpi_flow_risks.html?utm_source=ntopng#risk-%.3u", risk_id)
+      url = string.format("https://www.ntop.org/guides/ntopng/checks_guide/remediations/ndpi_flow_risks.html?utm_source=ntopng#risk-%.3u", risk_id)
    end
 
    link = string.format('<a href="%s" target="_blank" aria-label="%s"><i class="fa-solid fa-lg fa-briefcase-medical" aria-hidden="true"></i></a>', url, i18n("remediation"))

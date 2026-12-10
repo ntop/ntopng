@@ -121,7 +121,7 @@ default after enabling the global setting.
 ![Automatic Report Interface Preference](../../img/report-interface-preferences-daily.png "Automatic Report Interface Preference")
 
 When a new report has been generated and it is available, ntopng can also send a notification to inform the user, e.g. by sending an
-email. In order to enable notifications, an email Recipient and a [Notification Policy](/user_interface/shared/alerts/available_endpoints.md#notificationpolicies) should be configured.
+email. In order to enable notifications, an email Recipient and a [Notification Policy](/ui_guide/alerts/notifications.md#how-it-works) should be configured.
 In the policy, Traffic Reports should be selected as *Send*, with the email Recipient.
 
 ![Report Notification Policy](../../img/report-notifications-recipient.png "Report Notification Policy")

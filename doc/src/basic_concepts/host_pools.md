@@ -24,4 +24,4 @@ After grouping hosts by the means of host pools, it is possible to view the
 grouped statistics and timeseries. For more information, check out the relevant
 [documentation section].
 
-[documentation section]: /user_interface/network_interface/interface/host_pools.md
+[documentation section]: /ui_guide/if_stats/host_pools.md

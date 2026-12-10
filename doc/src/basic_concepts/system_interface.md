@@ -18,8 +18,8 @@ Monitoring features above are performed by the system interface. The system inte
 
 Network monitoring tasks that are not specific to a single interface are performed by the system interface as well. Indeed, the system interface features:
 
-- An [Active Monitoring](/user_interface/shared/monitoring/active_monitoring.md#activemonitoring) to actively monitored hosts in the network
+- An [Active Monitoring](/ui_guide/monitoring/active_monitoring.md) to actively monitored hosts in the network
 - [infrastructuremonitoring](/use_cases/infrastructure_monitoring.md#infrastructuremonitoring) to actively monitor multiple ntopng instances
 - The monitoring of [SNMP] devices
 
-[snmp]: /user_interface/shared/snmp/index.md
+[snmp]: /ui_guide/monitoring/snmp_monitoring.md

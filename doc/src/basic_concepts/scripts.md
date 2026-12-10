@@ -16,7 +16,7 @@ and [Checks]. The [Checks] are used to implement logic such as the triggering of
 For an extensive discussion on how to develop new scripts check out the [scripts section] .
 
 [alert definitions]: ../scripts/alert_definitions.html
-[checks]: /user_interface/shared/developer/behavioural_checks.md
+[checks]: /ui_guide/dev/catalog.md#tab-checks
 [custom pages]: /scripts/overview.md
 [localization files]: /scripts/localization.md
 [scripts section]: /scripts/overview.md

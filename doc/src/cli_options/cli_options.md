@@ -11,7 +11,7 @@ lastUpdated: 2026-08-31T11:15:02+02:00
 
 ntopng supports a large number of command line parameters. To see what they are, simply enter the command ntopng -h and the help information should be printed
 
-```bash
+```text
 Usage:
   ntopng <configuration file path>
   or

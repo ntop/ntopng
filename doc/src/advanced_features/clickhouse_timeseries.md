@@ -22,7 +22,7 @@ ClickHouse timeseries support requires an **Enterprise M** or better license and
 The ClickHouse timeseries driver stores all traffic metrics produced by ntopng (interface
 traffic, per-host statistics, application protocol breakdowns, etc.) in a ClickHouse columnar
 database. This provides high write throughput, flexible time-range queries, automatic data
-retention via TTL, and optional cluster/cloud deployment.
+retention by dropping old daily partitions, and optional cluster/cloud deployment.
 
 All timeseries data lands in a single table (`timeseries`) whose rows carry a schema name,
 a timestamp, a tag map (key-value pairs used for filtering), and a metric map (the actual
@@ -50,7 +50,7 @@ time-series writes.
 
 ### Data Retention {#data-retention}
 
-Retention is controlled by the *Timeseries Data Retention* preference (in days, default 365).
+Retention is controlled by the *Timeseries and Top Talkers Retention* preference (Settings › Preferences, in days, default 30), shared with InfluxDB.
 ntopng drops the daily partitions older than the retention period, so a change of the preference
 applies to the data already stored too: no manual purge is required.
 
@@ -169,7 +169,7 @@ totals, e.g. cumulative bytes) or *gauges* (instantaneous values, e.g. CPU load 
 | Storage | Per-entity `.rrd` files | InfluxDB server (line protocol) | Centralised columnar table |
 | Write model | Synchronous file write per entity | HTTP line-protocol POST | Async in-memory queue → batch INSERT (TCP) |
 | Flush interval | Each periodic activity | Each periodic activity | Every 5 seconds (up to 2 000 rows/batch) |
-| Retention model | Fixed RRA archives (1 year total) | Retention policies | TTL clause, configurable in days |
+| Retention model | Fixed RRA archives (1 year total) | Retention policies | Daily partitions older than the retention are dropped |
 | Top-K queries | Scan many files; slow at scale | InfluxDB continuous queries | Single SQL query; fast at scale |
 | Cluster/HA | None (local filesystem) | InfluxDB Enterprise / OSS cluster | ClickHouse native cluster replication |
 | License required | Community+ | Community+ | Enterprise M+ |

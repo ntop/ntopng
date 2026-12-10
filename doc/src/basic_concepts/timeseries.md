@@ -78,7 +78,7 @@ new data being rejected, it's necessary to set `max-series-per-database = 0` in 
 InfluxDB configuration file, usually located at `/etc/influxdb/influxdb.conf`. Please note
 that an high cardinality of timeseries may lead to writes/reads performance degradation.
 You can reduce the cardinality by disabling some timeseries and decreasing the maximum
-timeseries [Data Retention](/user_interface/shared/settings/preferences.md#data-retention).
+timeseries [Data Retention](/ui_guide/admin/preferences.md#data-retention).
 :::
 
 ::: info

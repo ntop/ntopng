@@ -9,7 +9,7 @@ lastUpdated: 2026-11-04T12:43:21+01:00
 
 # Available Versions & Licensing {#available-versions-licensing}
 
-The ntopng software comes in four versions: Community, Professional, Enterprise M, Enterprise L, and Enterprise L Bundle. Each version unlocks additional features with respect to the smaller one.
+ntopng comes in these editions: Community, Professional, Enterprise M, L, XL, XXL and XXXL, plus the Enterprise L and XL Bundles. Each edition unlocks additional features with respect to the smaller one: see the [Versions Comparison Table](#versions-comparison-table).
 
 The full list of features and differences between versions is available in the ntopng
 [Product Page](https://www.ntop.org/products/traffic-analysis/ntop/).
@@ -40,7 +40,7 @@ ntopng and nProbe must be on the same machine to have them unlocked with the nto
 
 ## ntopng Enterprise XL/XXL/XXXL {#ntopng-enterprise-xl-xxl-xxxl}
 
-The Enterprise XL/XXL/XXXL version offer additional features and releases some limitations in terms of number of hosts, SNMP devices and flow collectors number. Below in this page there is a compatison table the highlights the differences across editions.
+The Enterprise XL/XXL/XXXL version offer additional features and releases some limitations in terms of number of hosts, SNMP devices and flow collectors number. See the [Versions Comparison Table](#versions-comparison-table) for the differences.
 
 ## Licensing {#licensing}
 
@@ -179,7 +179,7 @@ At this point the license can be installed as described above or simply by follo
 
 In addition to the standard licenses described above, ntopng can use the license manager (LM). Please refer to <https://www.ntop.org/guides/nprobe/introduction.html#using-the-license-manager> for details about the LM.
 
-In order to use the LM simply do `` `ntopng --license-mgr &lt;licensemgr>.conf &lt;other ntopng options>` ``.
+In order to use the LM simply do `ntopng --license-mgr <licensemgr>.conf <other ntopng options>`.
 
 Below you can find an example of license manager configuration file for ntopng:
 
@@ -221,86 +221,44 @@ An article that explain everything in details on how to deploy a license inside 
 
 ## Versions Comparison Table {#versions-comparison-table}
 
-**Features by Version**
+Each edition includes everything of the editions to its left. The tables list the main differences; the
+**License** row at the top of each [User Interface](/ui_guide/index.md) page and the
+[Checks by License](/checks_guide/index.md#checks-by-license) table give the details.
 
-| Feature | Community | Pro | M | L | XL | XXL | XXXL |
+### What Each Edition Adds {#what-each-edition-adds}
+
+| Edition | Main additions |
+|---|---|
+| **Community** | Live traffic analysis with deep packet inspection (applications, hosts, flows, countries, ASes, VLANs), timeseries, geo map, network discovery, active monitoring and active scan, behavioural checks and alerts, notifications by email, Slack, Telegram, Discord, Mattermost, webhook, syslog and shell script, NetFlow/IPFIX/sFlow collection with nProbe, host pools, IEC 60870-5-104 analysis. |
+| **Pro** | LDAP and OpenID Connect (SSO) login, traffic profiles, host pool traffic policies, view interfaces (several interfaces in one), custom applications, more checks, Fail2Ban and WeChat notifications. |
+| **Enterprise M** | Flows stored in ClickHouse with Historical Flows explorer, Traffic Report, SNMP monitoring, Assets Inventory, Sites, Traffic Rules, Behavioural Check Exclusions, Device/MAC Address Tracking, Hosts Map, sFlow/NetFlow device statistics, Kafka export, Elasticsearch and TheHive notifications, [nAnalyst](/nanalyst/index.md) (with its license). |
+| **Enterprise L** | All the behavioural checks, Service and Periodicity Maps, Alerts Graph, Access Control List, Infrastructure (monitor other ntopng), Identity Management, OT analysis (ModbusTCP, S7Comm, PROFINET), nTap, SNMP rules and usage, Assets Journal, Wazuh integration, daily automatic reports, Active Scan reports, MS Teams and PagerDuty notifications. |
+| **Enterprise XL** | Flow deduplication, ClickHouse Explorer, report template editor, aggregated historical flows, syslog log ingestion, CEF syslog for SIEM, AI Dashboards. |
+| **Enterprise XXL** | [Issues](/ui_guide/alerts/issues.md) (alerts grouped into problems to triage), Traffic Model. |
+| **Enterprise XXXL** | The highest limits (see below). |
+
+### Limits {#limits}
+
+| Limit | Community | Pro | M | L | XL | XXL | XXXL |
 |---|---|---|---|---|---|---|---|
-| Monitor Remote Hosts using active monitoring (ICMP, HTTP/S, Throughput, SpeedTest) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Monitor the system, machine on which ntopng is running (CPU, RAM, Disk, etc.) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Identify application protocols (Facebook, Youtube, BitTorrent, etc) in the network | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Record and Visualize hosts’ historical application protocols usage (timeseries) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Group hosts by VLAN, Operating System, Country, and Autonomous Systems | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Get a geographic map of your network communications with the rest of the world | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Discover the devices connected to your Local Network (Network Discovery) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Identify top talkers (senders and receivers) hosts with minute resolution | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Visualise the top HTTP sites contacted by an host | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Export expired flows information to database, possibly augmented with nProbe data ** | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Generate alerts (for Flows, Hosts, Interfaces, …) when certain conditions are detected (Threshold Crossed, Suspicious Behaviour, …) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Navigate through the alerts, from the GUI, generated by ntopng to find the problem | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Get alerts notifications as Email, Discord, Telegram, WebHook, Slack, Syslog messages or execute Shell Scripts | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Split, merge, and visualize VLAN based traffic | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| CollCollect data from nProbe to treat remote nProbe-monitored interfaces and flow exporter devices (for example routers and switches) as if they were localect data from remote nProbe-monitored interfaces and flow exporters | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Split, merge, and visualize data collected from nProbe | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Group local hosts into logical sets of IP and MAC addresses known as host pools | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Add/edit application protocols to ntopng (if a protocol file is configured) and edit protocol categories | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Aggregate multiple interfaces traffic in a single view | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Limit or block hosts’ traffic with customized per-application policies \* | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Integrate ntopng login with LDAP authentication servers \* \*\* | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Integrate ntopng login with OpenID Connect (OIDC) / SSO Identity Providers | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Send alerts to Elasticsearch, to MS Teams or to Fail2Ban | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Have access to other ntopng Checks (Alerts) | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Add the possibility to create the Network Matrix timeseries (gives the possibility to check traffic between Local Networks) | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Visualize and historicise other ntopng data (Interface Score Anomalies, Top Talkers, …) | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Graphical reports with top hosts, application protocols, countries, networks, and autonomous systems within any configurable time frame | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Automatic (periodic) graphical reports | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
-| Graphical reports editor to build custom report templates | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| Query SNMP devices data, such as port status, traffic and and MAC address information | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Get total traffic and activity reports for any given host, network, or interface | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Identify attackers and victims through an alerts dashboard in realtime and in the past | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Visualize host pools’ historical applications protocols usage | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Explore and filter flow alerts in the past | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Trigger alerts when SNMP unexpected behavior shows up | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Have access to other ntopng Checks (Alerts, such as SNMP Alerts) | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Visualize and historicise SNMP per-device-port traffic | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Visualize and historicise NetFlow/sFlow devices data | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Aggregate and Analyze Long-term flow data | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Apply per-protocol daily traffic and time quotas to your clients \* | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| High performance flow export to ClickHouse and explorer (both aggregated data explorer and historical flow explorer) \* | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Hourly Historical Flow Aggregation | ✗ | ✗ | x | ✓ | ✓ | ✓ | ✓ |
-| Custom Interface Disaggregation \*\*\* | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Monitor other ntopng instances (Infrastructure Monitoring) | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
-| Hosts Map (find the hosts outliers) | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Service / Periodicity Maps | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
-| Identity Management with Firewalls and Active Directory | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
-| Have access to all Behavioural Checks | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
-| Native nTap Support | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
-| Kafka Support | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
-| OT/SCADA: IEC 60870-5-104 Traffic Analysis | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
-| OT/SCADA: ModbusTCP Traffic Analysis | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
-| Continuous Recording license Included (n2disk 1Gbit) \*\* \*\*\* | ✗ | ✗ | ✗ | Bundle L | Bundle XL | ✗ | x |
-| Flow Collection Deduplication | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ |
-| Smart Recording license Included (n2disk 1Gbit) \*\* \*\*\* | ✗ | ✗ | ✗ | ✗ | Bundle XL | ✗ | x |
-| Flow Collection license Included (nProbe Pro) \*\*\* | ✗ | ✗ | ✗ | Bundle L | ✗ | ✗ | x |
-| Flow Collection license Included (nProbe Enterprise S) \*\*\* | ✗ | ✗ | ✗ | ✗ | Bundle XL | ✗ | x |
-| Maximum Number of Live (Local) Hosts (suggested) | 256 | 256 | 1K | 4K | 32K | 128K | 256K |
-| Maximum Number of Live Flows (suggested) | 128K | 1M | 4M | 8M | 16M | 32M | 64M |
-| Max Number of Host Pools | 3 | 3 | 4096 | 4096 | 4096 | 4096 | 4096 |
-| Max Number of Host Pool Members (per Pool) | 8 | 8 | Unlimited \*\*\*\* | Unlimited \*\*\*\* | Unlimited \*\*\*\* | Unlimited \*\*\*\* | Unlimited \*\*\*\* |
-| Maximum Number of Monitored Interfaces (-i) | 8 | 8 | 16 | 32 | 64 | 64 | 64 |
-| Mark and historicize traffic with user-defined traffic profiles to match hosts, ports and applications using the BPF syntax (number of profiles) [total/per ntopng] | - | 16 | 128 | 128 | 128 | 128 | 128 |
-| Max Number of configurable SNMP Devices [total/per ntopng] | - | - | 16 | 32 | 128 | 512 | 1024 |
-| Max Number of Flow Exporters (e.g. NetFlow router) [total/per ntopng] | - | 4 | 16 | 128 | 256 | 512 | 1024 |
-| Flow Exporters/Interfaces combinations [total/per ntopng] | - | 128 | 256 | 512 | 2K | 8K | 16K |
-| Asset Inventory | - | - | ✓ (no dashboard) | ✓ | ✓ | ✓ | ✓ |
-| Wazuh Integration | - | - | ✓ | ✓ | ✓ | ✓ | ✓ |
-| :ref:`Issues <Issues>`: group alerts of the same kind into tickets to track, assign and resolve | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ |
+| Active local hosts (suggested) | 256 | 256 | 1K | 4K | 32K | 128K | 256K |
+| Active flows (suggested) | 128K | 1M | 4M | 8M | 16M | 32M | 64M |
+| Monitored interfaces (`-i`) | 8 | 8 | 16 | 32 | 64 | 64 | 64 |
+| Host pools | 3 | 3 | 4096 | 4096 | 4096 | 4096 | 4096 |
+| Members per host pool | 8 | 8 | No limit \* | No limit \* | No limit \* | No limit \* | No limit \* |
+| Traffic profiles | - | 16 | 128 | 128 | 128 | 128 | 128 |
+| SNMP devices | - | - | 16 | 32 | 128 | 512 | 1024 |
+| Flow exporters (e.g. NetFlow routers) | - | 4 | 16 | 128 | 256 | 512 | 1024 |
+| Flow exporter interfaces | - | 128 | 256 | 512 | 2K | 8K | 16K |
 
-✓ = Feature available, ✗ = Feature NOT available
+\* As many as the system resources allow.
 
-\* Feature not available on Windows
+### Bundles {#bundles}
 
-\*\* Feature not available on FreeBSD / OPNsense / pfSense
+The **Enterprise L Bundle** adds nProbe Pro (flow collection) and n2disk 1 Gbit (continuous recording); the
+**Enterprise XL Bundle** adds nProbe Enterprise S and n2disk 1 Gbit (continuous and smart recording). See the
+[FAQ](https://www.ntop.org/faq/what-is-included-in-ntopng-enterprise-l-xl-bundle/).
 
-\*\*\* Read more about the software bundled with the Bundle edition in the [FAQ](https://www.ntop.org/faq/what-is-included-in-ntopng-enterprise-l-xl-bundle/)
-
-\*\*\*\* Read it "as long as there are resources available in the system", i.e. not artifically limited.
+Some features are not available on every platform: traffic policies, quotas and ClickHouse export are not
+available on Windows; LDAP login, flow export and the bundled recording are not available on FreeBSD,
+OPNsense and pfSense.

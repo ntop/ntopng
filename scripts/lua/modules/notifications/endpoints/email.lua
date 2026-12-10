@@ -277,7 +277,7 @@ function email.runTest(recipient)
     else
         message_info = i18n("prefs.email_send_error", {
             msg = sent.msg,
-            url = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/available_endpoints.html?utm_source=ntopng#email"
+            url = "https://www.ntop.org/guides/ntopng/ui_guide/alerts/notification_endpoints.html?utm_source=ntopng#email"
         })
     end
 
