@@ -2623,7 +2623,7 @@ static int ntop_http_redirect(lua_State* vm) {
 /* ****************************************** */
 
 // *** API ***
-/* @brief Performs an outbound HTTP GET request and optionally returns the response body.  Lua: ntop.httpGet(url[,user,pass,timeout,return_content,use_cookie,follow_redirects,ip_version,bearer,x_api_key]) → string */
+/* @brief Performs an outbound HTTP GET request and optionally returns the response body.  Lua: ntop.httpGet(url[,user,pass,connect_timeout,return_content,use_cookie,follow_redirects,ip_version,bearer,x_api_key,max_duration_timeout]) → string */
 static int ntop_http_get(lua_State* vm) {
   char *url, *username = NULL, *pwd = NULL, *bearer = NULL, *x_api_key = NULL;
   int connection_timeout = 30, lifetime_timeout = 0;
@@ -2679,6 +2679,14 @@ static int ntop_http_get(lua_State* vm) {
   if (lua_type(vm, 10) == LUA_TSTRING)
     x_api_key = (char*)lua_tostring(vm, 10);
 
+  /*
+    Optional limit on the whole request (0 = no limit). The connect timeout
+    above only bounds the TCP connect: a server that accepts the connection
+    and never answers would otherwise block the caller indefinitely
+  */
+  if (lua_type(vm, 11) == LUA_TNUMBER)
+    lifetime_timeout = lua_tointeger(vm, 11);
+
   HttpGetPostOptions opts;
   memset(&opts, 0, sizeof(opts));
   opts.username          = username;
@@ -2702,7 +2710,7 @@ static int ntop_http_get(lua_State* vm) {
 /* ****************************************** */
 
 // *** API ***
-/* @brief Performs an HTTP GET with a Bearer authorization token header.  Lua: ntop.httpGetAuthToken(url, token[,timeout,return_content,no_verify]) → string */
+/* @brief Performs an HTTP GET with a Bearer authorization token header.  Lua: ntop.httpGetAuthToken(url, token[,connect_timeout,return_content,use_cookie,follow_redirects,ip_version,max_duration_timeout]) → string */
 static int ntop_http_get_auth_token(lua_State* vm) {
   char *url, *auth_token = NULL;
   int connection_timeout = 30, lifetime_timeout = 0;
@@ -2745,6 +2753,10 @@ static int ntop_http_get_auth_token(lua_State* vm) {
     follow_redirects = lua_toboolean(vm, 6) ? true : false;
 
   if (lua_type(vm, 7) == LUA_TNUMBER) ip_version = lua_tointeger(vm, 7);
+
+  /* Optional limit on the whole request (0 = no limit), see ntop_http_get() */
+  if (lua_type(vm, 8) == LUA_TNUMBER)
+    lifetime_timeout = lua_tointeger(vm, 8);
 
   memset(&opts, 0, sizeof(opts));
   opts.user_header_token    = auth_token;
