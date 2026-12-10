@@ -28,12 +28,14 @@ class FlowHash : public GenericHash {
  public:
   FlowHash(NetworkInterface* iface, u_int _num_hashes, u_int _max_hash_size);
 
+  /* bucket_full (optional) is set when the flow is not found and its bucket
+     already has MAX_FLOW_BUCKET_LEN flows */
   Flow* find(Mac* srcMac, Mac* dstMac, IpAddress* src_ip, IpAddress* dst_ip,
              u_int16_t src_port, u_int16_t dst_port, u_int16_t vlanId,
              u_int16_t observation_domain_id, u_int32_t private_flow_id,
              u_int8_t protocol, const ICMPinfo* const icmp_info,
              bool* src2dst_direction, bool is_inline_call,
-             Flow** unswapped_flow);
+             Flow** unswapped_flow, bool* bucket_full = NULL);
   /**
    * @brief Find an entry by key value and hash entry id.
    *

@@ -1479,6 +1479,7 @@ Flow* NetworkInterface::getFlow(
   Flow *ret, *unswapped_flow;
   Mac* primary_mac;
   Host *srcHost = NULL, *dstHost = NULL;
+  bool bucket_full = false;
 
   if (!flows_hash) return (NULL);
 
@@ -1495,7 +1496,7 @@ Flow* NetworkInterface::getFlow(
   ret = flows_hash->find(src_mac, dst_mac, src_ip, dst_ip, src_port, dst_port,
                          vlan_id, observation_domain_id, private_flow_id,
                          l4_proto, icmp_info, src2dst_direction,
-                         true /* Inline call */, &unswapped_flow);
+                         true /* Inline call */, &unswapped_flow, &bucket_full);
   INTERFACE_PROFILING_SECTION_EXIT(1);
 
 #ifdef HAVE_NEDGE
@@ -1537,7 +1538,12 @@ Flow* NetworkInterface::getFlow(
     *new_flow = true;
     num_new_flows++;
 
-    if (!flows_hash->hasEmptyRoom()) {
+    /*
+      The flow key is a sum of addresses and ports: a sender can put all its
+      flows in the same bucket, that is walked for every packet. Do not let a
+      bucket grow or the cost of the lookups becomes quadratic.
+    */
+    if (bucket_full || !flows_hash->hasEmptyRoom()) {
       // ntop->getTrace()->traceEvent(TRACE_WARNING, "Too many flows");
       has_too_many_flows = true;
       return (NULL);

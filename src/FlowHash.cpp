@@ -32,7 +32,7 @@ FlowHash::FlowHash(NetworkInterface* _iface, u_int _num_hashes,
 
 /* ************************************ */
 
-static u_int16_t max_num_loops = 0;
+static u_int32_t max_num_loops = 0;
 
 /* NOTE: when is_inline_call is false, the flow returned has its reference
    counter increased: the caller must call decUses() when done with it */
@@ -41,10 +41,11 @@ Flow* FlowHash::find(Mac* src_mac, Mac* dst_mac, IpAddress* src_ip,
                      u_int16_t vlanId, u_int16_t observation_point_id,
                      u_int32_t private_flow_id, u_int8_t protocol,
                      const ICMPinfo* const icmp_info, bool* src2dst_direction,
-                     bool is_inline_call, Flow** unswapped_flow) {
+                     bool is_inline_call, Flow** unswapped_flow,
+                     bool* bucket_full) {
   u_int32_t hash;
   Flow* head;
-  u_int16_t num_loops = 0;
+  u_int32_t num_loops = 0;
 
   hash = src_ip->key() + dst_ip->key() + (icmp_info ? icmp_info->key() : 0) +
          private_flow_id + src_port + dst_port + vlanId + protocol;
@@ -115,6 +116,9 @@ Flow* FlowHash::find(Mac* src_mac, Mac* dst_mac, IpAddress* src_ip,
         TRACE_DEBUG, "DEBUG: [Num loops: %u][hashId: %u]", num_loops, hash);
     max_num_loops = num_loops;
   }
+
+  if (bucket_full)
+    *bucket_full = (head == NULL) && (num_loops >= MAX_FLOW_BUCKET_LEN);
 
   if (!is_inline_call) {
     /*
