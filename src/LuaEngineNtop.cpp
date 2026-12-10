@@ -7955,6 +7955,7 @@ static int __ntop_rrd_args(lua_State* vm, char** filename, char** cf,
                            time_t* start, time_t* end) {
   char *start_s, *end_s, *err;
   rrd_time_value_t start_tv, end_tv;
+  time_t now;
 
   if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
@@ -7992,6 +7993,16 @@ static int __ntop_rrd_args(lua_State* vm, char** filename, char** cf,
     if (rrd_proc_start_end(&start_tv, &end_tv, start, end) == -1)
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
+
+  /* rrd_fetch_r() does not validate the range (that usually comes straight from
+   * a request) and returns one row per step up to end, even past the last update:
+   * as there is no data in the future, stop at the current time so that the
+   * number of rows is bound by the RRD archives and cannot overflow */
+  now = time(NULL);
+  if (*end > now) *end = now;
+
+  if ((*start < 0) || (*start > *end))
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
