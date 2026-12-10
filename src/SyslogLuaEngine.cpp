@@ -23,11 +23,11 @@
 
 /* ****************************************** */
 
-SyslogLuaEngine::SyslogLuaEngine(NetworkInterface* iface) : LuaEngine() {
+SyslogLuaEngine::SyslogLuaEngine(NetworkInterface* _iface) : LuaEngine() {
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
 
-  initialized = false;
+  initialized = false, iface = _iface;
 
   snprintf(script_path, sizeof(script_path), "%s/%s",
            ntop->getPrefs()->get_scripts_dir(), SYSLOG_SCRIPT_PATH);
@@ -105,4 +105,8 @@ void SyslogLuaEngine::handleEvent(const char* producer, const char* message,
   lua_pushstring(L, host ? host : "");
   lua_pushinteger(L, priority);
   pcall(4 /* num args */, 0);
+
+  /* This VM is reused for all the events: restore the interface in case the
+     handler failed after an interface.select() (e.g. delivering to a companion) */
+  getLuaVMUservalue(L, iface) = iface;
 }
