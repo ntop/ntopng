@@ -1516,6 +1516,8 @@ typedef enum {
 #define HTTP_MAX_UPLOAD_DATA_LEN \
   268435456 /* ~256 MB (see also upload_pcap.template) */
 #define HTTP_MAX_POST_DATA_LEN 4194304
+#define HTTP_MAX_DOWNLOAD_DATA_LEN \
+  134217728 /* ~128 MB (max HTTP client response (headers+body) kept for Lua) */
 #define HTTP_CONTENT_TYPE_HEADER "Content-Type: "
 #define CONST_HELLO_HOST "hello"
 

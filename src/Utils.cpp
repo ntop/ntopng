@@ -2419,6 +2419,18 @@ static size_t curl_writefunc_to_lua(char* buffer, size_t size, size_t nitems,
 
       new_len = state->outbuf_len + ndpi_max(len, 1024);
 
+      /* Bound the memory used by the response: lengths are 32 bit wide and
+         would otherwise wrap past 4 GB, shrinking the buffer under the next
+         strncpy() below. Returning a value != len aborts the transfer with
+         CURLE_WRITE_ERROR, which is reported to Lua as ERROR / IS_PARTIAL */
+      if (new_len > HTTP_MAX_DOWNLOAD_DATA_LEN) {
+        ntop->getTrace()->traceEvent(
+            TRACE_WARNING,
+            "HTTP response too big, aborting transfer [len: %u][max len: %u]",
+            state->num_bytes, HTTP_MAX_DOWNLOAD_DATA_LEN);
+        return (0);
+      }
+
       ptr = (char*)realloc(state->outbuf, new_len);
 
       if (ptr != NULL) {
@@ -2462,6 +2474,16 @@ static size_t curl_hdf(char* buffer, size_t size, size_t nitems, void* userp) {
     u_int new_len;
 
     new_len = state->outbuf_len + ndpi_max(len, 1024);
+
+    /* Same bound as in curl_writefunc_to_lua() (see there) */
+    if (new_len > HTTP_MAX_DOWNLOAD_DATA_LEN) {
+      ntop->getTrace()->traceEvent(
+          TRACE_WARNING,
+          "HTTP response header too big, aborting transfer "
+          "[len: %u][max len: %u]",
+          state->num_bytes, HTTP_MAX_DOWNLOAD_DATA_LEN);
+      return (0);
+    }
 
     ptr = (char*)realloc(state->outbuf, new_len);
 
