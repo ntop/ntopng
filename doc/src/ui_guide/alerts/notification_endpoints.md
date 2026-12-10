@@ -258,6 +258,10 @@ After that, a new recipient should be created, associated with the new endpoint 
 
 ![shell recipient](../../img/shell_recipient.png)
 
+::: info
+The options set in the recipient are passed to the script as command line arguments (one per space-separated word): they are never interpreted by the shell.
+:::
+
 Example of simple shell script reading the alert information from the standard input and logging them to file:
 
 ```bash
