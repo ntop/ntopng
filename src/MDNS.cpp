@@ -470,11 +470,13 @@ char* MDNS::decodeNetBIOS(u_char* buf, u_int buf_len, char* out,
     return (out);
   else
     offset += 1;
-  if ((u_int)(offset + 16) > buf_len) return (out);
+  if (((u_int)(offset + 16) > buf_len) || (out_len < 16)) return (out);
 
-  strncpy(out, (char*)&buf[offset], 16);
+  /* 15 chars padded with blanks, followed by the 1-byte NetBIOS suffix (type) */
+  strncpy(out, (char*)&buf[offset], 15);
+  out[15] = '\0';
 
-  for (i16 = 15; i16 > 0; i16--)
+  for (i16 = 14; i16 > 0; i16--)
     if ((out[i16] == ' ') || (out[i16] == 0x0))
       out[i16] = '\0';
     else
