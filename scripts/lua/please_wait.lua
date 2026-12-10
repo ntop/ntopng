@@ -65,9 +65,12 @@ print[[
   <div>]]
 
 local host
+local referer = _GET["referer"]
 
-if not isEmptyString(_GET["referer"]) then
-  host = getHttpUrlPrefix().._GET["referer"]
+-- Only follow a local path (no open redirect)
+-- ("//host" and "/\host" are protocol-relative for browsers)
+if referer and referer:match("^/[^/\\]") then
+  host = referer -- relative URL, same host
 else
   host = _SERVER["HTTP_HOST"] .. ntop.getHttpPrefix() .. "/lua/index.lua"
 end
