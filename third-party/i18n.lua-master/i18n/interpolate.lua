@@ -56,11 +56,16 @@ local function interpolate(pattern, variables)
   end
 
   variables = variables or {}
-  result = interpolateValue(result, variables)
-  result = interpolateField(result, variables)
+
+  -- Run string.format on the locale pattern only, before the named values
+  -- are substituted
   result = escapePercentages(result)
   result = string.format(result, unpack(variables))
   result = unescapePercentages(result)
+  -- Values last: their output is never parsed again (a value such as
+  -- "%<x>.d" must be displayed, not formatted)
+  result = interpolateField(result, variables)
+  result = interpolateValue(result, variables)
 
 return result
 end
