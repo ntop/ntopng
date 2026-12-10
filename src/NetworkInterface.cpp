@@ -2965,6 +2965,7 @@ bool NetworkInterface::dissectPacket(
   u_int16_t eth_type, ip_offset = 0, vlan_id = 0, eth_offset = 0,
                       encapsulation_overhead = 0;
   u_int32_t null_type;
+  int frame_datalink_type;
   bool pass_verdict = true, new_flow = false;
   ;
   u_int32_t len_on_wire = h->len * getScalingFactor();
@@ -3026,8 +3027,18 @@ bool NetworkInterface::dissectPacket(
 
   time = ((uint64_t)h->ts.tv_sec) * 1000 + h->ts.tv_usec / 1000;
 
+  /*
+    Datalink of the frame being dissected: that of the capture at first,
+    DLT_EN10MB once an Ethernet frame has been detunneled (GRE/ERSPAN, EoIP,
+    TZSP, VXLAN) and we jump back to datalink_check with eth_offset set.
+    The capture datalink must not be used again at that point, as link
+    types that ignore eth_offset (e.g. DLT_IPV4, DLT_ENC) would reparse
+    the outer header forever.
+  */
+  frame_datalink_type = datalink_type;
+
 datalink_check:
-  if (datalink_type == DLT_NULL) {
+  if (frame_datalink_type == DLT_NULL) {
     if (h->caplen < sizeof(u_int32_t)) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3063,7 +3074,7 @@ datalink_check:
     ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
     if (sender_mac) memcpy(&dummy_ethernet.h_source, sender_mac, 6);
     ip_offset = 4 + eth_offset;
-  } else if (datalink_type == DLT_EN10MB) {
+  } else if (frame_datalink_type == DLT_EN10MB) {
     if ((eth_offset + sizeof(ndpi_ethhdr)) > h->caplen) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3074,7 +3085,7 @@ datalink_check:
     ethernet = (struct ndpi_ethhdr*)&packet[eth_offset];
     ip_offset = sizeof(struct ndpi_ethhdr) + eth_offset;
     eth_type = ntohs(ethernet->h_proto);
-  } else if (datalink_type == 276 /* Linux Cooked Capture v2 */) {
+  } else if (frame_datalink_type == 276 /* Linux Cooked Capture v2 */) {
     if ((eth_offset + 20) > h->caplen) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3086,7 +3097,7 @@ datalink_check:
     if (sender_mac) memcpy(&dummy_ethernet.h_source, sender_mac, 6);
     eth_type = (packet[eth_offset] << 8) + packet[eth_offset + 1];
     ip_offset = 20 + eth_offset;
-  } else if (datalink_type == 113 /* Linux Cooked Capture */) {
+  } else if (frame_datalink_type == 113 /* Linux Cooked Capture */) {
     if ((eth_offset + 16) > h->caplen) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3099,9 +3110,9 @@ datalink_check:
     eth_type = (packet[eth_offset + 14] << 8) + packet[eth_offset + 15];
     ip_offset = 16 + eth_offset;
 #ifdef DLT_RAW
-  } else if (datalink_type ==
+  } else if (frame_datalink_type ==
                  DLT_RAW /* Linux TUN/TAP device in TUN mode; Raw IP capture */
-             || datalink_type == 14 /* raw IP DLT_RAW on OpenBSD captures */) {
+             || frame_datalink_type == 14 /* raw IP DLT_RAW on OpenBSD captures */) {
     if ((eth_offset + sizeof(u_int32_t)) > h->caplen) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3127,19 +3138,19 @@ datalink_check:
     ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
     ip_offset = eth_offset;
 #endif /* DLT_RAW */
-  } else if (datalink_type == DLT_ENC) {
+  } else if (frame_datalink_type == DLT_ENC) {
     if (packet[0] == 2 /* IPv4 */) {
       eth_type = ETHERTYPE_IP;
       ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
       ip_offset = 12;
     }
     /* TODO support IPv6 encapsulation one day */
-  } else if (datalink_type == DLT_IPV4) {
+  } else if (frame_datalink_type == DLT_IPV4) {
     eth_type = ETHERTYPE_IP;
     if (sender_mac) memcpy(&dummy_ethernet.h_source, sender_mac, 6);
     ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
     ip_offset = 0;
-  } else if (datalink_type == DLT_PPP_ETHER) {
+  } else if (frame_datalink_type == DLT_PPP_ETHER) {
     if (h->caplen < 6 /* PPPoE header */) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3277,10 +3288,10 @@ decode_packet_eth:
 
           if (h->caplen >= offset) {
             if (gre.proto == 0x6558 /* Transparent Ethernet Bridging */) {
-              eth_offset = offset;
+              eth_offset = offset, frame_datalink_type = DLT_EN10MB;
               goto datalink_check;
             } else if (gre.proto == 0x88BE /* ERSPAN */) {
-              eth_offset = offset;
+              eth_offset = offset, frame_datalink_type = DLT_EN10MB;
               goto datalink_check;
             } else if (gre.proto == ETHERTYPE_IP) {
               ip_offset = offset, encapsulation_overhead = offset;
@@ -3392,7 +3403,7 @@ decode_packet_eth:
           } else if ((sport == EOIP_PORT) && (dport == EOIP_PORT)) {
             u_int offset = ip_offset + ip_len + sizeof(struct ndpi_udphdr) + 12;
 
-            eth_offset = offset;
+            eth_offset = offset, frame_datalink_type = DLT_EN10MB;
             goto datalink_check;
           } else if ((sport == L2TP_PORT) && (dport == L2TP_PORT)) {
             u_int offset = ip_offset + ip_len + sizeof(struct ndpi_udphdr);
@@ -3549,7 +3560,7 @@ decode_packet_eth:
 
 		// If we hit the END tag safely, break out to check encapsulated data
 		if (stop) {
-		  eth_offset = offset;
+		  eth_offset = offset, frame_datalink_type = DLT_EN10MB;
 		  goto datalink_check;
 		}
 	      } /* while */
@@ -3557,6 +3568,7 @@ decode_packet_eth:
 	  } else if (dport == VXLAN_PORT) {
             eth_offset = ip_offset + ip_len + sizeof(struct ndpi_udphdr) +
                          sizeof(struct ndpi_vxlanhdr);
+            frame_datalink_type = DLT_EN10MB;
             goto datalink_check;
           }
 
