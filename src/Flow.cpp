@@ -7031,6 +7031,36 @@ bool Flow::match(AddressTree* ptree) {
 
 /* *************************************** */
 
+/* Returns true if at least one of the flow endpoints belongs to a host pool
+   the user is allowed to see (allowed_pools == NULL means unrestricted).
+   Same logic as the user allowed host pools check of flow_matches() */
+bool Flow::matchAllowedPools(Bitmap4096* allowed_pools) {
+  u_int16_t cli_pool, srv_pool;
+  ndpi_patricia_node_t *cli_target_node = NULL, *srv_target_node = NULL;
+
+  if (!allowed_pools) return (true);
+
+  if (cli_host) {
+    if (allowed_pools->isSetBit(cli_host->get_host_pool())) return (true);
+  } else if (get_cli_ip_addr() &&
+             iface->getHostPools()->findIpPool(get_cli_ip_addr(), get_vlan_id(),
+                                               &cli_pool, &cli_target_node) &&
+             allowed_pools->isSetBit(cli_pool))
+    return (true);
+
+  if (srv_host) {
+    if (allowed_pools->isSetBit(srv_host->get_host_pool())) return (true);
+  } else if (get_srv_ip_addr() &&
+             iface->getHostPools()->findIpPool(get_srv_ip_addr(), get_vlan_id(),
+                                               &srv_pool, &srv_target_node) &&
+             allowed_pools->isSetBit(srv_pool))
+    return (true);
+
+  return (false);
+}
+
+/* *************************************** */
+
 void Flow::setBittorrentHash(char* hash, u_int len) {
   int i, j, n = 0;
   char bittorrent_hash[41];
