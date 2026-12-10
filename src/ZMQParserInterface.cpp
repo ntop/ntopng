@@ -3290,7 +3290,8 @@ u_int8_t ZMQParserInterface::parseTLVCounter(const char* payload,
         stats.ifIndex = (u_int32_t)value.int_num;
         break;
       case SFLOW_IF_NAME:
-        stats.ifName = strdup((char*)value.string);
+        /* value.string is NULL when the item carries an integer */
+        if (value_is_string) replaceString(&stats.ifName, value.string);
         break;
       case SFLOW_IF_TYPE:
         stats.ifType = (u_int32_t)value.int_num;
@@ -3299,13 +3300,13 @@ u_int8_t ZMQParserInterface::parseTLVCounter(const char* payload,
         stats.ifSpeed = (u_int32_t)value.int_num;
         break;
       case SFLOW_IF_DIRECTION:
-        stats.ifFullDuplex = (!strcmp(value.string, "Full")) ? true : false;
+        stats.ifFullDuplex = value_is_string && !strcmp(value.string, "Full");
         break;
       case SFLOW_IF_ADMIN_STATUS:
-        stats.ifAdminStatus = (!strcmp(value.string, "Up")) ? true : false;
+        stats.ifAdminStatus = value_is_string && !strcmp(value.string, "Up");
         break;
       case SFLOW_IF_OPER_STATUS:
-        stats.ifOperStatus = (!strcmp(value.string, "Up")) ? true : false;
+        stats.ifOperStatus = value_is_string && !strcmp(value.string, "Up");
         break;
       case SFLOW_IF_IN_OCTETS:
         stats.ifInOctets = value.int_num;
