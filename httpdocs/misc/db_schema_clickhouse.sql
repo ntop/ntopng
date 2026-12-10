@@ -1942,6 +1942,52 @@ ALTER TABLE `hourly_asn` ADD COLUMN IF NOT EXISTS TOTAL_BYTES UInt64;
 
 @
 
+CREATE TABLE IF NOT EXISTS `hourly_pqc_assets` (
+`FIRST_SEEN` DateTime,
+`INTERFACE_ID` UInt16,
+`NTOPNG_INSTANCE_NAME` String,
+`IP_PROTOCOL_VERSION` UInt8,
+`IPV4_ADDR` UInt32,
+`IPV6_ADDR` IPv6,
+`VLAN_ID` UInt16,
+`ROLE` UInt8,
+`L7_PROTO` UInt16,
+`L7_TRANSPORT_VERSION` String,
+`NEGOTIATED_GROUP` String,
+`PQC_STATE` UInt8,
+`SERVER_PORT` UInt16,
+`PROC_NAME` String,
+`LAST_SEEN` DateTime,
+`NUM_FLOWS` UInt32,
+`BYTES_SENT` UInt64,
+`BYTES_RCVD` UInt64,
+`PEERS` AggregateFunction(uniq, IPv6)
+) ENGINE = MergeTree() PARTITION BY toYYYYMMDD(FIRST_SEEN) ORDER BY (INTERFACE_ID, IPV4_ADDR, IPV6_ADDR, FIRST_SEEN);
+@
+ALTER TABLE `hourly_pqc_assets` MODIFY COMMENT 'Hourly post-quantum posture of the local hosts (assets): one row per local endpoint and role (client or server) of the TLS, QUIC, SSH and IPsec flows with a known post-quantum state, per hour of LAST_SEEN, filled by the hourly flow aggregation. Partitioned by day on FIRST_SEEN.';
+@
+ALTER TABLE `hourly_pqc_assets`
+  MODIFY COLUMN `FIRST_SEEN` COMMENT 'First time a flow of this row was seen',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng interface identifier on which the flows were observed',
+  MODIFY COLUMN `NTOPNG_INSTANCE_NAME` COMMENT 'Name of the ntopng instance that generated this record',
+  MODIFY COLUMN `IP_PROTOCOL_VERSION` COMMENT 'IP version: 4 for IPv4, 6 for IPv6',
+  MODIFY COLUMN `IPV4_ADDR` COMMENT 'IPv4 address of the local host (0 for IPv6)',
+  MODIFY COLUMN `IPV6_ADDR` COMMENT 'IPv6 address of the local host (:: for IPv4)',
+  MODIFY COLUMN `VLAN_ID` COMMENT 'VLAN identifier of the flows',
+  MODIFY COLUMN `ROLE` COMMENT 'Role of the local host in the flows: 0 client, 1 server',
+  MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI protocol of the key exchange (TLS, QUIC, SSH or IPsec): master protocol of the flows, or their application protocol without master',
+  MODIFY COLUMN `L7_TRANSPORT_VERSION` COMMENT 'Version of the encrypted protocol of the flows (e.g. TLSv1.3, SSHv2)',
+  MODIFY COLUMN `NEGOTIATED_GROUP` COMMENT 'Key exchange group negotiated in the flows (TLS/QUIC group, SSH key exchange method, IKE key exchange methods)',
+  MODIFY COLUMN `PQC_STATE` COMMENT 'Post-quantum state of the key exchange of the flows (ndpi-pro enum pqc_state, as flows.PQC_STATE)',
+  MODIFY COLUMN `SERVER_PORT` COMMENT 'Port of the local host as server (0 when it is the client)',
+  MODIFY COLUMN `PROC_NAME` COMMENT 'Process of the local host owning the flows (empty if unknown)',
+  MODIFY COLUMN `LAST_SEEN` COMMENT 'Last time a flow of this row was seen (the rows of the flows that ended in the same hour are aggregated together)',
+  MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows aggregated in this row',
+  MODIFY COLUMN `BYTES_SENT` COMMENT 'Bytes sent by the local host in these flows',
+  MODIFY COLUMN `BYTES_RCVD` COMMENT 'Bytes received by the local host in these flows',
+  MODIFY COLUMN `PEERS` COMMENT 'Distinct peers of the local host in these flows (uniqState of their IPv6 or IPv4-mapped address, read with uniqMerge)';
+@
+
 CREATE TABLE IF NOT EXISTS ai_chat_history (
     chat_id UUID,
     sequence UInt32,
