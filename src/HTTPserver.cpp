@@ -575,6 +575,24 @@ static int isWhitelistedURI(const char* uri) {
 /* ****************************************** */
 
 #ifdef NO_SSL_DL /* see configure.seed */
+/* Random secret used to compute the CSRF token of the users authenticated with
+ * a client certificate, see getAuthorizedUser. Generated once at startup, never
+ * sent to clients. */
+static char x509_csrf_secret[65];
+
+static void generate_x509_csrf_secret() {
+  unsigned char random_data[32]; /* 256 bits of entropy */
+
+  if (get_secure_random(random_data, sizeof(random_data)) == 0) {
+    /* Hex encode so the secret is a NUL-terminated string for mg_md5() */
+    for (u_int i = 0; i < sizeof(random_data); i++)
+      snprintf(&x509_csrf_secret[i * 2], 3, "%02x", random_data[i]);
+  } else
+    generate_csrf_token(x509_csrf_secret);
+}
+
+/* ****************************************** */
+
 static bool ssl_client_x509_auth(
     const struct mg_connection* const conn,
     const struct mg_request_info* const request_info, char* const username,
@@ -776,8 +794,15 @@ static int getAuthorizedUser(struct mg_connection* conn,
 #ifdef NO_SSL_DL
   /* Try to authenticate using client TLS/SSL certificate */
   if (request_info->is_ssl && ntop->getPrefs()->is_client_x509_auth_enabled() &&
-      ssl_client_x509_auth(conn, request_info, username, group, localuser))
+      ssl_client_x509_auth(conn, request_info, username, group, localuser)) {
+    /* As with a session cookie, the certificate is sent by the browser on its
+       own, also for requests originated by another site, thus the CSRF token
+       is mandatory and NTOP_CSRF_TOKEN_NO_SESSION must not be left in csrf.
+       There is no session to read the token from, so it is computed out of
+       the username and of a secret that never leaves ntopng. */
+    mg_md5(csrf, x509_csrf_secret, username, (char *) NULL);
     return (1);
+  }
 #endif
 
   /* Try to decode Authorization header if present */
@@ -2362,6 +2387,10 @@ HTTPserver::HTTPserver(const char* _docs_dir, const char* _scripts_dir) {
   /* Randomize data */
   gettimeofday(&tv, NULL);
   srand(tv.tv_sec + tv.tv_usec);
+
+#ifdef NO_SSL_DL
+  generate_x509_csrf_secret();
+#endif
 
   parseACL(acl_management, sizeof(acl_management));
 
