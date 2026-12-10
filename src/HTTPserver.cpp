@@ -1891,6 +1891,11 @@ static int handle_lua_request(struct mg_connection* conn) {
     authorized = getAuthorizedUser(conn, request_info, username,
                                    sizeof(username), group, csrf, &localuser);
 
+    /* Whitelisted URIs are served anyway: a rejected login (e.g. wrong
+       Basic credentials) must not leave its username behind as the
+       identity of the request */
+    if (!authorized) username[0] = '\0', group[0] = '\0';
+
     /* Make sure there are existing interfaces for username. */
     if (!ntop->checkUserInterfaces(username)) {
       char session_id[NTOP_SESSION_ID_LENGTH], session_key[32];

@@ -934,6 +934,9 @@ bool LuaEngine::switchInterface(struct lua_State* vm, const char* ifid,
   if (iface == NULL) return false;
 
   if (user != NULL) {
+    /* Not authenticated (whitelisted URI): no user preference to change */
+    if (user[0] == '\0') return false;
+
     if (!strlen(session) && strcmp(user, NTOP_NOLOGIN_USER)) return false;
 
     /* Non-admins cannot switch to the system interface */
