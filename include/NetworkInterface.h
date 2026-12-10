@@ -811,7 +811,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                            AddressTree* allowed_nets, Host* h,
                            Host* talking_with_host, Host* client, Host* server,
                            char* flow_info, Paginator* p, lua_State* vm,
-                           bool only_traffic_stats);
+                           bool only_traffic_stats, bool no_match = false);
   virtual u_int32_t periodicStatsUpdateFrequency() const;
   void periodicStatsUpdate();
   u_int64_t purgeQueuedIdleEntries();

@@ -3170,7 +3170,12 @@ static int ntop_get_interface_flows_info(lua_State* vm) {
     if (tmp && strlen(tmp) > 0) search = tmp;
   }
 
-  if ((curr_iface) && (!host_ip || host))
+  /* A filter on a host that is not in memory matches no flow: it must not be
+     silently ignored, or the result would tell (restricted) users which hosts
+     are active on the interface */
+  if ((curr_iface) && (!host_ip || host) &&
+      (!talking_with_ip || talking_with_host) && (!client_ip || client) &&
+      (!server_ip || server))
     curr_iface->getFlows(vm, &begin_slot, walk_all, get_allowed_nets(vm), host,
                          talking_with_host, client, server, flow_info, p,
                          search);
@@ -4924,9 +4929,17 @@ static int ntop_get_active_flows_stats(lua_State* vm) {
   }
 
   if (curr_iface) {
+    /* A filter on a host that is not in memory matches no flow: it must not be
+       silently ignored, or the result would tell (restricted) users which hosts
+       are active on the interface */
+    bool no_match = (host_ip && !host) ||
+                    (talking_with_ip && !talking_with_host) ||
+                    (client_ip && !client) || (server_ip && !server);
+
     curr_iface->getActiveFlowsStats(&ndpi_stats, &stats, get_allowed_nets(vm),
                                     host, talking_with_host, client, server,
-                                    flow_info, p, vm, only_traffic_stats);
+                                    flow_info, p, vm, only_traffic_stats,
+                                    no_match);
   } else
     lua_pushnil(vm);
 
