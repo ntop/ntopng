@@ -13486,6 +13486,7 @@ local lang = {
     ["summary_above"] = "above",
     ["summary_below"] = "below",
     ["summary_text"] = "Alert when %{measure} of %{target} goes %{direction} %{threshold}, checked every %{frequency}",
+    ["tags_description"] = "Tags added to the alerts of this rule (in addition to the ones of the Traffic Rules check), and to the issues they open or update",
     ["threshold"] = "Limit",
     ["title"] = "Traffic Rules",
     ["type"] = "Type",

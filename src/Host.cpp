@@ -2613,10 +2613,11 @@ void Host::alert2JSON(HostAlert* alert, bool released, ndpi_serializer* s) {
 
   HostCheck* cb = getInterface()->getCheck(alert->getCheckType());
 
-  /* Tags of the host and of the check that triggered the alert */
+  /* Tags of the host, of the check that triggered the alert and of the alert */
   /* Using signed int64 as otherwise in Lua bit 63 is decoded as a float */
   ndpi_serialize_string_int64(s, "tags_bitmap",
-                              (int64_t)(getTags() | (cb ? cb->getTags() : 0)));
+                              (int64_t)(getTags() | (cb ? cb->getTags() : 0) |
+                                        alert->getAlertTags()));
   ndpi_serialize_string_int32(s, "granularity", cb ? cb->getPeriod() : 0);
 
   alert_json_serializer = alert->getSerializedAlert();
@@ -2661,7 +2662,7 @@ bool Host::enqueueAlertToRecipients(HostAlert* alert, bool released) {
     notification->alert_id = alert->getAlertType().id;
     notification->host.host_pool = get_host_pool();
     notification->alert_entity = alert_entity_host;
-    notification->tags_bitmap = getTags();
+    notification->tags_bitmap = getTags() | alert->getAlertTags();
 
     /* Tags of the check that triggered the alert */
     HostCheck* cb = iface->getCheck(alert->getCheckType());

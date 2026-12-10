@@ -6313,11 +6313,12 @@ static int ntop_interface_update_ip_reassignment(lua_State* vm) {
 
 /* **************************************************************** */
 
-/* @brief Triggers a traffic-threshold alert with configurable severity and details.  Lua: interface.triggerTrafficAlert(ip, metric, frequency_sec, threshold, value, is_major[, score]) → bool */
+/* @brief Triggers a traffic-threshold alert with configurable severity and details.  Lua: interface.triggerTrafficAlert(ip, metric, frequency_sec, threshold, value, is_major[, score[, tags_bitmap]]) → bool */
 static int ntop_interface_trigger_traffic_alert(lua_State* vm) {
   u_int32_t frequency_sec;
   bool t_sign = true;
   u_int8_t score = SCORE_LEVEL_ERROR;
+  u_int64_t tags_bitmap = 0;
   char *metric, *ipaddress, ip_buf[64], *host_ip, *tmp, *value, *threshold;
   NetworkInterface* curr_iface = getCurrentInterface(vm);
   bool rc = false;
@@ -6348,6 +6349,10 @@ static int ntop_interface_trigger_traffic_alert(lua_State* vm) {
 
   /* Optional score (the severity of the traffic rule) */
   if (lua_type(vm, 7) == LUA_TNUMBER) score = (u_int8_t)lua_tointeger(vm, 7);
+
+  /* Optional tags (the tags of the traffic rule) */
+  if (lua_type(vm, 8) == LUA_TNUMBER)
+    tags_bitmap = (u_int64_t)lua_tointeger(vm, 8);
 
   snprintf(ip_buf, sizeof(ip_buf), "%s", ipaddress);
   host_ip = strtok_r(ipaddress, "@", &tmp);
@@ -6394,7 +6399,7 @@ static int ntop_interface_trigger_traffic_alert(lua_State* vm) {
         alert = new TrafficVolumeAlert(
             host_check_traffic_volume, h, CLIENT_FULL_RISK_PERCENTAGE,
             std::string(metric), frequency_sec, threshold, value, t_sign,
-            score);
+            score, tags_bitmap);
 
         if (alert) {
           /* Specify when the alert will auto-release if not continuously

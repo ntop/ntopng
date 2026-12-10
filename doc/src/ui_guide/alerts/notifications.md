@@ -165,8 +165,9 @@ Traffic reports are formatted for email only: send them to an Email recipient.
 - When a host pool or a tag used by a policy is deleted, it is removed from the policy. A policy left
   without its only pool or tag is **disabled** instead of sending every alert: edit it and enable it again.
 - To send only some alerts, or the alerts of some hosts, use tags: tag the checks (see
-  [Check Tags](/checks_guide/index.md#check-tags)) or the hosts ([Tags](/ui_guide/admin/tags.md)) and
-  select those tags in the policy. E.g. tag the datacenter hosts and send their alerts to a dedicated recipient.
+  [Check Tags](/checks_guide/index.md#check-tags)), the [Traffic Rules](/ui_guide/admin/traffic_rules.md), the
+  SNMP device rules or the hosts ([Tags](/ui_guide/admin/tags.md)) and select those tags in the policy. E.g. tag
+  the datacenter hosts and send their alerts to a dedicated recipient.
 - The **Alerts database** recipient stores the alerts shown in the GUI and is not part of the
   policies. Engaged alerts are always shown, whatever its minimum severity.
 - A syslog recipient in CEF format receives only alerts and issues.

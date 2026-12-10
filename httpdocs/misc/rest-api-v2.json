@@ -517,6 +517,13 @@
             "default": 5
           },
           {
+            "name": "tag_ids",
+            "in": "formData",
+            "description": "Comma separated ids of the tags added to the alerts of the rule (in addition to the ones of the Traffic Rules check), empty for none",
+            "required": false,
+            "type": "string"
+          },
+          {
             "name": "row_id",
             "in": "formData",
             "description": "Id of the rule to edit (empty: a new rule is added)",
@@ -570,7 +577,7 @@
           "Traffic Rules"
         ],
         "summary": "Get the traffic rules",
-        "description": "Traffic rules of an interface. Each rule: row_id, rule_type, target, metric, extra_metric, metric_label, metric_type, threshold, threshold_sign, frequency, severity_id (missing = 5, Error), the per type fields (selected_iface, host_pool_label, vlan_label, network_id, name, flow_exp_ifid, ifid) and last_measurement (the last measured value, missing for the rules on all the hosts or exporters). Enterprise M and administrators only.",
+        "description": "Traffic rules of an interface. Each rule: row_id, rule_type, target, metric, extra_metric, metric_label, metric_type, threshold, threshold_sign, frequency, severity_id (missing = 5, Error), tag_ids (ids of the tags added to the alerts), tags ([{ id, name, color }] of tag_ids), the per type fields (selected_iface, host_pool_label, vlan_label, network_id, name, flow_exp_ifid, ifid) and last_measurement (the last measured value, missing for the rules on all the hosts or exporters). Enterprise M and administrators only.",
         "operationId": "get_interface_traffic_rules",
         "produces": [
           "application/json"
@@ -1980,7 +1987,7 @@
           {
             "name": "tag_ids",
             "in": "formData",
-            "description": "check, am: comma separated tag ids of the dialog, the saved ones when missing; snmp_rule: tag ids of the rule (added to the ones of the check)",
+            "description": "check, am: comma separated tag ids of the dialog, the saved ones when missing; traffic_rule, snmp_rule: tag ids of the rule (added to the ones of the check)",
             "required": false,
             "type": "string"
           },

@@ -45,6 +45,9 @@ Alert When
 Severity
 : Severity of the alerts raised by the rule (Info, Warning, Error, Critical, Emergency). Rules saved without one raise Error alerts.
 
+Tags
+: The tags added to the alerts of the rule.
+
 Checked
 : How often the rule is checked: 5 minutes, hour, day or month.
 
@@ -54,8 +57,11 @@ Last Value
 How rules raise alerts:
 
 - The alerts of all rules are switched on and off by the **Traffic Rules** interface check
-  ([Behavioural Checks](/checks_guide/interface.md)), which also sets their tags. With the check off the rules
-  are still measured, but no alert is raised.
+  ([Behavioural Checks](/checks_guide/interface.md)), which also adds its tags to them. With the check off the
+  rules are still measured, but no alert is raised.
+- Each alert gets the severity and the tags of its rule, so a
+  [notification policy](/ui_guide/alerts/notifications.md) can select the alerts of some rules by minimum
+  severity or by tag.
 - Values counted over time (Live Flows, Active Hosts, Active Local Hosts, Score) are compared using their
   highest value in the period for *Above* rules and their lowest value for *Below* rules.
 - The metrics offered depend on the timeseries enabled in Preferences: e.g. without application timeseries no
@@ -86,6 +92,7 @@ The **Add rule** button opens the **New traffic rule** dialog, in three question
 | Limit | A number and its unit (Kbps, Mbps, Gbps, KB, MB, GB or %) | 500 Mbps |
 | Check Every | 5 minutes, Hour, Day or Month | Hour |
 | Severity | Severity of the alerts raised (default Error) | Error |
+| Tags | [Tags](/ui_guide/admin/tags.md) added to the alerts of the rule (in addition to the ones of the Traffic Rules check) and to the issues they open or update. A new tag can be created from the list | NOC |
 
 The **Type** list shows every type. A type that cannot be used is greyed with the reason: VLAN needs VLAN traffic on the interface, Traffic profile needs defined [traffic profiles](/ui_guide/if_stats/interface.md), Autonomous system needs the autonomous systems timeseries enabled in [Preferences](/ui_guide/admin/preferences.md), Flow exporter works only on flow collector interfaces.
 
@@ -107,7 +114,7 @@ Click **Add rule** to save: the dialog closes, the toast "Traffic rule saved" ap
 
 ![Notification Simulation](../../img/ui_guide/ui-traffic_rules-simulate.png "What the alert of the rule would do")
 
-It names the alert (e.g. "Interface Rule Threshold Crossed") with its severity, and says if it is stored in the alerts database, if it opens or updates an issue and which recipients would be notified. If no recipient is set, it links to the notification policy page. See [Alerts](/ui_guide/alerts/alerts_list.md) for the alerts raised.
+It names the alert (e.g. "Interface Rule Threshold Crossed") with the severity and the tags selected in the dialog, and says if it is stored in the alerts database, if it opens or updates an issue and which recipients would be notified. If no recipient is set, it links to the notification policy page. See [Alerts](/ui_guide/alerts/alerts_list.md) for the alerts raised.
 
 ### Edit {#edit}
 

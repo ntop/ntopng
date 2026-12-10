@@ -371,8 +371,8 @@ function tag_badge_utils.deleteTag(id, who)
         end
 
         -- Remove the tag from the checks, the active monitoring measurements, the notification
-        -- policies, the AI policies and the SNMP device rules, otherwise a new tag reusing the id
-        -- would inherit them
+        -- policies, the AI policies, the SNMP device rules and the traffic rules, otherwise a new tag
+        -- reusing the id would inherit them
         if not tag_badge_utils.isReservedTag(id) then
             require("checks").removeTagFromChecks(tonumber(id))
             require("am_utils").removeTag(tonumber(id))
@@ -387,6 +387,7 @@ function tag_badge_utils.deleteTag(id, who)
             if ntop.isEnterprise() then
                 package.path = ntop.getDirs().installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
                 require("rules_utils").remove_snmp_device_rules_tag(tonumber(id))
+                require("traffic_rules_utils").remove_tag(tonumber(id))
             end
         end
     else
