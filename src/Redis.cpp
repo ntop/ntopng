@@ -363,6 +363,10 @@ void Redis::addToCache(const char* key, const char* value, u_int expire_secs) {
   } else {
     StringCache item;
 
+    /* Bound the cache size: it only mirrors what is in redis, so all the
+       entries can be dropped and the next lookups repopulate it */
+    if (stringCache.size() >= MAX_NUM_CACHED_STRINGS) stringCache.clear();
+
     item.value = value;
     item.expire = expire_secs ? time(NULL) + expire_secs : 0;
 
@@ -523,6 +527,10 @@ int Redis::get(char* key, char* rsp, u_int rsp_len, bool cache_it) {
                                    reply->str ? reply->str : "???");
 
     if (reply && (((int32_t)reply->integer)) >= 0) expire_sec = reply->integer;
+
+    /* Do not remember a miss forever: keys that are not in redis (e.g. unknown
+       sessions or users looked up by the web server) might never be set */
+    if (rc == -1) expire_sec = 10; /* sec (short cache) */
 
 #ifdef CACHE_DEBUG
     printf("**** ADD TO CACHE %s=%s [expire_sec=%u]\n", key, rsp, expire_sec);

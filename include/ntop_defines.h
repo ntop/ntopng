@@ -256,6 +256,8 @@
 #define MAX_NUM_QUEUED_ADDRS \
   500 /* Maximum number of queued address for resolution */
 #define MAX_NUM_QUEUED_CONTACTS 25000
+#define MAX_NUM_CACHED_STRINGS \
+  65536 /* Maximum number of redis keys cached in memory (Redis::stringCache) */
 #define NTOP_COPYRIGHT "(C) 1998-26 ntop.org"
 #define DEFAULT_PID_PATH "/var/run/ntopng.pid"
 #define SYSTEM_INTERFACE_NAME "__system__"
