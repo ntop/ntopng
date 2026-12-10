@@ -1136,9 +1136,13 @@ void Flow::processExtraDissectedInformation() {
                */
               int a, b;
               int i = 15;
-              char *tmp,
-                  *item = strtok_r(ndpiFlow->host_server_name, ".", &tmp);
+              char *tmp, *item;
               struct ndpi_in6_addr ipv6_addr;
+
+              /* Drop the ".ip6.arpa" suffix so that only the nibbles are parsed */
+              ndpiFlow->host_server_name[len - 9] = '\0';
+              item = strtok_r(ndpiFlow->host_server_name, ".", &tmp);
+              memset(&ipv6_addr, 0, sizeof(ipv6_addr));
 
               while (item != NULL) {
                 a = strtol(item, NULL, 16);
@@ -1155,17 +1159,19 @@ void Flow::processExtraDissectedInformation() {
                 }
               } /* while */
 
-              if (addr->equal(&ipv6_addr))
-                srv_host->setResolvedName(
-                    (char*)ndpiFlow->protos.dns.ptr_domain_name);
-              else {
-                char buf[64];
+              if (i < 0) { /* All the 32 nibbles have been found */
+                if (addr->equal(&ipv6_addr))
+                  srv_host->setResolvedName(
+                      (char*)ndpiFlow->protos.dns.ptr_domain_name);
+                else {
+                  char buf[64];
 
-                /* This is not the right IPv6 host: let's cache it for later
-                 */
-                ntop->getRedis()->setResolvedAddress(
-                    Utils::intoaV6(ipv6_addr, buf, sizeof(buf)),
-                    (char*)ndpiFlow->protos.dns.ptr_domain_name);
+                  /* This is not the right IPv6 host: let's cache it for later
+                   */
+                  ntop->getRedis()->setResolvedAddress(
+                      Utils::intoaV6(ipv6_addr, buf, sizeof(buf)),
+                      (char*)ndpiFlow->protos.dns.ptr_domain_name);
+                }
               }
             }
           }
