@@ -450,6 +450,7 @@ typedef enum {
 #define CONST_ASSETS_TAGS_REFRESH_INTERVAL_TEST_MODE 60 /* 1 min */
 #define CONST_MAX_DUMP_DURATION 300           /* 5 min  */
 #define CONST_MAX_NUM_PACKETS_PER_LIVE 100000 /* live captures via HTTP */
+#define CONST_MAX_PCAP_FILTER_LEN 1024        /* user BPF filter (pcap download) */
 #define CONST_MAX_DUMP 500000000
 
 #define CONST_MAX_NUM_LIVE_EXTRACTIONS 2

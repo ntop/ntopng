@@ -1656,6 +1656,16 @@ char* Ntop::preparePcapDownloadFilter(lua_State* vm, char* filter,
   char *tmp, *net;
   int filter_len = 0, len = 0, off = 0, num_nets = 0;
 
+  /* pcap_compile() recurses once per block of the expression: a filter of any
+   * length would exhaust the stack of the calling thread */
+
+  if (filter != NULL && strlen(filter) > CONST_MAX_PCAP_FILTER_LEN) {
+    ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                 "Capture filter too long (max %u characters)",
+                                 CONST_MAX_PCAP_FILTER_LEN);
+    return (NULL);
+  }
+
   /* check user */
 
   if (isUserAdministrator(vm)) /* keep the original filter */
