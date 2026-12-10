@@ -446,11 +446,11 @@ local function validateUsername(p)
 end
 
 local function licenseCleanup(p)
-   return p -- don't touch passwords (checks against valid fs paths already performed)
+   return p -- don't touch passwords
 end
 
 local function passwordCleanup(p)
-   return p -- don't touch passwords (checks against valid fs paths already performed)
+   return p -- don't touch passwords
 end
 
 local function webhookCleanup(p)

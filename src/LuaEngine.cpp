@@ -1104,18 +1104,15 @@ bool LuaEngine::setParamsTable(lua_State* vm,
             ret = true;
           }
 
-          /* Now make sure that decoded_buf is not a file path */
-          if (strchr(decoded_buf, CONST_PATH_SEP) &&
-              Utils::file_exists(decoded_buf) &&
-              !Utils::dir_exists(decoded_buf) &&
-              strcmp(tok, "pid_name") /* This is the only exception */
-          )
-            ntop->getTrace()->traceEvent(
-                TRACE_WARNING,
-                "Discarded '%s'='%s' as argument is a valid file path", tok,
-                decoded_buf);
-          else
-            lua_push_str_table_entry(vm, tok, decoded_buf);
+          /*
+            NOTE: do not look up decoded_buf on the filesystem (e.g. to discard
+            values that name an existing file): any page echoing a parameter
+            back (including the unauthenticated login page) would turn that
+            into an oracle telling the client which files exist on this host.
+            Parameters used as paths are validated by their http_lint.lua
+            validator, based on the string alone.
+          */
+          lua_push_str_table_entry(vm, tok, decoded_buf);
 
           free(decoded_buf);
         } else
