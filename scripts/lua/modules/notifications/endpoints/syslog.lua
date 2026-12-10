@@ -120,6 +120,10 @@ function syslog.sendMessage(settings, notif, severity)
       })
    end
 
+   -- A syslog record is a single line (over TCP \n is the record delimiter): remove
+   -- all the \r or \n as the alert can include text received from the network
+   msg = msg:gsub("[\r\n]+", " ")
+
    if settings.host == nil then
       ntop.syslog(msg, syslog_severity)
    else
