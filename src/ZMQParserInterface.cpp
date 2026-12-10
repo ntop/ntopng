@@ -1229,6 +1229,15 @@ bool ZMQParserInterface::parsePENZeroField(ParsedFlow* const flow,
 
 /* **************************************************** */
 
+/* Nothing prevents a field from appearing more than once in a record: release
+   the value of a previous occurrence, as the ParsedFlow setters do */
+static void replaceString(char** dst, const char* src) {
+  if (*dst != NULL) free(*dst);
+  *dst = src ? strdup(src) : NULL;
+}
+
+/* **************************************************** */
+
 bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
                                            u_int32_t field,
                                            ParsedValue* value) {
@@ -1523,30 +1532,30 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
   case SRC_PROC_NAME:
     if (value->string && value->string[0]) {
       flow->setParsedProcessInfo();
-      flow->src_process_info.process_name = strdup(value->string);
+      replaceString(&flow->src_process_info.process_name, value->string);
     }
     break;
 
   case SRC_FATHER_PROC_NAME:
     if (value->string && value->string[0]) {
       flow->setParsedProcessInfo();
-      flow->src_process_info.father_process_name = strdup(value->string);
+      replaceString(&flow->src_process_info.father_process_name, value->string);
     }
     break;
 
   case SRC_PROC_PKG_NAME:
     if (value->string && value->string[0])
-      flow->src_process_info.pkg_name = strdup(value->string);
+      replaceString(&flow->src_process_info.pkg_name, value->string);
     break;
 
   case SRC_FATHER_PROC_PKG_NAME:
     if (value->string && value->string[0])
-      flow->src_process_info.father_pkg_name = strdup(value->string);
+      replaceString(&flow->src_process_info.father_pkg_name, value->string);
     break;
 
   case SRC_PROC_CMDLINE:
     if (value->string && value->string[0])
-      flow->src_process_info.cmd_line = strdup(value->string);
+      replaceString(&flow->src_process_info.cmd_line, value->string);
     break;
 
   case SRC_PROC_UID:
@@ -1559,18 +1568,18 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
 
   case SRC_PROC_USER_NAME:
     if (value->string && value->string[0])
-      flow->src_process_info.uid_name = strdup(value->string);
+      replaceString(&flow->src_process_info.uid_name, value->string);
     break;
 
   case SRC_FATHER_PROC_USER_NAME:
     if (value->string && value->string[0])
-      flow->src_process_info.father_uid_name = strdup(value->string);
+      replaceString(&flow->src_process_info.father_uid_name, value->string);
     break;
 
   case SRC_PROC_CONTAINER_ID:
     if (value->string && value->string[0]) {
       flow->setParsedContainerInfo();
-      flow->src_container_info.id = strdup(value->string);
+      replaceString(&flow->src_container_info.id, value->string);
     }
     break;
 
@@ -1585,30 +1594,30 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
   case DST_PROC_NAME:
     if (value->string && value->string[0]) {
       flow->setParsedProcessInfo();
-      flow->dst_process_info.process_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.process_name, value->string);
     }
     break;
 
   case DST_FATHER_PROC_NAME:
     if (value->string && value->string[0]) {
       flow->setParsedProcessInfo();
-      flow->dst_process_info.father_process_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.father_process_name, value->string);
     }
     break;
 
   case DST_PROC_PKG_NAME:
     if (value->string && value->string[0])
-      flow->dst_process_info.pkg_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.pkg_name, value->string);
     break;
 
   case DST_FATHER_PROC_PKG_NAME:
     if (value->string && value->string[0])
-      flow->dst_process_info.father_pkg_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.father_pkg_name, value->string);
     break;
 
   case DST_PROC_CMDLINE:
     if (value->string && value->string[0])
-      flow->dst_process_info.cmd_line = strdup(value->string);
+      replaceString(&flow->dst_process_info.cmd_line, value->string);
     break;
 
   case DST_PROC_UID:
@@ -1621,18 +1630,18 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
 
   case DST_PROC_USER_NAME:
     if (value->string && value->string[0])
-      flow->dst_process_info.uid_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.uid_name, value->string);
     break;
 
   case DST_FATHER_PROC_USER_NAME:
     if (value->string && value->string[0])
-      flow->dst_process_info.father_uid_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.father_uid_name, value->string);
     break;
 
   case DST_PROC_CONTAINER_ID:
     if (value->string && value->string[0]) {
       flow->setParsedContainerInfo();
-      flow->dst_container_info.id = strdup(value->string);
+      replaceString(&flow->dst_container_info.id, value->string);
     }
     break;
 
@@ -2045,7 +2054,7 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
     flow->dst_port = htons((u_int32_t)value->int_num);
     ret = true;
   } else if (!strncmp(key, "INTERFACE_NAME", 7) && key_len == 14) {
-    flow->ifname = strdup((char*)json_object_get_string(jvalue));
+    replaceString(&flow->ifname, json_object_get_string(jvalue));
     ret = true;
   } else if (key_len >= 14 &&
              !strncmp(&key[key_len - 14], "FATHER_PROCESS", 14)) {
@@ -2054,8 +2063,8 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
     if (json_object_object_get_ex(jvalue, "UID", &obj))
       flow->src_process_info.father_uid = (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "UID_NAME", &obj))
-      flow->src_process_info.father_uid_name =
-          strdup((char*)json_object_get_string(obj));
+      replaceString(&flow->src_process_info.father_uid_name,
+                    json_object_get_string(obj));
     if (json_object_object_get_ex(jvalue, "GID", &obj))
       flow->src_process_info.father_gid = (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "VM_SIZE", &obj))
@@ -2065,8 +2074,8 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
       flow->src_process_info.peak_memory =
           (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "PROCESS_PATH", &obj))
-      flow->src_process_info.father_process_name =
-          strdup((char*)json_object_get_string(obj));
+      replaceString(&flow->src_process_info.father_process_name,
+                    json_object_get_string(obj));
     if (!flow->process_info_set) flow->process_info_set = true;
     ret = true;
 
@@ -2083,8 +2092,8 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
     if (json_object_object_get_ex(jvalue, "UID", &obj))
       flow->src_process_info.uid = (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "UID_NAME", &obj))
-      flow->src_process_info.uid_name =
-          strdup((char*)json_object_get_string(obj));
+      replaceString(&flow->src_process_info.uid_name,
+                    json_object_get_string(obj));
     if (json_object_object_get_ex(jvalue, "GID", &obj))
       flow->src_process_info.gid = (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "VM_SIZE", &obj))
@@ -2094,8 +2103,8 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
       flow->src_process_info.peak_memory =
           (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "PROCESS_PATH", &obj))
-      flow->src_process_info.process_name =
-          strdup((char*)json_object_get_string(obj));
+      replaceString(&flow->src_process_info.process_name,
+                    json_object_get_string(obj));
     if (!flow->process_info_set) flow->process_info_set = true;
     ret = true;
 
@@ -2999,15 +3008,18 @@ bool ZMQParserInterface::parseContainerInfo(
   /* Keep in sync with ZMQParserInterface::freeContainerInfo and
    * ParsedeBPF::~ParsedeBPF */
 
+  /* Release what a previous occurrence of the container info has set */
+  freeContainerInfo(container_info);
+  memset(container_info, 0, sizeof(*container_info));
+
   if (json_object_object_get_ex(jo, "ID", &obj))
-    container_info->id = strdup((char*)json_object_get_string(obj));
+    replaceString(&container_info->id, json_object_get_string(obj));
 
   if (json_object_object_get_ex(jo, "K8S", &obj)) {
     if (json_object_object_get_ex(obj, "POD", &obj2))
-      container_info->data.k8s.pod =
-          strdup((char*)json_object_get_string(obj2));
+      replaceString(&container_info->data.k8s.pod, json_object_get_string(obj2));
     if (json_object_object_get_ex(obj, "NS", &obj2))
-      container_info->data.k8s.ns = strdup((char*)json_object_get_string(obj2));
+      replaceString(&container_info->data.k8s.ns, json_object_get_string(obj2));
     container_info->data_type = container_info_data_type_k8s;
   } else if (json_object_object_get_ex(jo, "DOCKER", &obj)) {
     container_info->data_type = container_info_data_type_k8s;
@@ -3016,7 +3028,7 @@ bool ZMQParserInterface::parseContainerInfo(
 
   if (obj) {
     if (json_object_object_get_ex(obj, "NAME", &obj2))
-      container_info->name = strdup((char*)json_object_get_string(obj2));
+      replaceString(&container_info->name, json_object_get_string(obj2));
   }
 
   return true;
