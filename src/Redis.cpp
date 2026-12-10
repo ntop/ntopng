@@ -516,27 +516,37 @@ int Redis::get(char* key, char* rsp, u_int rsp_len, bool cache_it) {
   }
 
   if (cache_it || cacheable) {
-    u_int expire_sec = 0;
+    long long ttl_msec = -2;
 
     if (reply) freeReplyObject(reply);
     stats.num_ttl++;
-    reply = (redisReply*)redisCommand(redis, "TTL %s", key);
+    /* TTL rounds to the nearest second (0 for a key with less than 500 ms
+       left): use PTTL and round down, so that the cached value never outlives
+       the redis key */
+    reply = (redisReply*)redisCommand(redis, "PTTL %s", key);
     if (!reply) reconnectRedis(true);
     if (reply && (reply->type != REDIS_REPLY_INTEGER))
       ntop->getTrace()->traceEvent(TRACE_ERROR, "%s",
                                    reply->str ? reply->str : "???");
-
-    if (reply && (((int32_t)reply->integer)) >= 0) expire_sec = reply->integer;
-
-    /* Do not remember a miss forever: keys that are not in redis (e.g. unknown
-       sessions or users looked up by the web server) might never be set */
-    if (rc == -1) expire_sec = 10; /* sec (short cache) */
+    else if (reply)
+      ttl_msec = reply->integer;
 
 #ifdef CACHE_DEBUG
-    printf("**** ADD TO CACHE %s=%s [expire_sec=%u]\n", key, rsp, expire_sec);
+    printf("**** ADD TO CACHE %s=%s [ttl_msec=%lld]\n", key, rsp, ttl_msec);
 #endif
 
-    addToCache(key, rsp, expire_sec);
+    /* PTTL is -1 with no expire and -2 when the key does not exist (e.g. just
+       expired). In addToCache() 0 means no expire: a value with less than one
+       second left is not cached, or it would be served forever */
+    if (rc == -1)
+      /* Do not remember a miss forever: keys that are not in redis (e.g.
+         unknown sessions or users looked up by the web server) might never be
+         set */
+      addToCache(key, rsp, 10 /* sec (short cache) */);
+    else if (ttl_msec == -1)
+      addToCache(key, rsp, 0);
+    else if (ttl_msec >= 1000)
+      addToCache(key, rsp, (u_int)(ttl_msec / 1000));
   }
 
   if (reply) freeReplyObject(reply);
