@@ -360,12 +360,23 @@ static void generate_session_id(char* buf, const char* user,
 /* ****************************************** */
 
 // Create a new session generating a Session ID that can be used as Cookie
-static void create_session(const char* user, const char* group, bool localuser,
+// Returns false if the session cannot be created
+static bool create_session(const char* user, const char* group, bool localuser,
                            char* session_id, u_int session_id_size,
                            u_int session_duration) {
   char key[256];
   char csrf[NTOP_CSRF_TOKEN_LENGTH];
   char val[128];
+
+  /* '|' separates the fields of the session read by getAuthorizedUser(): in a
+     user or group (e.g. from an external authenticator) it would set the
+     fields that follow */
+  if (strchr(user, '|') || strchr(group, '|')) {
+    ntop->getTrace()->traceEvent(
+        TRACE_WARNING, "[HTTP] Invalid user or group: session not created");
+    session_id[0] = '\0';
+    return (false);
+  }
 
   generate_session_id(session_id, user, group);
   generate_csrf_token(csrf);
@@ -382,6 +393,8 @@ static void create_session(const char* user, const char* group, bool localuser,
                                session_id);
 
   HTTPserver::traceLogin(user, localuser ? "local" : "remote", true);
+
+  return (true);
 }
 
 /* ****************************************** */
@@ -429,8 +442,13 @@ static void set_session_cookie(const struct mg_connection* const conn,
   else
     session_duration = ntop->getPrefs()->get_auth_session_duration();
 
-  create_session(user, group, localuser, session_id, sizeof(session_id),
-                 session_duration);
+  if (!create_session(user, group, localuser, session_id, sizeof(session_id),
+                      session_duration)) {
+    send_error((struct mg_connection*)conn, 403 /* Forbidden */, "Forbidden",
+               "Login denied");
+    return;
+  }
+
   Utils::make_session_key(session_key, sizeof(session_key));
 
   /* Never back to the logout page: refreshing it before its redirect to the
@@ -1587,10 +1605,8 @@ bool HTTPserver::authorize_noconn(char* username, char* session_id,
     group[NTOP_GROUP_MAXLEN - 1] = '\0';
     ntop->getUserGroupLocal(username, group);
 
-    create_session(username, group, true, session_id, session_id_size,
-                   session_duration);
-
-    return (true);
+    return (create_session(username, group, true, session_id, session_id_size,
+                           session_duration));
   }
 
   return (false);

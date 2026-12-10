@@ -2128,6 +2128,10 @@ bool Ntop::checkUserPassword(const char* user, const char* password,
   if (!user || user[0] == '\0' || !password || password[0] == '\0')
     return (false);
 
+  /* '|' separates the fields of the session (user|group|csrf|localuser) and of
+     the pending MFA/WebAuthn records: in a name it would set the others */
+  if (strchr(user, '|')) return (false);
+
   /* Whatever is stored for a user (second factor, allowed networks, interface,
      permissions, ...) is keyed by the exact name, whereas an external
      authenticator (HTTP, LDAP, RADIUS) may compare names after a Unicode
@@ -2741,6 +2745,9 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
   u_int8_t new_user_id = 0;
 
   if (!allowedNetsFit(username, allowed_networks)) return (false);
+
+  /* Session fields separator (see checkUserPassword): it could never log in */
+  if (strchr(username, '|')) return (false);
 
   users_m.lock(__FILE__, __LINE__);
 
