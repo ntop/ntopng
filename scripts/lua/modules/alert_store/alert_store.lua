@@ -30,6 +30,8 @@ local EARLIEST_AVAILABLE_EPOCH_CACHE_KEY = "ntopng.cache.alerts.ifid_%d.table_%s
 -- Default number of time slots to be returned when aggregating by time
 local NUM_TIME_SLOTS = 31
 local TOP_LIMIT = 10
+-- Alert timestamps are stored as 32 bit unsigned integers (e.g. DateTime in ClickHouse)
+local MAX_EPOCH = 0xFFFFFFFF
 
 local user = "no_user"
 
@@ -300,6 +302,15 @@ end
 
 -- ##############################################
 
+-- @brief Convert an epoch coming from the request to an integer in [0, MAX_EPOCH].
+-- Epochs are used to compute and iterate the time slots: with huge floats
+-- (e.g. 9.2e18) adding the slot width is a no-op and the loops never end
+local function normalize_epoch(epoch)
+    return math.floor(math.max(0, math.min(tonumber(epoch), MAX_EPOCH)))
+end
+
+-- ##############################################
+
 -- @brief Add filters on time
 -- @param epoch_begin The start timestamp
 -- @param epoch_end The end timestamp
@@ -307,8 +318,8 @@ end
 function alert_store:add_time_filter(epoch_begin, epoch_end, is_write)
     if not self._epoch_begin and tonumber(epoch_begin) and tonumber(epoch_end) then
 
-        self._epoch_begin = tonumber(epoch_begin)
-        self._epoch_end = tonumber(epoch_end)
+        self._epoch_begin = normalize_epoch(epoch_begin)
+        self._epoch_end = normalize_epoch(epoch_end)
 
         local tstamp_column = self:_get_tstamp_column_name()
 
