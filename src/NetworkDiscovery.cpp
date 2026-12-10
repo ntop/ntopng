@@ -988,9 +988,17 @@ void NetworkDiscovery::discover(lua_State* vm, u_int timeout) {
         while ((line = strtok_r(NULL, "\r", &tmp)) != NULL) {
           while ((line[0] == '\n') || (line[0] == '\r')) line++;
           if (strncasecmp(line, "Location:", 9) == 0) {
-            // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[%s] %s", host,
-            // &line[10]);
-            lua_push_str_table_entry(vm, &line[10], host), num_urls++;
+            /*
+              Skip the blanks after the colon (if any) instead of blindly
+              using &line[10]: a bare "Location:" header is only 9 chars
+              long and &line[10] would point past its terminator
+            */
+            char* url = &line[9];
+
+            while ((url[0] == ' ') || (url[0] == '\t')) url++;
+
+            if (url[0] != '\0')
+              lua_push_str_table_entry(vm, url, host), num_urls++;
           }
         }
       }
