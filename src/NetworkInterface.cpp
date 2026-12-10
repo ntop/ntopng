@@ -11367,7 +11367,7 @@ void NetworkInterface::deliverLiveCapture(const struct pcap_pkthdr* const h,
                   TRACE_NORMAL, "Partial send [%u bytes left]",
                   c->live_capture.data_not_yet_sent_len);
 #endif
-              return; /* The current packet is dropped */
+              continue; /* The current packet is dropped (for this capture only) */
             }
           }
         }
@@ -11434,7 +11434,7 @@ void NetworkInterface::deliverLiveCapture(const struct pcap_pkthdr* const h,
 #endif
           }
 
-          return; /* The current packet is dropped */
+          continue; /* The current packet is dropped (for this capture only) */
         } else {
           /* An error occurred */
           http_client_disconnected = true, disconnect_stage = 3;
@@ -11448,6 +11448,7 @@ void NetworkInterface::deliverLiveCapture(const struct pcap_pkthdr* const h,
                                      disconnect_stage);
 
         deregisterLiveCapture(c); /* (*) */
+        num_found--; /* No longer among the num_live_captures still to visit */
       }
     }
   }
