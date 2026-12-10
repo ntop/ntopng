@@ -1483,6 +1483,8 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
 
               if (!(o = json_tokener_parse(post_data)) ||
                   !json_object_object_get_ex(o, "csrf", &csrf_o) ||
+                  /* NULL with a JSON null: only strings are accepted */
+                  !json_object_is_type(csrf_o, json_type_string) ||
                   !strncpy(csrf, json_object_get_string(csrf_o),
                            sizeof(csrf) - 1) ||
                   strncmp(session_csrf, csrf, NTOP_CSRF_TOKEN_LENGTH)) {
