@@ -4572,6 +4572,72 @@
         }
       }
     },
+    "/lua/pro/rest/v2/get/pqc/asset.lua": {
+      "get": {
+        "tags": [
+          "Hosts"
+        ],
+        "summary": "Get the post-quantum posture of an asset",
+        "description": "TLS, QUIC, SSH and IPSec flows of an asset (its IP) as client and as server in a time range, read from the hourly aggregation (hourly_pqc_assets), one entry per role, protocol, version, negotiated group, post-quantum state, server port and process: role (0 client, 1 server), l7_proto, l7_proto_name, version, group, pqc_state (flow_consts.pqc_states; cleartext and unknown are not aggregated), server_port (0 for the client role), process, flows, bytes_sent, bytes_rcvd (from the asset side), peers, first_seen, last_seen (epochs). Enterprise XXL and ClickHouse; needs the historical flows capability; assets of hosts outside the allowed networks are not shown.",
+        "operationId": "get_pqc_asset",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "Interface identifier",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "serial_key",
+            "in": "query",
+            "description": "Asset key (key field of rest/v2/get/host/assets.lua)",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "Start of the time range (epoch)",
+            "required": true,
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (epoch)",
+            "required": true,
+            "type": "integer",
+            "format": "int64"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no asset with this key)"
+          },
+          "-2": {
+            "description": "INVALID_INTERFACE, or NOT_ENABLED (no ClickHouse)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS (no serial_key or time range)"
+          },
+          "-6": {
+            "description": "INTERNAL_ERROR (query failed)"
+          }
+        }
+      }
+    },
     "/lua/pro/rest/v2/add/interface/db_flows.lua": {
       "post": {
         "tags": [
