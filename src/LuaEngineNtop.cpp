@@ -5144,7 +5144,13 @@ static int ntop_is_allowed_network(lua_State* vm) {
                        network to enforce */
       /* The caller goes on with the whole Lua string: one with an embedded
          NUL would only be checked up to it, so it is never allowed */
-      || ((strlen(network) == network_len) && allowed_nets->match(host)))
+      || ((strlen(network) == network_len) &&
+          (allowed_nets->match(host)
+           /* Not an IP address (e.g. the MAC address of a broadcast domain
+              host or an active monitoring host): only users without network
+              restrictions can see it */
+           || (allowed_nets->match((char*)"0.0.0.0/0") &&
+               allowed_nets->match((char*)"::/0")))))
     rv = true;
 
   lua_pushboolean(vm, rv);
