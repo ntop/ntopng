@@ -1098,7 +1098,7 @@ function page_utils.print_header(title, addLoginJS)
     local date_format_pref = ntop.getPref("ntopng.user." .. username .. ".date_format")
 
     local user_lang = ntop.getPref("ntopng.user." .. username .. ".language")
-    local language = ternary(isEmptyString(user_lang), "en", user_lang)
+    local language = ternary(require("locales_utils").isSupportedLocale(user_lang), user_lang, "en")
     local locale_path = dirs.installdir .. "/scripts/locales/" .. language .. ".lua"
     local locale_when = ntop.fileLastChange(locale_path)
 
@@ -1236,7 +1236,7 @@ function page_utils.print_header_minimal(title, addLoginJS)
     end
 
     local admin_lang = ntop.getPref("ntopng.user.admin.language")
-    local language = ternary(isEmptyString(admin_lang), "en", admin_lang)
+    local language = ternary(require("locales_utils").isSupportedLocale(admin_lang), admin_lang, "en")
     local locale_path = dirs.installdir .. "/scripts/locales/" .. language .. ".lua"
     local locale_when = ntop.fileLastChange(locale_path)
     local static_file_epoch = ntop.getStaticFileEpoch() .. ""

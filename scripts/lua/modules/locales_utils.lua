@@ -91,7 +91,27 @@ end
 
 -- ##############################################
 
+-- @brief Check if `localename` is the code of one of the supported locales
+--        NOTE: user languages are read from redis, where they can also be written by
+--        external authenticators, so they must be checked before being used to build paths
+function locales.isSupportedLocale(localename)
+   for _, locale in ipairs(supported_locales) do
+      if locale["code"] == localename then
+         return true
+      end
+   end
+
+   return false
+end
+
+-- ##############################################
+
 local function lookupLocale(localename)
+   -- The file found here is executed: only look for known locales, never for a path
+   if not locales.isSupportedLocale(localename) then
+      return nil
+   end
+
    local base_path = dirs.installdir..'/scripts/locales/'
    local locale_path = base_path .. localename .. ".lua"
 
