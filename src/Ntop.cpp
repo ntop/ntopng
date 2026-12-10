@@ -2829,11 +2829,31 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
 
 /* ******************************************* */
 
+/* Replaces the API token of a local user. users_m is held as a concurrent call
+   (or deleteUser) would leave among all the tokens one that is not the one of
+   the user, and that nobody revokes */
 bool Ntop::addUserAPIToken(const char* username, const char* api_token) {
-  char key[CONST_MAX_LEN_REDIS_KEY];
+  char key[CONST_MAX_LEN_REDIS_KEY], old_api_token[NTOP_SESSION_ID_LENGTH];
 
+  users_m.lock(__FILE__, __LINE__);
+
+  if (!existsUserLocal(username)) {
+    users_m.unlock(__FILE__, __LINE__);
+    return (false);
+  }
+
+  /* Delete the old token before setting the new one */
+  if (getUserAPIToken(username, old_api_token, sizeof(old_api_token)))
+    ntop->getRedis()->hashDel(NTOPNG_API_TOKEN_PREFIX, old_api_token);
+
+  /* Set the token in the hash of all tokens */
+  ntop->getRedis()->hashSet(NTOPNG_API_TOKEN_PREFIX, api_token, username);
+
+  /* Set the token as a per-user attribute */
   snprintf(key, sizeof(key), CONST_STR_USER_API_TOKEN, username);
   ntop->getRedis()->set(key, api_token);
+
+  users_m.unlock(__FILE__, __LINE__);
 
   return (true);
 }
