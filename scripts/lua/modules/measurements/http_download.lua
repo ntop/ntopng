@@ -45,7 +45,7 @@ local function check(measurement, hosts, granularity)
 				  nil, true --[[ follow redirects ]])
     else
        rv = ntop.httpGet(domain_name, nil, nil, 10 --[[ timeout ]], false --[[ whether to return the content --]],
-			 nil, true --[[ don't follow redirects ]])
+			 nil, false --[[ don't follow redirects ]])
     end
 
     if(rv and rv.HTTP_STATS and (rv.HTTP_STATS.TOTAL_TIME > 0)) then
