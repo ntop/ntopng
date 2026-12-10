@@ -518,7 +518,12 @@ void NetworkDiscovery::arpScan(lua_State* vm) {
                                    "Collect pending MDNS replies");
     }
 
-    while (true) {
+    /* Every reply restarts the poll timeout: bound the overall wait too */
+    time_t mdns_deadline = time(NULL) + 5 /* sec */;
+
+    while ((!ntop->getGlobals()->isShutdownRequested()) &&
+           (!ntop->getGlobals()->isShutdown()) &&
+           (time(NULL) < mdns_deadline)) {
       if (Utils::pollSocket(mdns_sock, 1000) > 0) {
         struct sockaddr_in from;
         socklen_t from_len = sizeof(from);
@@ -874,6 +879,9 @@ void NetworkDiscovery::discover(lua_State* vm, u_int timeout) {
   struct sockaddr_in sin;
   char msg[1024];
   u_int16_t ssdp_port = htons(1900);
+  const u_int max_num_urls = 1024;
+  u_int num_urls = 0;
+  time_t deadline;
 
   const char* ifname = iface->altDiscoverableName();
   if (ifname == NULL) ifname = iface->get_name();
@@ -940,8 +948,18 @@ void NetworkDiscovery::discover(lua_State* vm, u_int timeout) {
   }
 #endif /* MDNS_MULTICAST_DISCOVERY */
 
-  /* Receive replies */
-  while (Utils::pollSocket(udp_sock, timeout * 1000) > 0) {
+  /*
+    Receive replies. As every datagram received restarts the poll timeout,
+    it would be up to the senders to decide when this loop ends: devices
+    have to reply within MX seconds, so do not listen past that (nor collect
+    URLs with no limit) and honour shutdown requests
+  */
+  deadline = time(NULL) + 3 /* MX */ + timeout;
+
+  while ((!ntop->getGlobals()->isShutdownRequested()) &&
+         (!ntop->getGlobals()->isShutdown()) && (time(NULL) < deadline) &&
+         (num_urls < max_num_urls) &&
+         (Utils::pollSocket(udp_sock, timeout * 1000) > 0)) {
     struct sockaddr_in from = {0};
     socklen_t s = sizeof(from);
     char ipbuf[32];
@@ -972,7 +990,7 @@ void NetworkDiscovery::discover(lua_State* vm, u_int timeout) {
           if (strncasecmp(line, "Location:", 9) == 0) {
             // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[%s] %s", host,
             // &line[10]);
-            lua_push_str_table_entry(vm, &line[10], host);
+            lua_push_str_table_entry(vm, &line[10], host), num_urls++;
           }
         }
       }

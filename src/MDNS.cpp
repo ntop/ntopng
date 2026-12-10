@@ -385,10 +385,13 @@ bool MDNS::queueResolveIPv4(u_int32_t ipv4addr, bool alsoUseGatewayDNS) {
 void MDNS::fetchResolveResponses(lua_State* vm, int32_t timeout_sec) {
   char src[32], buf[128];
   u_int16_t onethreeseven = ntohs(137);
+  /* Every response restarts the poll timeout: bound the overall wait too */
+  time_t deadline = time(NULL) + timeout_sec + 5 /* sec */;
 
   lua_newtable(vm);
 
-  while (true) {
+  while ((!ntop->getGlobals()->isShutdownRequested()) &&
+         (!ntop->getGlobals()->isShutdown()) && (time(NULL) < deadline)) {
     if (Utils::pollSocket(batch_udp_sock, timeout_sec * 1000) > 0) {
       struct sockaddr_in from;
       char mdnsbuf[512];
