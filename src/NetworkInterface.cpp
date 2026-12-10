@@ -11294,6 +11294,10 @@ void NetworkInterface::deliverLiveCapture(const struct pcap_pkthdr* const h,
                                           Flow* const f) {
   int res;
 
+  /* The HTTP thread of a capture can deregister it, and free its Lua context,
+     at any time */
+  active_captures_lock.lock(__FILE__, __LINE__);
+
   for (u_int i = 0, num_found = 0;
        (i < MAX_NUM_PCAP_CAPTURES) && (num_found < num_live_captures); i++) {
     if (live_captures[i] != NULL) {
@@ -11447,11 +11451,15 @@ void NetworkInterface::deliverLiveCapture(const struct pcap_pkthdr* const h,
                                      "capture is busy, stopping capture (%d)",
                                      disconnect_stage);
 
-        deregisterLiveCapture(c); /* (*) */
+        /* Same as deregisterLiveCapture(c), with the lock already held */
+        c->live_capture.stopped = true;
+        live_captures[i] = NULL, num_live_captures--;
         num_found--; /* No longer among the num_live_captures still to visit */
       }
     }
   }
+
+  active_captures_lock.unlock(__FILE__, __LINE__);
 }
 
 /* *************************************** */

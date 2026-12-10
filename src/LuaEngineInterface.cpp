@@ -839,18 +839,20 @@ static int ntop_interface_live_capture(lua_State* vm) {
     ntop->getTrace()->traceEvent(TRACE_INFO, "Starting live capture id %d",
                                  capture_id);
 
-    while (!c->live_capture.stopped) {
-      /* The packet path checks the expiry only when a packet arrives: with no
-       * traffic this would wait forever, holding an HTTP worker and the shutdown */
-      if ((time(NULL) > (time_t)c->live_capture.capture_until) ||
-          ntop->getGlobals()->isShutdownRequested()) {
-        curr_iface->deregisterLiveCapture(c);
-        break;
-      }
-
+    /* The packet path checks the expiry and the client only when a packet
+     * arrives: with no traffic this would wait forever, holding an HTTP worker
+     * and the shutdown */
+    while (!c->live_capture.stopped && curr_iface->isRunning() &&
+           (time(NULL) <= (time_t)c->live_capture.capture_until) &&
+           !ntop->getGlobals()->isShutdownRequested() && c->conn &&
+           mg_is_client_connected(c->conn)) {
       ntop->getTrace()->traceEvent(TRACE_INFO, "Capturing....");
       sleep(1);
     }
+
+    /* Always (e.g. stopLiveCapture() keeps the slot): the capture must not
+     * outlive this Lua context */
+    curr_iface->deregisterLiveCapture(c);
 
     ntop->getTrace()->traceEvent(TRACE_INFO, "Capture completed");
   }
