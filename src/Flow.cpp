@@ -9350,6 +9350,10 @@ void Flow::setExternalAlert(json_object* a) {
 
     /* Manually trigger a periodic update to process the alert */
     trigger_immediate_periodic_update = true;
+  } else {
+    /* An alert is already pending: the caller handed us ownership of
+     * the object, so release it rather than leaking it */
+    json_object_put(a);
   }
 }
 
