@@ -1309,7 +1309,7 @@ local function analyzeSSDP(ssdp)
     end
 
     -- NOTE: use safeHtml to protect agains malicious SSDP responses trying to inject code
-    for url, host in pairs(ssdp) do
+    local function analyzeDescription(url, host)
         url = ntop.httpPurifyParam(url) -- Cleanup against XSS
 
         local hresp = ntop.httpGet(url, "", "", 3 --[[ seconds ]] )
@@ -1373,7 +1373,7 @@ local function analyzeSSDP(ssdp)
                                 local mime = v.mimetype:value()
                                 local width = tonumber(v.width:value())
 
-                                if (width <= lastwidth) then
+                                if (width ~= nil) and (width <= lastwidth) then
                                     if ((mime == "image/jpeg") or (mime == "image/png") or (mime == "image/gif")) then
 
                                         if (string.sub(v.url:value(), 1, 1) == "/") then
@@ -1435,6 +1435,17 @@ local function analyzeSSDP(ssdp)
 
         if (discover.debug) then
             io.write(rsp[host].icon .. " / " .. rsp[host].manufacturer .. " / " .. rsp[host].url .. " / " .. "\n")
+        end
+    end
+
+    for url, host in pairs(ssdp) do
+        -- NOTE: descriptions are untrusted and the XML parser raises errors on malformed
+        -- documents: a bad device must be skipped without aborting the whole discovery
+        local ok, err = pcall(analyzeDescription, url, host)
+
+        if not ok then
+            traceError(TRACE_WARNING, TRACE_CONSOLE,
+                "[Discover] Skipping invalid SSDP description from " .. host .. ": " .. tostring(err))
         end
     end
 
@@ -1855,9 +1866,16 @@ function discover.discovery_function(ifname, ifstats)
 	      
    traceError(TRACE_INFO,TRACE_CONSOLE, "[Discover] Started periodic discovery on interface "..ifname)
 
-   local res = discover.discover2table(ifname, true --[[ recache --]])
+   -- NOTE: the request must be cleared even if the discovery raised an error,
+   -- otherwise the 5-second callback would restart it over and over
+   local ok, err = pcall(discover.discover2table, ifname, true --[[ recache --]])
 
-   traceError(TRACE_INFO,TRACE_CONSOLE, "[Discover] Completed periodic discovery on interface "..ifname)
+   if ok then
+      traceError(TRACE_INFO,TRACE_CONSOLE, "[Discover] Completed periodic discovery on interface "..ifname)
+   else
+      traceError(TRACE_WARNING,TRACE_CONSOLE, "[Discover] Periodic discovery failed on interface "..ifname..": "..tostring(err))
+   end
+
    discover.clearNetworkDiscovery(ifstats.id)
      
    ntop.setPref("ntopng.prefs.is_periodic_network_discovery_running.ifid_" .. interface.getId(), "0")
