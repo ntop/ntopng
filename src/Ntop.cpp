@@ -1551,7 +1551,7 @@ void Ntop::getAllowedInterface(lua_State* vm) {
 /* ******************************************* */
 
 void Ntop::getAllowedNetworks(lua_State* vm) {
-  char key[CONST_MAX_LEN_REDIS_KEY], val[64];
+  char key[CONST_MAX_LEN_REDIS_KEY], val[MAX_USER_NETS_VAL_LEN];
   const char* username = getLuaVMUservalue(vm, user);
 
   snprintf(key, sizeof(key), CONST_STR_USER_NETS, username ? username : "");
@@ -2411,9 +2411,34 @@ bool Ntop::changeUserRole(char* username, char* usertype) const {
 
 /* ******************************************* */
 
+/*
+  The allowed networks list is read back into MAX_USER_NETS_VAL_LEN-sized
+  buffers (LuaEngine::handle_script_request, preparePcapDownloadFilter, ...)
+  every time it is enforced: a longer list would be silently truncated by
+  Redis::get, i.e. enforced differently from what the administrator set
+  (e.g. a cut right after a '/' turns the last network into a /0), so it
+  must be refused here rather than stored.
+*/
+static bool allowedNetsFit(const char* username, const char* allowed_nets) {
+  if (allowed_nets != NULL && strlen(allowed_nets) >= MAX_USER_NETS_VAL_LEN) {
+    ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                 "Allowed networks list too long for user %s "
+                                 "[%u chars, max %u]: not applied",
+                                 username, (u_int)strlen(allowed_nets),
+                                 MAX_USER_NETS_VAL_LEN - 1);
+    return (false);
+  }
+
+  return (true);
+}
+
+/* ******************************************* */
+
 bool Ntop::changeAllowedNets(char* username, char* allowed_nets) const {
   if (allowed_nets != NULL) {
     char key[CONST_MAX_LEN_REDIS_KEY];
+
+    if (!allowedNetsFit(username, allowed_nets)) return (false);
 
     snprintf(key, sizeof(key), CONST_STR_USER_NETS, username);
 
@@ -2710,6 +2735,8 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
   char password_hash[33];
   char new_user_id_buf[8];
   u_int8_t new_user_id = 0;
+
+  if (!allowedNetsFit(username, allowed_networks)) return (false);
 
   users_m.lock(__FILE__, __LINE__);
 
