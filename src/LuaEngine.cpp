@@ -96,16 +96,20 @@ static void stackDump(lua_State* L) {
 
 /* ******************************* */
 
-static u_int32_t upper_power_of_two(u_int32_t n) {
-  n--;
-  n |= n >> 1;
-  n |= n >> 2;
-  n |= n >> 4;
-  n |= n >> 8;
-  n |= n >> 16;
-  n++;
+static size_t upper_power_of_two(size_t n) {
+  size_t v = n - 1;
 
-  return n;
+  v |= v >> 1;
+  v |= v >> 2;
+  v |= v >> 4;
+  v |= v >> 8;
+  v |= v >> 16;
+  v |= (v >> 16) >> 16; /* No-op when size_t is 32 bit */
+  v++;
+
+  /* v wraps to 0 when n is above the largest power of two: never
+     return less than what has been requested */
+  return (v ? v : n);
 }
 
 /* Custom memory allocator */
