@@ -69,7 +69,8 @@ typedef struct {
   } rtt;
 } FlowUDP;
 
-typedef struct {
+class ExporterFlowInfo {
+public:
   struct ndpi_in6_addr exporter_ip; /* IPv4 stored as IPv4-mapped IPv6 (original IP) */
   struct ndpi_in6_addr mapped_exporter_ip; /* IPv4 stored as IPv4-mapped IPv6 (after SNMP mapping) */
   struct ndpi_in6_addr next_hop, mapped_next_hop; /* Same as for exporter_ip */
@@ -78,7 +79,16 @@ typedef struct {
   SNMPInterfaceRole in_role, out_role;
   FlowSource source; /* sFlow / NetFlow */
   bool return_path;
-} ExporterFlowInfo;
+
+  void swap() {
+    u_int32_t tmp = in_index;
+    SNMPInterfaceRole tmp1 = in_role;
+    
+    in_index = out_index, in_role = out_role;;
+    out_index = tmp, out_role = tmp1;
+    return_path = !return_path;
+  }
+};
 
 typedef struct {
   struct ndpi_in6_addr exporter_ip, next_hop;

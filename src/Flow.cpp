@@ -10530,6 +10530,10 @@ void Flow::swap() {
 
   c2sFirstGoodputTime.tv_sec = 0;
 
+  for (std::unordered_map<ExporterFlowInfoKey, ExporterFlowInfo, ExporterFlowInfoKeyHash>::iterator it
+	 = exporterStats.begin(); it != exporterStats.end(); it++)
+    it->second.swap();
+  
   /*
     We do not swap L7 info as if it direction was wrong they were not computed
     Same applies with latency counters
