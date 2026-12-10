@@ -7366,7 +7366,7 @@ void NetworkInterface::getLiveASNStats(ASNStats* asn_stats,
 void NetworkInterface::getActiveFlowsStats(
     nDPIStats* ndpi_stats, FlowStats* stats, AddressTree* allowed_nets, Host* h,
     Host* talking_with_host, Host* client, Host* server, char* flow_info,
-    Paginator* p, lua_State* vm, bool only_traffic_stats) {
+    Paginator* p, lua_State* vm, bool only_traffic_stats, bool no_match) {
   struct flowHostRetriever retriever;
   std::unordered_map<u_int32_t, std::string> asn_names;
   u_int32_t begin_slot = 0;
@@ -7400,7 +7400,10 @@ void NetworkInterface::getActiveFlowsStats(
   retriever.asn_names =
       &asn_names; /* Trick to enable C++ to initialize asn_names */
 
-  walker(&begin_slot, walk_all, walker_flows, flow_sum_stats, &retriever);
+  /* When a host filter cannot be matched (host not in memory) the stats are
+     returned empty rather than computed without the filter */
+  if (!no_match)
+    walker(&begin_slot, walk_all, walker_flows, flow_sum_stats, &retriever);
 
   lua_newtable(vm);
   /* Overview stats */
