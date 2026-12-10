@@ -134,16 +134,6 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv) {
   return 0;
 }
 
-// parseJSONCounter and parseSNMPIntefaces iterate the parsed object without a
-// type check, so only hand them a JSON object to avoid a NULL deref.
-static bool payload_is_json_object(const char *json) {
-  json_object *o = json_tokener_parse(json);
-  if (o == NULL) return false;
-  bool is_object = (json_object_get_type(o) == json_type_object);
-  json_object_put(o);
-  return is_object;
-}
-
 // Feed each top-level key/value into matchField(), like parseSingleJSONFlow
 static void fuzz_match_fields(ZMQParserInterface *zmq_iface, const char *json) {
   json_object *o = json_tokener_parse(json);
@@ -210,8 +200,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *buf, size_t len) {
       zmq_iface->parseEvent(json, (int)payload_len, false, NULL);
       break;
     case 1:
-      if (payload_is_json_object(json))
-	zmq_iface->parseJSONCounter(json, (int)payload_len);
+      zmq_iface->parseJSONCounter(json, (int)payload_len);
       break;
     case 2:
       zmq_iface->parseTemplate(json, (int)payload_len, NULL);
@@ -223,8 +212,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *buf, size_t len) {
       zmq_iface->parseListeningPorts(json, (int)payload_len, NULL);
       break;
     case 5:
-      if (payload_is_json_object(json))
-	zmq_iface->parseSNMPIntefaces(json, (int)payload_len, NULL);
+      zmq_iface->parseSNMPIntefaces(json, (int)payload_len, NULL);
       break;
     case 6:
       zmq_iface->parseJSONCustomIE(json, (int)payload_len);

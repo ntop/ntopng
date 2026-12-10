@@ -713,7 +713,8 @@ u_int8_t ZMQParserInterface::parseEvent(const char* payload, int payload_size,
       if (json_object_object_get_ex(w, "sflow_samples", &z))
         zrs.flow_collection.sflow_samples = (u_int64_t)json_object_get_int64(z);
 
-      if (json_object_object_get_ex(w, "exporters", &z)) {
+      if (json_object_object_get_ex(w, "exporters", &z) &&
+          json_object_is_type(z, json_type_object)) {
         json_object_object_foreach(z, key, val) {
           // ntop->getTrace()->traceEvent(TRACE_NORMAL, "Exporter: %s", key);
           struct ndpi_in6_addr exporter_device_ip;
@@ -2469,9 +2470,15 @@ bool ZMQParserInterface::preprocessFlow(ParsedFlow* flow) {
 
 int ZMQParserInterface::parseSingleJSONFlow(json_object* o) {
   ParsedFlow flow;
-  struct json_object_iterator it = json_object_iter_begin(o);
-  struct json_object_iterator itEnd = json_object_iter_end(o);
+  struct json_object_iterator it, itEnd;
   int ret = 0;
+
+  /* A flow must be a JSON object: anything else (e.g. an array element
+     that is a number or a string) cannot be iterated with json_object_iter_* */
+  if (!json_object_is_type(o, json_type_object)) return -1;
+
+  it = json_object_iter_begin(o);
+  itEnd = json_object_iter_end(o);
 
   flow.direction = UNKNOWN_FLOW_DIRECTION;
 
@@ -2558,8 +2565,10 @@ int ZMQParserInterface::parseSingleJSONFlow(json_object* o) {
       if (!res) {
         switch (key_id) {
           case 0:
-            /* Handle embedded "json" object containing additional fields */
-            if (additional_o != NULL) {
+            /* Handle embedded "json" object containing additional fields
+             * (skip it unless it is actually a JSON object) */
+            if ((additional_o != NULL) &&
+                json_object_is_type(additional_o, json_type_object)) {
               struct json_object_iterator additional_it =
                   json_object_iter_begin(additional_o);
               struct json_object_iterator additional_itEnd =
@@ -2799,7 +2808,9 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
           if (strcmp(key_str, "json") == 0 && value_is_string) {
             json_object* additional_o = json_tokener_parse(vs.str);
 
-            if (additional_o) {
+            /* Only iterate it if it is actually a JSON object */
+            if ((additional_o != NULL) &&
+                json_object_is_type(additional_o, json_type_object)) {
               struct json_object_iterator additional_it =
                   json_object_iter_begin(additional_o);
               struct json_object_iterator additional_itEnd =
@@ -2823,9 +2834,9 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
 
                 json_object_iter_next(&additional_it);
               }
-
-              json_object_put(additional_o);
             }
+
+            if (additional_o) json_object_put(additional_o);
           }
           break;
         case UNKNOWN_FLOW_ELEMENT:
@@ -3056,6 +3067,12 @@ u_int8_t ZMQParserInterface::parseJSONCounter(const char* payload,
 
   memset(&stats, 0, sizeof(stats));
   o = json_tokener_parse_verbose(payload, &jerr);
+
+  if ((o != NULL) && !json_object_is_type(o, json_type_object)) {
+    /* Valid JSON but not an object: it cannot be iterated */
+    json_object_put(o);
+    o = NULL;
+  }
 
   if (o != NULL) {
     struct json_object_iterator it = json_object_iter_begin(o);
@@ -3627,6 +3644,12 @@ u_int8_t ZMQParserInterface::parseSNMPIntefaces(const char* payload,
                                                 int payload_size, void* data) {
   enum json_tokener_error jerr = json_tokener_success;
   json_object* f = json_tokener_parse_verbose(payload, &jerr);
+
+  if ((f != NULL) && !json_object_is_type(f, json_type_object)) {
+    /* Valid JSON but not an object: it cannot be iterated */
+    json_object_put(f);
+    f = NULL;
+  }
 
   if (f != NULL) {
     struct json_object_iterator it = json_object_iter_begin(f);
