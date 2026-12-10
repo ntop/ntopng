@@ -71,6 +71,10 @@ NtopngLuaContext::~NtopngLuaContext() {
   if ((iface != NULL) && live_capture.pcaphdr_sent)
     iface->deregisterLiveCapture(this);
 
+  /* Release the host reference taken in ntop_interface_live_capture() */
+  if (live_capture.matching_host != NULL)
+    ((Host*)live_capture.matching_host)->decUses();
+
   if (addr_tree != NULL) delete addr_tree;
   if (sqlite_hosts_filter) free(sqlite_hosts_filter);
   if (sqlite_flows_filter) free(sqlite_flows_filter);

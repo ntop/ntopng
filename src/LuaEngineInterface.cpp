@@ -783,6 +783,10 @@ static int ntop_interface_live_capture(lua_State* vm) {
                                    host_ip);
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
     } else {
+      /* The host pointer is kept for the whole capture: increase its
+         reference counter (decreased in ~NtopngLuaContext) so that the
+         host is not purged in the meantime */
+      h->incUses();
       c->live_capture.matching_host = h;
     }
   }
