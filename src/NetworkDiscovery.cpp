@@ -185,6 +185,23 @@ typedef struct {
   const char* ifname;
 } arp_data;
 
+/*
+  ARP replies are not authenticated and their sender address is actively probed
+  (MDNS here, SSH and HTTP in Lua): to avoid SSRF accept only the addresses that
+  belong to the (interface) networks being scanned
+*/
+static bool is_scanned_address(NetworkInterface* iface,
+                               u_int32_t ip_nw_byte_order) {
+  IpAddress ipa;
+
+  ipa.set(ip_nw_byte_order);
+
+  /* NOTE: lock-free match, as the tree is locked while arpScan() walks it */
+  return (ipa.findAddress(iface->getInterfaceNetworks()) != NULL);
+}
+
+/* ******************************* */
+
 /* Scan all hosts in a Network */
 static void arp_scan_hosts(ndpi_patricia_node_t* node, void* data,
                            void* user_data) {
@@ -278,7 +295,7 @@ void NetworkDiscovery::sendArpNetwork(void* data, u_int32_t netp,
       else
         reply = NULL;
 
-      if (reply) {
+      if (reply && is_scanned_address(iface, reply->arph.arp_spa)) {
         m.lock(__FILE__, __LINE__);
         lua_push_str_table_entry(
             vm, Utils::formatMac(reply->arph.arp_sha, macbuf, sizeof(macbuf)),
@@ -467,6 +484,8 @@ void NetworkDiscovery::arpScan(lua_State* vm) {
     reply = (struct arp_packet*)pcap_next(pd, &h);
 
     if (reply == NULL) break;
+
+    if (!is_scanned_address(iface, reply->arph.arp_spa)) continue;
 
     m.lock(__FILE__, __LINE__);
     lua_push_str_table_entry(
