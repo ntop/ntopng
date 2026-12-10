@@ -4171,6 +4171,9 @@ void Ntop::deleteUserKeys(const char* username) const {
   snprintf(key, sizeof(key), CONST_STR_USER_HOST_POOL_ID, username);
   ntop->getRedis()->del(key);
 
+  snprintf(key, sizeof(key), CONST_STR_USER_ALLOWED_HOST_POOLS, username);
+  ntop->getRedis()->del(key);
+
   snprintf(key, sizeof(key), CONST_STR_USER_THEME, username);
   ntop->getRedis()->del(key);
 
