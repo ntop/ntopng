@@ -62,8 +62,10 @@ local function interpolate(pattern, variables)
   result = escapePercentages(result)
   result = string.format(result, unpack(variables))
   result = unescapePercentages(result)
-  result = interpolateValue(result, variables)
+  -- Values last: their output is never parsed again (a value such as
+  -- "%<x>.d" must be displayed, not formatted)
   result = interpolateField(result, variables)
+  result = interpolateValue(result, variables)
 
 return result
 end
