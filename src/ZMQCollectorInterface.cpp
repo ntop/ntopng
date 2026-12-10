@@ -381,6 +381,7 @@ void ZMQCollectorInterface::collect_flows() {
         } else if (size == sizeof(struct zmq_msg_hdr_v0)) {
           /* Legacy version (msg_id = 0, source_id = 0) */
           publisher_version = h0.version;
+          h0.url[sizeof(h0.url) - 1] = '\0'; /* Not guaranteed by the sender */
         } else {
           /* safety checks */
           if ((size != sizeof(struct zmq_msg_hdr_v4) &&
@@ -395,6 +396,8 @@ void ZMQCollectorInterface::collect_flows() {
                 ZMQ_MSG_VERSION, ZMQ_COMPATIBILITY_MSG_VERSION);
             continue; /* skip message */
           }
+
+          h->url[sizeof(h->url) - 1] = '\0'; /* Not guaranteed by the sender */
 
           if (h->version == ZMQ_COMPATIBILITY_MSG_VERSION) {
             source_id = 0, msg_id = h->msg_id;  // host byte order
