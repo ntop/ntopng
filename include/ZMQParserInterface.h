@@ -54,6 +54,9 @@ class ZMQParserInterface : public ParserInterface {
                                   labels and integer IDs */
   descriptions_map_t descriptions_map; /* Contains mappings between integer IDs
                                           and descriptions */
+  RwLock maps_lock; /* labels_map and descriptions_map are written by the
+                       collector thread (templates) and read by the web threads
+                       (Lua): only these need the read lock */
   u_int32_t polling_start_time;
   bool once, is_sampled_traffic;
   u_int32_t flow_max_idle, returned_flow_max_idle;
@@ -122,6 +125,7 @@ class ZMQParserInterface : public ParserInterface {
   bool getKeyId(char* sym, u_int32_t sym_len, u_int32_t* const pen,
                 u_int32_t* const field) const;
   const char* getKeyDescription(u_int32_t pen, u_int32_t field) const;
+  void luaGetKeyDescription(lua_State* vm, char* key);
   void luaGetAllKeyDescription(lua_State* vm);
   bool matchField(ParsedFlow* const flow, const char* key, ParsedValue* value);
 

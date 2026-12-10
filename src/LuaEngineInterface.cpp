@@ -1480,13 +1480,7 @@ static int ntop_get_zmq_flow_field_descr(lua_State* vm) {
   if ((ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  char* key = (char*)lua_tostring(vm, 1);
-  u_int32_t pen = UNKNOWN_PEN, field = UNKNOWN_FLOW_ELEMENT;
-  const char* descr;
-
-  if (zmq_curr_iface->getKeyId((char*)key, strlen(key), &pen, &field) &&
-      (descr = zmq_curr_iface->getKeyDescription(pen, field)))
-    lua_pushstring(vm, descr);
+  zmq_curr_iface->luaGetKeyDescription(vm, (char*)lua_tostring(vm, 1));
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 #else

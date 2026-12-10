@@ -354,6 +354,8 @@ void ZMQParserInterface::addMapping(const char* sym, u_int32_t num,
   pen_value_t cur_pair = make_pair(pen, num);
   bool native_value = false;
 
+  maps_lock.wrlock(__FILE__, __LINE__);
+
   if ((it = labels_map.find(label)) == labels_map.end())
     labels_map.insert(make_pair(label, cur_pair));
   else {
@@ -369,6 +371,8 @@ void ZMQParserInterface::addMapping(const char* sym, u_int32_t num,
       descriptions_map.insert(make_pair(cur_pair, descr_pair));
     }
   }
+
+  maps_lock.unlock(__FILE__, __LINE__);
 }
 
 /* **************************************************** */
@@ -461,10 +465,28 @@ const char* ZMQParserInterface::getKeyDescription(u_int32_t pen,
 
 /* **************************************************** */
 
+/* Called by the web threads, concurrently with addMapping() */
+void ZMQParserInterface::luaGetKeyDescription(lua_State* vm, char* key) {
+  u_int32_t pen, field;
+  const char* descr;
+
+  maps_lock.rdlock(__FILE__, __LINE__);
+
+  if (getKeyId(key, strlen(key), &pen, &field) &&
+      (descr = getKeyDescription(pen, field)))
+    lua_pushstring(vm, descr);
+
+  maps_lock.unlock(__FILE__, __LINE__);
+}
+
+/* **************************************************** */
+
 void ZMQParserInterface::luaGetAllKeyDescription(lua_State* vm) {
   descriptions_map_t::iterator it;
 
   lua_newtable(vm);
+
+  maps_lock.rdlock(__FILE__, __LINE__); /* Concurrent with addMapping() */
 
   for (it = descriptions_map.begin(); it != descriptions_map.end(); ++it) {
     char pen_field[128];
@@ -480,6 +502,8 @@ void ZMQParserInterface::luaGetAllKeyDescription(lua_State* vm) {
     lua_insert(vm, -2);
     lua_settable(vm, -3);
   }
+
+  maps_lock.unlock(__FILE__, __LINE__);
 }
 
 /* **************************************************** */
