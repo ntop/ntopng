@@ -1065,6 +1065,12 @@ local function validateColumnsIds(v)
    -- return true
 end
 
+-- The table id is part of a per-user redis key (<prefix>.<table_id>.<user>, see user_columns_config.lua):
+-- with the separator or a NUL byte it could address the key of another user
+local function validateTableId(p)
+   return (string.match(p, "^[%w_%-]+$") ~= nil)
+end
+
 local function validateDate(p)
    -- TODO this validation function should be removed and dates should always be passed as timestamp
    if string.find(p, ":") ~= nil then
@@ -3139,7 +3145,7 @@ local known_parameters = {
 
    -- Save columns config new tables
    ["visible_columns_ids"] = validateColumnsIds,
-   ["table_id"] = validateSingleWord,
+   ["table_id"] = validateTableId,
 
    -- Error report
    ["message"] = validateSingleWord,
