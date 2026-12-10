@@ -82,6 +82,9 @@ function M.get_sections(flags)
     local has_cmdl_trace_lvl = prefs.has_cmdl_trace_lvl
     local is_users_login_enabled = prefs.is_users_login_enabled
     local active_ts_driver = ntop.getPref("ntopng.prefs.timeseries_driver") or "rrd"
+    -- The preferences capability alone is not enough for some settings: those
+    -- are shown to (and writable by) administrators only
+    local is_admin = ntop.isAdministrator()
     -- ClickHouse timeseries table created before the entity column (Redis keys only)
     local ch_ts_migration = require("clickhousets").getEntityMigrationState()
 
@@ -860,7 +863,9 @@ function M.get_sections(flags)
             id = "auth",
             label = i18n("prefs.user_authentication"),
             pro_only = false,
-            hidden = (not is_users_login_enabled and not have_nedge),
+            -- Administrators only: these settings decide who can log in and who
+            -- is an administrator (authenticators, servers, secrets, admin groups)
+            hidden = (not is_users_login_enabled and not have_nedge) or (not is_admin),
             entries = {
                 -- Authentication Duration
                 {
