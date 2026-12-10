@@ -26,6 +26,7 @@ class SyslogLuaEngine : public LuaEngine {
  private:
   char script_path[MAX_PATH];
   bool initialized;
+  NetworkInterface* iface;
 
   bool pcall(int num_args, int num_results);
 
