@@ -840,6 +840,7 @@ static int getAuthorizedUser(struct mg_connection* conn,
       // using token", username);
       ntop->getUserGroupLocal(username, group);
       group[NTOP_GROUP_MAXLEN - 1] = '\0';
+      *localuser = true; /* API tokens are only issued to local users */
       return (1);
     }
   }

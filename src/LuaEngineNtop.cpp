@@ -3059,11 +3059,15 @@ static bool allowLocalUserManagement(lua_State* vm) {
   return (true);
 }
 
-/* Returns true if the caller is admin OR is managing their own account */
+/* Returns true if the caller is admin OR is managing their own account.
+   An external user (HTTP, RADIUS, LDAP) is not the local user with the same
+   name: with local_only it can't manage it (e.g. its second factor) */
 static bool allowSelfOrAdminUserManagement(lua_State* vm,
-                                           const char* target_username) {
+                                           const char* target_username,
+                                           bool local_only = true) {
   if (!ntop->isLocalUser(vm) && !ntop->isLocalAuthEnabled()) return (false);
   if (ntop->isUserAdministrator(vm)) return (true);
+  if (local_only && !ntop->isLocalUser(vm)) return (false);
   char* session_user = getLuaVMUserdata(vm, user);
   return (session_user && target_username &&
           strcmp(session_user, target_username) == 0);
@@ -3305,7 +3309,7 @@ static int ntop_change_user_language(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   /* Users are allowed to change this on themselves */
-  if (!allowSelfOrAdminUserManagement(vm, username))
+  if (!allowSelfOrAdminUserManagement(vm, username, false /* also external */))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TSTRING) != CONST_LUA_OK)
@@ -3919,9 +3923,11 @@ static int ntop_get_user_api_token(lua_State* vm) {
   if ((username = (char*)lua_tostring(vm, 1)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
+  /* As in ntop_create_user_session(): the token is the one of the local user */
   char* curr_user = getLuaVMUserdata(vm, user);
   if (ntop->isUserAdministrator(vm) ||
-      strncmp(curr_user, username, strlen(username)) == 0) {
+      (curr_user && (strcmp(curr_user, username) == 0) &&
+       ntop->isLocalUser(vm))) {
     if (ntop->getUserAPIToken(username, api_token, NTOP_SESSION_ID_LENGTH)) {
       lua_pushstring(vm, api_token);
     } else {
