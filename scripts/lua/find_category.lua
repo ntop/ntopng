@@ -20,7 +20,7 @@ local categories = interface.getnDPICategories()
 for cat, id in pairsByKeys(categories, asc_insensitive) do
   cat = getCategoryLabel(cat, id)
 
-  if string.contains(string.lower(cat), query) then
+  if string.contains(string.lower(cat), query, true) then
     results[#results + 1] = {name=cat, key=id}
     if #results >= max_num_to_find then
       break

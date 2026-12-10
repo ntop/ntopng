@@ -338,8 +338,8 @@ function ascan_rest_utils.format_overview_result(result, search_map, sort, port,
 
                     end
                 else
-                    if (value.host == search_map or string.find(value.host, search_map) or
-                        string.find((value.host_name or ""), search_map)) then
+                    if (value.host == search_map or string.find(value.host, search_map, 1, true) or
+                        string.find((value.host_name or ""), search_map, 1, true)) then
                         rsp[#rsp + 1] = value
                         rsp[#rsp].num_open_ports = format_high_num_value_for_tables(value, "num_open_ports")
                         if (rsp[#rsp].last_scan) then

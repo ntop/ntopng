@@ -27,7 +27,7 @@ local results = {}
 local protocols = interface.getnDPIProtocols(tonumber(category_filter), toboolean(skip_critical))
 
 for proto, id in pairsByKeys(protocols, asc_insensitive) do
-  if string.contains(string.lower(proto), query) then
+  if string.contains(string.lower(proto), query, true) then
     results[#results + 1] = {name=proto, key=id}
     if #results >= max_num_to_find then
       break

@@ -34,15 +34,15 @@ for _,member in ipairs(members) do
 
     if (info ~= nil) then
       -- by DHCP/DNS name
-      if (info.name ~= nil) and string.contains(string.lower(info.name), query) then
+      if (info.name ~= nil) and string.contains(string.lower(info.name), query, true) then
         results[#results + 1] = {name=info.name, key=member.key}
         matching = true
       -- by NBNS name
-      elseif (info.info ~= nil) and string.contains(string.lower(info.info), query) then
+      elseif (info.info ~= nil) and string.contains(string.lower(info.info), query, true) then
         results[#results + 1] = {name=info.info, key=member.key}
         matching = true
       -- by MAC
-      elseif (info.mac ~= nil) and string.contains(string.lower(info.mac), query) then
+      elseif (info.mac ~= nil) and string.contains(string.lower(info.mac), query, true) then
         results[#results + 1] = {name=info.mac, key=member.key}
         matching = true
       else
@@ -53,7 +53,7 @@ for _,member in ipairs(members) do
           altname = ip2label(info["ip"])
         end
 
-        if (altname ~= nil) and  string.contains(string.lower(altname), query) then
+        if (altname ~= nil) and  string.contains(string.lower(altname), query, true) then
           results[#results + 1] = {name=altname, key=member.key}
           matching = true
         end
@@ -63,14 +63,14 @@ for _,member in ipairs(members) do
     -- by MAC altName
     local altname = mac2label(member.address)
 
-    if (altname ~= nil) and string.contains(string.lower(altname), query) then
+    if (altname ~= nil) and string.contains(string.lower(altname), query, true) then
       results[#results + 1] = {name=altname, key=member.key}
       matching = true
     end
 
     -- by Manufacturer: always count the members, even if we matched above
     local manuf = ntop.getMacManufacturer(member.address)
-    if (manuf ~= nil) and string.contains(string.lower(manuf.extended), query) then
+    if (manuf ~= nil) and string.contains(string.lower(manuf.extended), query, true) then
       local name
       if matched_manufacturers[manuf.extended] == nil then
         matched_manufacturers[manuf.extended] = {idx=#results+1, count=1}
@@ -85,7 +85,7 @@ for _,member in ipairs(members) do
     end
   end
 
-  if (not matching) and string.contains(string.lower(member.address), query) then
+  if (not matching) and string.contains(string.lower(member.address), query, true) then
     local name = member.address
 
     if tonumber(member.vlan) > 0 then

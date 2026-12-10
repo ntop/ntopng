@@ -264,7 +264,7 @@ local function find_network(query, tot_results, ifid, add_interface_name)
 
       local name = getLocalNetworkLabel(network)
 
-      if string.containsIgnoreCase(name, query) then
+      if string.containsIgnoreCase(name, query, true) then
          local network_id = stats.network_id
          local links = {}
          local badges = {}
@@ -315,7 +315,7 @@ local function find_as(query, tot_results, ifid, add_interface_name)
          add_badge(badges, interface_name)
       end
 
-      if string.containsIgnoreCase(as_name, query) then
+      if string.containsIgnoreCase(as_name, query, true) then
          add_badge(badges, asn)
          results[#results + 1] = {
             name = name .. as_name,
@@ -326,7 +326,7 @@ local function find_as(query, tot_results, ifid, add_interface_name)
             ifid = ifid,
             if_name = interface.getName()
          }
-      elseif string.containsIgnoreCase(asn, query) then
+      elseif string.containsIgnoreCase(asn, query, true) then
          results[#results + 1] = {
             name = name .. asn,
             type = "asn",
@@ -521,7 +521,7 @@ local function find_host(query, tot_results, ifid, add_interface_name)
 
    for ip, name in pairs(ip_to_name) do
       if not hosts[ip] then
-         if string.containsIgnoreCase(name, query) then
+         if string.containsIgnoreCase(name, query, true) then
             local links = {}
 
             if name == ip then -- IP
@@ -682,7 +682,7 @@ local function find_host(query, tot_results, ifid, add_interface_name)
       if hosts[mac] then
 
          local name = ntop.getCache(k)
-         if not isEmptyString(name) and string.containsIgnoreCase(name, query) then
+         if not isEmptyString(name) and string.containsIgnoreCase(name, query, true) then
 
             local links = {}
             add_device_link(links)
