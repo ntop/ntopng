@@ -307,6 +307,12 @@ function endpoints.edit_config(endpoint_id, endpoint_conf_name, endpoint_params)
       return {status = "failed", error = {type = "endpoint_config_not_existing", endpoint_conf_name = endpoint_conf_name}}
    end
 
+   -- Is the new name already used by another config?
+   local is_existing, existing_conf = is_endpoint_config_existing(endpoint_conf_name)
+   if is_existing and existing_conf.endpoint_id ~= ec["endpoint_id"] then
+      return {status = "failed", error = {type = "endpoint_config_already_existing", endpoint_conf_name = existing_conf.endpoint_conf_name}}
+   end
+
    -- Are the submitted params those expected by the endpoint?
    ok, status = check_endpoint_config_params(ec["endpoint_key"], endpoint_params)
 
@@ -426,10 +432,11 @@ end
 
 -- #################################################################
 
--- @brief Clear all the existing endpoint configurations
+-- @brief Clear all the existing endpoint configurations, except the builtin ones
+--        that are managed by ntopng (see recipients.initialize)
 -- @return Always return a table {status = "OK"}
 function endpoints.reset_configs()
-   local all_configs = endpoints.get_configs()
+   local all_configs = endpoints.get_configs(true --[[ exclude builtin --]])
 
    for _, endpoint_params in pairs(all_configs) do
       endpoints.delete_config(endpoint_params.endpoint_id)
