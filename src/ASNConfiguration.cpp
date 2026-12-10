@@ -36,24 +36,36 @@ void ASNConfiguration::reloadASNConfiguration(char* key) {
   std::set<u_int32_t> new_tree;
   loadConfiguration(&new_tree, key);
 
-  /* Swap address trees */
+  /* Swap address trees (old nodes are freed with new_tree, out of the lock) */
   if (!new_tree.empty()) {
-    tree_shadow = tree;
-    tree = new_tree;
+    lock.wrlock(__FILE__, __LINE__);
+    tree.swap(new_tree);
+    lock.unlock(__FILE__, __LINE__);
   }
 }
 
 /* ***************************************************** */
 
+bool ASNConfiguration::isEmptyConfiguration() {
+  bool empty;
+
+  lock.rdlock(__FILE__, __LINE__);
+  empty = tree.empty();
+  lock.unlock(__FILE__, __LINE__);
+
+  return (empty);
+}
+
+/* ***************************************************** */
+
 bool ASNConfiguration::findASN(u_int32_t asn) {
-  std::set<u_int32_t> cur_tree(tree); /* must use this as tree can be swapped */
-  std::set<u_int32_t>::iterator it;
+  bool found;
 
-  if (cur_tree.find(asn) != cur_tree.end()) {
-    return (true);
-  }
+  lock.rdlock(__FILE__, __LINE__); /* tree can be swapped */
+  found = (tree.find(asn) != tree.end());
+  lock.unlock(__FILE__, __LINE__);
 
-  return (false);
+  return (found);
 }
 
 /* ***************************************************** */
@@ -96,10 +108,14 @@ void ASNConfiguration::loadConfiguration(std::set<u_int32_t>* tree, char* key) {
 /* ***************************************************** */
 
 void ASNConfiguration::debugPrint(char* list_name) {
+  lock.rdlock(__FILE__, __LINE__);
+
   for (const u_int32_t& asn_id : tree) {
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[%s] ASN Element: %d",
                                  list_name, asn_id);
   }
+
+  lock.unlock(__FILE__, __LINE__);
 }
 
 /* ***************************************************** */

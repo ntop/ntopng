@@ -36,7 +36,8 @@ class ServerConfiguration {
     ServersTree() { memset(num_servers, 0, sizeof(num_servers)); }
   };
 
-  ServersTree *servers, *servers_shadow;
+  ServersTree* servers;
+  RwLock lock; /* servers is reloaded by web threads, read by capture threads */
 
   void loadConfiguration(ServersTree* st, HostService type);
   void addServer(ServersTree* st, HostService type, u_int16_t vlan_id,
@@ -48,11 +49,7 @@ class ServerConfiguration {
 
   void reloadServersConfiguration();
 
-  inline bool isEmptyConfiguration(HostService type) {
-    ServersTree* cur = servers;
-    return ((cur == NULL) || (cur->num_servers[type] == 0));
-  }
-
+  bool isEmptyConfiguration(HostService type);
   u_int32_t getServerTypes(IpAddress* ip, u_int16_t vlan_id);
 
   inline bool isServer(HostService type, IpAddress* ip, u_int16_t vlan_id) {

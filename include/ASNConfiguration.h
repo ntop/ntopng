@@ -26,7 +26,8 @@
 
 class ASNConfiguration {
  private:
-  std::set<u_int32_t> tree, tree_shadow;
+  std::set<u_int32_t> tree;
+  RwLock lock; /* tree is reloaded by web threads, read by capture threads */
 
   void loadConfiguration(std::set<u_int32_t>* tree, char* key);
 
@@ -34,7 +35,7 @@ class ASNConfiguration {
   ASNConfiguration();
   ~ASNConfiguration();
 
-  inline bool isEmptyConfiguration() { return (tree.empty()); }
+  bool isEmptyConfiguration();
   bool findASN(u_int32_t);
   void reloadASNConfiguration(char* key);
   void debugPrint(char* list_name);
