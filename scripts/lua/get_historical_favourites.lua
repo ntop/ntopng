@@ -49,6 +49,11 @@ if favourite_type == nil or
    favourite_type = "talker"
 end
 
+-- The label is read by address only: do not disclose it outside of the allowed networks of the user
+local function host2label(host_key)
+   return ntop.isAllowedNetwork(host_key) and hostinfo2label(hostkey2hostinfo(host_key)) or host_key
+end
+
 -- start building the response
 local res = {["status"] = "unable to parse the request, please check input parameters."}
 
@@ -73,15 +78,11 @@ elseif action == "set" or action == "del" then
    if favourite_type == "talker" or favourite_type == "apps_per_host_pair" then
       if host ~= "" and host ~= nil then
 	 entry = host
-
-	 local hinfo = hostkey2hostinfo(host)
-	 resolved = hostinfo2label(hinfo)
+	 resolved = host2label(host)
 
 	 if peer ~= "" and peer ~= nil then
 	    entry = entry..','..peer
-
-	    local hinfo = hostkey2hostinfo(peer)
-	    resolved = resolved..','..hostinfo2label(hinfo)
+	    resolved = resolved..','..host2label(peer)
 	 end
       end
 
@@ -92,9 +93,7 @@ elseif action == "set" or action == "del" then
 	 resolved = interface.getnDPIProtoName(tonumber(l7_proto_id))
 	 if host ~= "" and host ~= nil then
 	    entry = entry..','..host
-
-	    local hinfo = hostkey2hostinfo(host)
-	    resolved = resolved..','..hostinfo2label(hinfo)
+	    resolved = resolved..','..host2label(host)
 	 end
       end
    end

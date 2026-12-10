@@ -167,7 +167,8 @@ if (_GET["hosts"] ~= nil) then
         vlan_id = " "
       end
 
-      local name = ip2label(host_ip, vlan_id)
+      -- The label is read by address only: do not disclose it outside of the allowed networks of the user
+      local name = ntop.isAllowedNetwork(host_ip) and ip2label(host_ip, vlan_id) or host_ip
 
       print ("\t{\"name\": \"" .. name .. "\", \"ip\": \"" .. host_ip .. "\", \"vlan\": \"" .. vlan_id .. "\"}")
       node_size = node_size + 1

@@ -521,7 +521,8 @@ local function find_host(query, tot_results, ifid, add_interface_name)
 
    for ip, name in pairs(ip_to_name) do
       if not hosts[ip] then
-         if string.containsIgnoreCase(name, query, true) then
+         -- The names are read from redis: skip the ones outside of the allowed networks of the user
+         if string.containsIgnoreCase(name, query, true) and ntop.isAllowedNetwork(ip) then
             local links = {}
 
             if name == ip then -- IP
