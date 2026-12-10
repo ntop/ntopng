@@ -1173,6 +1173,7 @@ class Flow : public GenericHashEntry {
   void sumStats(nDPIStats* ndpi_stats, FlowStats* stats);
   bool dump(time_t t, bool last_dump_before_free);
   bool match(AddressTree* ptree);
+  bool matchAllowedPools(Bitmap4096* allowed_pools);
   bool matchFlowIP(IpAddress* ip, u_int16_t vlan_id);
   bool matchFlowVLAN(u_int16_t vlan_id);
   bool matchFlowDeviceIP(struct ndpi_in6_addr *flow_device_ip);

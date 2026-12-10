@@ -11693,12 +11693,24 @@ bool NetworkInterface::isLocalBroadcastDomainHost(Host* const h,
 
 typedef std::map<std::string, ContainerStats> PodsMap;
 
+struct podRetrieverData {
+  PodsMap pods;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
+};
+
 static bool flow_get_pods_stats(GenericHashEntry* entry, void* user_data,
                                 bool* matched) {
-  PodsMap* pods_stats = (PodsMap*)user_data;
+  struct podRetrieverData* retriever = (struct podRetrieverData*)user_data;
+  PodsMap* pods_stats = &retriever->pods;
   Flow* flow = (Flow*)entry;
   const ContainerInfo *cli_cont, *srv_cont;
   const char *cli_pod = NULL, *srv_pod = NULL;
+
+  /* Skip flows the user is not allowed to see (same as flow_matches()) */
+  if (!flow->match(retriever->allowed_nets) ||
+      !flow->matchAllowedPools(retriever->allowed_pools))
+    return (false /* keep walking */);
 
   if ((cli_cont = flow->getClientContainerInfo()) &&
       cli_cont->data_type == container_info_data_type_k8s)
@@ -11743,17 +11755,19 @@ static bool flow_get_pods_stats(GenericHashEntry* entry, void* user_data,
 /* *************************************** */
 
 void NetworkInterface::getPodsStats(lua_State* vm) {
-  PodsMap pods_stats;
+  podRetrieverData user_data;
   u_int32_t begin_slot = 0;
   bool walk_all = true;
   PodsMap::iterator it;
 
+  user_data.allowed_nets = get_allowed_nets(vm);
+  user_data.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
   walker(&begin_slot, walk_all, walker_flows, flow_get_pods_stats,
-         (void*)&pods_stats);
+         (void*)&user_data);
 
   lua_newtable(vm);
 
-  for (it = pods_stats.begin(); it != pods_stats.end(); ++it) {
+  for (it = user_data.pods.begin(); it != user_data.pods.end(); ++it) {
     it->second.lua(vm);
 
     lua_pushstring(vm, it->first.c_str());
@@ -11775,17 +11789,25 @@ typedef std::map<std::string, ContainerData> ContainersMap;
 struct containerRetrieverData {
   ContainersMap containers;
   const char* pod_filter;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
 };
 
 static bool flow_get_container_stats(GenericHashEntry* entry, void* user_data,
                                      bool* matched) {
-  ContainersMap* containers_data =
-      &((containerRetrieverData*)user_data)->containers;
-  const char* pod_filter = ((containerRetrieverData*)user_data)->pod_filter;
+  struct containerRetrieverData* retriever =
+      (struct containerRetrieverData*)user_data;
+  ContainersMap* containers_data = &retriever->containers;
+  const char* pod_filter = retriever->pod_filter;
   Flow* flow = (Flow*)entry;
   const ContainerInfo *cli_cont, *srv_cont;
   const char *cli_cont_id = NULL, *srv_cont_id = NULL;
   const char *cli_pod = NULL, *srv_pod = NULL;
+
+  /* Skip flows the user is not allowed to see (same as flow_matches()) */
+  if (!flow->match(retriever->allowed_nets) ||
+      !flow->matchAllowedPools(retriever->allowed_pools))
+    return (false /* keep walking */);
 
   if ((cli_cont = flow->getClientContainerInfo())) {
     cli_cont_id = cli_cont->id;
@@ -11851,6 +11873,8 @@ void NetworkInterface::getContainersStats(lua_State* vm,
   ContainersMap::iterator it;
 
   user_data.pod_filter = pod_filter;
+  user_data.allowed_nets = get_allowed_nets(vm);
+  user_data.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
   walker(&begin_slot, walk_all, walker_flows, flow_get_container_stats,
          (void*)&user_data);
 
