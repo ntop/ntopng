@@ -503,10 +503,10 @@ These functions let Lua scripts make outbound HTTP requests.
 
 | Lua call | Params | Returns | Description |
 |----------|--------|---------|-------------|
-| `ntop.httpGet(url [, user, pass, timeout, return_content, no_verify_cert, use_compression, follow_redirects])` | … | string\|table | GET request; returns body or nil |
+| `ntop.httpGet(url [, user, pass, connect_timeout, return_content, use_cookie_auth, follow_redirects, ip_version, bearer, x_api_key, max_duration_timeout])` | … | table | GET request (timeouts in seconds, default connect 30, max duration 0 = no limit: set it when the server is not trusted) |
 | `ntop.httpPost(url, data [, params])` | `data`: request body; `params`: optional table with `username`, `password`, `timeout`, `return_content`, `use_cookie_auth`, `bearer`, `x_api_key`, `extra_header` | table | POST request |
 | `ntop.httpFetch(url, file_path, [connect_timeout], [max_duration_timeout])` | string, string, number, number | table | Download a URL into a file (timeouts in seconds, default connect 30, max duration 0 = no limit) |
-| `ntop.httpGetAuthToken(url, token [, timeout, return_content, no_verify_cert])` | … | string | GET with Bearer token |
+| `ntop.httpGetAuthToken(url, token [, connect_timeout, return_content, use_cookie_auth, follow_redirects, ip_version, max_duration_timeout])` | … | table | GET with authorization token (timeouts as in `ntop.httpGet`) |
 | `ntop.httpPostAuthToken(url, token, body [, timeout, content_type])` | … | string | POST with Bearer token |
 | `ntop.httpPutAuthToken(url, token, body [, timeout])` | … | string | PUT with Bearer token |
 | `ntop.httpPatchAuthToken(url, token, body [, timeout])` | … | string | PATCH with Bearer token |

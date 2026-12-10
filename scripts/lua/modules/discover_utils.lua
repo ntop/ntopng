@@ -1212,7 +1212,9 @@ local function findDevice(ip, mac, manufacturer, _mdns, ssdp_str, ssdp_entries, 
     ssh_rsp = probeSSH(ip)
 
     -- Last resort is HTTP
-    http_rsp = ntop.httpGet("http://" .. ip, nil, nil, 1)
+    -- The host may accept the connection and never reply: bound the whole request too
+    http_rsp = ntop.httpGet("http://" .. ip, nil, nil, 1 --[[ connect timeout (sec) ]], nil, nil, nil, nil, nil, nil,
+                            3 --[[ max duration (sec) ]])
     if ((http_rsp ~= nil) and (http_rsp.HTTP_HEADER ~= nil)) then
         local server = http_rsp.HTTP_HEADER["server"]
 
@@ -1304,7 +1306,8 @@ local function analyzeSSDP(ssdp)
     for url, host in pairs(ssdp) do
         url = ntop.httpPurifyParam(url) -- Cleanup against XSS
 
-        local hresp = ntop.httpGet(url, "", "", 3 --[[ seconds ]] )
+        local hresp = ntop.httpGet(url, "", "", 3 --[[ connect timeout (sec) ]], nil, nil, nil, nil, nil, nil,
+                                   10 --[[ max duration (sec) ]])
         local manufacturer = ""
         local modelDescription = ""
         local modelName = ""
