@@ -2234,9 +2234,16 @@ bool Ntop::checkGuiUserPassword(struct mg_connection* conn, const char* user,
 
   rv = checkUserPassword(user, password, group, localuser,
                          redirect_to_change_pwd);
-  snprintf(key, sizeof(key), CONST_STR_FAILED_LOGIN_KEY, remote_ip);
 
+  /*
+    Failed attempts are counted per client IP, not per user: a successful
+    login must NOT reset the counter, otherwise a client holding any valid
+    account could clear the failures recorded while guessing the password
+    of another account (e.g. admin) and bypass the lockout. The key expires
+    on its own after FAILED_LOGIN_ATTEMPTS_INTERVAL seconds.
+  */
   if (!rv) {
+    snprintf(key, sizeof(key), CONST_STR_FAILED_LOGIN_KEY, remote_ip);
     cur_attempts++;
     snprintf(val, sizeof(val), "%d", cur_attempts);
     ntop->getRedis()->set(key, val, FAILED_LOGIN_ATTEMPTS_INTERVAL);
@@ -2245,9 +2252,6 @@ bool Ntop::checkGuiUserPassword(struct mg_connection* conn, const char* user,
       ntop->getTrace()->traceEvent(
           TRACE_INFO, "IP %s is now blacklisted from login for %d seconds",
           remote_ip, FAILED_LOGIN_ATTEMPTS_INTERVAL);
-
-  } else {
-    ntop->getRedis()->del(key);
   }
 
 failure:
