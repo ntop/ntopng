@@ -791,21 +791,9 @@ local function validatenEdgeAction(mode)
    return validateChoice(modes, mode)
 end
 
-local function validateFavouriteAction(mode)
-   local modes = {"set", "get", "del", "del_all"}
-
-   return validateChoice(modes, mode)
-end
-
 local function validateViewPreferences(view)
    local views = {"simple", "expert"}
    return validateChoice(views, view)
-end
-
-local function validateFavouriteType(mode)
-   local modes = {"apps_per_host_pair", "top_applications", "talker", "app", "host_peers_by_app"}
-
-   return validateChoice(modes, mode)
 end
 
 local function validateAjaxFormat(mode)
@@ -3256,8 +3244,6 @@ local known_parameters = {
    ["report_zoom"] = validateBool, -- True if we are zooming in the report
    ["format"] = validatePrintFormat, -- a print format
    ["nedge_config_action"] = validatenEdgeAction, -- system_setup_ui_utils.lua
-   ["fav_action"] = validateFavouriteAction, -- get_historical_favourites.lua
-   ["favourite_type"] = validateFavouriteType, -- get_historical_favourites.lua
    ["locale"] = validateCountry, -- locale used in test_locale.lua
    ["render"] = validateBool, -- True if report should be rendered
    ["printable"] = validateBool, -- True if report should be printable
