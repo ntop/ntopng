@@ -4810,7 +4810,6 @@ u_int16_t Ntop::getNumberHostPools() {
 /* ******************************************* */
 
 u_int32_t Ntop::getNumberHostPoolsMembers() {
-  hostPoolsReloadInProgress = false;
   u_int32_t max_members_number = 0;
 
   for (int i = 0; i < get_num_interfaces(); i++) {
