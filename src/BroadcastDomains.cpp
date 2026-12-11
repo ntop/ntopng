@@ -90,13 +90,6 @@ bool BroadcastDomains::addAddress(IpAddress* ipa, int network_bits) {
 
   if (!inline_broadcast_domains) return (false);
 
-  if (next_domain_id == ((u_int16_t)-1)) {
-    ntop->getTrace()->traceEvent(
-        TRACE_WARNING, "Too many broadcast domains defined on interface %s",
-        iface->get_name());
-    return (false);
-  }
-
   if ((addr_node = inline_broadcast_domains->match(ipa, network_bits)) !=
       NULL) {
     domain_id = ndpi_patricia_get_node_u64(addr_node);
@@ -117,6 +110,9 @@ bool BroadcastDomains::addAddress(IpAddress* ipa, int network_bits) {
 
     return (false);
   }
+
+  /* No more ids available: unable to learn new domains */
+  if (next_domain_id == ((u_int16_t)-1)) return (false);
 
 #ifdef DEBUG_BROADCAST_DOMAINS
   {
@@ -142,6 +138,13 @@ bool BroadcastDomains::addAddress(IpAddress* ipa, int network_bits) {
 
     ndpi_patricia_set_node_u64(addr_node, domain_id);
     domains_info[domain_id] = info;
+
+    /* NOTE: this method is called inline (per ARP packet / new flow), so
+     * warn only once, when the last id is assigned, and not at every call */
+    if (next_domain_id == ((u_int16_t)-1))
+      ntop->getTrace()->traceEvent(
+          TRACE_WARNING, "Too many broadcast domains defined on interface %s",
+          iface->get_name());
   }
 
   if (!next_update) next_update = time(NULL) + 1;
