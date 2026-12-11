@@ -1253,6 +1253,7 @@ typedef enum {
 #define NTOP_UNKNOWN_CATEGORY_ID 0
 
 #define CLICKHOUSE_MAX_NUM_ROWS_TO_LUA 100000
+#define SQLITE_MAX_NUM_ROWS_TO_LUA 10000 /* As list_length.max in rest_utils.lua */
 
 // sqlite (StoreManager and subclasses) related fields
 #define STORE_MANAGER_MAX_QUERY 2048

@@ -227,12 +227,16 @@ int SQLiteStoreManager::execFile(const char* path) {
 struct SQLiteDataRetriever {
   lua_State* vm;
   u_int32_t current_offset;
+  u_int32_t max_num_rows; /* 0 = unlimited */
 };
 
 static int process_sqlite_row(void* data, int argc, char** argv,
                               char** azColName) {
   SQLiteDataRetriever* ar = (SQLiteDataRetriever*)data;
   lua_State* vm = ar->vm;
+
+  /* Max number of rows reached: stop here (sqlite3_exec returns SQLITE_ABORT) */
+  if (ar->max_num_rows && (ar->current_offset >= ar->max_num_rows)) return 1;
 
   lua_newtable(vm);
 
@@ -269,8 +273,16 @@ int SQLiteStoreManager::execSQLQuery(lua_State* vm, const char* sql,
   lua_newtable(vm);
 
   ar.vm = vm, ar.current_offset = 0;
+  ar.max_num_rows = limitRows ? SQLITE_MAX_NUM_ROWS_TO_LUA : 0;
   rc = sqlite3_exec(db, sql, process_sqlite_row, (void*)&ar, &zErrMsg);
   
+  if ((rc == SQLITE_ABORT) && ar.max_num_rows &&
+      (ar.current_offset >= ar.max_num_rows)) {
+    /* Stopped by process_sqlite_row (not an error): return the rows read so far */
+    sqlite3_free(zErrMsg);
+    zErrMsg = NULL, rc = SQLITE_OK;
+  }
+
   //ntop->getTrace()->traceEvent(TRACE_NORMAL, "SQL Query: %s", sql);
   //ntop->getTrace()->traceEvent(TRACE_NORMAL, "Last Offset: %d", ar.current_offset);
 
