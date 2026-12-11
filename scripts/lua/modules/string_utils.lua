@@ -5,8 +5,9 @@
 -- ###############################################
 
 -- removes trailing/leading spaces
+-- "^%s*(.-)%s*$" takes a quadratic time on long runs of spaces
 function trimString(s)
-    return (s:gsub("^%s*(.-)%s*$", "%1"))
+    return (s:gsub("^%s+", ""):match("^.*%S") or "")
 end
 
 -- ###############################################

@@ -52,10 +52,10 @@ function pool_import_export:parse_csv(csv_data)
 
    for line in csv_data:gmatch("[^\r\n]+") do
       -- Skip empty lines and comment lines starting with #
-      line = line:match("^%s*(.-)%s*$")
+      line = trimString(line)
       if line ~= "" and not line:match("^#") then
          -- Split on whitespace, comma or semicolon: first token = address, second = pool name
-         local member, pool_name = line:match("^(%S+)[%s,;]+(%S+)%s*$")
+         local member, pool_name = line:match("^([^%s,;]+)[%s,;]+([^%s,;]%S*)%s*$") -- No backtracking
 
          if member and pool_name then
             -- Normalise IP: if @vlan is missing append @0 as default (vlan 0)

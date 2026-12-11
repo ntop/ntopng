@@ -516,9 +516,11 @@ local function validatePoolCSV(v)
    local ip_pat_bare = "^%d+%.%d+%.%d+%.%d+/%d+$"
    local mac_pat = "^%x%x[:%-%.]%x%x[:%-%.]%x%x[:%-%.]%x%x[:%-%.]%x%x[:%-%.]%x%x$"
    for line in v:gmatch("[^\r\n]+") do
-      line = line:match("^%s*(.-)%s*$")
+      -- Trim and split with no backtracking: "^%s*(.-)%s*$" and "%S+[%s,;]+%S+" take a time more than linear
+      -- in the length of the line, and the parameters are checked before the login
+      line = trimString(line)
       if line ~= "" and not line:match("^#") then
-         local member, _ = line:match("^(%S+)[%s,;]+(%S+)%s*$")
+         local member, _ = line:match("^([^%s,;]+)[%s,;]+([^%s,;]%S*)%s*$")
          if member then
             if member:match(ip_pat_vlan) or member:match(ip_pat_bare) or member:match(mac_pat) then
                return true
@@ -924,7 +926,9 @@ local function isIPv4Range(p)
 end
 
 local function validateIpAddressWithOptionalVlan(p)
-   local ip_part, vlan_part = p:match("^([^@]+)@?(%d*)$")
+   -- An optional "@?" would make the match quadratic in the length
+   local ip_part, vlan_part = p:match("^([^@]+)@(%d*)$")
+   if not ip_part then ip_part = p:match("^[^@]+$") end
    if not ip_part then return false end
    local ip = ip_part:gsub("%s+", "")
    if not (isIPv4(ip) or isIPv6(ip) or isIPv4Range(ip)) then return false end
@@ -1452,7 +1456,8 @@ http_lint.validateDeviceOrAll = validateDeviceOrAll
 -- ##############################################
 
 local function validateZoom(zoom)
-   if string.match(zoom, "%d+%a") == zoom then
+   -- Anchored: otherwise it is quadratic with a string of digits
+   if string.match(zoom, "^%d+%a$") then
       return true
    else
       return false
@@ -1640,7 +1645,7 @@ end
 local function validatePolicyUUID(uuid)
    tprint(uuid)
    tprint(string.format("[DEBUG] uuid bytes: %d [%s]", #uuid, uuid))
-   local trimmed = uuid:match("^%s*(.-)%s*$")  -- strip leading/trailing whitespace
+   local trimmed = trimString(uuid)  -- strip leading/trailing whitespace
    local is_uuid = string.match(trimmed,
       "^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$"
    ) ~= nil
