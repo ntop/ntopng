@@ -15,6 +15,30 @@ local auth_page = require "auth_page"
 -- Seconds before going back to the login page
 local REDIRECT_DELAY = 5
 
+-- Closing the session changes the status of ntopng: it needs a POST with a valid CSRF token
+-- (_POST is empty otherwise). Any other request, e.g. a link followed from another site,
+-- closes nothing and gets a confirmation form
+if _POST["action"] ~= "logout" then
+  local http_prefix = ntop.getHttpPrefix()
+
+  rest_utils.sendHTTPHeader('text/html')
+  auth_page.print_begin(i18n("login.logout"))
+
+  print([[
+        <form action="]] .. http_prefix .. [[/lua/ntopng_logout.lua" method="POST">
+          <input type="hidden" name="csrf" value="]] .. ntop.getRandomCSRFValue() .. [[">
+          <input type="hidden" name="action" value="logout">
+          <h2 class="h3 mb-1">]] .. i18n("login.logout") .. [[</h2>
+          <p class="text-muted mb-4">]] .. i18n("login.logout_message") .. [[</p>
+          <button class="w-100 btn btn-lg btn-primary" type="submit">]] .. i18n("login.logout") .. [[</button>
+          <a class="d-inline-block mt-3 small" href="]] .. http_prefix .. [[/">]] .. i18n("cancel") .. [[</a>
+        </form>
+]])
+
+  auth_page.print_end()
+  return
+end
+
 rest_utils.sendHTTPHeaderLogout('text/html')
 
 ntop.delCache("ntopng.cache.sessions." .. _SESSION["session"])
