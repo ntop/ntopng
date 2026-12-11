@@ -27,6 +27,11 @@
 #define DESCRIPTION_HASH_KEY "ntopng.zmq_fields.%d.description"
 #define LABEL_HASH_KEY "ntopng.zmq_fields.%d.labels"
 
+/* Limits for the template mappings received via ZMQ (see addMapping) */
+#define MAX_NUM_ZMQ_TEMPLATE_FIELDS 16384
+#define MAX_ZMQ_TEMPLATE_LABEL_LEN 128
+#define MAX_ZMQ_TEMPLATE_DESCR_LEN 511 /* See descr_buf in the destructor */
+
 /* **************************************************** */
 
 /* IMPORTANT: keep it in sync with flow_fields_description part of
@@ -314,6 +319,7 @@ ZMQParserInterface::~ZMQParserInterface() {
     descriptions_map_t::iterator it;
 
     snprintf(buf, sizeof(buf), DESCRIPTION_HASH_KEY, get_id());
+    ntop->getRedis()->del(buf); /* Only the current mappings */
 
     for (it = descriptions_map.begin(); it != descriptions_map.end(); it++) {
       char pen_buf[32], descr_buf[512];
@@ -330,6 +336,7 @@ ZMQParserInterface::~ZMQParserInterface() {
     labels_map_t::iterator it;
 
     snprintf(buf, sizeof(buf), LABEL_HASH_KEY, get_id());
+    ntop->getRedis()->del(buf); /* Only the current mappings */
 
     for (it = labels_map.begin(); it != labels_map.end(); it++) {
       char pen_buf[32];
@@ -354,6 +361,26 @@ void ZMQParserInterface::addMapping(const char* sym, u_int32_t num,
   pen_value_t cur_pair = make_pair(pen, num);
   bool native_value = false;
 
+  /* Templates are received from the network and saved in redis: bound both the
+     number of mappings and their length (the lock is not needed here as this is
+     the only thread that writes the maps) */
+  if ((label.size() > MAX_ZMQ_TEMPLATE_LABEL_LEN) ||
+      ((labels_map.size() >= MAX_NUM_ZMQ_TEMPLATE_FIELDS) &&
+       (labels_map.find(label) == labels_map.end()))) {
+    static bool limit_warning_sent = false;
+
+    if (!limit_warning_sent) {
+      ntop->getTrace()->traceEvent(
+          TRACE_WARNING,
+          "Too many (or too long) ZMQ template fields: ignoring field "
+          "[PEN: %u][field: %u][label len: %u]",
+          pen, num, (u_int)label.size());
+      limit_warning_sent = true;
+    }
+
+    return;
+  }
+
   maps_lock.wrlock(__FILE__, __LINE__);
 
   if ((it = labels_map.find(label)) == labels_map.end())
@@ -363,9 +390,11 @@ void ZMQParserInterface::addMapping(const char* sym, u_int32_t num,
     native_value = true;
   }
 
-  if (descr) {
+  if (descr && (descriptions_map.size() < MAX_NUM_ZMQ_TEMPLATE_FIELDS)) {
     descriptions_map_t::iterator dit;
-    description_value_t descr_pair = make_pair(descr, native_value);
+    description_value_t descr_pair =
+        make_pair(string(descr, strnlen(descr, MAX_ZMQ_TEMPLATE_DESCR_LEN)),
+                  native_value);
 
     if ((dit = descriptions_map.find(cur_pair)) == descriptions_map.end()) {
       descriptions_map.insert(make_pair(cur_pair, descr_pair));
