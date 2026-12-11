@@ -207,6 +207,7 @@ int Ping::ping(char* _addr, bool use_v6) {
   u_int i;
   struct timeval* tv;
   ssize_t res;
+  char *h, buf[64];
 
   if (hname == NULL) return (-1);
 
@@ -247,6 +248,27 @@ int Ping::ping(char* _addr, bool use_v6) {
 
   pckt.hdr.checksum = checksum(&pckt, sizeof(ping_packet));
 
+  /*
+    Remember the pinged address before sending the request, as the response
+    is handled by another thread. The address is stored in the same format
+    used by handleICMPResponse(), that discards responses coming from
+    addresses that have not been pinged.
+  */
+  if (use_v6)
+    h = Utils::intoaV6(*((struct ndpi_in6_addr*)&addr6.sin6_addr), buf,
+                       sizeof(buf));
+  else
+    h = Utils::intoaV4(ntohl(addr.sin_addr.s_addr), buf, sizeof(buf));
+
+  m.lock(__FILE__, __LINE__);
+
+  if (use_v6)
+    pinged_v6[std::string(h)] = true;
+  else
+    pinged_v4[std::string(h)] = true;
+
+  m.unlock(__FILE__, __LINE__);
+
   if (use_v6)
     res = sendto(sd6, &pckt, sizeof(pckt), 0, (struct sockaddr*)&addr6,
                  sizeof(addr6));
@@ -271,15 +293,6 @@ int Ping::ping(char* _addr, bool use_v6) {
                                  ntohs(pckt.hdr.un.echo.sequence), cnt,
                                  use_v6 ? 1 : 0);
 #endif
-
-    m.lock(__FILE__, __LINE__);
-
-    if (use_v6)
-      pinged_v6[std::string(_addr)] = true;
-    else
-      pinged_v4[std::string(_addr)] = true;
-
-    m.unlock(__FILE__, __LINE__);
   }
 
   return res;
@@ -354,6 +367,10 @@ void Ping::handleICMPResponse(unsigned char* buf, u_int buf_len,
     icmp = (struct ndpi_icmphdr*)(buf + ip4->ihl * 4);
     pckt = (struct ping_packet*)icmp;
   } else {
+    if (buf_len != sizeof(ping_packet)) {
+      return; /* Response doesn't match the expected response size */
+    }
+
     icmp = (struct ndpi_icmphdr*)buf;
     pckt = (struct ping_packet*)icmp;
   }
@@ -384,12 +401,15 @@ void Ping::handleICMPResponse(unsigned char* buf, u_int buf_len,
 
     m.lock(__FILE__, __LINE__);
 
+    /* Discard responses from addresses that have not been pinged */
     if (ip) {
       h = Utils::intoaV4(ntohl(ip->s_addr), buf, sizeof(buf));
-      results_v4[std::string(h)] = rtt;
+      if (pinged_v4.find(std::string(h)) != pinged_v4.end())
+        results_v4[std::string(h)] = rtt;
     } else {
       h = Utils::intoaV6(*((struct ndpi_in6_addr*)ip6), buf, sizeof(buf));
-      results_v6[std::string(h)] = rtt;
+      if (pinged_v6.find(std::string(h)) != pinged_v6.end())
+        results_v6[std::string(h)] = rtt;
     }
 
 #ifdef TRACE_PING
