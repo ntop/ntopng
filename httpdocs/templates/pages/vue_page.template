@@ -75,7 +75,9 @@
   function _mount_vue_page() {
     const _pageId = "{* vue_container_id or vue_page_name *}";
     const _component = "{* vue_page_name *}";
-    const _ctx = {* page_context *};
+    /* JSON: escape "<" (\u003c is the same once parsed) as a string taken from the traffic, e.g. an
+       HTTP URL with a script end tag, would close this script element */
+    const _ctx = {* page_context:gsub("<", "\\u003c") *};
     /* Seed the date_format cache from server context so JS never needs date_format.lua */
     if (_ctx.date_format && ntopVue.ntopng_utility) {
       ntopVue.ntopng_utility.set_cached_date_format(_ctx.date_format);
