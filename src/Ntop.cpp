@@ -5064,6 +5064,12 @@ void Ntop::runHousekeepingTasks() {
   checkReloadHostPools();
   checkReloadTagsMapping();
 
+#ifndef HAVE_NEDGE
+#ifdef HAVE_ZMQ
+  if (zmqPublisher) zmqPublisher->runHousekeepingTasks();
+#endif
+#endif
+
 #ifdef NTOPNG_PRO
   pro->runHousekeepingTasks();
 #endif

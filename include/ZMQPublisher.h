@@ -29,6 +29,7 @@ class ZMQPublisher {
   void* pub_socket; /**< ZMQ publisher socket */
   char server_public_key[41];
   char server_secret_key[41];
+  Mutex m; /**< A ZMQ socket must not be used by two threads at once */
 
 #if ZMQ_VERSION >= ZMQ_MAKE_VERSION(4, 1, 0)
   int setServerEncryptionKeys(const char* secret_key);
@@ -39,6 +40,8 @@ class ZMQPublisher {
  public:
   ZMQPublisher(char* endpoint);
   ~ZMQPublisher();
+
+  void runHousekeepingTasks();
 
   inline bool sendIPSMessage(char* msg) { return (sendMessage("ips", msg)); }
   inline bool sendControlMessage(char* msg) {

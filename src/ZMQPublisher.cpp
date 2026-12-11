@@ -19,6 +19,8 @@
  * @param endpoint The ZMQ endpoint.
  */
 ZMQPublisher::ZMQPublisher(char* endpoint) {
+  int64_t max_msg_size = MAX_ZMQ_PUBLISHER_IN_MSG_LEN;
+
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
 
@@ -68,6 +70,16 @@ ZMQPublisher::ZMQPublisher(char* endpoint) {
 #endif
   }
 
+  /*
+    Subscribers only send the topics they subscribe to: do not accept (and
+    queue) messages of arbitrary size from them.
+    NOTE: this must be set before zmq_bind() to be effective.
+  */
+  if (zmq_setsockopt(pub_socket, ZMQ_MAXMSGSIZE, &max_msg_size,
+                     sizeof(max_msg_size)) != 0)
+    ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                 "Unable to set ZMQ max message size");
+
   if (zmq_bind(pub_socket, endpoint) != 0) {
     zmq_close(pub_socket);
     zmq_ctx_destroy(context);
@@ -90,6 +102,24 @@ ZMQPublisher::ZMQPublisher(char* endpoint) {
 ZMQPublisher::~ZMQPublisher() {
   zmq_close(pub_socket);
   zmq_ctx_destroy(context);
+}
+
+/* *********************************************************** */
+
+/**
+ * Processes what subscribers have sent (subscriptions, disconnections).
+ * libzmq queues it in memory and handles it (releasing that memory) only
+ * inside a call on the socket: as nothing is called on this socket until
+ * there is a message to publish, this must be called periodically.
+ * Reading ZMQ_EVENTS does that without sending or receiving anything.
+ */
+void ZMQPublisher::runHousekeepingTasks() {
+  int events;
+  size_t len = sizeof(events);
+
+  m.lock(__FILE__, __LINE__);
+  zmq_getsockopt(pub_socket, ZMQ_EVENTS, &events, &len);
+  m.unlock(__FILE__, __LINE__);
 }
 
 /* *********************************************************** */
@@ -127,8 +157,10 @@ bool ZMQPublisher::sendMessage(const char* topic, char* str) {
 
       compressed[0] = 0; /* 1st byte = 0 means compressed */
       msg_hdr.version = 0, msg_hdr.size = complen + 1;
+      m.lock(__FILE__, __LINE__);
       err = zmq_send(pub_socket, &msg_hdr, sizeof(msg_hdr), ZMQ_SNDMORE);
       if (err >= 0) err = zmq_send(pub_socket, compressed, msg_hdr.size, 0);
+      m.unlock(__FILE__, __LINE__);
 
       if (err >= 0) {
         ntop->getTrace()->traceEvent(TRACE_INFO, "[ZMQ] OK [len: %u]",
@@ -147,8 +179,10 @@ bool ZMQPublisher::sendMessage(const char* topic, char* str) {
 #endif
 
   msg_hdr.version = 0, msg_hdr.size = len;
+  m.lock(__FILE__, __LINE__);
   rc = zmq_send(pub_socket, &msg_hdr, sizeof(msg_hdr), ZMQ_SNDMORE);
   rc = zmq_send(pub_socket, str, msg_hdr.size, 0);
+  m.unlock(__FILE__, __LINE__);
 
   if (rc <= 0)
     ntop->getTrace()->traceEvent(TRACE_WARNING, "[ZMQ] rc=%d - errno=%d/%s", rc,

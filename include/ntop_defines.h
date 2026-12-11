@@ -1600,6 +1600,10 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 /* Upper bound on the uncompressed payload size accepted from incoming ZMQ messages. */
 #define MAX_ZMQ_FLOW_BUF 524288
 
+/* Upper bound on the size of the messages accepted from the subscribers of
+   --zmq-publish-events (they only send the handshake and subscriptions). */
+#define MAX_ZMQ_PUBLISHER_IN_MSG_LEN 1024
+
 #define DEFAULT_ZMQ_TCP_KEEPALIVE 1       /* Keepalive ON */
 #define DEFAULT_ZMQ_TCP_KEEPALIVE_IDLE 30 /* Keepalive after 30 seconds */
 #define DEFAULT_ZMQ_TCP_KEEPALIVE_CNT 3   /* Keepalive send 3 probes */
