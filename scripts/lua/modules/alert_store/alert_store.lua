@@ -33,16 +33,6 @@ local TOP_LIMIT = 10
 -- Alert timestamps are stored as 32 bit unsigned integers (e.g. DateTime in ClickHouse)
 local MAX_EPOCH = 0xFFFFFFFF
 
-local user = "no_user"
-
-if (_SESSION) and (_SESSION["user"]) then
-    user = _SESSION["user"]
-end
-
-local ALERT_SORTING_ORDER = "ntopng.cache.alert.%d.%s.sort_order.%s"
-local ALERT_SORTING_COLUMN = "ntopng.cache.alert.%d.%s.sort_column.%s"
-local ALERT_SCORE_FILTER_KEY = "ntopng.alert.score.ifid_%d"
-
 local CSV_SEPARATOR = "|"
 
 -- Max number of comma-separated values of a filter
@@ -1077,18 +1067,6 @@ end
 -- @param sort_order Order, either `asc` or `desc`
 -- @return True if set is successful, false otherwise
 function alert_store:add_order_by(sort_column, sort_order)
-    -- Caching the order by depending on the user, the page and the interface id
-    if sort_order and sort_column then
-        local user = "no_user"
-
-        if (_SESSION) and (_SESSION["user"]) then
-            user = _SESSION["user"]
-        end
-
-        ntop.setCache(string.format(ALERT_SORTING_ORDER, self:ifid_2_db_ifid(self:get_ifid()), user, _GET["page"]), sort_order)
-        ntop.setCache(string.format(ALERT_SORTING_COLUMN, self:ifid_2_db_ifid(self:get_ifid()), user, _GET["page"]), sort_column)
-    end
-
     -- Creating the order by if not defined and valid
     if not self._order_by and sort_column and self:_valid_sort_column(sort_column) and
         (sort_order == "asc" or sort_order == "desc") then
@@ -2356,15 +2334,6 @@ function alert_store:add_request_filters(is_write)
     local info = _GET["info"]
     local description = _GET["description"]
     local issue_id = _GET["issue_id"]
-
-    -- Remember the score filter (see also alert_stats.lua)
-    local alert_score_cached = string.format(ALERT_SCORE_FILTER_KEY, self:ifid_2_db_ifid(self:get_ifid()))
-
-    if isEmptyString(score) then
-        ntop.delCache(alert_score_cached)
-    else
-        ntop.setCache(alert_score_cached, score)
-    end
 
     self:add_status_filter(status, is_write)
     self:add_time_filter(epoch_begin, epoch_end, is_write)
