@@ -411,6 +411,7 @@ struct vm_ptree {
 
 struct active_flow_stats {
   u_int32_t num_flows, *ndpi_bytes, breeds_bytes[NDPI_NUM_BREEDS];
+  u_int32_t num_protos; /* Number of elements of ndpi_bytes */
 };
 
 struct grev1_header {

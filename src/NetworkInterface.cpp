@@ -8506,9 +8506,12 @@ static bool flow_stats_walker(GenericHashEntry* h, void* user_data,
         iface->get_ndpi_struct(),
         flow->get_detected_protocol().proto.app_protocol);
     stats->num_flows++,
-        stats->ndpi_bytes[proto_id] += (u_int32_t)flow->get_bytes(),
         stats->breeds_bytes[flow->get_protocol_breed()] +=
         (u_int32_t)flow->get_bytes();
+
+    /* nDPI can be reloaded (with more protocols) while walking */
+    if (proto_id < stats->num_protos)
+      stats->ndpi_bytes[proto_id] += (u_int32_t)flow->get_bytes();
 
     *matched = true;
   }
@@ -8524,6 +8527,7 @@ void NetworkInterface::getFlowsStats(lua_State* vm) {
   bool walk_all = true;
 
   memset(&stats, 0, sizeof(stats));
+  stats.num_protos = num_protos;
   stats.ndpi_bytes = (u_int32_t*)calloc(num_protos, sizeof(u_int32_t));
 
   if (stats.ndpi_bytes == NULL) {
@@ -8833,10 +8837,17 @@ static bool num_flows_state_walker(GenericHashEntry* node, void* user_data,
 
 /* *************************************** */
 
+struct ndpi_flows_count {
+  u_int32_t num_protos; /* Number of elements of num_flows */
+  u_int32_t* num_flows;
+};
+
+/* *************************************** */
+
 static bool num_flows_walker(GenericHashEntry* node, void* user_data,
                              bool* matched) {
   Flow* flow = (Flow*)node;
-  u_int32_t* num_flows = (u_int32_t*)user_data;
+  struct ndpi_flows_count* count = (struct ndpi_flows_count*)user_data;
   NetworkInterface* iface = flow->getInterface();
 
   if (iface) {
@@ -8848,7 +8859,9 @@ static bool num_flows_walker(GenericHashEntry* node, void* user_data,
       "Increasing usage of protocol %d, converted from %d", proto_id,
       flow->get_detected_protocol().proto.app_protocol);
     */
-    num_flows[proto_id]++;
+
+    /* nDPI can be reloaded (with more protocols) while walking */
+    if (proto_id < count->num_protos) count->num_flows[proto_id]++;
     *matched = true;
   }
 
@@ -8874,6 +8887,7 @@ void NetworkInterface::getFlowsStatus(lua_State* vm) {
 /* *************************************** */
 
 void NetworkInterface::getnDPIFlowsCount(lua_State* vm) {
+  struct ndpi_flows_count count;
   u_int32_t* num_flows;
   u_int32_t begin_slot = 0;
   bool walk_all = true;
@@ -8888,7 +8902,8 @@ void NetworkInterface::getnDPIFlowsCount(lua_State* vm) {
   num_flows = (u_int32_t*)calloc(num_supported_protocols, sizeof(u_int32_t));
 
   if (num_flows) {
-    walker(&begin_slot, walk_all, walker_flows, num_flows_walker, num_flows);
+    count.num_protos = num_supported_protocols, count.num_flows = num_flows;
+    walker(&begin_slot, walk_all, walker_flows, num_flows_walker, &count);
 
     for (int i = 0; i < (int)num_supported_protocols; i++) {
       if (num_flows[i] > 0)
