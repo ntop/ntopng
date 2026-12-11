@@ -993,6 +993,26 @@ static bool isStaticResourceUrl(const struct mg_request_info* request_info,
 
 /* ****************************************** */
 
+/* The directory of the TLS certificate (see check_ssl_cert()) is inside the
+   document root: whatever is stored there (private keys, CAs, backups...)
+   must never be served, regardless of the file name/extension */
+static bool isSSLCertDirUrl(const char* uri) {
+  const char* p = uri;
+
+  while ((p = strcasestr(p, "ssl")) != NULL) {
+    /* ssl as a directory of the path (Windows also accepts \ as separator) */
+    if ((p > uri) && ((p[-1] == '/') || (p[-1] == '\\')) &&
+        ((p[3] == '/') || (p[3] == '\\')))
+      return true;
+
+    p++;
+  }
+
+  return false;
+}
+
+/* ****************************************** */
+
 #ifdef HAVE_NEDGE
 /* addr corresponds to the LAN interface address */
 void HTTPserver::addCaptiveRedirectAddress(const char* addr) {
@@ -2144,7 +2164,7 @@ static int handle_lua_request(struct mg_connection* conn) {
     return (
         redirect_to_error_page(conn, request_info, "not_found", NULL, NULL));
   } else {
-    /* Prevent short URI or .inc files to be served */
+    /* Prevent short URI, .inc files or the TLS certificate to be served */
     u_int ext_len = len;
 
     while ((ext_len > 0) && ((request_info->uri[ext_len - 1] == '.') ||
@@ -2153,7 +2173,8 @@ static int handle_lua_request(struct mg_connection* conn) {
 
     if ((ext_len < 4) || (strchr(request_info->uri, ':') != NULL) ||
         (strncasecmp(&request_info->uri[ext_len - 4], ".inc", 4) == 0) ||
-        (strncasecmp(&request_info->uri[ext_len - 4], ".pem", 4) == 0)) {
+        (strncasecmp(&request_info->uri[ext_len - 4], ".pem", 4) == 0) ||
+        isSSLCertDirUrl(request_info->uri)) {
       return (redirect_to_error_page(conn, request_info, "forbidden", NULL, NULL));
     } else {
       char path[MAX_PATH + 8];
