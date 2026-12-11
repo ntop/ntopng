@@ -749,7 +749,12 @@ function tablePreferences(key, value, force_set)
         return ntop.getHashCache(table_key, key)
     else
         -- Set preferences
-        ntop.setHashCache(table_key, key, value)
+        -- As any other change of the ntopng status (see doc/README.CSRF.md) they
+        -- are stored only when serving a POST. With a plain GET (e.g. a link
+        -- followed from another site) the value is used for this request only.
+        if table.len(_POST) > 0 then
+            ntop.setHashCache(table_key, key, value)
+        end
         return (value)
     end
 end

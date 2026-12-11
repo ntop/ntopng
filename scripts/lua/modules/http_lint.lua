@@ -134,6 +134,11 @@ local function validateSNMPIfidNumber(p)
       return false
    end
 
+   if (num == math.huge) or (num == -math.huge) then
+      -- not a number that can be used (e.g. 1e999), and math.floor(inf) == inf
+      return false
+   end
+
    if math.floor(num) == num then
       return true
    else
@@ -152,6 +157,11 @@ local function validateNumber(p)
    local num = tonumber(p)
 
    if (num == nil) then
+      return false
+   end
+
+   if (num == math.huge) or (num == -math.huge) then
+      -- not a number that can be used (e.g. 1e999), and math.floor(inf) == inf
       return false
    end
 

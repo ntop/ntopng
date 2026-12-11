@@ -391,8 +391,10 @@ end
 function getDefaultTableSize()
     table_key = getRedisPrefix("ntopng.sort.table")
     value = ntop.getHashCache(table_key, "rows_number")
-    if ((value == nil) or (value == "")) then value = 10 end
-    return (tonumber(value))
+    -- Ignore a stored value which is not a positive integer (e.g. "inf")
+    value = math.tointeger(tonumber(value))
+    if ((value == nil) or (value <= 0)) then value = 10 end
+    return (value)
 end
 
 -- ##############################################
