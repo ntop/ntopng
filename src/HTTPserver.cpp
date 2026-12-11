@@ -1797,6 +1797,7 @@ static int handle_lua_request(struct mg_connection* conn) {
             redirect_to_login(conn, request_info,
                               make_referer(conn, referer, sizeof(referer)),
                               NULL);
+            json_object_put(j);
             return (1); /* Handled */
           }
         } else
@@ -1838,6 +1839,7 @@ static int handle_lua_request(struct mg_connection* conn) {
 	    char referer[255];
 
 	    redirect_to_login(conn, request_info, make_referer(conn, referer, sizeof(referer)), NULL);
+	    json_object_put(j);
 	    return(1); /* Handled */
 	  }
 	} else {
