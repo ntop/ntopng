@@ -54,14 +54,24 @@ if not available then
    language = locales_utils.default_locale
 end
 
-local allowed_ifname = user["allowed_ifname"] or ""
+-- name2id() can't be used here: it returns the id of the system interface (-1) for a missing
+-- interface, and the one of the caller when the caller is limited to an interface.
+-- A missing interface is returned by name: it is not a valid id, so it is ignored when posted back
+local allowed_if_id = user["allowed_ifname"] or ""
+
+for ifid, ifname in pairs(interface.getIfNames()) do
+   if ifname == allowed_if_id then
+      allowed_if_id = tostring(ifid)
+      break
+   end
+end
 
 rest_utils.answer(rest_utils.consts.success.ok, {
    username = username,
    full_name = user["full_name"] or "",
    group = user["group"] or "",
    allowed_nets = user["allowed_nets"] or "",
-   allowed_if_id = (allowed_ifname ~= "") and tostring(interface.name2id(allowed_ifname)) or "",
+   allowed_if_id = allowed_if_id,
    allowed_host_pools = user["allowed_host_pools"] or "",
    language = language,
    allow_pcap_download = user["allow_pcap_download"] and true or false,
