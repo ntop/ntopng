@@ -185,6 +185,12 @@ end
 --! @param key The license key
 --! @return true if the license is installed, false in case it is not possible
 function recording_utils.setLicense(key)
+   -- The key goes through the shell unquoted (see os_utils.ntopctlCmd): only accept
+   -- what ntopctl accepts as a license ([a-zA-Z0-9+/=], see check_license)
+   if type(key) ~= "string" or not key:match("^[a-zA-Z0-9+/=]+$") then
+      return false
+   end
+
    return os_utils.ntopctlCmd("n2disk-ntopng", "set-license", key)
 end
 
