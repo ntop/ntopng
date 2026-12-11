@@ -1526,7 +1526,7 @@ bool Ntop::isUserAdministrator(lua_State* vm) {
     return (false); /* Unknown */
   }
 
-  if (!strncmp(username, NTOP_NOLOGIN_USER, strlen(username))) return (true);
+  if (!strcmp(username, NTOP_NOLOGIN_USER)) return (true);
 
   if ((group = getLuaVMUserdata(vm, group)) != NULL) {
     return (!strcmp(group, NTOP_NOLOGIN_USER) ||
@@ -2141,6 +2141,9 @@ bool Ntop::checkUserPassword(const char* user, const char* password,
   /* '|' separates the fields of the session (user|group|csrf|localuser) and of
      the pending MFA/WebAuthn records: in a name it would set the others */
   if (strchr(user, '|')) return (false);
+
+  /* Reserved to the (administrator) pseudo-user used when login is disabled */
+  if (!strcmp(user, NTOP_NOLOGIN_USER)) return (false);
 
   /* Whatever is stored for a user (second factor, allowed networks, interface,
      permissions, ...) is keyed by the exact name, whereas an external
@@ -2758,6 +2761,9 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
 
   /* Session fields separator (see checkUserPassword): it could never log in */
   if (strchr(username, '|')) return (false);
+
+  /* Reserved username (see checkUserPassword) */
+  if (!strcmp(username, NTOP_NOLOGIN_USER)) return (false);
 
   users_m.lock(__FILE__, __LINE__);
 
