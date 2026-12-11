@@ -286,7 +286,7 @@ local lang = {
   ["exporters_info"] = "수출업자 정보",
   ["exporters_stats"] = "수신/송신 통계",
   ["external_link"] = "외부 링크",
-  ["external_link_url"] = "<button onclick='const textArea = document.createElement(`textarea`);textArea.value=`%{proto}://%{url}`;textArea.style.position=`absolute`;textArea.style.left =`-999999px`;document.body.prepend(textArea);textArea.select();document.execCommand(`copy`);' class='btn btn-light btn-sm border ms-1' style='cursor: 포인터;'><i class='fas fa-copy'></i></button> <a class='ntopng- 외부 링크' href='%{proto}://%{url}' target='_blank'><i class='fas fa-external-link-alt'></i> %{url_name}</ 아>",
+  ["external_link_url"] = "<button onclick='const textArea = document.createElement(`textarea`);textArea.value=this.getAttribute(`data-to-copy`);textArea.style.position=`absolute`;textArea.style.left =`-999999px`;document.body.prepend(textArea);textArea.select();document.execCommand(`copy`);' data-to-copy='%{proto}://%{url}' class='btn btn-light btn-sm border ms-1' style='cursor: 포인터;'><i class='fas fa-copy'></i></button> <a class='ntopng- 외부 링크' href='%{proto}://%{url}' target='_blank'><i class='fas fa-external-link-alt'></i> %{url_name}</ 아>",
   ["factory_reset"] = "공장 초기화",
   ["feature_not_available"] = "기능을 사용할 수 없음",
   ["file"] = "파일",

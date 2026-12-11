@@ -286,7 +286,7 @@ local lang = {
   ["exporters_info"] = "Informationen für Exporteure",
   ["exporters_stats"] = "Statistiken zum eingehenden/ausgehenden Datenverkehr",
   ["external_link"] = "externer Link",
-  ["external_link_url"] = "<button onclick='const textArea = document.createElement(`textarea`);textArea.value=`%{proto}://%{url}`;textArea.style.position=`absolute`;textArea.style.left=`-999999px`;document.body.prepend(textArea);textArea.select();document.execCommand(`copy`);' Klasse='btn btn-light btn-sm border ms-1' Stil='Cursor: Zeiger;'><i Klasse='fas fa-copy'></i></button> <a Klasse='ntopng-external-link' href='%{proto}://%{url}' Ziel='_blank'><i Klasse='fas fa-external-link-alt'></i> %{url_name}</a>",
+  ["external_link_url"] = "<button onclick='const textArea = document.createElement(`textarea`);textArea.value=this.getAttribute(`data-to-copy`);textArea.style.position=`absolute`;textArea.style.left=`-999999px`;document.body.prepend(textArea);textArea.select();document.execCommand(`copy`);' data-to-copy='%{proto}://%{url}' Klasse='btn btn-light btn-sm border ms-1' Stil='Cursor: Zeiger;'><i Klasse='fas fa-copy'></i></button> <a Klasse='ntopng-external-link' href='%{proto}://%{url}' Ziel='_blank'><i Klasse='fas fa-external-link-alt'></i> %{url_name}</a>",
   ["factory_reset"] = "Werkseinstellungen zurückgesetzt",
   ["feature_not_available"] = "Funktion nicht verfügbar",
   ["file"] = "Datei",
