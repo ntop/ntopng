@@ -89,7 +89,8 @@ function alert_bgp_prefix_update.format(ifid, alert, alert_type_params)
  
    -- Localise the reason tag; fall back to the raw value if missing
    local reason_i18n = i18n("alert_messages.bgp_prefix_update_reason_" .. reason)
-   if isEmptyString(reason_i18n) then
+   -- A reason with dots can also match something that is not a string
+   if type(reason_i18n) ~= "string" or isEmptyString(reason_i18n) then
       reason_i18n = reason
    end
  
