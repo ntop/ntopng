@@ -6713,7 +6713,18 @@ IpAddress* Utils::parseHostString(char* host_ip, u_int16_t* vlan_id /* out */) {
   } else
     ip_addr = NULL;
 
-  *vlan_id = vlan ? stoi(vlan) : 0;
+  /* Do not use stoi() here: it throws on malformed or out-of-range input
+     (e.g. host=1.2.3.4@99999999999 coming from the REST API) and, with no
+     handler along the Lua binding path, this aborts ntopng */
+  *vlan_id = 0;
+
+  if (vlan != NULL) {
+    char* endptr = NULL;
+    long v = strtol(vlan, &endptr, 10);
+
+    if ((endptr != vlan) && (*endptr == '\0') && (v >= 0) && (v < MAX_NUM_VLAN))
+      *vlan_id = (u_int16_t)v;
+  }
 
   return (ip_addr);
 }

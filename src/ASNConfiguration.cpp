@@ -91,8 +91,12 @@ void ASNConfiguration::loadConfiguration(std::set<u_int32_t>* tree, char* key) {
     std::string asn;
     while (std::getline(asnList, asn, ',')) {
       std::pair<std::set<u_int32_t>::iterator, bool> ret;
+      char* end;
+      u_int32_t asn_value = (u_int32_t)strtoul(asn.c_str(), &end, 10);
 
-      u_int32_t asn_value = static_cast<u_int32_t>(std::stoul(asn));
+      /* stoul() throws on these, and nobody catches it: ntopng would abort */
+      if (asn.empty() || (*end != '\0')) continue;
+
       ret = tree->insert(asn_value);
       if (!ret.second) {
         ntop->getTrace()->traceEvent(
