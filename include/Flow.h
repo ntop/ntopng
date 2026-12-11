@@ -232,7 +232,8 @@ class Flow : public GenericHashEntry {
   Bitmap128 alerts_map;
 
   std::unordered_map<ExporterFlowInfoKey, ExporterFlowInfo, ExporterFlowInfoKeyHash> exporterStats;
-  ExporterFlowInfo *primary_exporter; /* First exporter in exporterStats (do not use begin() as it is not ordered) */
+  ExporterFlowInfo *primary_forward_exporter, /* First exporter in exporterStats (do not use begin() as it is not ordered) */
+    *primary_reverse_exporter; /* Same as the other but for the reverse path */
   std::map<FlowAlertTypeEnum, FlowAlert*> triggered_alerts;
   FlowAlertType predominant_alert;   /* This is the predominant alert */
   u_int16_t predominant_alert_score; /* The score associated to the predominant
@@ -1671,7 +1672,8 @@ class Flow : public GenericHashEntry {
   inline float getFlowApplLatency() const { return (applLatencyMsec); }
 
   struct ndpi_in6_addr getExporterIP();
-  struct ndpi_in6_addr getOriginalExporterIP();
+  struct ndpi_in6_addr getOriginalExporterIP(bool *found);
+  struct ndpi_in6_addr getOriginalReverseExporterIP(bool *found);
   struct ndpi_in6_addr getNextHopIP();
   struct ndpi_in6_addr getOriginalNextHopIP();
   u_int32_t getInIndex();

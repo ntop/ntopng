@@ -898,10 +898,9 @@ class Prefs {
   bool isSubCustomerASN(u_int32_t asn);
   bool isRemoteASN(u_int32_t asn);
 
-
-  ASNConfiguration* getCustomerASN() { return (customer_asn); }
+  ASNConfiguration* getCustomerASN()    { return (customer_asn);     }
   ASNConfiguration* getSubCustomerASN() { return (sub_customer_asn); }
-  ASNConfiguration* getRemoteASN() { return (remote_asn); }
+  ASNConfiguration* getRemoteASN()      { return (remote_asn);       }
 
 #ifndef HAVE_NEDGE
   inline bool useMacAddressInFlowKey() { return (use_mac_in_flow_key); }

@@ -81,7 +81,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   Mac *srcMac = NULL, *dstMac = NULL;
   IpAddress srcIP, dstIP;
   u_int32_t in_pkts, in_bytes, out_pkts, out_bytes;
-
+  
 #ifdef NTOPNG_PRO
   if (!flow_devices_stats) return false;
 #endif
@@ -267,6 +267,11 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     }
   }
 
+  in_pkts = zflow->pkt_sampling_rate * zflow->in_pkts,
+  in_bytes = zflow->pkt_sampling_rate * zflow->in_bytes,
+  out_pkts = zflow->pkt_sampling_rate * zflow->out_pkts,
+  out_bytes = zflow->pkt_sampling_rate * zflow->out_bytes;  
+
   if (!ntop->getPrefs()->do_ignore_macs()) {
     u_int8_t zero_mac[6] = {0};
 
@@ -283,8 +288,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   } else {
     srcIP.set(&zflow->src_ip), dstIP.set(&zflow->dst_ip);
 
-    INTERFACE_PROFILING_SECTION_ENTER("NetworkInterface::processFlow: getFlow",
-                                      0);
+    INTERFACE_PROFILING_SECTION_ENTER("NetworkInterface::processFlow: getFlow", 0);
 
     /* Updating Flow */
     flow = getFlow(UNKNOWN_PKT_IFACE_IDX, srcMac, dstMac, zflow->vlan_id,
@@ -327,30 +331,42 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
                             zflow->getFlowSource(), src2dst_direction);
 
 #if defined(NTOPNG_PRO)
-      incRoleBytes(zflow->in_pkts + zflow->in_bytes, main_role);
+      incRoleBytes(in_pkts + in_bytes, main_role);
 #endif
     } else {
       /* Existing flow */
-      struct ndpi_in6_addr addr = flow->getOriginalExporterIP();
+      bool exporter_found = false, duplicated_flow = false, store_exporter = false;
+      struct ndpi_in6_addr addr = src2dst_direction ? flow->getOriginalExporterIP(&exporter_found) : flow->getOriginalReverseExporterIP(&exporter_found);
 
 #if defined(NTOPNG_PRO)
-      incRoleBytes(zflow->in_pkts + zflow->in_bytes, main_role);
+      incRoleBytes(in_pkts + in_bytes, main_role);
 #endif
 
-      if (ntop->getPrefs()->isFlowDedupEnabled() &&
-          (memcmp(&addr, &zflow->exporter_device_ip, sizeof(struct ndpi_in6_addr)))) {
+      if (ntop->getPrefs()->isFlowDedupEnabled()
+	  && exporter_found
+          && (memcmp(&addr, &zflow->exporter_device_ip, sizeof(struct ndpi_in6_addr)))
+	 )
+	duplicated_flow = true;
+      else {
+	if((src2dst_direction == false /* reverse flow */)
+	   && (!exporter_found /* We have not yet observed the reverse exporter */)) {
+	  /* The flow will not be discarded but we need to record the reverse exporter */
+	  store_exporter = true;
+	}
+      }
+
+      if(duplicated_flow || store_exporter) {
 #ifdef DEDUPLICATION_DEBUG
         char b1[64], b2[64], buf[256];
 
-        ntop->getTrace()->traceEvent(
-            TRACE_NORMAL, "flow exporter_ip=%s vs exporter_ip=%s",
-            Utils::intoaV6(addr, b1, sizeof(b1)),
-            Utils::intoaV6(zflow->exporter_device_ip, b2, sizeof(b2)));
-
+        ntop->getTrace()->traceEvent(TRACE_NORMAL, "flow exporter_ip=%s vs exporter_ip=%s",
+				     Utils::intoaV6(addr, b1, sizeof(b1)),
+				     Utils::intoaV6(zflow->exporter_device_ip, b2, sizeof(b2)));
+	
         ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s",
                                      flow->print(buf, sizeof(buf)));
 #endif
-        num_deduplicated_flows++;
+	
         flow->addExporterInfo(&zflow->exporter_device_ip,
 			      &zflow->next_hop,
 			      &zflow->mapped_exporter_device_ip,
@@ -369,12 +385,15 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
           */
           flow_devices_stats->incStats(
 				       now, zflow->unique_source_id /* exporter */, zflow->inIndex,
-				       flow->getStatsProtocol(), zflow->out_pkts, zflow->out_bytes,
-				       zflow->in_pkts, zflow->in_bytes, zflow->nprobe_source_id);
+				       flow->getStatsProtocol(), out_pkts, out_bytes,
+				       in_pkts, in_bytes, zflow->nprobe_source_id);
         }
 #endif
-
-        return (true); /* Flow handled albeit discarded */
+	
+        if(duplicated_flow) {
+	  num_deduplicated_flows++;
+	  return (true); /* Flow handled albeit discarded */
+	}
       }
     }
   } else
@@ -428,36 +447,36 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
                                                 : flow->get_bytes_cli2srv();
     bool out_of_sequence = false;
 
-    if (zflow->in_pkts) {
-      if (zflow->in_pkts >= in_cur_pkts)
-        zflow->in_pkts -= in_cur_pkts;
+    if (in_pkts) {
+      if (in_pkts >= in_cur_pkts)
+        in_pkts -= in_cur_pkts;
       else
-        zflow->in_pkts = 0, out_of_sequence = true;
+        in_pkts = 0, out_of_sequence = true;
 
       update_seen = true;
     }
 
-    if (zflow->in_bytes) {
-      if (zflow->in_bytes >= in_cur_bytes)
-        zflow->in_bytes -= in_cur_bytes;
+    if (in_bytes) {
+      if (in_bytes >= in_cur_bytes)
+        in_bytes -= in_cur_bytes;
       else
-        zflow->in_bytes = 0, out_of_sequence = true;
+        in_bytes = 0, out_of_sequence = true;
     }
 
-    if (zflow->out_pkts) {
-      if (zflow->out_pkts >= out_cur_pkts)
-        zflow->out_pkts -= out_cur_pkts;
+    if (out_pkts) {
+      if (out_pkts >= out_cur_pkts)
+        out_pkts -= out_cur_pkts;
       else
-        zflow->out_pkts = 0, out_of_sequence = true;
+        out_pkts = 0, out_of_sequence = true;
 
       update_seen = true;
     }
 
-    if (zflow->out_bytes) {
-      if (zflow->out_bytes >= out_cur_bytes)
-        zflow->out_bytes -= out_cur_bytes;
+    if (out_bytes) {
+      if (out_bytes >= out_cur_bytes)
+        out_bytes -= out_cur_bytes;
       else
-        zflow->out_bytes = 0, out_of_sequence = true;
+        out_bytes = 0, out_of_sequence = true;
     }
 
     if (out_of_sequence) {
@@ -471,8 +490,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
           "[in_bytes: %u][in_cur_bytes: %u][out_bytes: %u][out_cur_bytes: %u]"
           "[in_pkts: %u][in_cur_pkts: %u][out_pkts: %u][out_cur_pkts: %u]\n"
           "%s",
-          zflow->in_bytes, in_cur_bytes, zflow->out_bytes, out_cur_bytes,
-          zflow->in_pkts, in_cur_pkts, zflow->out_pkts, out_cur_pkts,
+          in_bytes, in_cur_bytes, out_bytes, out_cur_bytes,
+          in_pkts, in_cur_pkts, out_pkts, out_cur_pkts,
           flow->print(flowbuf, sizeof(flowbuf)));
 #endif
     }
@@ -502,7 +521,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     flow->setDropVerdict(DROP_REASON_PROBE_VERDICT);
 
   flow->setRisk(zflow->getRisk());
-  flow->setTOS(zflow->src_tos, true), flow->setTOS(zflow->dst_tos, false);
+  flow->setTOS(zflow->src_tos, src2dst_direction), flow->setTOS(zflow->dst_tos, !src2dst_direction);
   flow->setRTT();
 
   if (zflow->getWLANSSID())
@@ -527,7 +546,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     flow->setFlowApplLatency(zflow->tcp.applLatencyMsec);
 
   /* Update process and container info */
-  if (zflow->hasParsedeBPF()) {
+  if (zflow->hasParsedeBPF() && src2dst_direction) {
     bool swap_direction = ((ntohs(zflow->src_port) == flow->get_cli_port()) &&
                            (ntohs(zflow->dst_port) == flow->get_srv_port()))
       ? false : true;
@@ -555,11 +574,6 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
       Utils::formatMac(dstMac->get_mac(), bufm2, sizeof(bufm2)),
       (src2dst_direction) ? 1 : 0);
 #endif
-
-  in_pkts = zflow->pkt_sampling_rate * zflow->in_pkts,
-  in_bytes = zflow->pkt_sampling_rate * zflow->in_bytes,
-  out_pkts = zflow->pkt_sampling_rate * zflow->out_pkts,
-  out_bytes = zflow->pkt_sampling_rate * zflow->out_bytes;
 
   /* The traffic of the MACs is the traffic of their flows, accounted by
    * Flow::hosts_periodic_stats_update() as for the packet interfaces */
@@ -659,8 +673,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     /* This is now incremented in Flow::hosts_periodic_stats_update
      * by calling iface->incLocalStats
      flow->updateInterfaceLocalStats(src2dst_direction,
-     zflow->pkt_sampling_rate*(zflow->in_pkts+zflow->out_pkts),
-     zflow->pkt_sampling_rate*(zflow->in_bytes+zflow->out_bytes));
+     zflow->pkt_sampling_rate*(in_pkts+out_pkts),
+     zflow->pkt_sampling_rate*(in_bytes+out_bytes));
     */
 
 #ifdef NTOPNG_PRO
@@ -671,7 +685,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
           (custom_app_stats = new (std::nothrow) CustomAppStats(this))) {
         custom_app_stats->incStats(
             zflow->getCustomApp().remapped_app_id,
-            zflow->pkt_sampling_rate * (zflow->in_bytes + zflow->out_bytes));
+            zflow->pkt_sampling_rate * (in_bytes + out_bytes));
       }
     }
 #endif
@@ -916,7 +930,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   ntop->getTrace()->traceEvent(TRACE_WARNING, "%s(%d) [in: %u][out: %u]",
 			       (zflow->direction == 0 /* RX */) ? "RX" : "TX",
 			       zflow->direction,
-			       zflow->in_bytes, zflow->out_bytes);
+			       in_bytes, out_bytes);
 #endif
 
   bool unknown_direction = (zflow->direction == UNKNOWN_FLOW_DIRECTION);
@@ -941,11 +955,11 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
   /* No MACs: their traffic is accounted with the flows (see above) */
   if (zflow->direction == 0 /* RX */) {
-    if (zflow->in_pkts)
+    if (in_pkts)
       incStats(true /* Ingress */, now, eth_type, flow->getStatsProtocol(),
                flow->get_protocol_category(), zflow->l4_proto, in_bytes,
                in_pkts, NULL, NULL);
-    if (zflow->out_pkts)
+    if (out_pkts)
       incStats(false /* Egress */, now, eth_type, flow->getStatsProtocol(),
                flow->get_protocol_category(), zflow->l4_proto, out_bytes,
                out_pkts, NULL, NULL);
@@ -958,11 +972,11 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
       setHasHRFlows();
     }
   } else { /* TX */
-    if (zflow->out_bytes)
+    if (out_bytes)
       incStats(true /* Ingress */, now, eth_type, flow->getStatsProtocol(),
                flow->get_protocol_category(), zflow->l4_proto, out_bytes,
                out_pkts, NULL, NULL);
-    if (zflow->in_pkts)
+    if (in_pkts)
       incStats(false /* Egress */, now, eth_type, flow->getStatsProtocol(),
                flow->get_protocol_category(), zflow->l4_proto, in_bytes,
                in_pkts, NULL, NULL);

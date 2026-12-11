@@ -73,7 +73,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   }
 
   collection = NULL;
-  primary_exporter = NULL;
+  primary_forward_exporter = primary_reverse_exporter = NULL;
   tcp_fingerprint = NULL, ndpi_fingerprint = NULL, tls_blocks = NULL;
   view_cli_os_hint = view_cli_fingerprint_os = ndpi_os_unknown;
   view_cli_os_applied = 0;
@@ -8434,8 +8434,9 @@ void Flow::lua_duration_info(lua_State* vm) {
 
 void Flow::lua_snmp_info(lua_State* vm) {
   char buf[64];
+  bool found;
 
-  lua_push_str_table_entry(vm, "original_device_ip", Utils::intoaV6(getOriginalExporterIP(), buf, sizeof(buf)));
+  lua_push_str_table_entry(vm, "original_device_ip", Utils::intoaV6(getOriginalExporterIP(&found), buf, sizeof(buf)));
   lua_push_str_table_entry(vm, "device_ip", Utils::intoaV6(getExporterIP(), buf, sizeof(buf)));
   lua_push_int32_table_entry(vm, "exporter_site_id", getExporterSiteId());
 
@@ -10572,7 +10573,7 @@ void Flow::swap() {
   for (std::unordered_map<ExporterFlowInfoKey, ExporterFlowInfo, ExporterFlowInfoKeyHash>::iterator it
 	 = exporterStats.begin(); it != exporterStats.end(); it++)
     it->second.swap();
-  
+
   /*
     We do not swap L7 info as if it direction was wrong they were not computed
     Same applies with latency counters
@@ -11577,8 +11578,13 @@ void Flow::addExporterInfo(struct ndpi_in6_addr *exporter_ip,
 
       e = &exporterStats.emplace(key, d).first->second;
 
-      if(!primary_exporter)
-	primary_exporter = e;
+      if(src2dst_direction) {
+	if(!primary_forward_exporter)
+	  primary_forward_exporter = e;
+      } else {
+	if(!primary_reverse_exporter)
+	  primary_reverse_exporter = e;
+      }
 
 #ifdef NTOPNG_PRO
       if(get_cli_ip_addr()->isLocalHost())
@@ -11636,112 +11642,129 @@ u_int16_t Flow::getDstNetworkSiteId() {
 /* *************************************** */
 
 struct ndpi_in6_addr Flow::getExporterIP() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     struct ndpi_in6_addr a;
 
     memset(&a, 0, sizeof(struct ndpi_in6_addr));
     return(a);
   } else {
-    return(primary_exporter->mapped_exporter_ip);
+    return(primary_forward_exporter->mapped_exporter_ip);
   }
 };
 
 /* *************************************** */
 
-struct ndpi_in6_addr Flow::getOriginalExporterIP() {
-  if(!primary_exporter) {
+struct ndpi_in6_addr Flow::getOriginalExporterIP(bool *found) {
+  if(!primary_forward_exporter) {
     struct ndpi_in6_addr a;
 
     memset(&a, 0, sizeof(struct ndpi_in6_addr));
+    *found = false;
     return(a);
   } else {
-    return(primary_exporter->exporter_ip);
+    *found = true;
+    return(primary_forward_exporter->exporter_ip);
+  }
+};
+
+/* *************************************** */
+
+struct ndpi_in6_addr Flow::getOriginalReverseExporterIP(bool *found) {
+  if(!primary_reverse_exporter) {
+    struct ndpi_in6_addr a;
+
+    memset(&a, 0, sizeof(struct ndpi_in6_addr));
+    *found = false;
+    return(a);
+  } else {
+    *found = true;
+    return(primary_reverse_exporter->exporter_ip);
   }
 };
 
 /* *************************************** */
 
 struct ndpi_in6_addr Flow::getNextHopIP() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     struct ndpi_in6_addr a;
 
     memset(&a, 0, sizeof(struct ndpi_in6_addr));
     return(a);
   } else {
-    return(primary_exporter->mapped_next_hop);
+    return(primary_forward_exporter->mapped_next_hop);
   }
 };
 
 /* *************************************** */
 
 struct ndpi_in6_addr Flow::getOriginalNextHopIP() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     struct ndpi_in6_addr a;
 
     memset(&a, 0, sizeof(struct ndpi_in6_addr));
     return(a);
   } else {
-    return(primary_exporter->next_hop);
+    return(primary_forward_exporter->next_hop);
   }
 }
 
 /* *************************************** */
 
 u_int32_t Flow::getInIndex() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(0);
   } else {
-    return(primary_exporter->in_index);
+    return(primary_forward_exporter->in_index);
   }
 }
 
 /* *************************************** */
 
 u_int32_t Flow::getOutIndex() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(0);
   } else {
-    return(primary_exporter->out_index);
+    return(primary_forward_exporter->out_index);
   }
 }
 
 /* *************************************** */
 
 u_int16_t Flow::getExporterSiteId() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(0);
   } else {
-    return(primary_exporter->exporter_site_id);
+    return(primary_forward_exporter->exporter_site_id);
   }
 }
 
 /* *************************************** */
 
 u_int16_t Flow::getNextHopSiteId() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(0);
   } else {
-    return(primary_exporter->next_hop_site_id);
+    return(primary_forward_exporter->next_hop_site_id);
   }
 }
 
 /* *************************************** */
 
 SNMPInterfaceRole Flow::getInRole() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(role_other);
   } else {
-    return(primary_exporter->in_role);
+    return(primary_forward_exporter->in_role);
   }
 }
 
 /* *************************************** */
 
 SNMPInterfaceRole Flow::getOutRole() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(role_other);
   } else {
-    return(primary_exporter->out_role);
+    return(primary_forward_exporter->out_role);
   }
 }
 
@@ -11791,11 +11814,25 @@ u_int32_t Flow::getPeerASFromBGP(char *bgpInfo) {
 	json_object_object_get_ex(entry, "as_path", &as_path);
 	n = json_object_array_length(as_path);
 
-	if(n >= 2) {
-	  json_object *hop = json_object_array_get_idx(as_path, 1 /* 2nd entry */);
+	if(n > 0) {
+	  json_object *hop = json_object_array_get_idx(as_path, 0 /* 1st entry */);
 
-	  if(hop != NULL)
+	  if(hop != NULL) {
 	    peer_asn = (u_int32_t)json_object_get_int64(hop);
+
+	    if(ntop->getPrefs()->isCustomerASN(peer_asn)) {
+	      /* not the one we like, let's use the second one */
+
+	      peer_asn = 0;
+	      
+	      if(n > 1) {
+		hop = json_object_array_get_idx(as_path, 1 /* 2nd entry */);
+
+		if(hop != NULL)
+		  peer_asn = (u_int32_t)json_object_get_int64(hop);
+	      }
+	    }
+	  }
 	}
       }
     }
@@ -11833,7 +11870,7 @@ void Flow::computeASN() {
     srcASName = _srcASNameBuf = asname;
   }
 
-  if(srcPeerAS == srcAS) srcPeerAS = 0;
+  if((srcPeerAS == srcAS) || (srcPeerAS == dstAS)) srcPeerAS = 0;
 
   if(srcPeerAS == 0) {
     srcPeerAS = getPeerASFromBGP(getClientBGPInfo());
@@ -11858,7 +11895,7 @@ void Flow::computeASN() {
     dstASName = _dstASNameBuf = asname;
   }
 
-  if(dstPeerAS == dstAS) dstPeerAS = 0;
+  if((dstPeerAS == dstAS) || (dstPeerAS == srcAS)) dstPeerAS = 0;
 
   if(dstPeerAS == 0) {
     dstPeerAS = getPeerASFromBGP(getServerBGPInfo());
