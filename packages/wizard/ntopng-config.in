@@ -76,10 +76,14 @@ function fastChangeOption {
             fi
         fi
 
-        grep -v "\-$1=" $NTOPNG_CONFIG_PATH/$NTOPNG_STD_NAME > /tmp/$NTOPNG_STD_NAME
-        echo "-$1=$INPUT" >> /tmp/$NTOPNG_STD_NAME
-
-        mv -f /tmp/$NTOPNG_STD_NAME $NTOPNG_CONFIG_PATH/$NTOPNG_STD_NAME
+        # Edit the configuration file in place, as editValue does, instead of
+        # going through a file with a fixed name in a world-writable directory
+        if [[ ${TMP[@]} == "" ]]; then
+            echo "" >> $NTOPNG_CONFIG_PATH/$NTOPNG_STD_NAME
+            echo "-$1=$INPUT" >> $NTOPNG_CONFIG_PATH/$NTOPNG_STD_NAME
+        else
+            sed -i "/^-$1=/c\\-$1=$INPUT" $NTOPNG_CONFIG_PATH/$NTOPNG_STD_NAME
+        fi
 
         exitstatus=$?
         if [ "$exitstatus" = "0" ]; then
