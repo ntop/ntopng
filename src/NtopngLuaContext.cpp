@@ -32,7 +32,7 @@ NtopngLuaContext::NtopngLuaContext() {
   conn = NULL;
   allowedNets = NULL;
   allowed_pools = NULL;
-  iface = NULL;
+  iface = ref_iface = NULL;
   addr_tree = NULL;
   snmpBatch = NULL;
   db = NULL;
@@ -84,4 +84,16 @@ NtopngLuaContext::~NtopngLuaContext() {
 #endif
 
   if (db) delete db;
+
+  if (ref_iface != NULL) ref_iface->decUsers();
+}
+
+/* ******************************* */
+
+void NtopngLuaContext::setInterface(NetworkInterface* _iface) {
+  /* Take the new reference before dropping the old one */
+  if (_iface != NULL) _iface->incUsers();
+  if (ref_iface != NULL) ref_iface->decUsers();
+
+  iface = ref_iface = _iface;
 }

@@ -97,7 +97,7 @@ class Ntop {
   char* custom_ndpi_protos; /**< Pointer of a custom protocol for nDPI. */
   NetworkInterface** iface; /**< Array of network interfaces. */
   NetworkInterface* system_interface; /** The system interface */
-  NetworkInterface* old_iface_to_purge;
+  std::vector<NetworkInterface*> retired_ifaces; /* Swapped out by createRuntimeInterface() */
   u_int8_t num_defined_interfaces; /**< Number of defined interfaces. */
   bool flow_id_initialized;
   std::atomic<u_int64_t> flow_id;
@@ -714,6 +714,7 @@ class Ntop {
   void registerThread(const char* name, pthread_t id);
   void runHousekeepingTasks();
   void runPeriodicHousekeepingTasks();
+  void purgeRetiredInterfaces();
   void runShutdownTasks();
   void checkShutdownWhenDone();
   bool isLocalInterfaceAddress(int family, void* addr) {

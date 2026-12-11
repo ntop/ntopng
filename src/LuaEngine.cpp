@@ -750,7 +750,7 @@ int LuaEngine::load_script(char* script_path, LuaEngineMode mode,
 
     if (iface) {
       /* Select the specified interface */
-      getLuaVMUservalue(L, iface) = iface;
+      getLuaVMContext(L)->setInterface(iface);
     }
 
     if (isSystemVM())
@@ -976,7 +976,7 @@ bool LuaEngine::switchInterface(struct lua_State* vm, const char* ifid,
       "Switch interface requested via POST [Interface: %s][user: %s]",
       iface->get_name(), user);
 
-  getLuaVMUservalue(vm, iface) = iface;
+  getLuaVMContext(vm)->setInterface(iface);
 
   /* Finally, also set the observation point */
   if (observation_point_id[0]) {
@@ -1780,7 +1780,7 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
 
   iface = ntop->getNetworkInterface(ifname); /* Can't be null */
   /* 'select' ther interface that has already been set into the _SESSION */
-  getLuaVMUservalue(L, iface) = iface;
+  getLuaVMContext(L)->setInterface(iface);
 
   if (is_interface_allowed)
     getLuaVMUservalue(L, allowed_ifname) = iface->get_name();

@@ -93,7 +93,6 @@ Ntop::Ntop(const char* appName) {
   start_time = last_modified_static_file_epoch = 0,
   epoch_buf[0] = '\0'; /* It will be initialized by start() */
   last_stats_reset = 0;
-  old_iface_to_purge = NULL;
   broadcast_ip_disabled = false;
   flow_id = 0;
   flow_id_initialized = false;
@@ -364,7 +363,7 @@ Ntop::~Ntop() {
 
   if (trackers_automa) ndpi_free_automa(trackers_automa);
   if (custom_ndpi_protos) free(custom_ndpi_protos);
-  if (old_iface_to_purge) delete old_iface_to_purge;
+  for (u_int i = 0; i < retired_ifaces.size(); i++) delete retired_ifaces[i];
 
   delete address;
 
@@ -5085,6 +5084,31 @@ void Ntop::runPeriodicHousekeepingTasks() {
   }
 
   jobsQueue.idleTask();
+
+  purgeRetiredInterfaces();
+}
+
+/* ******************************************* */
+
+/* Free the interfaces swapped out by createRuntimeInterface() once no Lua VM
+   or queued job references them anymore (see NetworkInterface::incUsers) */
+void Ntop::purgeRetiredInterfaces() {
+  std::vector<NetworkInterface*> to_purge;
+
+  m.lock(__FILE__, __LINE__);
+
+  for (std::vector<NetworkInterface*>::iterator it = retired_ifaces.begin();
+       it != retired_ifaces.end();) {
+    if ((*it)->getNumUsers() == 0)
+      to_purge.push_back(*it), it = retired_ifaces.erase(it);
+    else
+      ++it;
+  }
+
+  m.unlock(__FILE__, __LINE__);
+
+  /* Delete outside the lock as this can take a while */
+  for (u_int i = 0; i < to_purge.size(); i++) delete to_purge[i];
 }
 
 /* ******************************************* */
@@ -6326,10 +6350,7 @@ bool Ntop::createRuntimeInterface(char* name, char* source, int* iface_id) {
   NetworkInterface *new_iface, *old_iface = NULL;
   int slot_id = -1;
 
-  if (old_iface_to_purge != NULL) {
-    delete old_iface_to_purge;
-    old_iface_to_purge = NULL;
-  }
+  purgeRetiredInterfaces();
 
   if (*iface_id != -1) {
     for (int i = 0; i < num_defined_interfaces; i++) {
@@ -6412,8 +6433,10 @@ bool Ntop::createRuntimeInterface(char* name, char* source, int* iface_id) {
     /* Wait until the interface is shutdown */
     while (old_iface->isRunning()) sleep(1);
 
-    /* Trick to avoid crashing while using the same interface we want to free */
-    old_iface_to_purge = old_iface;
+    /* The old interface is still in use by this Lua VM (and possibly by other
+       VMs and queued jobs): it will be freed by purgeRetiredInterfaces() once
+       nobody references it anymore */
+    retired_ifaces.push_back(old_iface);
 
     m.unlock(__FILE__, __LINE__);
   }

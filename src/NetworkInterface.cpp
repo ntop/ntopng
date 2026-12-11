@@ -344,6 +344,7 @@ void NetworkInterface::init(const char* interface_name) {
   num_active_alerted_flows_notice = 0, num_active_alerted_flows_warning = 0,
   num_active_alerted_flows_error = 0;
   num_active_probes = 0;
+  num_users = 0;
 
   is_view = false;
 #ifdef NTOPNG_PRO

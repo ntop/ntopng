@@ -108,5 +108,5 @@ void SyslogLuaEngine::handleEvent(const char* producer, const char* message,
 
   /* This VM is reused for all the events: restore the interface in case the
      handler failed after an interface.select() (e.g. delivering to a companion) */
-  getLuaVMUservalue(L, iface) = iface;
+  getLuaVMContext(L)->setInterface(iface);
 }

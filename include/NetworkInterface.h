@@ -138,6 +138,8 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
       num_active_alerted_flows_error; /* Counts all flow alerts with severity >=
                                          error   */
   std::atomic<u_int32_t> num_active_probes; /* Count active ZMQ probes */
+  std::atomic<u_int32_t> num_users; /* Lua VMs and queued jobs referencing this
+                                       interface (see Ntop::purgeRetiredInterfaces) */
   u_int32_t num_host_dropped_alerts, num_flow_dropped_alerts,
       num_other_dropped_alerts, last_purge_idle, num_deduplicated_flows;
   u_int64_t num_written_alerts, num_alerts_queries, score_as_cli, score_as_srv;
@@ -1383,6 +1385,12 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   void incNumActiveProbes();
   void decNumActiveProbes();
   u_int64_t getNumActiveProbes() const;
+
+  /* A retired interface (Ntop::createRuntimeInterface) is freed only when
+     no Lua VM or queued job references it anymore */
+  inline void incUsers() { num_users++; }
+  inline void decUsers() { num_users--; }
+  inline u_int32_t getNumUsers() const { return (num_users); }
 
   void incNumAlertedFlows(Flow* f, AlertLevel severity);
   void decNumAlertedFlows(Flow* f, AlertLevel severity);

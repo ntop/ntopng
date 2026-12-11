@@ -138,14 +138,14 @@ static int ntop_select_interface(lua_State* vm) {
     else if (lua_type(vm, 1) == LUA_TNUMBER) {
       int ifid = lua_tonumber(vm, 1);
 
-      getLuaVMUservalue(vm, iface) = ntop->getNetworkInterface(vm, ifid);
+      getLuaVMContext(vm)->setInterface(ntop->getNetworkInterface(vm, ifid));
       already_set = true;
     } else
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
 
   if (!already_set)
-    getLuaVMUservalue(vm, iface) = ntop->getNetworkInterface(ifname, vm);
+    getLuaVMContext(vm)->setInterface(ntop->getNetworkInterface(ifname, vm));
 
   // lua_pop(vm, 1); /* Cleanup the Lua stack */
   lua_pushnil(vm);
@@ -3785,7 +3785,7 @@ static int ntop_get_interface_find_flow_by_key_and_hash_id(lua_State* vm) {
       /* The context keeps the reference (incUses in findFlowByKeyAndHashId)
          until the flow is replaced or the context is deleted */
       if (c->flow_in_use) c->flow->decUses();
-      c->flow = f, c->iface = f->getInterface(), c->flow_in_use = true;
+      c->flow = f, c->setInterface(f->getInterface()), c->flow_in_use = true;
     } else
       f->decUses(); /* incUses in findFlowByKeyAndHashId */
 
