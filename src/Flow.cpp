@@ -11260,6 +11260,10 @@ void Flow::mergeHRCounters(std::vector<uint64_t>& flow_counters,
   padding = ((update_minute - base_minute) / HR_COUNTERS_SLOT_DURATION_SECS);
   size = padding + update_counters.size();
 
+  /* Both the timestamps and the counters are provided by the exporter: discard
+     updates too far from the base (counters are reset at every dump) */
+  if (size > HR_COUNTERS_MAX_NUM_SLOTS) return;
+
   if (size > flow_counters.size())
     flow_counters.resize(size, 0);
 

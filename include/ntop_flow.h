@@ -568,6 +568,7 @@
 
 /* High-Resolution counters settings (hardcoded for the time being */
 #define HR_COUNTERS_SLOT_DURATION_SECS 15 /* nProbe high-resolution slot width (sec) */
+#define HR_COUNTERS_MAX_NUM_SLOTS (3600 / HR_COUNTERS_SLOT_DURATION_SECS) /* Max slots per flow (between two dumps) */
 
 /* sFlow Counter Fields */
 #define SFLOW_DEVICE_IP 0

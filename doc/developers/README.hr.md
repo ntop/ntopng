@@ -69,7 +69,9 @@ flow receives multiple partial updates:
    ```
    padding = (update_minute - base_minute) / HR_COUNTERS_SLOT_DURATION_SECS
    ```
-3. The destination vector is grown if needed and the incoming slots are written starting
+3. Updates that would need more than `HR_COUNTERS_MAX_NUM_SLOTS` slots are discarded
+   (timestamps are provided by the exporter, and counters are reset at every dump).
+4. The destination vector is grown if needed and the incoming slots are written starting
    at `flow_counters[padding]`.
 
 This ensures that slots from different flow updates are placed at the correct absolute
