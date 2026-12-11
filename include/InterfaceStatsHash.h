@@ -30,6 +30,8 @@ class InterfaceStatsHash {
   u_int max_hash_size;
   sFlowInterfaceStats** buckets;
 
+  void freeStrings(sFlowInterfaceStats* stats);
+
  public:
   InterfaceStatsHash(u_int _max_hash_size);
   ~InterfaceStatsHash();

@@ -622,6 +622,9 @@ typedef enum {
    Considering 48 devices with 48 interfaces each as an upper bound,
    this number is reasonable. */
 #define NUM_IFACE_STATS_HASH 4096
+/* Max length of the strings (interface name, container info) stored
+   in each entry of the above hash: longer strings are truncated */
+#define MAX_IFACE_STATS_STR_LEN 255
 #define MAX_NUM_VLAN 4096
 #define MAX_NUM_VIRTUAL_INTERFACES 32
 #define PASS_ALL_SHAPER_ID 0

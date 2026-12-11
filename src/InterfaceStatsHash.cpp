@@ -39,39 +39,49 @@ InterfaceStatsHash::InterfaceStatsHash(u_int _max_hash_size) {
 InterfaceStatsHash::~InterfaceStatsHash() {
   for (u_int i = 0; i < max_hash_size; i++) {
     if (buckets[i] != NULL) {
-      if (buckets[i]->ifName) free(buckets[i]->ifName);
-
-      if (buckets[i]->container_info_set) {
-        if (buckets[i]->container_info.id) free(buckets[i]->container_info.id);
-        if (buckets[i]->container_info.name)
-          free(buckets[i]->container_info.name);
-
-        if (buckets[i]->container_info.data_type ==
-            container_info_data_type_k8s) {
-          if (buckets[i]->container_info.data.k8s.pod)
-            free(buckets[i]->container_info.data.k8s.pod);
-          if (buckets[i]->container_info.data.k8s.ns)
-            free(buckets[i]->container_info.data.k8s.ns);
-        } else if (buckets[i]->container_info.data_type ==
-                   container_info_data_type_docker)
-          ;
-      }
-
+      freeStrings(buckets[i]);
       free(buckets[i]);
     }
   }
 
   free(buckets);
 }
+
+/* ************************************ */
+
+void InterfaceStatsHash::freeStrings(sFlowInterfaceStats* stats) {
+  if (stats->ifName) free(stats->ifName);
+
+  if (stats->container_info_set) {
+    if (stats->container_info.id) free(stats->container_info.id);
+    if (stats->container_info.name) free(stats->container_info.name);
+
+    if (stats->container_info.data_type == container_info_data_type_k8s) {
+      if (stats->container_info.data.k8s.pod)
+        free(stats->container_info.data.k8s.pod);
+      if (stats->container_info.data.k8s.ns)
+        free(stats->container_info.data.k8s.ns);
+    } else if (stats->container_info.data_type ==
+               container_info_data_type_docker)
+      ;
+  }
+}
+
 /* ************************************ */
 
 bool InterfaceStatsHash::set(const sFlowInterfaceStats* const stats) {
   sFlowInterfaceStats* head;
   u_int32_t ifIndex = stats->ifIndex, deviceIP = stats->deviceIP;
   const char* ifName = stats->ifName;
-  u_int32_t hash = (deviceIP + ifIndex + Utils::hashString(ifName)) %
+  /* Strings come from the exporter: no more than MAX_IFACE_STATS_STR_LEN
+     characters are stored, hence hashed and compared */
+  u_int32_t ifNameLen =
+      ifName ? (u_int32_t)strnlen(ifName, MAX_IFACE_STATS_STR_LEN) : 0;
+  u_int32_t hash = (deviceIP + ifIndex +
+                    Utils::hashString(ifName, ifNameLen)) %
                    max_hash_size,
-            num_runs = 0;
+            num_runs = 0, oldest = hash;
+  time_t now = time(NULL);
   bool ret = true;
 
   m.lock(__FILE__, __LINE__);
@@ -83,17 +93,30 @@ bool InterfaceStatsHash::set(const sFlowInterfaceStats* const stats) {
   while (head != NULL) {
     if (head->deviceIP == deviceIP && head->ifIndex == ifIndex &&
         ((!head->ifName && !ifName) ||
-         (head->ifName && ifName && strcmp(head->ifName, ifName) == 0))) {
+         (head->ifName && ifName &&
+          strncmp(head->ifName, ifName, MAX_IFACE_STATS_STR_LEN) == 0))) {
       break;
     } else {
+      if (head->last_update < buckets[oldest]->last_update) oldest = hash;
+
       /* Inplace hash */
       hash = (hash + 1) % max_hash_size, num_runs++;
 
       if (num_runs >= max_hash_size) {
+        /*
+          The hash is full and all its entries have been visited: as entries
+          are never purged, recycle (in place, not to break the probing of
+          the other entries) the least recently updated one instead of
+          discarding the stats of interfaces not yet in the hash.
+        */
         ntop->getTrace()->traceEvent(
-            TRACE_WARNING, "Internal error: too many loops=%u", max_hash_size);
-        ret = false;
-        goto unlock;
+            TRACE_INFO,
+            "Interface stats hash full (%u entries): recycling the least "
+            "recently updated entry",
+            max_hash_size);
+        hash = oldest;
+        freeStrings(buckets[hash]);
+        goto fill_bucket;
       }
 
       head = buckets[hash];
@@ -134,6 +157,7 @@ bool InterfaceStatsHash::set(const sFlowInterfaceStats* const stats) {
     }
 
     head->samplesGenerated = stats->samplesGenerated;
+    head->last_update = now;
   } else {
   new_bucket:
     buckets[hash] = (sFlowInterfaceStats*)malloc(sizeof(sFlowInterfaceStats));
@@ -143,27 +167,31 @@ bool InterfaceStatsHash::set(const sFlowInterfaceStats* const stats) {
       goto unlock;
     }
 
+  fill_bucket:
     memcpy(buckets[hash], stats, sizeof(sFlowInterfaceStats));
+    buckets[hash]->last_update = now;
 
     if (buckets[hash]->ifName)
-      buckets[hash]->ifName = strdup(buckets[hash]->ifName);
+      buckets[hash]->ifName = strndup(ifName, ifNameLen);
 
     if (buckets[hash]->container_info_set) {
       if (buckets[hash]->container_info.id)
         buckets[hash]->container_info.id =
-            strdup(buckets[hash]->container_info.id);
+            strndup(buckets[hash]->container_info.id, MAX_IFACE_STATS_STR_LEN);
       if (buckets[hash]->container_info.name)
-        buckets[hash]->container_info.name =
-            strdup(buckets[hash]->container_info.name);
+        buckets[hash]->container_info.name = strndup(
+            buckets[hash]->container_info.name, MAX_IFACE_STATS_STR_LEN);
 
       if (buckets[hash]->container_info.data_type ==
           container_info_data_type_k8s) {
         if (buckets[hash]->container_info.data.k8s.pod)
           buckets[hash]->container_info.data.k8s.pod =
-              strdup(buckets[hash]->container_info.data.k8s.pod);
+              strndup(buckets[hash]->container_info.data.k8s.pod,
+                      MAX_IFACE_STATS_STR_LEN);
         if (buckets[hash]->container_info.data.k8s.ns)
           buckets[hash]->container_info.data.k8s.ns =
-              strdup(buckets[hash]->container_info.data.k8s.ns);
+              strndup(buckets[hash]->container_info.data.k8s.ns,
+                      MAX_IFACE_STATS_STR_LEN);
       } else if (buckets[hash]->container_info.data_type ==
                  container_info_data_type_docker) {
       }

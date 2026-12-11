@@ -776,6 +776,7 @@ typedef struct {
       ifOutErrors;
   ContainerInfo container_info;
   bool container_info_set;
+  time_t last_update; /* Set by InterfaceStatsHash::set() */
 } sFlowInterfaceStats;
 
 typedef struct {
