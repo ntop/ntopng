@@ -95,8 +95,23 @@ end
 -- ################################################################
 
 function config.isConfiguredInterface(iface)
-  local res = sys_utils.execShellCmd("grep \"^\\s*[^#]*" .. iface .. "\" /etc/network/interfaces")
-  return not isEmptyString(res)
+  -- NOTE: the file is read here instead of running grep, as the interface
+  -- name comes from the configuration and must not end up in a shell command
+  local f = io.open("/etc/network/interfaces", "r")
+  local content = f and f:read("*a")
+
+  if f then
+    f:close()
+  end
+
+  for line in (content or ""):gmatch("[^\n]+") do
+    -- ignore comments
+    if line:match("^[^#]*"):find(iface, 1, true) then
+      return true
+    end
+  end
+
+  return false
 end
 
 -- ################################################################

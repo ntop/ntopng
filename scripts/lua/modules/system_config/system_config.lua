@@ -419,9 +419,22 @@ function system_config:getBridgeInterfaceName()
 end
 
 -- Set all the interfaces roles
+-- Returns false, leaving the configuration untouched, when an interface is not a known one
 function system_config:setLanWanIfaces(lan_ifaces, wan_ifaces)
   local mode = self:getOperatingMode()
   local unused = self:getAllInterfaces()
+
+  -- The names are provided by the user: only accept the interfaces which are
+  -- already part of the configuration, as they end up in system files and commands
+  for _, ifaces in pairs({lan_ifaces, wan_ifaces}) do
+    for _, iface in pairs(ifaces) do
+      -- NOTE: an empty name is submitted by the GUI when no interface is selected
+      if not isEmptyString(iface) and not unused[iface] then
+        traceError(TRACE_WARNING, TRACE_CONSOLE, "Unknown network interface, interfaces roles not changed")
+        return false
+      end
+    end
+  end
 
   for _, iface in pairs(lan_ifaces) do
     unused[iface] = nil
@@ -439,6 +452,8 @@ function system_config:setLanWanIfaces(lan_ifaces, wan_ifaces)
   self.config.globals.available_modes[mode].interfaces.lan = lan_ifaces
   self.config.globals.available_modes[mode].interfaces.wan = wan_ifaces
   self.config.globals.available_modes[mode].interfaces.unused = unused_ifaces
+
+  return true
 end
 
 local function isInterfaceUp(ifname)

@@ -292,11 +292,24 @@ function config.isConfiguredInterface(iface)
   for fname in pairs(ntop.readdir(NETPLAN_DIR)) do
     if fname ~= NEDGE_NETPLAN_CONF then
       local fpath = NETPLAN_DIR .. "/" .. fname
-      -- e.g.: "renderer: NetworkManager", "iface: enp1s0"
-      local res = sys_utils.execCmd("grep \"^\\s*[^#]*\\(" .. iface .. "\\|renderer\\):\" ".. fpath .." >/dev/null 2>/dev/null")
+      -- NOTE: the file is read here instead of running grep, as the interface
+      -- name comes from the configuration and must not end up in a shell command
+      local f = io.open(fpath, "r")
+      local content = f and f:read("*a")
 
-      if not isEmptyString(res) then
-        files_to_rename[fpath] = 1
+      if f then
+        f:close()
+      end
+
+      for line in (content or ""):gmatch("[^\n]+") do
+        -- ignore comments
+        local uncommented = line:match("^[^#]*")
+
+        -- e.g.: "renderer: NetworkManager", "iface: enp1s0"
+        if uncommented:find(iface .. ":", 1, true) or uncommented:find("renderer:", 1, true) then
+          files_to_rename[fpath] = 1
+          break
+        end
       end
     end
   end
