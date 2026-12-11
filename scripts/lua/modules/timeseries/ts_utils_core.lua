@@ -331,6 +331,12 @@ local function isUserAccessAllowed(tags, schema_name)
 	local auth = require("auth")
 
 	if auth.allowed_host_pools() then
+		-- The traffic of a network includes all its hosts, whatever their pool
+		if tags.subnet then
+			traceError(TRACE_ERROR, TRACE_CONSOLE, "User: " .. user .. " is not allowed to access subnet " .. tags.subnet)
+			return false
+		end
+
 		local pool = tags.pool
 
 		-- Hosts are allowed by the pool they belong to (by MAC or by IP/VLAN)
