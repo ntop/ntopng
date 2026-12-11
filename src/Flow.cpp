@@ -135,7 +135,8 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   ssh_ciphers = NULL;
 #endif
   alerts_json = NULL, alerts_json_shadow = NULL;
-  end_reason = NULL;
+  end_reason = NULL, end_reason_shadow = NULL, end_reason_update_time = 0;
+  l7_json = NULL, l7_json_shadow = NULL, l7_json_update_time = 0;
   ndpiFlowRiskName = NULL;
   searched_field[0] = '\0';
 #ifdef NTOPNG_PRO
@@ -733,11 +734,17 @@ Flow::~Flow() {
   if (tls_blocks) free(tls_blocks);
   if (riskInfo) free(riskInfo);
   if (end_reason) free(end_reason);
+  if (end_reason_shadow) free(end_reason_shadow);
+  if (l7_json) free(l7_json);
+  if (l7_json_shadow) free(l7_json_shadow);
 
   if (collection) {
     if(collection->wifi.wlan_ssid) free(collection->wifi.wlan_ssid);
     if(collection->bgp.src)        free(collection->bgp.src);
     if(collection->bgp.dst)        free(collection->bgp.dst);
+    if(collection->wifi.wlan_ssid_shadow) free(collection->wifi.wlan_ssid_shadow);
+    if(collection->bgp.src_shadow) free(collection->bgp.src_shadow);
+    if(collection->bgp.dst_shadow) free(collection->bgp.dst_shadow);
     free(collection);
   }
 
@@ -3828,8 +3835,8 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
                                   protos.dns.last_return_code);
     }
 
-    if (l7_json.length() > 0)
-      lua_push_str_table_entry(vm, "l7_json", l7_json.c_str());
+    if (l7_json && l7_json[0])
+      lua_push_str_table_entry(vm, "l7_json", l7_json);
 
 #ifdef HAVE_NEDGE
     lua_push_uint64_table_entry(vm, "marker", marker);
@@ -10142,11 +10149,40 @@ void Flow::setJSONRiskInfo(char* r) {
 
 /* *************************************** */
 
-void Flow::setEndReason(char* r) {
-  if (!r) return;
+/*
+  Updates a string that the collector thread sets again at every update of a
+  flow (ParserInterface::processFlow()) while other threads can be reading it.
+  As in setDNSQuery() the previous value is moved to a shadow instead of being
+  freed, with at most one swap per second, so it stays valid at least one second
+  after it has been replaced. The wall clock is used, as getTimeLastPktRcvd() is
+  the one of the probe for the collected flows.
+*/
+void Flow::swapCollectedString(char** value, char** shadow, time_t* update_time,
+                               const char* new_value) {
+  time_t now;
+  char* v;
 
-  if (end_reason) free(end_reason);
-  end_reason = strdup(r);
+  if (!new_value) return;
+
+  if (*value && (strcmp(*value, new_value) == 0)) return; /* Nothing changed */
+
+  now = time(NULL);
+
+  if (!*shadow /* First swap */ || (*update_time + 1 < now)) {
+    if ((v = strdup(new_value)) == NULL) return;
+
+    if (*shadow) free(*shadow);
+    *shadow = *value;
+    *value = v;
+    *update_time = now;
+  }
+}
+
+/* *************************************** */
+
+void Flow::setEndReason(char* r) {
+  swapCollectedString(&end_reason, &end_reason_shadow, &end_reason_update_time,
+                      r);
 }
 
 /* *************************************** */
@@ -10166,14 +10202,10 @@ void Flow::setClientBGPInfo(char* bgp_info) {
 
   if(!collection) allocateCollection();
 
-  if(collection) {
-    /* Swap before freeing: the GUI threads read the pointer */
-    char *old_info = collection->bgp.src;
-
-    collection->bgp.src =
-      strdup(json_object_to_json_string_ext(o, JSON_C_TO_STRING_PLAIN));
-    if(old_info != NULL) free(old_info);
-  }
+  if(collection)
+    swapCollectedString(&collection->bgp.src, &collection->bgp.src_shadow,
+                        &collection->bgp.src_update_time,
+                        json_object_to_json_string_ext(o, JSON_C_TO_STRING_PLAIN));
 
   json_object_put(o);
 }
@@ -10191,14 +10223,10 @@ void Flow::setServerBGPInfo(char* bgp_info) {
 
   if(!collection) allocateCollection();
 
-  if(collection) {
-    /* Swap before freeing: the GUI threads read the pointer */
-    char *old_info = collection->bgp.dst;
-
-    collection->bgp.dst =
-      strdup(json_object_to_json_string_ext(o, JSON_C_TO_STRING_PLAIN));
-    if(old_info != NULL) free(old_info);
-  }
+  if(collection)
+    swapCollectedString(&collection->bgp.dst, &collection->bgp.dst_shadow,
+                        &collection->bgp.dst_update_time,
+                        json_object_to_json_string_ext(o, JSON_C_TO_STRING_PLAIN));
 
   json_object_put(o);
 }
@@ -10209,10 +10237,9 @@ void Flow::setWLANInfo(char* _wlan_ssid, u_int8_t* _wtp_mac_address) {
   allocateCollection();
 
   if (collection) {
-    if (_wlan_ssid) {
-      if (collection->wifi.wlan_ssid) free(collection->wifi.wlan_ssid);
-      collection->wifi.wlan_ssid = strdup(_wlan_ssid);
-    }
+    swapCollectedString(&collection->wifi.wlan_ssid,
+                        &collection->wifi.wlan_ssid_shadow,
+                        &collection->wifi.wlan_ssid_update_time, _wlan_ssid);
 
     memcpy(collection->wifi.wtp_mac_address, _wtp_mac_address, 6);
   }

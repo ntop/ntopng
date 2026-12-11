@@ -119,11 +119,13 @@ typedef struct {
   u_int32_t vrfId;
 
   struct {
-    char *src, *dst;
+    char *src, *src_shadow, *dst, *dst_shadow;
+    time_t src_update_time, dst_update_time;
   } bgp;
 
   struct {
-    char* wlan_ssid;
+    char *wlan_ssid, *wlan_ssid_shadow;
+    time_t wlan_ssid_update_time;
     u_int8_t wtp_mac_address[6];
   } wifi;
 
@@ -172,7 +174,8 @@ class Flow : public GenericHashEntry {
   FlowCollectionInfo* collection;
 
   /* Data collected from nProbe */
-  std::string l7_json;
+  char *l7_json, *l7_json_shadow;
+  time_t l7_json_update_time;
   std::vector<uint64_t> hr_src2dst_bytes, hr_dst2src_bytes;
   /* Time (wall-clock) of slot 0 of HR counters (hr_src2dst_bytes, etc)
      set by the first HR merge after a reset */
@@ -247,7 +250,8 @@ class Flow : public GenericHashEntry {
   } alert_info;
 
   char *json_protocol_info, *alerts_json, *alerts_json_shadow, *riskInfo,
-      *end_reason;
+      *end_reason, *end_reason_shadow;
+  time_t end_reason_update_time;
 
 #ifdef NTOPNG_PRO
   /* Key exchange negotiated by the peers and version of the protocol carrying
@@ -564,6 +568,8 @@ class Flow : public GenericHashEntry {
   void updateUDPHostServices(bool src2dst_direction);
   void updateServerName(Host* h);
   void allocateCollection();
+  static void swapCollectedString(char** value, char** shadow,
+                                  time_t* update_time, const char* new_value);
   void mergeHRCounters(std::vector<uint64_t>& flow_counters,
                     const std::vector<uint64_t>& update_counters,
                     time_t update_first_seen);
@@ -867,8 +873,13 @@ class Flow : public GenericHashEntry {
   void timeval_diff(struct timeval* begin, const struct timeval* end,
                     struct timeval* result, bool divide_by_two);
   std::string getFlowInfo(bool isLuaRequest);
-  inline std::string getL7JSON() { return (l7_json); }
-  inline void setL7JSON(const std::string &j) { l7_json = j; }
+  inline std::string getL7JSON() {
+    char* j = l7_json;
+    return (j ? j : "");
+  }
+  inline void setL7JSON(const char* j) {
+    swapCollectedString(&l7_json, &l7_json_shadow, &l7_json_update_time, j);
+  }
   inline char* getFlowServerInfo() {
     return (isTLS() && protos.tls.client_requested_server_name)
                ? protos.tls.client_requested_server_name
