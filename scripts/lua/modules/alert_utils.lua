@@ -745,7 +745,14 @@ function alert_utils.formatAlertNotification(notif, options)
 		alert_message = formatIssueNotificationMessage(notif)
 	else
 		msg = msg .. " " .. alertNotificationActionToLabel(notif.action, options.emoji) .. " "
-		alert_message = alert_utils.formatAlertMessage(notif.ifid, notif)
+		-- An error in the formatter of one alert must not stop the delivery of the others
+		local ok
+		ok, alert_message = pcall(alert_utils.formatAlertMessage, notif.ifid, notif)
+
+		if not ok then
+			traceError(TRACE_WARNING, TRACE_CONSOLE, "Unable to format alert " .. tostring(notif.alert_id) .. ": " .. tostring(alert_message))
+			alert_message = "" -- The alert type is already in msg
+		end
 	end
 
 	if options.add_cr then
