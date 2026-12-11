@@ -11849,6 +11849,73 @@
         }
       }
     },
+    "/lua/pro/rest/v2/add/host/asset_tag.lua": {
+      "post": {
+        "tags": [
+          "Assets"
+        ],
+        "summary": "Add a tag to an asset",
+        "description": "Add a user-defined tag (32-63) to an asset and to all its hosts (the hosts of its IP on every VLAN of the asset, also the inactive ones), as set manually: the tag is never refreshed, and it expires after the TTL of the tag (if any). The journal of the assets records the addition. Adding a tag the asset already has changes nothing. The built-in tags (0-31) are set by the hosts and cannot be added. The tag PQC_Acknowledged (60) is created at startup for this purpose. Enterprise M, administrators only",
+        "operationId": "add_host_asset_tag",
+        "produces": [
+          "application/json"
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "csrf",
+                "ifid",
+                "serial_key",
+                "tag_id"
+              ],
+              "properties": {
+                "csrf": {
+                  "type": "string",
+                  "description": "CSRF token"
+                },
+                "ifid": {
+                  "type": "integer",
+                  "description": "Interface identifier"
+                },
+                "serial_key": {
+                  "type": "string",
+                  "description": "Asset key (key field of rest/v2/get/host/assets.lua)"
+                },
+                "tag_id": {
+                  "type": "integer",
+                  "description": "Tag identifier (32-63)"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no such asset)"
+          },
+          "-2": {
+            "description": "INVALID_INTERFACE"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS"
+          }
+        }
+      }
+    },
     "/lua/pro/rest/v2/delete/host/asset_tag.lua": {
       "post": {
         "tags": [

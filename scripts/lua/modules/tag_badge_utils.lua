@@ -36,6 +36,15 @@ tag_badge_utils.builtin_tags = {
     [31] = { i18n = "asset_details.os_windows"         }, -- HOST_TAG_OS_WINDOWS
 }
 
+-- Predefined user-defined tags (bits 32-63): created once (see
+-- createPredefinedTags), then owned by the user as any other user-defined tag
+-- (rename, TTL, delete)
+tag_badge_utils.PQC_ACKNOWLEDGED_TAG = 60 -- Set by the user on the assets whose PQC posture is acknowledged
+
+tag_badge_utils.predefined_tags = {
+    [tag_badge_utils.PQC_ACKNOWLEDGED_TAG] = { i18n = "asset_details.pqc_acknowledged", color = "#d2a106" },
+}
+
 -- Maximum Time To Live (in days) of a tag, 0 means the tag never expires
 tag_badge_utils.MAX_TAG_TTL = 365
 
@@ -265,6 +274,27 @@ function tag_badge_utils.editTag(id, name, color, description, reserved, protoco
     ntop.setHashCache(get_redis_key(), id, json.encode(tag))
 
     ntop.reloadTagsMapping()
+end
+
+-- ##############################################
+
+-- Create the predefined user-defined tags (tag_badge_utils.predefined_tags),
+-- once: a tag deleted by the user is not created again. An id already
+-- configured by the user is left untouched
+function tag_badge_utils.createPredefinedTags()
+    local configured = get_tags_from_cache()
+
+    for id, entry in pairs(tag_badge_utils.predefined_tags) do
+        local created_key = string.format("ntopng.prefs.tags.predefined_created.%d", id)
+
+        if ntop.getPref(created_key) ~= "1" then
+            if configured[tostring(id)] == nil then
+                tag_badge_utils.editTag(id, i18n(entry.i18n), entry.color, nil, "false")
+            end
+
+            ntop.setPref(created_key, "1")
+        end
+    end
 end
 
 -- ##############################################
