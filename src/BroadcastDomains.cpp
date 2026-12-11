@@ -219,6 +219,7 @@ bool BroadcastDomains::isLocalBroadcastDomainHost(Host* h, bool isInlineCall) {
 struct bcast_domain_walk_data {
   BroadcastDomains* bcast_domains;
   std::map<u_int16_t, bcast_domain_info> domains_info;
+  AddressTree* allowed_nets;
   lua_State* vm;
 };
 
@@ -237,6 +238,9 @@ static void bcast_domain_lua(ndpi_patricia_node_t* node, void* data,
     if ((!prefix) ||
         !Utils::ptree_prefix_print(prefix, address, sizeof(address)))
       return;
+
+    /* User allowed networks */
+    if (bdata->allowed_nets && !bdata->allowed_nets->match(address)) return;
 
     lua_newtable(vm);
     lua_push_bool_table_entry(vm, "ghost_network",
@@ -260,10 +264,16 @@ void BroadcastDomains::lua(lua_State* vm) {
   data.domains_info = domains_info;
   data.vm = vm;
   data.bcast_domains = this;
+  /* Restrict the walk to what the requesting user is allowed to see */
+  data.allowed_nets = get_allowed_nets(vm);
 
   lua_newtable(vm);
 
-  if (cur_tree) cur_tree->walk(bcast_domain_lua, &data);
+  /* User allowed host pools: a broadcast domain is learnt from the traffic of
+     all the hosts and belongs to no pool, so there is nothing to match against
+     the pools of a restricted user and no domain is returned */
+  if (cur_tree && !getLuaVMUservalue(vm, allowed_pools))
+    cur_tree->walk(bcast_domain_lua, &data);
 
   lua_pushstring(vm, "bcast_domains");
   lua_insert(vm, -2);
