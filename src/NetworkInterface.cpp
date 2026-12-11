@@ -1220,7 +1220,7 @@ NetworkInterface::~NetworkInterface() {
   if (flowAlertsQueue) delete flowAlertsQueue;
   if (hostAlertsQueue) delete hostAlertsQueue;
 
-  addRedisSitesKey();
+  flushTopSites();
   if (top_sites) delete top_sites;
 
   if (prev_flow_checks_executor) delete prev_flow_checks_executor;
@@ -10125,7 +10125,6 @@ void NetworkInterface::allocateStructures(bool disable_dump) {
   snprintf(buf, sizeof(buf), "%d", get_id());
   setEntityValue(buf);
   reloadGwMacs();
-  removeRedisSitesKey();
 
   if (id >= 0)
     host_tags.loadFromRedis(id);
@@ -12596,13 +12595,7 @@ void NetworkInterface::updateServiceMap(Flow* f) {
 
 void NetworkInterface::updateSitesStats() {
   if (ntop->getPrefs()->are_top_talkers_enabled()) {
-    /* String used to add extra info to the redis key */
-    std::string additional_key_info = "";
-
-    if (top_sites)
-      top_sites->saveOldData(
-          get_id(), (char*)additional_key_info.c_str(),
-          (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED);
+    if (top_sites) top_sites->periodicUpdate(get_id(), "");
   }
 }
 
@@ -12723,26 +12716,11 @@ u_int16_t NetworkInterface::getFirstObservationPointId() {
 
 /* *************************************** */
 
-void NetworkInterface::removeRedisSitesKey() {
+void NetworkInterface::flushTopSites() {
   // System Interface, no Network sites for sure
   if (id == -1 || !top_sites) return;
 
-  top_sites->serializeDeserialize(
-      id, false, (char*)"", (char*)HASHKEY_TOP_SITES_SERIALIZATION_KEY,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_DAY_KEYS_PUSHED);
-}
-
-/* *************************************** */
-
-void NetworkInterface::addRedisSitesKey() {
-  // System Interface, no Network sites for sure
-  if (id == -1 || !top_sites) return;
-
-  top_sites->serializeDeserialize(
-      id, true, (char*)"", (char*)HASHKEY_TOP_SITES_SERIALIZATION_KEY,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_DAY_KEYS_PUSHED);
+  top_sites->flush(id, "");
 }
 
 /* *************************************** */

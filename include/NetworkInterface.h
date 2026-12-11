@@ -434,8 +434,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                 Host* host, Host* client, Host* server, char* flow_info,
                 Paginator* p, const char* sortColumn, char* search = NULL);
 
-  void addRedisSitesKey();
-  void removeRedisSitesKey();
+  void flushTopSites();
 
   void FillObsHash();
 

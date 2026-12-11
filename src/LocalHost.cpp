@@ -67,6 +67,9 @@ LocalHost::~LocalHost() {
 #endif
 
   if (initial_ts_point) delete (initial_ts_point);
+  /* Save the top sites of the current hour/day before the stats go away */
+  if (stats && ntop->getPrefs()->are_top_talkers_enabled())
+    ((LocalHostStats*)stats)->flushTopSites();
   freeLocalHostData();
   if (usedPorts) delete usedPorts;
   if (fingerprints) delete fingerprints;

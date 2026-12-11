@@ -53,8 +53,6 @@ class LocalHostStats : public HostStats {
   PeerStats* peers;
 
   void updateHostContacts();
-  void removeRedisSitesKey();
-  void addRedisSitesKey();
 #if defined(NTOPNG_PRO)
   void resetTrafficStats();
 #endif
@@ -209,6 +207,7 @@ class LocalHostStats : public HostStats {
     num_contacted_domain_names.reset();
   }
   inline void resetTopSitesData() { top_sites->clear(); }
+  void flushTopSites();
 };
 
 #endif

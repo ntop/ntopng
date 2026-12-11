@@ -688,13 +688,11 @@ typedef enum {
 #define CONST_DEFAULT_ACTIVE_LOCAL_HOSTS_CACHE_INTERVAL \
   3600 /* Every hour by default */
 
-#define HASHKEY_TOP_SITES_SERIALIZATION_KEY ".serialized_current_top_sites."
 #define HASHKEY_TOP_OS_SERIALIZATION_KEY ".serialized_current_top_os."
-#define HASHKEY_LOCAL_HOSTS_TOP_SITES_KEYS "ntopng.cache.top_sites"
-#define HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED \
-  "ntopng.cache.top_sites_hour_done"
-#define HASHKEY_LOCAL_HOSTS_TOP_SITES_DAY_KEYS_PUSHED \
-  "ntopng.cache.top_sites_day_done"
+/* Read by pro/scripts/lua/modules/host_sites_update.lua: keep in sync */
+#define TOP_SITES_HOUR_KEY "ntopng.topVisitedSites.hour"
+#define TOP_SITES_DAY_KEY "ntopng.topVisitedSites.daily"
+#define TOP_SITES_KEY_TTL 90000 /* 25 hours */
 
 #define CONST_DEFAULT_DOCS_DIR "httpdocs"
 #define CONST_DEFAULT_SCRIPTS_DIR "scripts"

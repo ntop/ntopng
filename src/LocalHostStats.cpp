@@ -134,16 +134,11 @@ void LocalHostStats::updateStats(const struct timeval* tv) {
 
     if (ntop->getPrefs()->are_top_talkers_enabled()) {
       if (top_sites && host) {
-        char additional_key_info[128], buf[100];
+        char buf[100];
         if (!host->get_mac() && !host->get_ip()) return;
 
-        /* String like `_1.1.1.1@2` */
-        snprintf(additional_key_info, sizeof(additional_key_info), "_%s",
-                 host->get_tskey(buf, sizeof(buf)));
-
-        top_sites->saveOldData(
-            host->getInterface()->get_id(), additional_key_info,
-            (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED);
+        top_sites->periodicUpdate(host->getInterface()->get_id(),
+                                  host->get_tskey(buf, sizeof(buf)));
       }
     }
 
@@ -179,8 +174,6 @@ void LocalHostStats::getJSONObject(json_object* my_object,
   if (udp_sent_non_unicast)
     json_object_object_add(my_object, "udpBytesSent.non_unicast",
                            json_object_new_int64(udp_sent_non_unicast));
-
-  addRedisSitesKey();
 }
 
 /* *************************************** */
@@ -320,36 +313,11 @@ void LocalHostStats::incStats(time_t when, u_int8_t l4_proto, u_int ndpi_proto,
 
 /* *************************************** */
 
-void LocalHostStats::removeRedisSitesKey() {
-  char additional_key_info[128];
+void LocalHostStats::flushTopSites() {
+  char buf[100];
 
-  if (!host->get_mac() && !host->get_ip()) return;
+  if (!top_sites || (!host->get_mac() && !host->get_ip())) return;
 
-  /* String like `_1.1.1.1@2` */
-  snprintf(additional_key_info, sizeof(additional_key_info), "%s_",
-           host->get_tskey(additional_key_info, sizeof(additional_key_info)));
-  /* Deserializing the info */
-  top_sites->serializeDeserialize(
-      host->getInterface()->get_id(), false, additional_key_info,
-      (char*)HASHKEY_TOP_SITES_SERIALIZATION_KEY,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_DAY_KEYS_PUSHED);
-}
-
-/* *************************************** */
-
-void LocalHostStats::addRedisSitesKey() {
-  char additional_key_info[128];
-
-  if (!host->get_mac() && !host->get_ip()) return;
-
-  /* String like `_1.1.1.1@2` */
-  snprintf(additional_key_info, sizeof(additional_key_info), "%s_",
-           host->get_tskey(additional_key_info, sizeof(additional_key_info)));
-  /* Serializing the info */
-  top_sites->serializeDeserialize(
-      host->getInterface()->get_id(), true, additional_key_info,
-      (char*)HASHKEY_TOP_SITES_SERIALIZATION_KEY,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_DAY_KEYS_PUSHED);
+  top_sites->flush(host->getInterface()->get_id(),
+                   host->get_tskey(buf, sizeof(buf)));
 }
