@@ -8,7 +8,7 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 require "lua_utils"
 local json = require "dkjson"
 
-sendHTTPContentTypeHeader('text/html')
+sendHTTPContentTypeHeader('application/json')
 
 local mode     = _GET["ebpf_data"] or "applications"
 local host     = _GET["host"]

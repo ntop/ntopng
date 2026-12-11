@@ -8,8 +8,7 @@ require "lua_utils"
 require "mac_utils" -- needed for the function mac2record
 local json = require("dkjson")
 
-sendHTTPContentTypeHeader('text/html')
--- sendHTTPHeader('application/json')
+sendHTTPContentTypeHeader('application/json')
 
 interface.select(ifname)
 

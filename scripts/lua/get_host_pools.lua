@@ -10,7 +10,7 @@ local host_pools_nedge = require "host_pools_nedge"
 local discover = require "discover_utils"
 local json = require "dkjson"
 
-sendHTTPContentTypeHeader('text/html')
+sendHTTPContentTypeHeader('application/json')
 
 local ifid = _GET["ifid"]
 local pool_id = _GET["pool"]

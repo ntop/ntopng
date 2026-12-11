@@ -8,7 +8,7 @@ require "lua_utils"
 require "db_utils"
 local json = require ("dkjson")
 
-sendHTTPContentTypeHeader('text/html')
+sendHTTPContentTypeHeader('application/json')
 
 local ifid = _GET["ifid"]
 if ifid == nil or ifid == "" then

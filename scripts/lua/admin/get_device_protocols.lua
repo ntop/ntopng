@@ -12,7 +12,7 @@ local presets_utils = require "presets_utils"
 local json = require("dkjson")
 local page_utils = require("page_utils")
 
-sendHTTPContentTypeHeader('text/html')
+sendHTTPContentTypeHeader('application/json')
 
 
 if not isAdministrator() then

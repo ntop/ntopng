@@ -10,9 +10,8 @@ local host_pools = require "host_pools"
 local json = require("dkjson")
 local auth = require "auth"
 
-sendHTTPContentTypeHeader('text/html')
+sendHTTPContentTypeHeader('application/json')
 
--- sendHTTPHeader('application/json')
 
 local pool = tonumber(_GET["pool"])
 
