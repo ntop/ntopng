@@ -9700,13 +9700,15 @@ void Flow::setExternalAlert(json_object* a) {
 /* *************************************** */
 
 void Flow::luaRetrieveExternalAlert(lua_State* vm) {
-  const char* json = external_alert.json
-                         ? json_object_to_json_string(external_alert.json)
-                         : NULL;
+  json_object* json = NULL;
 
-  if (json)
-    lua_pushstring(vm, json);
-  else
+  /* Serializing writes into a buffer of the object, that other threads can be
+     serializing too: use a private copy (see getJSONInfoCopy()) */
+  if (external_alert.json &&
+      (json_object_deep_copy(external_alert.json, &json, NULL) == 0)) {
+    lua_pushstring(vm, json_object_to_json_string(json));
+    json_object_put(json);
+  } else
     lua_pushnil(vm);
 }
 
