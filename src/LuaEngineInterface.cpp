@@ -270,21 +270,25 @@ static int ntop_get_interface_name(lua_State* vm) {
 
 /* @brief Returns true if the given interface ID or name corresponds to an existing interface.  Lua: interface.isValidIfId(ifid) → boolean */
 static int ntop_is_valid_interface_id(lua_State* vm) {
-  int ifid;
+  long long ifid = 0; /* Larger than int, to refuse the ids that don't fit */
   bool valid_int = false;
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
   if (lua_type(vm, 1) == LUA_TSTRING) {
     errno = 0; /* Reset as possibly set by strtol. This is thread-safe. */
-    ifid = strtol(lua_tostring(vm, 1), NULL,
+    ifid = strtoll(lua_tostring(vm, 1), NULL,
                   0); /* Sets errno when the conversion fails, e.g., string is
                          NaN once converted */
     if (!errno) valid_int = true;
   } else if (lua_type(vm, 1) == LUA_TNUMBER) {
-    ifid = lua_tointeger(vm, 1);
-    valid_int = true;
+    int is_integer;
+
+    ifid = lua_tointegerx(vm, 1, &is_integer);
+    valid_int = is_integer ? true : false;
   }
+
+  if ((ifid < INT_MIN) || (ifid > INT_MAX)) valid_int = false;
 
   lua_pushboolean(vm, valid_int ? ntop->getInterfaceById(ifid) != NULL : false);
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
