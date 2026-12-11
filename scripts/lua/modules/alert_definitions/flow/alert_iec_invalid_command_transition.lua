@@ -52,10 +52,17 @@ end
 -- @param alert_type_params Table `alert_type_params` as built in the `:init` method
 -- @return A human-readable string
 function alert_iec_invalid_command_transition.format(ifid, alert, alert_type_params)
-   local rsp = "Transitions [Cmd-to-Measurement: ".. formatValue(alert_type_params.transitions_c_to_m) .. "]"
+   local info = alert_type_params
 
-   rsp = rsp .. "[Measurement-to-Cmd: ".. formatValue(alert_type_params.transitions_m_to_c) .. "]"
-   rsp = rsp .. "[Cmd-to-Cmd: ".. formatValue(alert_type_params.transitions_c_to_c) .. "]"
+   -- Notifications carry the alert params nested in alerts[<alert_key>]
+   if not info.transitions_c_to_m and info.alerts then
+      info = info.alerts[tostring(flow_alert_keys.flow_alert_iec_invalid_command_transition)] or info
+   end
+
+   local rsp = "Transitions [Cmd-to-Measurement: ".. formatValue(info.transitions_c_to_m) .. "]"
+
+   rsp = rsp .. "[Measurement-to-Cmd: ".. formatValue(info.transitions_m_to_c) .. "]"
+   rsp = rsp .. "[Cmd-to-Cmd: ".. formatValue(info.transitions_c_to_c) .. "]"
    
    -- tprint(rsp)
    

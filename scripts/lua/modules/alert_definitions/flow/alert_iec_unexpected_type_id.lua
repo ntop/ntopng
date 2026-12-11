@@ -51,11 +51,18 @@ end
 -- @param alert_type_params Table `alert_type_params` as built in the `:init` method
 -- @return A human-readable string
 function alert_iec_unexpected_type_id.format(ifid, alert, alert_type_params)
-   local rsp = "[CauseTX: "..alert_type_params.cause_tx.."][TypeId: "..iec104_typeids2str(alert_type_params.type_id).."][ASDU: ".. alert_type_params.asdu.."][Negative: "
+   local info = alert_type_params
+
+   -- Notifications carry the alert params nested in alerts[<alert_key>]
+   if not info.type_id and info.alerts then
+      info = info.alerts[tostring(flow_alert_keys.flow_alert_iec_unexpected_type_id)] or info
+   end
+
+   local rsp = "[CauseTX: "..(info.cause_tx or i18n("unknown")).."][TypeId: "..(iec104_typeids2str(info.type_id) or i18n("unknown")).."][ASDU: ".. (info.asdu or i18n("unknown")).."][Negative: "
 
    -- tprint(alert_type_params)
    
-   if(alert_type_params.negatiive == false) then
+   if(info.negative) then
       rsp = rsp .. "True]"
    else
       rsp = rsp .. "False]"
