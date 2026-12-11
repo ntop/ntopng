@@ -2950,6 +2950,12 @@ void Flow::hosts_periodic_stats_update(NetworkInterface* iface, Host* cli_host,
       }
       break;
 
+    default:
+      break;
+  }
+
+  /* Mail over TLS is TLS.SMTPS/IMAPS/POPS: the mail protocol is the upper one */
+  switch (ndpi_get_upper_proto(ndpiDetectedProtocol.proto)) {
     case NDPI_PROTOCOL_MAIL_SMTPS:
     case NDPI_PROTOCOL_MAIL_SMTP:
       if (cli_host && srv_host) {
