@@ -14049,9 +14049,6 @@ void NetworkInterface::sort_and_filter_flow_stats(
         if ((search_string)) {
           // Not null
           char buf[64];
-          ntop->getTrace()->traceEvent(
-              TRACE_NORMAL, "Checking %s | %s",
-              it->second->getHostName(buf, sizeof(buf)), buf);
           if (!strcasestr(it->second->getHostName(buf, sizeof(buf)),
                           search_string) &&
               !strcasestr(it->second->getHostIP(buf, sizeof(buf)),
