@@ -81,10 +81,14 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   Mac *srcMac = NULL, *dstMac = NULL;
   IpAddress srcIP, dstIP;
   u_int32_t in_pkts, in_bytes, out_pkts, out_bytes;
-  
+
 #ifdef NTOPNG_PRO
   if (!flow_devices_stats) return false;
 #endif
+
+  // if(htons(zflow->src_port) == 56573 || htons(zflow->dst_port) == 56573) ; else return(false);
+
+  // ntop->getTrace()->traceEvent(TRACE_WARNING, "%u -> %u", htons(zflow->src_port), htons(zflow->dst_port));
 
   /* Let's map exporter IPs */
   if(!Utils::isNullAddress(&zflow->exporter_device_ip)) {
@@ -270,7 +274,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   in_pkts = zflow->pkt_sampling_rate * zflow->in_pkts,
   in_bytes = zflow->pkt_sampling_rate * zflow->in_bytes,
   out_pkts = zflow->pkt_sampling_rate * zflow->out_pkts,
-  out_bytes = zflow->pkt_sampling_rate * zflow->out_bytes;  
+  out_bytes = zflow->pkt_sampling_rate * zflow->out_bytes;
 
   if (!ntop->getPrefs()->do_ignore_macs()) {
     u_int8_t zero_mac[6] = {0};
@@ -335,7 +339,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 #endif
     } else {
       /* Existing flow */
-      bool exporter_found = false, duplicated_flow = false, store_exporter = false;
+      bool exporter_found = false, duplicated_flow = false;
       struct ndpi_in6_addr addr = src2dst_direction ? flow->getOriginalExporterIP(&exporter_found) : flow->getOriginalReverseExporterIP(&exporter_found);
 
 #if defined(NTOPNG_PRO)
@@ -347,26 +351,19 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
           && (memcmp(&addr, &zflow->exporter_device_ip, sizeof(struct ndpi_in6_addr)))
 	 )
 	duplicated_flow = true;
-      else {
-	if((src2dst_direction == false /* reverse flow */)
-	   && (!exporter_found /* We have not yet observed the reverse exporter */)) {
-	  /* The flow will not be discarded but we need to record the reverse exporter */
-	  store_exporter = true;
-	}
-      }
 
-      if(duplicated_flow || store_exporter) {
+      if(!duplicated_flow) {
 #ifdef DEDUPLICATION_DEBUG
         char b1[64], b2[64], buf[256];
 
         ntop->getTrace()->traceEvent(TRACE_NORMAL, "flow exporter_ip=%s vs exporter_ip=%s",
 				     Utils::intoaV6(addr, b1, sizeof(b1)),
 				     Utils::intoaV6(zflow->exporter_device_ip, b2, sizeof(b2)));
-	
+
         ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s",
                                      flow->print(buf, sizeof(buf)));
 #endif
-	
+
         flow->addExporterInfo(&zflow->exporter_device_ip,
 			      &zflow->next_hop,
 			      &zflow->mapped_exporter_device_ip,
@@ -376,24 +373,25 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
                               zflow->inIndex, zflow->outIndex,
 			      in_role, out_role,
                               zflow->getFlowSource(), src2dst_direction);
-
+      } else {
 #ifdef NTOPNG_PRO
-        if (flow_devices_stats) {
-          /*
-            Even if the flow is duplicated, we need to increment
-            interface statistics
-          */
-          flow_devices_stats->incStats(
-				       now, zflow->unique_source_id /* exporter */, zflow->inIndex,
+	if (flow_devices_stats) {
+	  /*
+	    Even if the flow is duplicated, we need to increment
+	    interface statistics
+	  */
+	  flow_devices_stats->incStats(now, zflow->unique_source_id /* exporter */,
+				       zflow->inIndex,
 				       flow->getStatsProtocol(), out_pkts, out_bytes,
 				       in_pkts, in_bytes, zflow->nprobe_source_id);
-        }
-#endif
-	
-        if(duplicated_flow) {
-	  num_deduplicated_flows++;
-	  return (true); /* Flow handled albeit discarded */
 	}
+#endif
+
+	num_deduplicated_flows++;
+
+	ntop->getTrace()->traceEvent(TRACE_NORMAL, "Duplicated flow %u", num_deduplicated_flows);
+
+	return (true); /* Flow handled albeit discarded */
       }
     }
   } else
@@ -808,19 +806,19 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
       if (zflow->src_as)
 	flow->setSrcPeerAS(zflow->src_as);
     }
-    
+
     if (zflow->next_adjacent_as)
       flow->setDstPeerAS(zflow->next_adjacent_as);
     else {
       if (zflow->dst_as)
 	flow->setDstPeerAS(zflow->dst_as);
     }
-    
+
     /* ...then set BGP info if available */
     if (zflow->getClientBGPInfo()) flow->setClientBGPInfo(zflow->getClientBGPInfo());
     if (zflow->getServerBGPInfo()) flow->setServerBGPInfo(zflow->getServerBGPInfo());
     flow->computeASN();
-    
+
     flow->setQoE(zflow->getQoESrc2Dst(), zflow->getQoEDst2Src());
 
     flow->setClientOSHint(zflow->getOSHint());

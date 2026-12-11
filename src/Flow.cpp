@@ -10466,6 +10466,10 @@ void Flow::swap() {
   u_int8_t f2 = alert_info.is_cli_victim;
   TCPSeqNum ts;
   InterarrivalStats* is = cli2srvPktTime;
+  ExporterFlowInfo *ei = primary_forward_exporter;
+
+  primary_forward_exporter = primary_reverse_exporter;
+  primary_reverse_exporter = ei;
 
   if (!ntop->getPrefs()->isFlowSwapHeuristicEnabled()) return;
 
@@ -10563,8 +10567,8 @@ void Flow::swap() {
 
   /* Collected flows: the exporters that have seen the other direction */
   for (std::unordered_map<ExporterFlowInfoKey, ExporterFlowInfo,
-                          ExporterFlowInfoKeyHash>::iterator it =
-           exporterStats.begin();
+	 ExporterFlowInfoKeyHash>::iterator it =
+	 exporterStats.begin();
        it != exporterStats.end(); it++)
     it->second.return_path = !it->second.return_path;
 
@@ -11824,7 +11828,7 @@ u_int32_t Flow::getPeerASFromBGP(char *bgpInfo) {
 	      /* not the one we like, let's use the second one */
 
 	      peer_asn = 0;
-	      
+
 	      if(n > 1) {
 		hop = json_object_array_get_idx(as_path, 1 /* 2nd entry */);
 
