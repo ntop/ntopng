@@ -44,6 +44,9 @@ local ALERT_SORTING_COLUMN = "ntopng.cache.alert.%d.%s.sort_column.%s"
 local ALERT_SCORE_FILTER_KEY = "ntopng.alert.score.ifid_%d"
 
 local CSV_SEPARATOR = "|"
+
+-- Max number of comma-separated values of a filter
+local MAX_FILTER_VALUES = 512
 local ntop_http_prefix = ntop.getHttpPrefix()
 local ntop_is_enterprise_l = (ntop.isEnterpriseL and ntop.isEnterpriseL()) or false
 local ntop_clickhouse_enabled = ntop.isClickHouseEnabled()
@@ -1002,6 +1005,14 @@ function alert_store:add_filter_condition_list(field, values, values_type, value
     end
 
     local list = split(values, ',')
+
+    if #list > MAX_FILTER_VALUES then
+        traceError(TRACE_WARNING, TRACE_CONSOLE, string.format("Too many values (%u) for filter '%s'", #list, field))
+
+        -- Match nothing: without the filter a delete/acknowledge would be extended to all the alerts
+        self:add_filter_condition_raw(field, "1 = 0")
+        return false
+    end
 
     for _, value_op in ipairs(list) do
         local value, op = self:strip_filter_operator(value_op)
