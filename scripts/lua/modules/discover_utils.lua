@@ -1402,7 +1402,7 @@ local function analyzeSSDP(ssdp)
                                             base_url = base_url .. "/"
                                         end
 
-                                        icon = "<img src=" .. ntop.httpPurifyParam(base_url .. v.url:value()) .. ">"
+                                        icon = '<img src="' .. ntop.httpPurifyParam(base_url .. v.url:value()) .. '">'
                                         -- io.write(icon.."\n")
                                         lastwidth = width -- Pick the smallest icon
                                     end
@@ -1419,7 +1419,7 @@ local function analyzeSSDP(ssdp)
         end
 
         if (rsp[host] ~= nil) then
-            rsp[host].url = rsp[host].url .. "<br><A HREF=" .. url .. ">" .. friendlyName .. "</A>"
+            rsp[host].url = rsp[host].url .. '<br><A HREF="' .. url .. '">' .. friendlyName .. "</A>"
 
             for _, v in ipairs(services) do
                 rsp[host].services[#rsp[host].services + 1] = v
@@ -1428,7 +1428,7 @@ local function analyzeSSDP(ssdp)
             rsp[host] = {
                 ["icon"] = icon,
                 ["manufacturer"] = manufacturer,
-                ["url"] = "<A HREF=" .. url .. ">" .. friendlyName .. "</A>",
+                ["url"] = '<A HREF="' .. url .. '">' .. friendlyName .. "</A>",
                 ["services"] = services,
                 ["modelName"] = modelName,
                 ["modelDescription"] = modelDescription,
@@ -1752,16 +1752,20 @@ function discover.discover2table(interface_name, recache)
             sym = ntop.getResolvedName(ip)
         end
 
+        -- The names and the services are set by the devices and shown as HTML: use safeHtml
         if not isEmptyString(sym) and sym ~= ip then
-            entry["sym"] = sym
+            entry["sym"] = safeHtml(sym)
         end
 
         if not isEmptyString(symIP) and symIP ~= ip then
-            entry["symIP"] = symIP
+            entry["symIP"] = safeHtml(symIP)
         end
 
         if not isEmptyString(arp_mdns[ip]) then
-            entry["information"] = table.merge(entry["information"], string.split(arp_mdns[ip], ";"))
+            -- Escaped after the split as the HTML entities contain ';'
+            for _, service in ipairs(string.split(arp_mdns[ip], ";") or {}) do
+                table.insert(entry["information"], safeHtml(service))
+            end
         end
 
         if ssdp[ip] then
