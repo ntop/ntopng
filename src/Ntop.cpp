@@ -2420,11 +2420,20 @@ bool Ntop::changeUserFullName(const char* username,
 
 bool Ntop::changeUserRole(char* username, char* usertype) const {
   if (usertype != NULL) {
-    char key[CONST_MAX_LEN_REDIS_KEY];
+    char key[CONST_MAX_LEN_REDIS_KEY], old_group[NTOP_GROUP_MAXLEN];
+
+    getUserGroupLocal(username, old_group);
 
     snprintf(key, sizeof(key), CONST_STR_USER_GROUP, username);
 
     if (ntop->getRedis()->set(key, usertype, 0) < 0) return (false);
+
+    /*
+      Sessions cache the group they were created with (see create_session),
+      so on a role change log out the user to make the new role effective
+    */
+    if (strcmp(old_group, usertype) != 0)
+      ntop->invalidateUserSessions(username);
   }
 
   return (true);
