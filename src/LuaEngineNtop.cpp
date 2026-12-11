@@ -3859,8 +3859,15 @@ static int ntop_create_user_session(lua_State* vm) {
   if (strlen(username) == 0)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (lua_type(vm, 2) == LUA_TNUMBER) /* Optional */
-    session_duration = lua_tonumber(vm, 2);
+  if (lua_type(vm, 2) == LUA_TNUMBER) { /* Optional */
+    lua_Number duration = lua_tonumber(vm, 2);
+
+    /* 0 = no expiration. Refuse what does not fit the (unsigned) expire time */
+    if (!((duration >= 0) && (duration <= UINT_MAX)))
+      return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+    session_duration = (u_int)duration;
+  }
 
   /* Admin or the same local user is allowed to get a session: the session has
      the group of the local user, not the one of an external user (HTTP,

@@ -721,7 +721,7 @@ int Redis::_set(bool use_nx, const char* key, const char* value,
 
   if (isCacheable(key)) addToCache(key, value, expire_secs);
 #ifdef DEBUG_REDIS_SET
-  ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s %s %s %sEX %d", cmd, key,
+  ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s %s %s %sEX %u", cmd, key,
                                value, use_nx ? "NX " : "", expire_secs);
 #endif
   stats.num_set++;
@@ -730,11 +730,11 @@ int Redis::_set(bool use_nx, const char* key, const char* value,
   reply = (redisReply*)redisCommand(redis, "%s %s %s", cmd, key, value);
 #else
   if (use_nx) {
-    reply = (redisReply*)redisCommand(redis, "%s %s %s NX EX %d", cmd, key,
+    reply = (redisReply*)redisCommand(redis, "%s %s %s NX EX %u", cmd, key,
                                       value, expire_secs);
   } else {
     if (expire_secs) {
-      reply = (redisReply*)redisCommand(redis, "%s %s %s EX %d", cmd, key,
+      reply = (redisReply*)redisCommand(redis, "%s %s %s EX %u", cmd, key,
                                         value, expire_secs);
     } else {
       reply = (redisReply*)redisCommand(redis, "%s %s %s", cmd, key, value);
@@ -743,10 +743,13 @@ int Redis::_set(bool use_nx, const char* key, const char* value,
 #endif
 
   if (!reply) reconnectRedis(true);
-  if (reply && (reply->type == REDIS_REPLY_ERROR))
+  if (reply && (reply->type == REDIS_REPLY_ERROR)) {
     ntop->getTrace()->traceEvent(TRACE_ERROR, "%s",
                                  reply->str ? reply->str : "???");
-  if (reply) {
+    /* SET refused: do not serve from the cache a value redis does not have */
+    if (isCacheable(key)) stringCache.erase(key);
+    freeReplyObject(reply), reply = NULL, rc = -1;
+  } else if (reply) {
     freeReplyObject(reply), rc = 0;
   } else {
     rc = -1;
