@@ -2676,6 +2676,7 @@ local lang = {
     ["pop_server"] = "POP Server",
     ["pop_servers"] = "POP Servers",
     ["powershell_server"] = "PowerShell Server",
+    ["pqc_acknowledged"] = "PQC_Acknowledged",
     ["rdp_server"] = "RDP Server",
     ["rdp_servers"] = "RDP Servers",
     ["remove_tag"] = "Remove Tag",
