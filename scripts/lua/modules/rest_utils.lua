@@ -522,6 +522,11 @@ function rest_utils.sendHTTPHeaderIfName(mime, ifname, maxage,
     if not status_descr then status_descr = http_status_code_map[status_code] end
     if not status_descr then status_descr = "Unknown" end
 
+    -- Prevents HTTP splitting attacks: a header ends at the first CR or LF
+    for i, line in ipairs(lines) do
+        lines[i] = string.match(line, "^[^\r\n]*")
+    end
+
     -- Buffer the HTTP reply and write it in one "print" to avoid fragmenting
     -- it into multiple packets, to ease HTTP debugging with wireshark.
     print("HTTP/1.1 " .. status_code .. " " .. status_descr .. "\r\n" ..

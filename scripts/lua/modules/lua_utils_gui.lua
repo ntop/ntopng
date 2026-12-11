@@ -1613,6 +1613,10 @@ if ((ifname == nil) and (_GET ~= nil)) then
 	 -- ifname does not contain the interface name but rather the interface id
 	 ifname = getInterfaceName(ifname, true)
 	 if (ifname == "") then ifname = nil end
+      elseif ((ifname ~= getSystemInterfaceName()) and (getInterfaceId(ifname) == -1)) then
+	 -- _GET has not been validated yet (http_lint is loaded at the end of
+	 -- this file): ignore anything but the name of an existing interface
+	 ifname = nil
       end
    end
 
