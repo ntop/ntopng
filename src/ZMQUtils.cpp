@@ -51,6 +51,26 @@ void ZMQUtils::setKeepalive(void* zmq_socket) {
 
 /* *********************************************************** */
 
+/*
+  By default libzmq reads in memory inbound frames of any size, including
+  those sent by peers that have not (yet) completed the CURVE handshake.
+  Messages larger than CONST_ZMQ_PAYLOAD_LEN are not handled by ntopng: let
+  libzmq disconnect the peers announcing them instead of buffering them.
+  The limit applies to the frame as seen on the wire, so leave some room for
+  the CURVE encryption overhead.
+
+  NOTE: to be called before zmq_bind() / zmq_connect()
+*/
+void ZMQUtils::setMaxMsgSize(void* zmq_socket) {
+  int64_t val = CONST_ZMQ_PAYLOAD_LEN + 1024;
+
+  if (zmq_setsockopt(zmq_socket, ZMQ_MAXMSGSIZE, &val, sizeof(val)) != 0)
+    ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                 "Unable to set ZMQ max message size");
+}
+
+/* *********************************************************** */
+
 #if ZMQ_VERSION >= ZMQ_MAKE_VERSION(4, 1, 0)
 
 bool ZMQUtils::readEncryptionKeysFromFile(char* public_key_path,

@@ -34,10 +34,16 @@ static void* startPolling(void* arg) {
 /* *************************************** */
 
 BGPPrefixListener::BGPPrefixListener(char *url) {
+  int64_t max_msg_size = CONST_ZMQ_PAYLOAD_LEN;
+
   context = zmq_ctx_new();
   if(context == NULL) return;
 
   sock = zmq_socket(context, ZMQ_SUB);
+
+  /* By default libzmq reads in memory messages of any size sent by the peer */
+  if(zmq_setsockopt(sock, ZMQ_MAXMSGSIZE, &max_msg_size, sizeof(max_msg_size)) != 0)
+    ntop->getTrace()->traceEvent(TRACE_ERROR, "Unable to set ZMQ max message size");
 
   if(zmq_connect(sock, url) != 0) {
     ntop->getTrace()->traceEvent(TRACE_ERROR,

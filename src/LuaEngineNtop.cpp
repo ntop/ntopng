@@ -2155,6 +2155,8 @@ static int ntop_zmq_connect(lua_State* vm) {
 
   context = zmq_ctx_new(), subscriber = zmq_socket(context, ZMQ_SUB);
 
+  ZMQUtils::setMaxMsgSize(subscriber);
+
   if (zmq_connect(subscriber, endpoint) != 0) {
     zmq_close(subscriber);
     zmq_ctx_destroy(context);

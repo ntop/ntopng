@@ -127,6 +127,9 @@ ZMQCollectorInterface::ZMQCollectorInterface(const char* _endpoint)
       ntop->getTrace()->traceEvent(TRACE_ERROR,
                                    "Unable to enlarge ZMQ buffer size");
 
+    /* Do not let peers make libzmq buffer messages larger than zmq_payload */
+    ZMQUtils::setMaxMsgSize(subscriber[num_subscribers].socket);
+
     if (!strncmp(e, (char*)"tcp://", 6)) {
       /* TCP socket optimizations */
       ZMQUtils::setKeepalive(subscriber[num_subscribers].socket);

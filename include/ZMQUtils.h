@@ -22,6 +22,7 @@ class ZMQUtils {
  private:
  public:
   static void setKeepalive(void* zmq_socket);
+  static void setMaxMsgSize(void* zmq_socket);
 #if ZMQ_VERSION >= ZMQ_MAKE_VERSION(4, 1, 0)
   static int setServerEncryptionKeys(void* zmq_socket, const char* secret_key);
   static int setClientEncryptionKeys(void* zmq_socket,
