@@ -1732,21 +1732,30 @@ end
 -- #################################################################
 
 local function validateAssociations(associations)
-   if not associations or not type(associations) == "table" then
+   if type(associations) ~= "table" then
       return false
    end
+
+   -- NOTE: the fixed members are added at the end of the traversal, as adding
+   -- new keys to a table while iterating it with pairs() is undefined behaviour
+   -- (members are skipped or visited again, and the table is rehashed every time)
+   local fixed = {}
 
    for k, v in pairs(associations) do
       if not isValidPoolMember(k) then
 	 -- Try to fix the format (add prefix/vlan if missing)
 	 local fixedk = fixPoolMemberFormat(k)
 	 if fixedk and isValidPoolMember(fixedk) then
-	    associations[fixedk] = v
+	    fixed[fixedk] = v
 	    associations[k] = nil
 	 else
 	    return false
 	 end
       end
+   end
+
+   for k, v in pairs(fixed) do
+      associations[k] = v
    end
 
    return true
