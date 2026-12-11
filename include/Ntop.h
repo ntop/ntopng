@@ -110,6 +110,7 @@ class Ntop {
   std::map<std::string, u_int8_t> cachedCustomLists; /* Cache of lists filenames */
   std::map<std::string, std::string> luaCache; /* Cache used by Lua */
   RwLock luaCacheLock;
+  RwLock user_restrictions_lock; /* See changeUserRestrictions() */
 #ifndef HAVE_NEDGE
 #ifdef HAVE_ZMQ
   ZMQPublisher* zmqPublisher;
@@ -633,6 +634,15 @@ class Ntop {
   bool changeUserHostPool(const char* username, const char* host_pool_id) const;
   bool changeAllowedHostPools(const char* username,
                               const char* allowed_host_pools) const;
+  bool changeUserRestrictions(char* username, char* allowed_nets,
+                              const char* allowed_host_pools,
+                              char* allowed_ifname);
+  inline void rdlockUserRestrictions() {
+    user_restrictions_lock.rdlock(__FILE__, __LINE__);
+  };
+  inline void unlockUserRestrictions() {
+    user_restrictions_lock.unlock(__FILE__, __LINE__);
+  };
   void getAllowedHostPools(lua_State* vm);
   bool changeUserLanguage(const char* username, const char* language) const;
   bool changeUserPcapDownloadPermission(const char* username,

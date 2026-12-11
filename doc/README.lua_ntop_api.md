@@ -413,6 +413,7 @@ These functions are admin-only unless otherwise noted.
 | `ntop.changeAllowedIfname(username, ifname)` | string, string | boolean | Update allowed interface |
 | `ntop.changeUserHostPool(username, pool_id)` | string, string | boolean | Set captive portal host pool |
 | `ntop.changeAllowedHostPools(username, pools)` | string, string | boolean | Set viewable host pools |
+| `ntop.changeUserRestrictions(username, nets, pools, ifname)` | string, string\|nil, string\|nil, string\|nil | boolean | Update allowed networks, viewable host pools and allowed interface as a whole (`nil`: unchanged) |
 | `ntop.changeUserFullName(username, name)` | string, string | boolean | Update display name |
 | `ntop.changeUserLanguage(username, lang)` | string, string | boolean | Update UI language |
 | `ntop.changePcapDownloadPermission(username, allow)` | string, bool | boolean | Grant/revoke PCAP download |

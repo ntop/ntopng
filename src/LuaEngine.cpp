@@ -1685,6 +1685,12 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
   u_int64_t capabilities = 0;
   char allowed_nets[MAX_USER_NETS_VAL_LEN];
 
+  /* The user restrictions (allowed networks, host pools and interface) are
+     read as a whole: an edit that replaces a restriction with one of another
+     kind must not be seen halfway, that is with neither of them in place
+     (see Ntop::changeUserRestrictions) */
+  ntop->rdlockUserRestrictions();
+
   if (strncmp(group, CONST_USER_GROUP_ADMIN, strlen(CONST_USER_GROUP_ADMIN)) ==
       0) {
     /*
@@ -1744,6 +1750,8 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
 
   // now it's time to set the interface.
   setInterface(user, ifname, sizeof(ifname), &is_interface_allowed);
+
+  ntop->unlockUserRestrictions();
 
   if (!valid_csrf) lua_push_bool_table_entry(L, "INVALID_CSRF", true);
 

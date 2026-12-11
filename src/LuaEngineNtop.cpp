@@ -3321,6 +3321,41 @@ static int ntop_change_user_allowed_host_pools(lua_State* vm) {
 
 /* ****************************************** */
 
+/*
+ * Change the allowed networks, host pools and interface of a user as a whole
+ * (nil leaves a setting unchanged), see Ntop::changeUserRestrictions
+ */
+/* @brief Updates together the allowed networks, host pools and interface of a user (nil: unchanged).  Lua: ntop.changeUserRestrictions(username, nets_csv, pools, ifname) → boolean */
+static int ntop_change_user_restrictions(lua_State* vm) {
+  char *username, *restrictions[3];
+
+  ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
+
+  if (!allowLocalUserManagement(vm))
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((username = (char*)lua_tostring(vm, 1)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  for (int i = 0; i < 3; i++) {
+    if (lua_type(vm, i + 2) == LUA_TSTRING)
+      restrictions[i] = (char*)lua_tostring(vm, i + 2);
+    else if (lua_isnoneornil(vm, i + 2))
+      restrictions[i] = NULL; /* Unchanged */
+    else
+      return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  }
+
+  lua_pushboolean(vm, ntop->changeUserRestrictions(username, restrictions[0],
+                                                   restrictions[1],
+                                                   restrictions[2]));
+  return CONST_LUA_OK;
+}
+
+/* ****************************************** */
+
 /* @brief Returns the host pools the current user is allowed to see.  Lua: ntop.getAllowedHostPools() → table */
 static int ntop_get_allowed_host_pools(lua_State* vm) {
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
@@ -9614,6 +9649,7 @@ static luaL_Reg _ntop_reg[] = {
     {"changeAllowedIfname", ntop_change_allowed_ifname},
     {"changeUserHostPool", ntop_change_user_host_pool},
     {"changeAllowedHostPools", ntop_change_user_allowed_host_pools},
+    {"changeUserRestrictions", ntop_change_user_restrictions},
     {"getAllowedHostPools", ntop_get_allowed_host_pools},
     {"changeUserFullName", ntop_change_user_full_name},
     {"changeUserLanguage", ntop_change_user_language},

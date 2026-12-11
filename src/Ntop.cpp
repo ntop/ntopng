@@ -1921,21 +1921,13 @@ bool Ntop::checkHTTPAuth(const char* user, const char* password,
           auth.admin ? CONST_USER_GROUP_ADMIN : CONST_USER_GROUP_UNPRIVILEGED,
           NTOP_GROUP_MAXLEN);
       group[NTOP_GROUP_MAXLEN - 1] = '\0';
-      if (auth.allowedNets != NULL) {
-        if (!Ntop::changeAllowedNets((char*)user, auth.allowedNets)) {
-          ntop->getTrace()->traceEvent(
-              TRACE_ERROR, "HTTP: unable to set allowed nets for user %s",
-              user);
-          goto http_auth_out;
-        }
-      }
-      if (auth.allowedIfname != NULL) {
-        if (!Ntop::changeAllowedIfname((char*)user, auth.allowedIfname)) {
-          ntop->getTrace()->traceEvent(
-              TRACE_ERROR, "HTTP: unable to set allowed ifname for user %s",
-              user);
-          goto http_auth_out;
-        }
+      /* Changed as a whole: the user can have other requests in progress */
+      if (!ntop->changeUserRestrictions((char*)user, auth.allowedNets, NULL,
+                                        auth.allowedIfname)) {
+        ntop->getTrace()->traceEvent(
+            TRACE_ERROR,
+            "HTTP: unable to set allowed nets or ifname for user %s", user);
+        goto http_auth_out;
       }
       if (auth.language != NULL) {
         if (!Ntop::changeUserLanguage((char*)user, auth.language)) {
@@ -2550,6 +2542,34 @@ bool Ntop::changeAllowedHostPools(const char* username,
     ntop->getRedis()->del(key);
 
   return (true);
+}
+
+/* ******************************************* */
+
+/*
+ * Change the restrictions of a user (allowed networks, host pools and
+ * interface) as a whole. NULL leaves a setting unchanged.
+ * They are stored in distinct keys, and a missing/open one means "no
+ * restriction": when a restriction is replaced with one of another kind (e.g.
+ * the networks with an interface), a request of the user must see either the
+ * old or the new settings, never a mix of them that restricts nothing.
+ * LuaEngine::handle_script_request reads them with the same lock held.
+ */
+bool Ntop::changeUserRestrictions(char* username, char* allowed_nets,
+                                  const char* allowed_host_pools,
+                                  char* allowed_ifname) {
+  bool rv;
+
+  user_restrictions_lock.wrlock(__FILE__, __LINE__);
+
+  rv = (!allowed_nets || changeAllowedNets(username, allowed_nets)) &&
+       (!allowed_host_pools ||
+        changeAllowedHostPools(username, allowed_host_pools)) &&
+       (!allowed_ifname || changeAllowedIfname(username, allowed_ifname));
+
+  user_restrictions_lock.unlock(__FILE__, __LINE__);
+
+  return (rv);
 }
 
 /* ******************************************* */

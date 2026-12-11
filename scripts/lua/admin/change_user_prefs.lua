@@ -67,17 +67,18 @@ if(host_role ~= nil) then
    end
 end
 
-if(networks ~= nil) then
-   if(not ntop.changeAllowedNets(username, networks)) then
-      rc = { result = -1, message = "Error in changing allowed networks" }
-      print(json.encode(rc))
-      return
-   end
-end
+-- The allowed networks, host pools and interface are changed as a whole: a
+-- request of the user served while one restriction is being replaced with
+-- another (e.g. the networks with an interface) must not find both missing
+if(networks ~= nil) or (allowed_host_pools ~= nil) or (allowed_interface ~= nil) then
+   local allowed_ifname
 
-if(allowed_interface ~= nil) then
-   if(not ntop.changeAllowedIfname(username, getInterfaceName(allowed_interface))) then
-      rc = { result = -1, message = "Error in changing the allowed interface" }
+   if(allowed_interface ~= nil) then
+      allowed_ifname = getInterfaceName(allowed_interface)
+   end
+
+   if(not ntop.changeUserRestrictions(username, networks, allowed_host_pools, allowed_ifname)) then
+      rc = { result = -1, message = "Error in changing the allowed networks, host pools or interface" }
       print(json.encode(rc))
       return
    end
@@ -128,14 +129,6 @@ end
 if(new_host_pool_id ~= nil and old_host_pool_id ~= nil and new_host_pool_id ~= old_host_pool_id) then
    if(not ntop.changeUserHostPool(username, new_host_pool_id)) then
       rc = { result = -1, message = "Error in changing the host pool id" }
-      print(json.encode(rc))
-      return
-   end
-end
-
-if(allowed_host_pools ~= nil) then
-   if(not ntop.changeAllowedHostPools(username, allowed_host_pools)) then
-      rc = { result = -1, message = "Error in changing the allowed host pools" }
       print(json.encode(rc))
       return
    end

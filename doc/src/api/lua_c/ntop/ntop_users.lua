@@ -50,6 +50,15 @@ function ntop.changeAllowedNets(string username, string allowed_networks)
 --! @return true on success, false otherwise.
 function ntop.changeAllowedIfname(string username, string allowed_ifname)
 
+--! @brief Change the allowed networks, host pools and interface name of a ntopng user as a whole.
+--! @param username the target user.
+--! @param allowed_networks the new allowed networks, nil to leave them unchanged.
+--! @param allowed_host_pools the new allowed host pools, nil to leave them unchanged.
+--! @param allowed_ifname the new allowed interface name for the user, nil to leave it unchanged.
+--! @note use this, rather than the single calls, to replace a restriction with one of another kind: the requests of the user never see the change halfway.
+--! @return true on success, false otherwise.
+function ntop.changeUserRestrictions(string username, string allowed_networks, string allowed_host_pools, string allowed_ifname)
+
 --! @brief Change the GUI language of a ntopng user.
 --! @param username the target user.
 --! @param language the new language code.
