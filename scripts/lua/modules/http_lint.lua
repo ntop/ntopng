@@ -13,6 +13,7 @@ local tracker = require "tracker"
 local locales_utils = require "locales_utils"
 local validation_utils = require "validation_utils"
 require "ntop_utils"
+require "string_utils"
 require "label_utils"
 
 -- #################################################################
