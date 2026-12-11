@@ -11863,6 +11863,7 @@ void NetworkInterface::reloadHostsBlacklist() {
 
 struct hosts_tags_info {
   AddressTree* allowed_hosts;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
   u_int64_t tags;
 };
 
@@ -11871,7 +11872,9 @@ static bool host_get_tags(GenericHashEntry* host, void* user_data,
   Host* h = (Host*)host;
   struct hosts_tags_info* info = (struct hosts_tags_info*)user_data;
 
-  if (!h->idle() && h->match(info->allowed_hosts)) {
+  if (!h->idle() && h->match(info->allowed_hosts) &&
+      (!info->allowed_pools ||
+       info->allowed_pools->isSetBit(h->get_host_pool()))) {
     info->tags |= h->getTags();
     *matched = true;
   }
@@ -11882,11 +11885,14 @@ static bool host_get_tags(GenericHashEntry* host, void* user_data,
 /* *************************************** */
 
 /* Return the OR of the tag bitmaps set on the active hosts, so that the GUI
- * can list only the tags actually in use rather than every configurable one */
-u_int64_t NetworkInterface::getActiveHostsTags(AddressTree* allowed_hosts) {
+ * can list only the tags actually in use rather than every configurable one.
+ * Only the hosts the user is allowed to see (networks and host pools) are
+ * taken into account */
+u_int64_t NetworkInterface::getActiveHostsTags(AddressTree* allowed_hosts,
+                                               Bitmap4096* allowed_pools) {
   u_int32_t begin_slot = 0;
   bool walk_all = true;
-  struct hosts_tags_info info = {allowed_hosts, 0};
+  struct hosts_tags_info info = {allowed_hosts, allowed_pools, 0};
 
   walker(&begin_slot, walk_all, walker_hosts, host_get_tags, &info);
 

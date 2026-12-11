@@ -5330,7 +5330,9 @@ static int ntop_interface_get_active_hosts_tags(lua_State* vm) {
   if (!iface)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  lua_pushinteger(vm, (lua_Integer)iface->getActiveHostsTags(get_allowed_nets(vm)));
+  lua_pushinteger(vm, (lua_Integer)iface->getActiveHostsTags(
+                          get_allowed_nets(vm),
+                          getLuaVMUservalue(vm, allowed_pools)));
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
 
