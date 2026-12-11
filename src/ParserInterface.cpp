@@ -212,6 +212,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
         zflow->observationPointId = virtual_observation_point_id;
       } else {
         NetworkInterface *vIface = NULL, *vIfaceEgress = NULL;
+        bool ignored = false; /* Flow of an interface set to be ignored */
 
         switch (flowHashingMode) {
           case flowhashing_exporter_ip:
@@ -222,6 +223,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
             if (flowHashingIgnoredInterfaces.find((u_int64_t)zflow->outIndex) ==
                 flowHashingIgnoredInterfaces.end())
               vIfaceEgress = getDynInterface((u_int64_t)zflow->outIndex, true);
+            else
+              ignored = true;
             /* No break HERE, want to get two interfaces, one for the ingress
                and one for the egress. */
 
@@ -229,6 +232,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
             if (flowHashingIgnoredInterfaces.find((u_int64_t)zflow->inIndex) ==
                 flowHashingIgnoredInterfaces.end())
               vIface = getDynInterface((u_int64_t)zflow->inIndex, true);
+            else
+              ignored = true;
             break;
 
           case flowhashing_exporter_ip_and_ingress_iface_idx:
@@ -264,7 +269,9 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
           vPIface->processFlow(zflow);
         }
 
-        processed = true;
+        /* Without a sub-interface (e.g. too many of them) the flow is kept on
+           this interface instead of being lost, as done for packets */
+        if (vIface || vIfaceEgress || ignored) processed = true;
       }
 
       if (processed && (!showDynamicInterfaceTraffic())) return true;
