@@ -7,5 +7,46 @@ if [ ! -d "$DATA_DIR" ]; then
     chmod gou+w $DATA_DIR
 fi
 
+TLS_DIR="/usr/local/share/ntopng/httpdocs/ssl"
+TLS_CERT_PATH="$TLS_DIR/ntopng-cert.pem"
+if [ -f "$TLS_CERT_PATH" ]; then
+    # Former packages installed the dummy certificate of the source tree, whose
+    # private key is public: replace it (any other certificate is left untouched)
+    case `openssl x509 -in "$TLS_CERT_PATH" -noout -fingerprint -sha256 2>/dev/null | cut -d '=' -f 2` in
+        58:FA:7D:C6:01:64:40:67:28:50:F6:B5:D0:F0:36:DB:44:51:7E:18:95:80:D0:DA:50:98:3A:B0:54:D1:03:9A | \
+        E2:6D:23:8D:4D:92:62:6F:DD:B5:CB:B9:A6:8F:7D:04:D1:8A:F0:FC:C8:5B:60:CF:41:CF:52:99:41:C0:9C:8B | \
+        B5:7E:68:4D:F6:69:A7:D4:C0:29:41:24:1A:0D:D8:D3:59:7F:63:69:77:7A:9C:35:40:EC:5D:0B:B4:F8:AF:0B)
+            rm -f "$TLS_CERT_PATH"
+            ;;
+    esac
+fi
+if [ ! -f "$TLS_CERT_PATH" ]; then
+    # Create a self-signed certificate whose key is generated on this host.
+    # Same certificate as on the other platforms, with an explicit configuration
+    # as the system openssl (LibreSSL) may lack the v3_ca section and -addext
+    mkdir -p "$TLS_DIR"
+    cat > "$TLS_DIR/openssl.cnf" <<EOF
+[ req ]
+distinguished_name = req_distinguished_name
+x509_extensions = v3_ca
+prompt = no
+
+[ req_distinguished_name ]
+CN = ntopng.local
+
+[ v3_ca ]
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always,issuer
+basicConstraints = critical,CA:true
+subjectAltName = DNS:ntopng.local
+EOF
+    # umask as the file contains the private key
+    if (umask 077; openssl req -new -x509 -sha256 -nodes -newkey rsa:2048 -days 365 -config "$TLS_DIR/openssl.cnf" -keyout "$TLS_DIR/privkey.pem" -out "$TLS_DIR/cert.pem"); then
+        cat "$TLS_DIR/cert.pem" >> "$TLS_DIR/privkey.pem"
+        mv "$TLS_DIR/privkey.pem" "$TLS_CERT_PATH"
+    fi
+    rm -f "$TLS_DIR/openssl.cnf" "$TLS_DIR/privkey.pem" "$TLS_DIR/cert.pem"
+fi
+
 # Enable + start ntopng
 sudo launchctl load -w /Library/LaunchDaemons/org.ntop.ntopng.plist
