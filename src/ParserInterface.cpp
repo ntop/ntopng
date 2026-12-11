@@ -114,6 +114,14 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   now = time(NULL);
   now_tv.tv_sec = now;
 
+  /*
+    Flow timestamps are set by the exporter, whereas idle flows (and their
+    hosts) are purged according to the local clock: a flow last seen in the
+    future would stay in memory until then, so timestamps are capped to now
+  */
+  if (zflow->last_switched > (u_int32_t)now) zflow->last_switched = now;
+  if (zflow->first_switched > (u_int32_t)now) zflow->first_switched = now;
+
   // ntop->getTrace()->traceEvent(TRACE_WARNING, "%s()", __FUNCTION__);
 
   if (unlikely(ntop->getPrefs()->get_num_simulated_ips())) {
