@@ -30,6 +30,13 @@
 #define CLIENT_ALERT_SCORE 90
 #define SERVER_ALERT_SCORE 10
 
+/*
+  Max number of distinct TypeID transitions tracked per flow. TypeIDs are
+  read from the wire as they are: without a limit a peer can grow the table
+  up to 65536 entries, that are also copied to Lua whenever the flow is listed
+*/
+#define MAX_NUM_TYPE_I_TRANSITIONS 512
+
 /* *************************************** */
 
 IEC104Stats::IEC104Stats() {
@@ -283,8 +290,17 @@ void IEC104Stats::processPacket(Flow* f, bool tx_direction,
             it = type_i_transitions.find(transition);
 
             if (it == type_i_transitions.end()) {
-              if (f->get_duration() >
-                  ntop->getPrefs()->getIEC60870LearingPeriod()) {
+              size_t num_transitions = type_i_transitions.size();
+
+              if (num_transitions >= MAX_NUM_TYPE_I_TRANSITIONS) {
+                /* Table full: new transitions are no longer tracked */
+              } else if ((f->get_duration() >
+                          ntop->getPrefs()->getIEC60870LearingPeriod()) ||
+                         /* The transition that fills the table is always
+                            reported, or a peer could fill it while learning
+                            and have later transitions go unnoticed */
+                         (num_transitions ==
+                          (MAX_NUM_TYPE_I_TRANSITIONS - 1))) {
                 FlowAlert* alert = NULL;
                 u_int16_t c_score = 50, s_score = 10;
 
