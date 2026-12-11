@@ -392,6 +392,11 @@ local function validateSingleWord(w)
 end
 http_lint.validateSingleWord = validateSingleWord
 
+-- The flow alerts_map in HEX: a Bitmap128 (see Flow.h), hence at most 32 HEX digits
+function http_lint.validateAlertsMap(p)
+   return type(p) == "string" and #p <= 32 and string.match(p, "^%x+$") ~= nil
+end
+
 -- Syslog rules (ClickHouse backed). Values end up inside SQL literals and are matched by the
 -- collector as RE2, so they are validated on shape (UUID, 0-7, bounded text with no control
 -- chars) rather than just rejecting quotes: the SQL layer escapes them anyway.
@@ -2428,7 +2433,7 @@ local known_parameters = {
    ["mitre_id"] = validateListOfTypeInline(validateFilters(validateSingleWord)),
    ["mitre_tactic"] = validateListOfTypeInline(validateFilters(validateNumber)),
    ["mitre_technique"] = validateListOfTypeInline(validateFilters(validateNumber)),
-   ["alert_map"] = validateSingleWord,
+   ["alert_map"] = http_lint.validateAlertsMap,
    ["mitre_subtechnique"] = validateListOfTypeInline(validateFilters(validateNumber)),
    ["description"] = validateUnquoted,
    ["alert_l7_proto"] = validateNumber, -- An alert l7 protocol

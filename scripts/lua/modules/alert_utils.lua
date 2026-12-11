@@ -970,14 +970,18 @@ local function cachedFlowAlertRisk(alert_id)
 	return v
 end
 
+-- The flow alerts_map is a Bitmap128 (see Flow.h), hence it has at most 32 HEX digits
+local FLOW_ALERTS_MAP_MAX_NIBBLES = 32
+
 function alert_utils.format_other_alerts(alert_bitmap, predominant_alert, alert_json, add_score, no_html, json_format)
 	local other_alerts_by_score = {} -- Table used to keep messages ordered by score
 	local additional_alerts = {}
 	-- This is for old data, so keep it like this
 	if not alert_json or (aler_json and not alert_json.alerts) then
 		-- Unpack all flow alerts, iterating the alerts_map. The alerts_map is stored as an HEX.
+		-- Never go beyond the size of the alerts_map, as the HEX can also come from a request (alert_from_map.lua)
 		local nibble_num = 0 -- Current nibble being processed
-		for alerts_map_nibble_id = #alert_bitmap, 1, -1 do
+		for alerts_map_nibble_id = #alert_bitmap, math.max(1, #alert_bitmap - FLOW_ALERTS_MAP_MAX_NIBBLES + 1), -1 do
 			-- Extract the nibble
 			local alerts_map_hex_nibble = alert_bitmap:sub(alerts_map_nibble_id, alerts_map_nibble_id)
 			-- Convert the HEX nibble into a decimal value
