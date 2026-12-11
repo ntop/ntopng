@@ -8573,6 +8573,11 @@ void NetworkInterface::getNetworkStats(lua_State* vm, u_int32_t network_id,
                                        bool fullStats) const {
   NetworkStats* network_stats;
 
+  /* User allowed host pools: a local network does not belong to a host pool
+     and its counters add up all its hosts whatever their pool, so there is
+     nothing that can be returned to a user restricted to some pools */
+  if (getLuaVMUservalue(vm, allowed_pools)) return;
+
   if ((network_stats = getNetworkStats(network_id))
       // && network_stats->trafficSeen()
       && network_stats->match(allowed_nets)) {
