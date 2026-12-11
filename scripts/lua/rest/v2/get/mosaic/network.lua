@@ -33,6 +33,11 @@ if isEmptyString(ifid) then
 end
 
 interface.select(ifid)
+-- interface.select silently falls back to an allowed interface
+if tostring(interface.getId()) ~= tostring(ifid) then
+   rest_utils.answer(rest_utils.consts.err.invalid_interface)
+   return
+end
 
 local epoch_begin = tonumber(_GET["epoch_begin"])
 local epoch_end = tonumber(_GET["epoch_end"])
@@ -59,6 +64,10 @@ if epoch_begin and epoch_end and hasClickHouseSupport() then
    if not isEmptyString(search) then
       where = where .. string.format(" AND positionCaseInsensitive(DOMAIN_NAME, '%s') > 0", (search:gsub("[\\']", "")))
    end
+
+   -- Only the flows of the networks and host pools allowed to the user
+   package.path = dirs.installdir .. "/scripts/lua/pro/modules/flow_db/?.lua;" .. package.path
+   where = require("clickhouse_utils").validateWhere(where)
 
    local function query(sql)
       local ok, res = pcall(interface.execSQLQuery, sql, false --[[no row limit]], false --[[don't wait]])
