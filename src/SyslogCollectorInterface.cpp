@@ -204,6 +204,7 @@ int SyslogCollectorInterface::handleNewConnection() {
     if (tcp_connections[i].socket == 0) {
       tcp_connections[i].socket = new_client_sock;
       tcp_connections[i].address = client_addr;
+      tcp_connections[i].line_len = 0;
       snprintf(tcp_connections[i].ip_str, sizeof(tcp_connections[i].ip_str),
                "%s", client_ipv4_str);
       return 0;
@@ -232,120 +233,51 @@ void SyslogCollectorInterface::closeConnection(syslog_client* client) {
 
 /* **************************************************** */
 
-#ifdef USE_RECVLINE
-int SyslogCollectorInterface::recvLine(int socket, char* buffer, size_t n) {
-  ssize_t num_read;
-  size_t tot_read = 0;
-  char c;
-
-  while (tot_read < n - 1) {
-    num_read = read(socket, &c, 1);
-
-    if (num_read == -1) {
-      if (errno == EINTR)
-        continue;
-      else
-        return -1;
-    } else if (num_read == 0) { /* EOF */
-      if (tot_read == 0)
-        return 0;
-      else
-        break;
-    } else {
-      if (tot_read < n - 1) {
-        tot_read++;
-        *buffer++ = c;
-      }
-      if (c == '\n') break;
-    }
-  }
-
-  *buffer = '\0';
-
-  return tot_read;
-}
-#endif
-
-/* **************************************************** */
-
-int SyslogCollectorInterface::receive(int socket, char* client_ip,
-                                      bool use_recvfrom) {
-  char buffer[8192];
-  int len, received_total = 0;
-  int buffer_size = sizeof(buffer) - 1;
+int SyslogCollectorInterface::receiveUDP(int socket) {
+  char buffer[8192], ip_str[INET_ADDRSTRLEN];
+  int len;
   char *line, *pos;
   struct sockaddr_in client_addr;
   socklen_t client_addr_len = sizeof(client_addr);
-  char ip_str[INET_ADDRSTRLEN];
 
   // Note: do not loop to handle other clients in round robin
   // and also handle purgeIdle
-  // do {
-
-  if (use_recvfrom)
-    len = recvfrom(socket,
+  len = recvfrom(socket,
 #ifndef WIN32
-                   (void*)
+                 (void*)
 #endif
-		   buffer,
-                   buffer_size,
+                 buffer,
+                 sizeof(buffer) - 1,
 #ifndef WIN32
-                   MSG_DONTWAIT
+                 MSG_DONTWAIT
 #else
-                   0
+                 0
 #endif
-                   ,
-                   (struct sockaddr*)&client_addr, &client_addr_len);
-  else
-#ifdef USE_RECVLINE
-    /* Read single line to avoid splitting lines across chunks */
-    len = recvLine(socket, (char*)buffer, buffer_size);
-#else
-  len = recv(socket, (char*)buffer, buffer_size,
-#ifndef WIN32
-	     MSG_DONTWAIT
-#else
-	     0
-#endif
-	    );
-#endif
+                 ,
+                 (struct sockaddr*)&client_addr, &client_addr_len);
 
   if (len < 0) {
     if (errno == EAGAIN || errno == EWOULDBLOCK) {
       ntop->getTrace()->traceEvent(TRACE_INFO, "Client is not ready (%d)",
                                    errno);
-      goto done;
-    } else {
-      ntop->getTrace()->traceEvent(TRACE_ERROR, "Client error");
-      return -1;
+      return 0;
     }
 
-  } else if (len == 0) {
-    ntop->getTrace()->traceEvent(TRACE_NORMAL, "Client shutdown");
+    ntop->getTrace()->traceEvent(TRACE_ERROR, "Client error");
     return -1;
-
-  } else if (len > 0) {
-    if (client_ip == NULL && use_recvfrom) {
-      inet_ntop(AF_INET, &client_addr.sin_addr, ip_str, sizeof(ip_str));
-      client_ip = ip_str;
-    }
-
-    received_total += len;
-    buffer[len] = '\0';
-    line = strtok_r(buffer, "\n", &pos);
-
-    while (line) {
-      recvStats.num_flows += parseLog(line, client_ip);
-      line = strtok_r(NULL, "\n", &pos);
-    }
   }
 
-  //} while (len > 0);
+  inet_ntop(AF_INET, &client_addr.sin_addr, ip_str, sizeof(ip_str));
 
- done:
+  buffer[len] = '\0';
+  line = strtok_r(buffer, "\n", &pos);
 
-  ntop->getTrace()->traceEvent(TRACE_INFO, "Total received bytes: %u",
-                               received_total);
+  while (line) {
+    recvStats.num_flows += parseLog(line, ip_str);
+    line = strtok_r(NULL, "\n", &pos);
+  }
+
+  ntop->getTrace()->traceEvent(TRACE_INFO, "Total received bytes: %d", len);
 
   return 0;
 }
@@ -353,10 +285,69 @@ int SyslogCollectorInterface::receive(int socket, char* client_ip,
 /* **************************************************** */
 
 int SyslogCollectorInterface::receiveFromClient(syslog_client* client) {
+  const u_int32_t max_len = sizeof(client->line) - 1;
+  char *line = client->line, *end, *newline;
+  int len;
+
   ntop->getTrace()->traceEvent(TRACE_INFO, "Trying to receive from %s:%d",
                                client->ip_str, client->address.sin_port);
 
-  return receive(client->socket, client->ip_str, false);
+  /* Read what is available without waiting for the end of the line: it would
+     block the only thread that serves all the clients. A line split across
+     chunks is kept in client->line until its '\n' is received */
+  len = recv(client->socket, &client->line[client->line_len],
+             max_len - client->line_len,
+#ifndef WIN32
+             MSG_DONTWAIT
+#else
+             0
+#endif
+  );
+
+  if (len < 0) {
+    if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR) {
+      ntop->getTrace()->traceEvent(TRACE_INFO, "Client is not ready (%d)",
+                                   errno);
+      return 0;
+    }
+
+    ntop->getTrace()->traceEvent(TRACE_ERROR, "Client error");
+    return -1;
+  } else if (len == 0) {
+    if (client->line_len > 0) {
+      /* Last line without '\n' */
+      client->line[client->line_len] = '\0';
+      recvStats.num_flows += parseLog(client->line, client->ip_str);
+    }
+
+    ntop->getTrace()->traceEvent(TRACE_NORMAL, "Client shutdown");
+    return -1;
+  }
+
+  end = &client->line[client->line_len + len];
+
+  while ((newline = (char*)memchr(line, '\n', end - line)) != NULL) {
+    *newline = '\0';
+    if (newline != line)
+      recvStats.num_flows += parseLog(line, client->ip_str);
+    line = newline + 1;
+  }
+
+  if ((line == client->line) && (end == &client->line[max_len])) {
+    /* Line longer than the buffer: process what has been received so far */
+    *end = '\0';
+    recvStats.num_flows += parseLog(line, client->ip_str);
+    line = end;
+  }
+
+  /* Keep the incomplete line (if any) for the next time */
+  client->line_len = end - line;
+  if ((client->line_len > 0) && (line != client->line))
+    memmove(client->line, line, client->line_len);
+
+  ntop->getTrace()->traceEvent(TRACE_INFO, "Total received bytes: %d", len);
+
+  return 0;
 }
 
 /* **************************************************** */
@@ -405,7 +396,7 @@ void SyslogCollectorInterface::collect_events() {
         if (socks[n] == -1) continue; /* Not ready */
 
         if (udp_socket.enable && (socks[n] == udp_socket.sock)) {
-          if (receive(udp_socket.sock, NULL, true) != 0)
+          if (receiveUDP(udp_socket.sock) != 0)
             ntop->getTrace()->traceEvent(TRACE_ERROR,
                                          "Error receiving from UDP socket fd");
         } else if (tcp_socket.enable && (socks[n] == tcp_socket.sock)) {

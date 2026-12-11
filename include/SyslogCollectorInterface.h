@@ -32,6 +32,8 @@ typedef struct {
   int socket;
   struct sockaddr_in address;
   char ip_str[INET_ADDRSTRLEN];
+  char line[8192]; /* Partial line received so far (no '\n' yet) */
+  u_int32_t line_len;
 } syslog_client;
 
 typedef struct {
@@ -39,8 +41,6 @@ typedef struct {
   struct sockaddr_in addr;
   int sock;
 } syslog_socket;
-
-#define USE_RECVLINE
 
 class SyslogCollectorInterface : public SyslogParserInterface {
  private:
@@ -56,9 +56,6 @@ class SyslogCollectorInterface : public SyslogParserInterface {
   bool openSocket(syslog_socket* ss, const char* server_address,
                   int server_port, int protocol);
   void closeSocket(syslog_socket* ss, int protocol);
-#ifdef USE_RECVLINE
-  int recvLine(int socket, char* buffer, size_t n);
-#endif
 
  public:
   SyslogCollectorInterface(const char* _endpoint);
@@ -68,7 +65,7 @@ class SyslogCollectorInterface : public SyslogParserInterface {
   void closeConnection(syslog_client* client);
   int receiveFromClient(syslog_client* client);
 
-  int receive(int socket, char* client_ip, bool use_recvfrom);
+  int receiveUDP(int socket);
 
   virtual const char* get_type() const {
     return (CONST_INTERFACE_TYPE_SYSLOG);
