@@ -411,17 +411,26 @@ static int ntop_lua_http_print(lua_State* vm) {
 
       while (lua_next(vm, -2) != 0) {
         const char* key = lua_tostring(vm, -2);
-        char buf[1024];
-        int len;
 
+        if (key == NULL) key = "(null)";
+
+        /* Keys and values have no size limit: write them out as they are
+         * rather than formatting the entry into a fixed-size buffer (whose
+         * snprintf() return value is the untruncated length) */
         if (lua_isstring(vm, -1)) {
-          len =
-              snprintf(buf, sizeof(buf), "%s = %s", key, lua_tostring(vm, -1));
-          if (len > 0) write_out(buf, (size_t)len);
+          size_t len;
+          const char* str = lua_tolstring(vm, -1, &len);
+
+          write_out(key, strlen(key));
+          write_out(" = ", 3);
+          if (str && len > 0) write_out(str, len);
         } else if (lua_isnumber(vm, -1)) {
-          len = snprintf(buf, sizeof(buf), "%s = %d", key,
-                         (int)lua_tonumber(vm, -1));
-          if (len > 0) write_out(buf, (size_t)len);
+          char str[32];
+          int len = snprintf(str, sizeof(str), " = %d",
+                             (int)lua_tonumber(vm, -1));
+
+          write_out(key, strlen(key));
+          if (len > 0) write_out(str, (size_t)len);
         } else if (lua_istable(vm, -1)) {
           write_out(key, strlen(key));
           // PrintTable(vm);
