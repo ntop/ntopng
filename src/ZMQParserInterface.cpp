@@ -1219,9 +1219,10 @@ bool ZMQParserInterface::parsePENZeroField(ParsedFlow* const flow,
     if (Utils::isNullAddress(flow->getNextHop())) {
 	struct ndpi_in6_addr a;
 
-      if (value->string)
-	Utils::parseIPv4v6Address((char*)value->string, &a);
-      else /* IPv4 */
+      if (value->string) {
+	if (!Utils::parseIPv4v6Address((char*)value->string, &a))
+	  break; /* Invalid next hop address (a has not been set) */
+      } else /* IPv4 */
 	Utils::setIPv4Address(&a, ntohl(value->int_num));
 
       flow->setNextHop(&a);

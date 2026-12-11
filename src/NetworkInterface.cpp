@@ -14242,10 +14242,9 @@ void NetworkInterface::getFilteredLiveFlowsStats(lua_State* vm) {
   stats.vlan_id = vlan_id;
   stats.ip_addr = host_ip ? Utils::parseHostString(host_ip, &stats.vlan_id) : NULL;
 
-  if(flow_device_ip != NULL)
-    Utils::parseIPv4v6Address(flow_device_ip, &stats.flow_device_ip);
-  else
-    memset(&stats.flow_device_ip, 0, sizeof(stats.flow_device_ip));
+  if((flow_device_ip == NULL)
+     || (!Utils::parseIPv4v6Address(flow_device_ip, &stats.flow_device_ip)))
+    memset(&stats.flow_device_ip, 0, sizeof(stats.flow_device_ip)); /* Any (or invalid) Flow Device IP */
 
   stats.in_if_index = in_if_idx;
   stats.out_if_index = out_if_idx;
