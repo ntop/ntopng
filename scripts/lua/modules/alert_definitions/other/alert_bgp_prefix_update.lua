@@ -10,6 +10,7 @@ local classes = require "classes"
 local alert = require "alert"
 local alert_entities = require "alert_entities"
 local format_utils = require "format_utils"
+require "gui_utils" -- safeHtml
 
 
 -- ##############################################
@@ -51,20 +52,26 @@ end
 -- @param alert_type_params Table `alert_type_params` as built in the `:init` method
 -- @return A human-readable string
 function alert_bgp_prefix_update.format(ifid, alert, alert_type_params)
-  local reason = alert_type_params.reason or ""
-  local bgp_id = alert_type_params.bgp_id or ""
-  local asn = tostring(alert_type_params.asn or "")
-  local next_hop = alert_type_params.next_hop or ""
-  local origin = alert_type_params.origin or ""
-  local time_str = format_utils.formatEpoch(alert_type_params.time or 0)
+  -- NOTE: the returned message is HTML, whereas these values are stored as
+  -- received from the BGP server (any JSON type): stringify and escape them
+  local reason = safeHtml(tostring(alert_type_params.reason or ""))
+  local bgp_id = safeHtml(tostring(alert_type_params.bgp_id or ""))
+  local asn = safeHtml(tostring(alert_type_params.asn or ""))
+  local next_hop = safeHtml(tostring(alert_type_params.next_hop or ""))
+  local origin = safeHtml(tostring(alert_type_params.origin or ""))
+  -- os.date() raises an error when the epoch is not a number or is out of range
+  local ok, time_str = pcall(format_utils.formatEpoch, alert_type_params.time or 0)
+  if not ok then
+    time_str = ""
+  end
  
    -- Build a human-readable AS path string (e.g. "178 -> 13335")
    local as_path_tbl = alert_type_params.as_path or {}
    local as_path_str = ""
-   if table.len(as_path_tbl) > 0 then
+   if type(as_path_tbl) == "table" and table.len(as_path_tbl) > 0 then
       local parts = {}
       for _, v in ipairs(as_path_tbl) do
-         parts[#parts + 1] = tostring(v)
+         parts[#parts + 1] = safeHtml(tostring(v))
       end
       as_path_str = table.concat(parts, " -> ")
    end
@@ -72,8 +79,12 @@ function alert_bgp_prefix_update.format(ifid, alert, alert_type_params)
    -- Build a human-readable communities string (e.g. "178:200, 178:202")
    local communities_tbl = alert_type_params.communities or {}
    local communities_str = ""
-   if #communities_tbl > 0 then
-      communities_str = table.concat(communities_tbl, ", ")
+   if type(communities_tbl) == "table" and #communities_tbl > 0 then
+      local parts = {}
+      for _, v in ipairs(communities_tbl) do
+         parts[#parts + 1] = safeHtml(tostring(v))
+      end
+      communities_str = table.concat(parts, ", ")
    end
  
    -- Localise the reason tag; fall back to the raw value if missing
