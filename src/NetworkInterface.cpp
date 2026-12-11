@@ -3076,8 +3076,8 @@ u_int16_t NetworkInterface::guessEthType(const u_char* p, u_int len,
 
 /* **************************************************** */
 
-#define TIME_T_BITS (sizeof(time_t) * CHAR_BIT)
-#define TIME_T_MAX  ((time_t)(((uintmax_t)1 << (TIME_T_BITS - 1)) - 1))
+/* Packet timestamps are kept in 32 bit in many places */
+#define MAX_PKT_TIMESTAMP 0xFFFFFFFF
 
 bool NetworkInterface::dissectPacket(
     int32_t if_index, u_int32_t bridge_iface_idx, int datalink_type,
@@ -3093,33 +3093,28 @@ bool NetworkInterface::dissectPacket(
   bool pass_verdict = true, new_flow = false;
   ;
   u_int32_t len_on_wire = h->len * getScalingFactor();
-#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
-  static bool shown = false;
-#endif
-
   *flow = NULL;
 
-  /* Sanity check on the timestamp: time_t is (almost always) a signed 64-bit integer,
-     so arithmetic on it can trigger undefined behavior when the value is close
-     to the max representable value, or negative (the difference with a later
-     packet overflows). This surfaced during fuzzing under UBSan,
-     using extremely pathological inputs.
+  /* Sanity check on the timestamp: a capture file can contain any 64-bit value.
+     Unrealistic values cause overflows in time arithmetic (e.g. a flow duration
+     of 0) and dates that can't be converted (gmtime/localtime return NULL).
      Rather than adding checks throughout the codebase, we drop packets with
-     unrealistic timestamps here instead. */
-  /* TODO: should we enable this check unconditionally? */
-#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
-  if((h->ts.tv_sec < 0) || (h->ts.tv_sec > TIME_T_MAX - 3600 * 24 /* Some random value */)) {
+     unrealistic timestamps here, before they reach the interface clock. */
+  if (((int64_t)h->ts.tv_sec < 0) ||
+      ((int64_t)h->ts.tv_sec > MAX_PKT_TIMESTAMP)) {
+    static bool shown = false;
+
     /* We can't safely call incStats here because it uses the very
        timestamp that we want to ignore... */
     if (!shown) {
       ntop->getTrace()->traceEvent(TRACE_WARNING,
-				   "Dropping packet with invalid timestamp: %lld",
-				   (long long)h->ts.tv_sec);
+                                   "Dropping packet with invalid timestamp: %lld",
+                                   (long long)h->ts.tv_sec);
       shown = true;
     }
+
     return (pass_verdict);
   }
-#endif
 
   /* Note dummy ethernet is always 0 unless sender_mac is set (Netfilter only)
    */
