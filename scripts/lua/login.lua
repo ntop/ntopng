@@ -41,7 +41,16 @@ if ntop.isLoginBlacklisted() then
   print[[<p class="text-danger">]] print(i18n("login.blacklisted_ip_notice")) print[[</p>]]
 end
 
-if not isEmptyString(reason) then
+-- The reasons used in the redirects to this page. The parameter comes from a client not yet
+-- authenticated: any other value must not be used as a localization key
+local login_reasons = {
+  ["wrong-credentials"] = true,
+  ["session-expired"] = true,
+  ["mfa-locked"] = true,
+  ["oidc-error"] = true,
+}
+
+if reason and login_reasons[reason] then
   print[[<p class="text-danger">]] print(i18n("login."..reason)) print[[</p>]]
 end
 

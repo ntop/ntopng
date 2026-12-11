@@ -104,11 +104,17 @@ local function recursiveLoad(currentContext, data)
 end
 
 -- ntop patch: locale tables are adopted as-is (not flattened key by key), so keys that
--- contain dots ("a.b" stored as a single key) must be resolved by joining path segments
+-- contain dots ("a.b" stored as a single key) must be resolved by joining path segments.
+-- The number of segments joined into a single key is bounded (locale keys have a couple
+-- of dots at most): joining them all makes the lookup of a missing key quadratic in the
+-- number of its dots, and keys can be built from request parameters
+local MAX_DOTTED_KEY_SEGMENTS = 16
+
 local function resolveDotted(node, path, i, length)
   if type(node) ~= 'table' then return nil end
 
   local key, j = path[i], i
+  local last = math.min(length, i + MAX_DOTTED_KEY_SEGMENTS - 1)
 
   while true do
     local child = node[key]
@@ -120,7 +126,7 @@ local function resolveDotted(node, path, i, length)
     end
 
     j = j + 1
-    if j > length then return nil end
+    if j > last then return nil end
     key = key .. "." .. path[j]
   end
 end
