@@ -100,6 +100,7 @@ function tprint(s, l, i)
       return l - 1
    end
    io.write(i .. ' ' .. ts .. '\n');
+   l = l - 1 -- tables count as items too, otherwise nested tables are never limited
    for k, v in pairs(s) do
       local indent = ""
 

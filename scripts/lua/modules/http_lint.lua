@@ -3681,7 +3681,8 @@ local function validateParameter(k, v)
                 if not success then
                     if (trace_failures and table_key ~= 'ifid') then
 		       io.write("[LINT] validateParameter failed for table entry [" .. tostring(table_key) .. "][" .. tostring(table_value) .. "]\n")
-		       tprint(debug.traceback())
+		       -- NOTE: no traceback here, this is printed once per nesting level of a client-supplied table
+		       -- tprint(debug.traceback())
                     end
 		    
                     return success, message, nil
@@ -3729,7 +3730,11 @@ local function validateParameter(k, v)
         else
             if (trace_failures and k ~= 'ifid') then
                 io.write("[LINT] validateParameter failed for parameter [" .. k .. "][" .. type(f) .. "]\n")
-                tprint(v)
+                -- NOTE: v is client-supplied, do not dump (JSON) tables as tprint
+                -- prints the whole key path for each nested table
+                if (type(v) ~= "table") then
+                    tprint(v)
+                end
 		-- io.write(debug.traceback().."\n")
             end
 
