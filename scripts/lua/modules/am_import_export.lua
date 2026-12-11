@@ -10,6 +10,8 @@ package.path = dirs.installdir .. "/scripts/lua/modules/active_scan/?.lua;" .. p
 require "lua_utils" 
 local import_export = require "import_export"
 local host_pools = require "host_pools"
+local rest_utils = require "rest_utils"
+local http_lint = require "http_lint"
 local am_utils = require "am_utils"
 local ascan_utils = require "ascan_utils"
 
@@ -46,8 +48,18 @@ function am_import_export:import(config)
    local conf     = config.res
    local vs_conf  = config.vs_config
 
-   -- TODO Validate the configuration and set
-   -- res.err = rest_utils.consts.err.bad_content
+   -- Validate the configuration before changing anything: imported hosts do not
+   -- go through http_lint, so apply the same checks used for am_host and ifname
+   for host_key, host_conf in pairs(conf or {}) do
+      local host = am_utils.key2host(host_key).host
+
+      if type(host_conf) ~= "table" or type(host) ~= "string"
+         or http_lint.webhookCleanup(host) ~= host or not http_lint.validateUnquoted(host)
+         or (host_conf.ifname and not http_lint.validateSingleWord(tostring(host_conf.ifname))) then
+	 res.err = rest_utils.consts.err.bad_content
+	 return res
+      end
+   end
 
    local old_hosts = am_utils.getHosts(true --[[ config only ]])
 
