@@ -13313,7 +13313,7 @@ bool NetworkInterface::compute_protocol_flow_stats(GenericHashEntry* node,
   u_int64_t key = 0;
   u_int64_t vlan_id = f->get_vlan_id();
   ndpi_protocol detected_protocol = f->get_detected_protocol();
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+  std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
   struct aggregated_stats* stats = (struct aggregated_stats*)user_data;
   bool is_not_guessed = f->isDPIDetectedFlow();
 
@@ -13362,7 +13362,7 @@ bool NetworkInterface::compute_client_flow_stats(GenericHashEntry* node,
   u_int64_t vlan_id = f->get_vlan_id();
   u_int64_t key =
       (((u_int64_t)f->get_cli_ip_addr()->key()) << 16) + ((u_int64_t)vlan_id);
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+  std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
   struct aggregated_stats* stats = (struct aggregated_stats*)user_data;
 
   if (!matchAggregatedFlow(f, stats)) return false;
@@ -13403,7 +13403,7 @@ bool NetworkInterface::compute_server_flow_stats(GenericHashEntry* node,
   u_int64_t vlan_id = f->get_vlan_id();
   u_int64_t key =
       (((u_int64_t)f->get_srv_ip_addr()->key()) << 16) + ((u_int64_t)vlan_id);
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+  std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
   struct aggregated_stats* stats = (struct aggregated_stats*)user_data;
 
   if (!matchAggregatedFlow(f, stats)) return false;
@@ -13441,7 +13441,7 @@ bool NetworkInterface::compute_client_server_srv_port_flow_stats(
   if (!matchAggregatedFlow(f, stats)) return false;
 
   u_int64_t vlan_id = f->get_vlan_id();
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+  std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
   u_int64_t key = (((u_int64_t)f->get_cli_ip_addr()->key()) << 16) +
                   (((u_int64_t)f->get_srv_ip_addr()->key()) << 16) +
                   (((u_int64_t)f->get_srv_port()) << 32) +
@@ -13485,7 +13485,7 @@ bool NetworkInterface::compute_client_server_srv_port_app_proto_flow_stats(
   u_int64_t vlan_id = f->get_vlan_id();
   bool is_not_guessed = f->isDPIDetectedFlow();
 
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+  std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
   u_int64_t key = (((u_int64_t)f->get_cli_ip_addr()->key()) << 16) +
                   (((u_int64_t)f->get_srv_ip_addr()->key()) << 16) +
                   (((u_int64_t)f->get_srv_port()) << 32) +
@@ -13534,7 +13534,7 @@ bool NetworkInterface::compute_host_flow_stats(GenericHashEntry* node,
   if (!matchAggregatedFlow(f, stats)) return false;
 
   u_int64_t vlan_id = f->get_vlan_id();
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+  std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
   u_int64_t cli_key =
       (((u_int64_t)f->get_cli_ip_addr()->key()) << 32) | ((u_int64_t)vlan_id);
   u_int64_t srv_key =
@@ -13996,7 +13996,7 @@ void NetworkInterface::sort_and_filter_flow_stats(
   switch (filter_type) {
     case AnalysisCriteria::application_criteria: {
       /* Sorting by application criteria */
-      std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+      std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
 
       for (it = stats->count.begin(); it != stats->count.end(); ++it) {
         if ((search_string != NULL) || sort_by_application) {
@@ -14040,7 +14040,7 @@ void NetworkInterface::sort_and_filter_flow_stats(
 
     case AnalysisCriteria::src_as_dst_as_criteria: {
       /* src AS / dst AS criteria */
-      std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+      std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
 
       for (it = stats->count.begin(); it != stats->count.end(); ++it) {
         // For AS aggregation, no protocol name filtering needed
@@ -14062,7 +14062,7 @@ void NetworkInterface::sort_and_filter_flow_stats(
     } break;
 
     case AnalysisCriteria::host: {
-      std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+      std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
 
       for (it = stats->count.begin(); it != stats->count.end(); ++it) {
         // check search
@@ -14088,7 +14088,7 @@ void NetworkInterface::sort_and_filter_flow_stats(
 
     default: {
       /* Client / Server / Client-Server / Client-Server-SrvPort */
-      std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+      std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
 
       for (it = stats->count.begin(); it != stats->count.end(); ++it) {
         if ((search_string != NULL) || sort_by_application) {
@@ -14337,7 +14337,7 @@ void NetworkInterface::getFilteredLiveFlowsStats(lua_State* vm) {
   sort_and_filter_flow_stats(vm, &stats, filter_type);
 
   /* Free memory before leaving */
-  for (std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it1 =
+  for (std::map<u_int64_t, AggregatedFlowsStats*>::iterator it1 =
            stats.count.begin();
        it1 != stats.count.end(); ++it1)
     delete it1->second;
@@ -14575,9 +14575,9 @@ bool NetworkInterface::get_hosts_by_port(GenericHashEntry* node,
   host_key += ((u_int64_t)vlan_id);
 
   /* Retrieve host_details hash */
-  std::unordered_map<u_int64_t, HostDetails*>* host_details =
+  std::map<u_int64_t, HostDetails*>* host_details =
       hostsPortsAnalysis->get_hosts_details();
-  std::unordered_map<u_int64_t, HostDetails*>::iterator it;
+  std::map<u_int64_t, HostDetails*>::iterator it;
 
   if (host_details) {
     /* Search the server host in hash */
@@ -14685,7 +14685,7 @@ bool NetworkInterface::get_hosts_by_service(GenericHashEntry* node,
     u_int64_t host_key =
         (((u_int64_t)h->get_ip()->key()) << 16) + ((u_int64_t)vlan_id);
 
-    std::unordered_map<u_int64_t, HostDetails*>* host_details =
+    std::map<u_int64_t, HostDetails*>* host_details =
         hostsPortsAnalysis->get_hosts_details();
     if (host_details && host_details->find(host_key) == host_details->end()) {
       /* Not found in hash the host details */
@@ -14776,9 +14776,9 @@ void NetworkInterface::sort_hosts_details(lua_State* vm,
       sorter = &host_details_asc_name_cmp;
     }
   }
-  std::unordered_map<u_int64_t, HostDetails*>* hosts_map =
+  std::map<u_int64_t, HostDetails*>* hosts_map =
       count->get_hosts_details();
-  std::unordered_map<u_int64_t, HostDetails*>::iterator it;
+  std::map<u_int64_t, HostDetails*>::iterator it;
 
   for (it = hosts_map->begin(); it != hosts_map->end(); ++it) {
     vector.push_back(it->second);
@@ -14840,7 +14840,7 @@ void NetworkInterface::sort_hosts_details(lua_State* vm,
 
 /* getVLANFlowsStats() walk: the aggregation and the user restrictions */
 struct vlan_flows_stats_info {
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>* count;
+  std::map<u_int64_t, AggregatedFlowsStats*>* count;
   AddressTree* allowed_nets;
   Bitmap4096* allowed_pools;
 };
@@ -14865,8 +14865,8 @@ static bool compute_vlan_flow_stats(GenericHashEntry* node, void* user_data,
                   (((u_int64_t)vlan_id) << 32) +
                   (((u_int64_t)detected_protocol.proto.app_protocol) << 16) +
                   (u_int64_t)detected_protocol.proto.master_protocol;
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>* count = info->count;
+  std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+  std::map<u_int64_t, AggregatedFlowsStats*>* count = info->count;
 
   it = count->find(key);
 
@@ -14892,10 +14892,8 @@ static bool compute_vlan_flow_stats(GenericHashEntry* node, void* user_data,
 
 void NetworkInterface::getVLANFlowsStats(lua_State* vm) {
   u_int32_t begin_slot = 0;
-  std::unordered_map<u_int64_t /* u_int16_t + l7 proto */,
-                     AggregatedFlowsStats*>
-      count;
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*>::iterator it;
+  std::map<u_int64_t /* u_int16_t + l7 proto */, AggregatedFlowsStats*> count;
+  std::map<u_int64_t, AggregatedFlowsStats*>::iterator it;
   u_int num = 0;
 
   struct vlan_flows_stats_info info = {&count, get_allowed_nets(vm),

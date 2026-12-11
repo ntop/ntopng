@@ -29,7 +29,7 @@ class HostsPortsAnalysis {
   u_int16_t port;
   u_int8_t l4_protocol_id;
   u_int16_t l7_master_protocol_id, l7_app_protocol;
-  std::unordered_map<u_int64_t, HostDetails*>* hosts_details;
+  std::map<u_int64_t, HostDetails*>* hosts_details;
 
  public:
   HostsPortsAnalysis() {
@@ -37,12 +37,11 @@ class HostsPortsAnalysis {
     l4_protocol_id = 0;
     l7_master_protocol_id = 0;
     l7_app_protocol = 0;
-    hosts_details =
-        new (std::nothrow) std::unordered_map<u_int64_t, HostDetails*>;
+    hosts_details = new (std::nothrow) std::map<u_int64_t, HostDetails*>;
   };
 
   ~HostsPortsAnalysis() {
-    std::unordered_map<u_int64_t, HostDetails*>::iterator it;
+    std::map<u_int64_t, HostDetails*>::iterator it;
 
     if (hosts_details) {
       for (it = hosts_details->begin(); it != hosts_details->end(); ++it)
@@ -54,7 +53,7 @@ class HostsPortsAnalysis {
 
   /* Getters */
   inline u_int16_t get_port() { return (port); };
-  inline std::unordered_map<u_int64_t, HostDetails*>* get_hosts_details() {
+  inline std::map<u_int64_t, HostDetails*>* get_hosts_details() {
     return (hosts_details);
   };
   inline u_int16_t get_l7_proto() { return (l7_master_protocol_id); };

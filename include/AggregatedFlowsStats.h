@@ -191,7 +191,11 @@ class AggregatedFlowsStats {
 };
 
 struct aggregated_stats {
-  std::unordered_map<u_int64_t, AggregatedFlowsStats*> count;
+  /* Ordered map on purpose: the keys are built out of the flow addresses,
+   * ports and VLAN, hence chosen by whoever generates the traffic, and with
+   * the (identity) integer hash of unordered_map they can all be made to fall
+   * into the same bucket (quadratic aggregation) */
+  std::map<u_int64_t, AggregatedFlowsStats*> count;
   std::unordered_map<string, AggregatedFlowsStats*> info_count;
   IpAddress* ip_addr;
   u_int16_t vlan_id;

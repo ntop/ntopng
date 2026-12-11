@@ -27,7 +27,7 @@
 class PortDetails {
  private:
   /* <srv_host_key, vlan_id > -> 1 */
-  std::unordered_map<u_int64_t, u_int8_t> hosts;
+  std::map<u_int64_t, u_int8_t> hosts;
 
  public:
   PortDetails() {};
