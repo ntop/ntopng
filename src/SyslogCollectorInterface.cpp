@@ -178,59 +178,6 @@ SyslogCollectorInterface::~SyslogCollectorInterface() {
 
 /* **************************************************** */
 
-/* set FDs and returns the max sock */
-int SyslogCollectorInterface::initFDSetsSocket(syslog_socket* ss,
-                                               fd_set* read_fds,
-                                               fd_set* write_fds,
-                                               fd_set* except_fds,
-                                               int protocol) {
-  int high_sock = ss->sock;
-
-  FD_SET(ss->sock, read_fds);
-  FD_SET(ss->sock, except_fds);
-
-  if (protocol == SOCK_STREAM) {
-    for (int i = 0; i < MAX_SYSLOG_SUBSCRIBERS; ++i) {
-      if (tcp_connections[i].socket != 0) {
-        FD_SET(tcp_connections[i].socket, read_fds);
-        FD_SET(tcp_connections[i].socket, except_fds);
-	
-        if (tcp_connections[i].socket > high_sock)
-          high_sock = tcp_connections[i].socket;
-      }
-    }
-  }
-
-  return high_sock;
-}
-
-/* **************************************************** */
-
-/* set FDs and returns the max sock */
-int SyslogCollectorInterface::initFDSets(fd_set* read_fds, fd_set* write_fds,
-                                         fd_set* except_fds) {
-  int high_sock = 0;
-
-  FD_ZERO(read_fds);
-  FD_ZERO(write_fds);
-  FD_ZERO(except_fds);
-
-  if (udp_socket.enable) {
-    high_sock = initFDSetsSocket(&udp_socket, read_fds, write_fds, except_fds,
-                                 SOCK_DGRAM);
-  }
-
-  if (tcp_socket.enable) {
-    int sock = initFDSetsSocket(&tcp_socket, read_fds, write_fds, except_fds,
-                                SOCK_STREAM);
-    if (sock > high_sock) high_sock = sock;
-  }
-
-  return high_sock;
-}
-
-/* **************************************************** */
-
 int SyslogCollectorInterface::handleNewConnection() {
   char client_ipv4_str[INET_ADDRSTRLEN];
   struct sockaddr_in client_addr;
@@ -416,12 +363,9 @@ int SyslogCollectorInterface::receiveFromClient(syslog_client* client) {
 
 void SyslogCollectorInterface::collect_events() {
   u_int32_t max_num_polls_before_purge = MAX_SYSLOG_POLLS_BEFORE_PURGE;
-  fd_set read_fds, write_fds, except_fds;
-  struct timeval timeout;
+  int socks[2 /* UDP, TCP */ + MAX_SYSLOG_SUBSCRIBERS];
   time_t now, next_purge_idle = time(NULL) + FLOW_PURGE_FREQUENCY;
-  ;
-  int high_sock;
-  int i, rc;
+  int i, n, num_socks, rc;
 
   ntop->getTrace()->traceEvent(TRACE_NORMAL, "Collecting events on %s", ifname);
 
@@ -432,12 +376,21 @@ void SyslogCollectorInterface::collect_events() {
       if (ntop->getGlobals()->isShutdown()) return;
     }
 
-    high_sock = initFDSets(&read_fds, &write_fds, &except_fds);
+    num_socks = 0;
 
-    timeout.tv_sec = MAX_SYSLOG_POLL_WAIT_MS / 1000;
-    timeout.tv_usec = (MAX_SYSLOG_POLL_WAIT_MS % 1000) * 1000;
+    if (udp_socket.enable) socks[num_socks++] = udp_socket.sock;
 
-    rc = select(high_sock + 1, &read_fds, &write_fds, &except_fds, &timeout);
+    if (tcp_socket.enable) {
+      socks[num_socks++] = tcp_socket.sock;
+
+      for (i = 0; i < MAX_SYSLOG_SUBSCRIBERS; ++i)
+        if (tcp_connections[i].socket != 0)
+          socks[num_socks++] = tcp_connections[i].socket;
+    }
+
+    /* No select() here: accept() can return descriptors >= FD_SETSIZE, which
+       do not fit in a fd_set (stack overflow) */
+    rc = Utils::pollSockets(socks, num_socks, MAX_SYSLOG_POLL_WAIT_MS);
 
     now = time(NULL);
     max_num_polls_before_purge--;
@@ -448,41 +401,22 @@ void SyslogCollectorInterface::collect_events() {
     }
 
     if (rc > 0) {
-      if (udp_socket.enable) {
-        if (FD_ISSET(udp_socket.sock, &read_fds)) {
+      for (n = 0; n < num_socks; n++) {
+        if (socks[n] == -1) continue; /* Not ready */
+
+        if (udp_socket.enable && (socks[n] == udp_socket.sock)) {
           if (receive(udp_socket.sock, NULL, true) != 0)
             ntop->getTrace()->traceEvent(TRACE_ERROR,
                                          "Error receiving from UDP socket fd");
-        }
-
-        if (FD_ISSET(udp_socket.sock, &except_fds))
-          ntop->getTrace()->traceEvent(TRACE_ERROR,
-                                       "Exception on listen UDP socket fd");
-      }
-
-      if (tcp_socket.enable) {
-        if (FD_ISSET(tcp_socket.sock, &read_fds)) {
+        } else if (tcp_socket.enable && (socks[n] == tcp_socket.sock)) {
           handleNewConnection();
-        }
-
-        if (FD_ISSET(tcp_socket.sock, &except_fds))
-          ntop->getTrace()->traceEvent(TRACE_ERROR,
-                                       "Exception on listen TCP socket fd");
-
-        for (i = 0; i < MAX_SYSLOG_SUBSCRIBERS; ++i) {
-          if (tcp_connections[i].socket != 0 &&
-              FD_ISSET(tcp_connections[i].socket, &read_fds)) {
-            if (receiveFromClient(&tcp_connections[i]) != 0) {
-              closeConnection(&tcp_connections[i]);
-              continue;
+        } else {
+          for (i = 0; i < MAX_SYSLOG_SUBSCRIBERS; ++i) {
+            if (tcp_connections[i].socket == socks[n]) {
+              if (receiveFromClient(&tcp_connections[i]) != 0)
+                closeConnection(&tcp_connections[i]);
+              break;
             }
-          }
-
-          if (tcp_connections[i].socket != 0 &&
-              FD_ISSET(tcp_connections[i].socket, &except_fds)) {
-            ntop->getTrace()->traceEvent(TRACE_ERROR,
-                                         "Exception on TCP client fd");
-            closeConnection(&tcp_connections[i]);
           }
         }
       }

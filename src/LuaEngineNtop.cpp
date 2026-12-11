@@ -1655,14 +1655,7 @@ static int ntop_msleep(lua_State* vm) {
  */
 static int non_blocking_connect(int sock, struct sockaddr_in* sa, int timeout) {
   int flags = 0, error = 0, ret = 0;
-  fd_set rset, wset;
   socklen_t len = sizeof(error);
-
-  // clear out descriptor sets for select
-  // add socket to the descriptor sets
-  FD_ZERO(&rset);
-  FD_SET(sock, &rset);
-  wset = rset;  // structure assignment ok
 
 #ifdef WIN32
   // Windows sockets are created in blocking mode by default
@@ -1696,17 +1689,13 @@ static int non_blocking_connect(int sock, struct sockaddr_in* sa, int timeout) {
     return -1;
   }
 
-  // we had a positivite return so a descriptor is ready
-  if (FD_ISSET(sock, &rset) || FD_ISSET(sock, &wset)) {
-    if (getsockopt(sock, SOL_SOCKET, SO_ERROR,
+  // we had a positivite return so the descriptor is ready
+  if (getsockopt(sock, SOL_SOCKET, SO_ERROR,
 #ifdef WIN32
-                   (char*)
+                 (char*)
 #endif
-                   &error,
-                   &len) < 0) {
-      return -1;
-    }
-  } else {
+                 &error,
+                 &len) < 0) {
     return -1;
   }
 

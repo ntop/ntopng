@@ -56,9 +56,6 @@ class SyslogCollectorInterface : public SyslogParserInterface {
   bool openSocket(syslog_socket* ss, const char* server_address,
                   int server_port, int protocol);
   void closeSocket(syslog_socket* ss, int protocol);
-  int initFDSetsSocket(syslog_socket* ss, fd_set* read_fds, fd_set* write_fds,
-                       fd_set* except_fds, int protocol);
-  int initFDSets(fd_set* read_fds, fd_set* write_fds, fd_set* except_fds);
 #ifdef USE_RECVLINE
   int recvLine(int socket, char* buffer, size_t n);
 #endif
