@@ -2343,7 +2343,8 @@ static int ntop_zmq_receive(lua_State* vm) {
 
   payload_len = h.size + 1;
   if ((payload = (char*)malloc(payload_len)) != NULL) {
-    size = zmq_recv(subscriber, payload, payload_len, 0);
+    /* The payload frame (if any) is delivered along with the header: never wait for it */
+    size = zmq_recv(subscriber, payload, payload_len, ZMQ_DONTWAIT);
     payload[h.size] = '\0';
 
     if (size > 0) {
