@@ -1272,8 +1272,26 @@ end
 
 
 local function remove_xml_comments(xml)
-    -- Remove comments using gsub with pattern matching
-    return xml:gsub("<!%-%-.-%-%->", "")
+    -- Remove comments using plain searches: gsub with "<!%-%-.-%-%->" scans
+    -- the rest of the text for each comment that is not closed (quadratic)
+    local chunks = {}
+    local i = 1
+
+    while true do
+        local s = xml:find("<!--", i, true)
+        local e = s and xml:find("-->", s + 4, true)
+
+        if not e then
+            break
+        end
+
+        chunks[#chunks + 1] = xml:sub(i, s - 1)
+        i = e + 3
+    end
+
+    chunks[#chunks + 1] = xml:sub(i)
+
+    return table.concat(chunks)
 end
 	
 -- #############################################################################

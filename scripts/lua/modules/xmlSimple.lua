@@ -55,7 +55,9 @@ function newParser()
     end
 
     function XmlParser:ParseArgs(node, s)
-        string.gsub(s, "(%w+)=([\"'])(.-)%2", function(w, _, a)
+        -- NOTE: %f anchors the name at its first character, otherwise a long
+        -- word with no '=' is scanned again from each of its characters
+        string.gsub(s, "%f[%w](%w+)=([\"'])(.-)%2", function(w, _, a)
             node:addProperty(w, self:FromXmlString(a))
         end)
     end
@@ -66,13 +68,21 @@ function newParser()
         stack[#stack + 1] = top
         local ni, c, label, xarg, empty
         local i, j = 1, 1
+        -- Text chunks of each node, joined when the node is closed (appending
+        -- every chunk to the node value is quadratic)
+        local texts = {}
         while true do
-            ni, j, c, label, xarg, empty = string.find(xmlText, "<(%/?)([%w_:]+)(.-)(%/?)>", i)
-            if not ni then break end
+            -- NOTE: the tag is delimited with plain searches before being
+            -- matched: a single pattern going from '<' to '>' scans the rest
+            -- of the text again for each tag that is not closed (quadratic)
+            ni = string.find(xmlText, "<%/?[%w_:]", i)
+            j = ni and string.find(xmlText, ">", ni, true)
+            if not j then break end
+            c, label, xarg, empty = string.match(string.sub(xmlText, ni, j), "^<(%/?)([%w_:]+)(.-)(%/?)>$")
             local text = string.sub(xmlText, i, ni - 1);
             if not string.find(text, "^%s*$") then
-                local lVal = (top:value() or "") .. self:FromXmlString(text)
-                stack[#stack]:setValue(lVal)
+                texts[top] = texts[top] or {}
+                table.insert(texts[top], self:FromXmlString(text))
             end
             if empty == "/" then -- empty element tag
                 local lNode = newNode(label)
@@ -86,6 +96,9 @@ function newParser()
             else -- end tag
                 local toclose = table.remove(stack) -- remove top
 
+                if texts[toclose] then
+                    toclose:setValue(table.concat(texts[toclose]))
+                end
                 top = stack[#stack]
                 if #stack < 1 then
                     error("XmlParser: nothing to close with " .. label)
@@ -100,6 +113,9 @@ function newParser()
         local text = string.sub(xmlText, i);
         if #stack > 1 then
             error("XmlParser: unclosed " .. stack[#stack]:name())
+        end
+        if texts[top] then
+            top:setValue(table.concat(texts[top]))
         end
         return top
     end
