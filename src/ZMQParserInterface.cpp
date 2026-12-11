@@ -3610,15 +3610,23 @@ u_int8_t ZMQParserInterface::parseListeningPorts(const char* payload,
               Host* h = NULL;
               json_object* host = json_object_array_get_idx(z, i);
               const char* ip_addr = json_object_get_string(host);
+              IpAddress ip;
 
               // ntop->getTrace()->traceEvent(TRACE_NORMAL, "Received listening
               // ports for %s", ip_addr);
               // ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s", payload);
 
+              /* Only IP addresses are expected here: do not use getHost() as
+                 it handles anything else as a symbolic name, searched by
+                 walking all the active hosts (too expensive for untrusted
+                 input on the collector thread) */
+              if (!Utils::isIPAddress(ip_addr)) continue;
+
               /* Assign list of ports to the host */
 
-              h = getHost((char*)ip_addr, vlan_id, 0 /* observationPointId */,
-                          true /* inline */);
+              ip.set(ip_addr);
+              h = getHostByIP(&ip, vlan_id, 0 /* observationPointId */,
+                              true /* inline */);
               if (h) {
                 h->setListeningPorts(pinfo);
               } else {
