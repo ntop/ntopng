@@ -1960,8 +1960,11 @@ CREATE TABLE IF NOT EXISTS `hourly_pqc_assets` (
 `NUM_FLOWS` UInt32,
 `BYTES_SENT` UInt64,
 `BYTES_RCVD` UInt64,
-`PEERS` AggregateFunction(uniq, IPv6)
+`PEERS` AggregateFunction(uniq, IPv6),
+`SNIS` AggregateFunction(groupUniqArray, String)
 ) ENGINE = MergeTree() PARTITION BY toYYYYMMDD(FIRST_SEEN) ORDER BY (INTERFACE_ID, IPV4_ADDR, IPV6_ADDR, FIRST_SEEN);
+@
+ALTER TABLE `hourly_pqc_assets` ADD COLUMN IF NOT EXISTS `SNIS` AggregateFunction(groupUniqArray, String);
 @
 ALTER TABLE `hourly_pqc_assets` MODIFY COMMENT 'Hourly post-quantum posture of the local hosts (assets): one row per local endpoint and role (client or server) of the TLS, QUIC, SSH and IPsec flows with a known post-quantum state, per hour of LAST_SEEN, filled by the hourly flow aggregation. Partitioned by day on FIRST_SEEN.';
 @
@@ -1983,7 +1986,8 @@ ALTER TABLE `hourly_pqc_assets`
   MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows aggregated in this row',
   MODIFY COLUMN `BYTES_SENT` COMMENT 'Bytes sent by the local host in these flows',
   MODIFY COLUMN `BYTES_RCVD` COMMENT 'Bytes received by the local host in these flows',
-  MODIFY COLUMN `PEERS` COMMENT 'Distinct peers of the local host in these flows (uniqState of their IPv6 or IPv4-mapped address, read with uniqMerge)';
+  MODIFY COLUMN `PEERS` COMMENT 'Distinct peers of the local host in these flows (uniqState of their IPv6 or IPv4-mapped address, read with uniqMerge)',
+  MODIFY COLUMN `SNIS` COMMENT 'Distinct server names (SNI) of the TLS and QUIC flows of this row (groupUniqArrayState of REQUESTED_SERVER_NAME, read with groupUniqArrayMerge)';
 @
 
 CREATE TABLE IF NOT EXISTS ai_chat_history (

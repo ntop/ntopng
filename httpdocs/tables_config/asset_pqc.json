@@ -1,0 +1,108 @@
+{
+    "id": "asset_pqc",
+    "data_url": "lua/pro/rest/v2/get/pqc/asset.lua",
+    "use_current_page": false,
+    "enable_search": false,
+    "paging": true,
+    "display_empty_rows": false,
+    "empty_message_i18n": "table_empty.asset_pqc",
+    "columns": [
+        {
+            "id": "actions",
+            "title_i18n": "actions",
+            "data_field": "role",
+            "sortable": false,
+            "class": [
+                "text-center"
+            ]
+        },
+        {
+            "id": "l7_proto_name",
+            "title_i18n": "asset_pqc.protocol",
+            "data_field": "l7_proto_name",
+            "sortable": true
+        },
+        {
+            "id": "process",
+            "title_i18n": "asset_pqc.process",
+            "data_field": "process",
+            "sortable": true
+        },
+        {
+            "id": "sni",
+            "title_i18n": "asset_pqc.sni",
+            "data_field": "sni",
+            "sortable": false
+        },
+        {
+            "id": "version",
+            "title_i18n": "asset_pqc.version",
+            "data_field": "version",
+            "sortable": true
+        },
+        {
+            "id": "group",
+            "title_i18n": "asset_pqc.group",
+            "data_field": "group",
+            "sortable": true
+        },
+        {
+            "id": "pqc_state",
+            "title_i18n": "asset_pqc.state",
+            "data_field": "pqc_state",
+            "sortable": true,
+            "min-width": "200px"
+        },
+        {
+            "id": "server_port",
+            "title_i18n": "asset_pqc.port",
+            "data_field": "server_port",
+            "sortable": true,
+            "class": [
+                "text-end"
+            ]
+        },
+        {
+            "id": "flows",
+            "title_i18n": "asset_pqc.flows",
+            "data_field": "flows",
+            "sortable": true,
+            "class": [
+                "text-end"
+            ]
+        },
+        {
+            "id": "peers",
+            "title_i18n": "asset_pqc.peers",
+            "data_field": "peers",
+            "sortable": true,
+            "class": [
+                "text-end"
+            ]
+        },
+        {
+            "id": "bytes_sent",
+            "title_i18n": "asset_pqc.sent",
+            "data_field": "bytes_sent",
+            "sortable": true,
+            "class": [
+                "text-end"
+            ]
+        },
+        {
+            "id": "bytes_rcvd",
+            "title_i18n": "asset_pqc.rcvd",
+            "data_field": "bytes_rcvd",
+            "sortable": true,
+            "class": [
+                "text-end"
+            ]
+        },
+        {
+            "id": "last_seen",
+            "title_i18n": "asset_pqc.last_seen",
+            "data_field": "last_seen",
+            "sortable": true
+        }
+    ]
+}
