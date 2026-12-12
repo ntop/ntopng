@@ -185,6 +185,34 @@ ORDER BY (WHEN, INTERFACE_ID, SRC_ADDR, DST_ADDR, L7_PROTO, UNIDIRECTIONAL);
 
 @
 
+-- Yearly days of exception for the anomaly detection (traffic_model_utils.detect_anomalies), filled by hand.
+--   MONTH_FROM, DAY_FROM   first day of the exception, every year
+--   MONTH_TO, DAY_TO       last day (included): a range across the new year has the end before the start
+--   INTERFACE_ID           interface the exception applies to, 65535 = all interfaces (so a country/local
+--                          holiday is set on the interfaces of the site)
+--   KIND                   1 = HOLIDAY: the day is compared with the weekend days, like a Sunday (Christmas,
+--                          local holidays); 2 = IGNORE: the day is not analysed and not used as baseline
+--   DESCRIPTION            free text
+-- Feb 29 is not supported. Examples:
+--   INSERT INTO traffic_model_exception VALUES (12, 24, 1, 6, 65535, 1, 'Christmas and New Year');
+--   INSERT INTO traffic_model_exception VALUES (8, 15, 8, 15, 65535, 1, 'Ferragosto');
+
+-- DROP TABLE `traffic_model_exception`;
+
+CREATE TABLE IF NOT EXISTS `traffic_model_exception` (
+`MONTH_FROM` UInt8,
+`DAY_FROM` UInt8,
+`MONTH_TO` UInt8,
+`DAY_TO` UInt8,
+`INTERFACE_ID` UInt16,
+`KIND` UInt8,
+`DESCRIPTION` String
+)
+ENGINE = MergeTree
+ORDER BY (INTERFACE_ID, MONTH_FROM, DAY_FROM);
+
+@
+
 -- IPv4: one scan of yesterday's flows produces all 4 model types
 INSERT INTO traffic_model_daily_v4
 (WHEN, INTERFACE_ID, IPV4_SRC_ADDR, IPV4_DST_ADDR, L7_PROTO, L7_CATEGORY, IP_DST_PORT, PROTOCOL, MODEL_TYPE,
