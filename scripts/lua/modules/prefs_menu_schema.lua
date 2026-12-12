@@ -2470,6 +2470,20 @@ function M.get_sections(flags)
             section = i18n("traffic_model.traffic_model"),
             locked = lock_enterprise_l,
             hidden = is_windows
+        } {
+            key = "traffic_model_baseline_days",
+            title = i18n("prefs.traffic_model_baseline_days_title"),
+            description = i18n("prefs.traffic_model_baseline_days_descr"),
+            type = "input",
+            input_type = "number",
+            redis_key = "ntopng.prefs.traffic_model_baseline_days",
+            default = "14",
+            section = i18n("traffic_model.traffic_model"),
+            attrs = {
+                min = "1"
+            },
+            locked = lock_enterprise_l,
+            hidden = is_windows
         },
             -- Service Map
             -- tformat="hd": value stored in seconds; UI shows number + Hours/Days selector
