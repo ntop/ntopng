@@ -305,6 +305,16 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     INTERFACE_PROFILING_SECTION_EXIT(0);
   }
 
+#ifdef DEDUPLICATION_DEBUG
+  {
+    char exp_buf[64];
+
+    ntop->getTrace()->traceEvent(TRACE_NORMAL, "### %u <-> %u [exporterIP: %s]",
+				 in_pkts, out_pkts,
+				 Utils::intoaV6(zflow->exporter_device_ip, exp_buf, sizeof(exp_buf)));
+  }
+#endif
+
   if (flow) {
     /* Fix interface Id (if zero) */
     SNMPInterfaceRole in_role, out_role;
@@ -348,7 +358,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
       if (ntop->getPrefs()->isFlowDedupEnabled()
 	  && exporter_found
-          && (memcmp(&addr, &zflow->exporter_device_ip, sizeof(struct ndpi_in6_addr)))
+          && (memcmp(&addr, &zflow->exporter_device_ip, sizeof(struct ndpi_in6_addr)) == 0)
 	 )
 	duplicated_flow = true;
 
@@ -389,7 +399,9 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
 	num_deduplicated_flows++;
 
+#if 0
 	ntop->getTrace()->traceEvent(TRACE_NORMAL, "Duplicated flow %u", num_deduplicated_flows);
+#endif
 
 	return (true); /* Flow handled albeit discarded */
       }
