@@ -152,6 +152,39 @@ ORDER BY (WHEN, INTERFACE_ID, SRC_ADDR, DST_ADDR, L7_PROTO, MODEL_TYPE);
 
 @
 
+-- Edges of the model whose traffic of the day is much higher (KIND 1) or lower (KIND 2, also absent) than the
+-- baseline days before it (written by traffic_model_utils.detect_anomalies). UNIDIRECTIONAL: MODEL_TYPE 3-4.
+-- TOT_KB/NUM_FLOWS are of the day, BASELINE_* the average over the baseline (days without the edge count as 0),
+-- SCORE the distance from the average in (floored) standard deviations, DAYS_SEEN the baseline days with the edge.
+
+-- DROP TABLE `traffic_model_volume_anomaly_daily`;
+
+CREATE TABLE IF NOT EXISTS `traffic_model_volume_anomaly_daily` (
+`WHEN` Date,
+`INTERFACE_ID` UInt16,
+`IP_VERSION` UInt8,
+`SRC_ADDR` IPv6,
+`DST_ADDR` IPv6,
+`L7_PROTO` UInt16,
+`UNIDIRECTIONAL` UInt8,
+`KIND` UInt8,
+`TOT_KB` Float64,
+`NUM_FLOWS` UInt64,
+`BASELINE_AVG_KB` Float64,
+`BASELINE_STDDEV_KB` Float64,
+`BASELINE_AVG_FLOWS` Float64,
+`SCORE` Float64,
+`DAYS_SEEN` UInt16,
+`BASELINE_DAYS` UInt16,
+`SRC_LABEL` String,
+`DST_LABEL` String
+)
+ENGINE = MergeTree
+PARTITION BY toYYYYMMDD(WHEN)
+ORDER BY (WHEN, INTERFACE_ID, SRC_ADDR, DST_ADDR, L7_PROTO, UNIDIRECTIONAL);
+
+@
+
 -- IPv4: one scan of yesterday's flows produces all 4 model types
 INSERT INTO traffic_model_daily_v4
 (WHEN, INTERFACE_ID, IPV4_SRC_ADDR, IPV4_DST_ADDR, L7_PROTO, L7_CATEGORY, IP_DST_PORT, PROTOCOL, MODEL_TYPE,
