@@ -10486,6 +10486,17 @@ void Flow::swap() {
         srv_host->swapFlowRole(true /* now client */);
     cli_host = srv_host, cli_ip_addr = srv_ip_addr;
     srv_host = h, srv_ip_addr = i;
+
+    /* Host scores follow the roles: stats (not yet swapped) hold the old orientation,
+     * where srv_host is the old client. Without this decAllFlowScores() subtracts
+     * from hosts that were never incremented (ScoreCounter "Internal error") */
+    for (int c = 0; c < MAX_NUM_SCORE_CATEGORIES; c++) {
+      ScoreCategory sc = (ScoreCategory)c;
+      u_int16_t old_cli = stats.get_cli_score(sc), old_srv = stats.get_srv_score(sc);
+
+      if (old_cli) srv_host->decScoreValue(old_cli, sc, true), srv_host->incScoreValue(old_cli, sc, false);
+      if (old_srv) cli_host->decScoreValue(old_srv, sc, false), cli_host->incScoreValue(old_srv, sc, true);
+    }
   } else {
     /* This is a view interface */
 
