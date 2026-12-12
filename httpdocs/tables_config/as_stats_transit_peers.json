@@ -1,0 +1,81 @@
+{
+	"id": "as_stats_transit_peers",
+	"data_url": "lua/rest/v2/get/asn/get_transit_as_data.lua?group_by=transit_asn",
+	"use_current_page": false,
+	"enable_search": true,
+	"paging": true,
+	"display_empty_rows": false,
+	"empty_message_i18n": "table_empty.as_stats_transit",
+	"default_sort": {
+		"column_id": "transit_traffic",
+		"sort": 2
+	},
+	"columns": [
+		{
+			"id": "actions",
+			"title_i18n": "actions",
+			"sortable": false,
+			"min-width": "96px",
+			"max-width": "96px",
+			"sticky": true,
+			"class": [
+				"text-nowrap",
+				"text-center"
+			],
+			"render_v_node_type": "split_button",
+			"button_def_array": [
+				{
+					"id": "transit_traffic",
+					"icon": "fas fa-file-export",
+					"title_i18n": "as_stats.transit_traffic",
+					"event_id": "click_button_transit_traffic"
+				},
+				{
+					"id": "transit_flows",
+					"icon": "fas fa-stream",
+					"title_i18n": "as_stats.transit_flows",
+					"event_id": "click_button_transit_flows"
+				}
+			]
+		},
+		{
+			"id": "transit_asn",
+			"title_i18n": "as_stats.transit_asn",
+			"data_field": "transit_asn",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "transit_as",
+			"title_i18n": "peer_as",
+			"data_field": "transit_as",
+			"sortable": true,
+			"class": [
+				"text-left",
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "num_destinations",
+			"title_i18n": "as_stats.destination_ases",
+			"data_field": "num_destinations",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-center"
+			]
+		},
+		{
+			"id": "transit_traffic",
+			"title_i18n": "traffic",
+			"data_field": "transit_traffic",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-right"
+			]
+		}
+	]
+}

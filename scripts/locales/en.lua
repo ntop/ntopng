@@ -2568,6 +2568,7 @@ local lang = {
     ["all_transit"] = "All Transit",
     ["autonomous_systems"] = "Autonomous Systems",
     ["destination_as"] = "Destination AS",
+    ["destination_ases"] = "Destination ASes",
     ["destination_asn"] = "Destination ASN",
     ["in_iface_role"] = "Input Interface Role",
     ["interface_role"] = "Interface Role",
