@@ -127,7 +127,11 @@ ALTER TABLE `server_model_daily_v6` ADD COLUMN IF NOT EXISTS `HOST_LABEL` String
 
 -- Contacts of a day not seen in the baseline days before it (written by traffic_model_utils.detect_anomalies).
 -- IPv4 addresses are stored IPv4-mapped in IPv6. MODEL_TYPE as in traffic_model_daily_* (1-2 bidirectional,
--- 3-4 unidirectional). SRC_NEW_DSTS: new destinations of the source in the same direction class.
+-- 3-4 unidirectional). Only the contacts that are an anomaly are stored, not every new edge: a source with several
+-- new destinations that are a relevant part of its usual ones, or a new bidirectional contact on a remote
+-- administration protocol (see NEW_CONTACTS_* in traffic_model_utils.lua).
+--   SRC_NEW_DSTS    new destinations of the source in the same direction class on the day
+--   BASELINE_DSTS   destinations the source already had in the baseline, same class (SRC_NEW_DSTS of BASELINE_DSTS)
 
 -- DROP TABLE `traffic_model_anomaly_daily`;
 
@@ -142,6 +146,7 @@ CREATE TABLE IF NOT EXISTS `traffic_model_anomaly_daily` (
 `NUM_FLOWS` UInt64,
 `TOT_KB` Float64,
 `SRC_NEW_DSTS` UInt32,
+`BASELINE_DSTS` UInt32,
 `BASELINE_DAYS` UInt16,
 `SRC_LABEL` String,
 `DST_LABEL` String
@@ -151,6 +156,11 @@ PARTITION BY toYYYYMMDD(WHEN)
 ORDER BY (WHEN, INTERFACE_ID, SRC_ADDR, DST_ADDR, L7_PROTO, MODEL_TYPE);
 
 @
+
+ALTER TABLE `traffic_model_anomaly_daily` ADD COLUMN IF NOT EXISTS `BASELINE_DSTS` UInt32;
+
+@
+
 
 -- Edges of the model whose traffic of the day is much higher (KIND 1) or lower (KIND 2, also absent) than the
 -- baseline days before it (written by traffic_model_utils.detect_anomalies). UNIDIRECTIONAL: MODEL_TYPE 3-4.
