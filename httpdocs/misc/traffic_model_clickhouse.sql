@@ -224,6 +224,79 @@ ORDER BY (INTERFACE_ID, MONTH_FROM, DAY_FROM);
 
 @
 
+-- Behavior anomalies of the local hosts of a day (written by traffic_model_utils.detect_anomalies), one
+-- ANOMALY_TYPE each. Only changes that are unusual for the host and large enough to matter are stored.
+--   ANOMALY_TYPE  1 fan-out (distinct destinations of a source)   2 fan-in (distinct sources of a destination)
+--                 3 off hours (share of flows in non-working hours)   4 failure ratio (share of unidirectional flows)
+--                 5 new server role   6 protocol on an unusual port   7 new category of applications
+--                 8 flow size (average KB per flow)   9 attack path (A -> B and B -> C new contacts)
+--   HOST_ADDR     the host the anomaly is about (the pivot B for 9, the server for 6)
+--   PEER_ADDR     the other end when there is one (the origin A for 9, the client for 6), otherwise ::
+--   UNIDIRECTIONAL  direction class (MODEL_TYPE 3-4) of types 1-2, 0 otherwise
+--   L7_PROTO      protocol of type 6
+--   DETAIL        type 5: server_type_id (server_types.lua), 6: destination port, 7: L7_CATEGORY, otherwise 0
+--   VALUE         the metric of the day (1-4, 8: metric; 5, 6, 7: flows; 9: distinct hosts reached from the pivot)
+--   BASELINE_AVG, BASELINE_STDDEV, SCORE, DAYS_SEEN  baseline of the metric and distance in spreads (1-4, 8);
+--                 for type 7 BASELINE_AVG is the share of the hosts of the interface that used the category
+-- IPv4 addresses are stored IPv4-mapped in IPv6.
+
+-- DROP TABLE `traffic_model_behavior_anomaly_daily`;
+
+CREATE TABLE IF NOT EXISTS `traffic_model_behavior_anomaly_daily` (
+`WHEN` Date,
+`INTERFACE_ID` UInt16,
+`IP_VERSION` UInt8,
+`ANOMALY_TYPE` UInt8,
+`HOST_ADDR` IPv6,
+`PEER_ADDR` IPv6,
+`UNIDIRECTIONAL` UInt8,
+`L7_PROTO` UInt16,
+`DETAIL` UInt32,
+`VALUE` Float64,
+`BASELINE_AVG` Float64,
+`BASELINE_STDDEV` Float64,
+`SCORE` Float64,
+`DAYS_SEEN` UInt16,
+`BASELINE_DAYS` UInt16,
+`HOST_LABEL` String,
+`PEER_LABEL` String
+)
+ENGINE = MergeTree
+PARTITION BY toYYYYMMDD(WHEN)
+ORDER BY (WHEN, INTERFACE_ID, ANOMALY_TYPE, HOST_ADDR, PEER_ADDR, DETAIL);
+
+@
+
+-- Score of the hosts of a day, from all the anomalies (written by traffic_model_utils.detect_anomalies, see
+-- HOST_SCORE_* there): the value to report and to alert on. One row per host with a score of at least 30.
+--   SCORE         0-100: points of the different kinds of anomaly of the host (the highest of each) plus a bonus
+--                 for every kind after the first
+--   SEVERITY      1 low (30), 2 medium (50), 3 high (70), 4 critical (85)
+--   NUM_SIGNALS   number of different kinds of anomaly
+--   SIGNALS       (signal, points) strongest first: signal is the ANOMALY_TYPE of
+--                 traffic_model_behavior_anomaly_daily, or 10 new contact, 11 new contact on a remote
+--                 administration protocol, 12 more traffic on an edge, 13 less traffic on an edge
+-- IPv4 addresses are stored IPv4-mapped in IPv6.
+
+-- DROP TABLE `traffic_model_host_score_daily`;
+
+CREATE TABLE IF NOT EXISTS `traffic_model_host_score_daily` (
+`WHEN` Date,
+`INTERFACE_ID` UInt16,
+`IP_VERSION` UInt8,
+`HOST_ADDR` IPv6,
+`SCORE` UInt8,
+`SEVERITY` UInt8,
+`NUM_SIGNALS` UInt8,
+`SIGNALS` Array(Tuple(UInt8, UInt8)),
+`HOST_LABEL` String
+)
+ENGINE = MergeTree
+PARTITION BY toYYYYMMDD(WHEN)
+ORDER BY (WHEN, INTERFACE_ID, SEVERITY, HOST_ADDR);
+
+@
+
 -- IPv4: one scan of yesterday's flows produces all 4 model types
 INSERT INTO traffic_model_daily_v4
 (WHEN, INTERFACE_ID, IPV4_SRC_ADDR, IPV4_DST_ADDR, L7_PROTO, L7_CATEGORY, IP_DST_PORT, PROTOCOL, MODEL_TYPE,
