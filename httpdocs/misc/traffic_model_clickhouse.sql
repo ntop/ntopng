@@ -194,7 +194,8 @@ ORDER BY (WHEN, INTERFACE_ID, SRC_ADDR, DST_ADDR, L7_PROTO, UNIDIRECTIONAL);
 --                          local holidays); 2 = IGNORE: the day is not analysed and not used as baseline
 --   DESCRIPTION            free text
 -- Feb 29 is not supported. Examples:
---   INSERT INTO traffic_model_exception VALUES (12, 24, 1, 6, 65535, 1, 'Christmas and New Year');
+--   INSERT INTO traffic_model_exception VALUES (12, 25, 12, 26, 65535, 1, 'Christmas');
+--   INSERT INTO traffic_model_exception VALUES (1, 1, 1, 1, 65535, 1, 'New Year');
 --   INSERT INTO traffic_model_exception VALUES (8, 15, 8, 15, 65535, 1, 'Ferragosto');
 
 -- DROP TABLE `traffic_model_exception`;
