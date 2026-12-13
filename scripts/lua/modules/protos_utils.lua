@@ -8,6 +8,14 @@ local proto_key = "ntopng.preferences.protos_list_id"
 local proto_last_id = "ntopng.preferences.protos_last_id"
 local first_proto_id = 1024
 
+-- nDPI rules without "@protocol": risk masks and trusted certificate issuers
+local ndpi_directives = {
+    ip_risk_mask = true,
+    ipv6_risk_mask = true,
+    host_risk_mask = true,
+    trusted_issuer_dn = true
+}
+
 -- ##############################################
 
 local function getProtosFile()
@@ -68,6 +76,8 @@ end
 -- with the mappings app->rules mappings. Also an index based tabled of the
 -- defined protocols is returned to ensure that the protocols are always appended to the
 -- end of the file as nDPI assigns the custom protocol IDs sequentially.
+-- The nDPI directives (risk masks, trusted issuers) are returned as they are
+-- written, so that generateProtosTxt() keeps them.
 function protos_utils.parseProtosTxt()
     local path = getProtosFile()
 
@@ -77,6 +87,7 @@ function protos_utils.parseProtosTxt()
     local defined_protos = {}
     local rules = {}
     local app_id_mapping = {}
+    local directives = {}
 
     local function addRule(proto, rule)
         if (rules[proto] == nil) then
@@ -100,6 +111,8 @@ function protos_utils.parseProtosTxt()
 
         if ((line == "") or starts(line, "#")) then
             -- comment or empty line
+        elseif (parts == nil) and ndpi_directives[line:match("^([^:]+):")] then
+            directives[#directives + 1] = line
         elseif ((parts ~= nil) and (#parts == 2)) then
             local proto = parts[2]
             local rules = parts[1]
@@ -154,7 +167,7 @@ function protos_utils.parseProtosTxt()
 
     f:close()
 
-    return rules, defined_protos, app_id_mapping
+    return rules, defined_protos, app_id_mapping, directives
 end
 
 -- ##############################################
@@ -208,7 +221,8 @@ end
 
 function protos_utils.overwriteAppRules(app, rules)
     local json = require "dkjson"
-    local current_rules, defined_protos = protos_utils.parseProtosTxt()
+    local current_rules, defined_protos, _, directives =
+        protos_utils.parseProtosTxt()
     local found = false
     local skip_rules = false
 
@@ -232,14 +246,16 @@ function protos_utils.overwriteAppRules(app, rules)
     end
 
     if not skip_rules then
-        protos_utils.generateProtosTxt(current_rules, defined_protos)
+        protos_utils.generateProtosTxt(current_rules, defined_protos,
+                                       directives)
     end
 end
 
 -- ##############################################
 
 function protos_utils.addAppRule(app, rule)
-    local current_rules, defined_protos = protos_utils.parseProtosTxt()
+    local current_rules, defined_protos, _, directives =
+        protos_utils.parseProtosTxt()
     local app_rules
 
     if (current_rules == nil) or (type("app") ~= "string") then return false end
@@ -259,13 +275,15 @@ function protos_utils.addAppRule(app, rule)
 
     app_rules[#app_rules + 1] = rule
     current_rules[app] = app_rules
-    return protos_utils.generateProtosTxt(current_rules, defined_protos)
+    return protos_utils.generateProtosTxt(current_rules, defined_protos,
+                                          directives)
 end
 
 -- ##############################################
 
 function protos_utils.deleteAppRules(app)
-    local current_rules, defined_protos = protos_utils.parseProtosTxt()
+    local current_rules, defined_protos, _, directives =
+        protos_utils.parseProtosTxt()
 
     if (not current_rules[app]) then
         -- App does not exist
@@ -273,7 +291,8 @@ function protos_utils.deleteAppRules(app)
     end
 
     current_rules[app] = nil
-    return protos_utils.generateProtosTxt(current_rules, defined_protos)
+    return protos_utils.generateProtosTxt(current_rules, defined_protos,
+                                          directives)
 end
 
 -- ##############################################
@@ -313,8 +332,8 @@ end
 -- Generates a protos.txt file based on the supplied rules
 -- The defined_protos is used to ensure that the protocols are written
 -- in the specified order as nDPI assigns IDs sequentially and existing
--- IDs must not be changed.
-function protos_utils.generateProtosTxt(rules, defined_protos)
+-- IDs must not be changed. The nDPI directives are written back first.
+function protos_utils.generateProtosTxt(rules, defined_protos, directives)
     local path = getProtosFile()
     local backup_file = path .. ".bak"
 
@@ -333,6 +352,9 @@ function protos_utils.generateProtosTxt(rules, defined_protos)
     end
 
     local function writeRule(rule) f:write(string.format("%s\n", rule)) end
+
+    for _, directive in ipairs(directives or {}) do writeRule(directive) end
+    if directives and #directives > 0 then writeRule("") end
 
     -- Important: iterate by index to ensure that new protocols are always appended
     for _, proto in ipairs(defined_protos) do
