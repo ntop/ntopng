@@ -230,12 +230,13 @@ ORDER BY (INTERFACE_ID, MONTH_FROM, DAY_FROM);
 --                 3 off hours (share of flows in non-working hours)   4 failure ratio (share of unidirectional flows)
 --                 5 new server role   6 protocol on an unusual port   7 new category of applications
 --                 8 flow size (average KB per flow)   9 attack path (A -> B and B -> C new contacts)
---   HOST_ADDR     the host the anomaly is about (the pivot B for 9, the server for 6)
---   PEER_ADDR     the other end when there is one (the origin A for 9, the client for 6), otherwise ::
+--                 10 peer outlier (a new contact that no peer of the host has)
+--   HOST_ADDR     the host the anomaly is about (the pivot B for 9, the server for 6, the host for 10)
+--   PEER_ADDR     the other end when there is one (the origin A for 9, the client for 6, the destination for 10), otherwise ::
 --   UNIDIRECTIONAL  direction class (MODEL_TYPE 3-4) of types 1-2, 0 otherwise
 --   L7_PROTO      protocol of type 6
 --   DETAIL        type 5: server_type_id (server_types.lua), 6: destination port, 7: L7_CATEGORY, otherwise 0
---   VALUE         the metric of the day (1-4, 8: metric; 5, 6, 7: flows; 9: distinct hosts reached from the pivot)
+--   VALUE         the metric of the day (1-4, 8: metric; 5, 6, 7: flows; 9: distinct hosts reached from the pivot; 10: peers of the host)
 --   BASELINE_AVG, BASELINE_STDDEV, SCORE, DAYS_SEEN  baseline of the metric and distance in spreads (1-4, 8);
 --                 for type 7 BASELINE_AVG is the share of the hosts of the interface that used the category
 -- IPv4 addresses are stored IPv4-mapped in IPv6.
@@ -274,8 +275,8 @@ ORDER BY (WHEN, INTERFACE_ID, ANOMALY_TYPE, HOST_ADDR, PEER_ADDR, DETAIL);
 --   SEVERITY      1 low (30), 2 medium (50), 3 high (70), 4 critical (85)
 --   NUM_SIGNALS   number of different kinds of anomaly
 --   SIGNALS       (signal, points) strongest first: signal is the ANOMALY_TYPE of
---                 traffic_model_behavior_anomaly_daily, or 10 new contact, 11 new contact on a remote
---                 administration protocol, 12 more traffic on an edge, 13 less traffic on an edge
+--                 traffic_model_behavior_anomaly_daily (1-19), or 20 new contact, 21 new contact on a remote
+--                 administration protocol, 22 more traffic on an edge, 23 less traffic on an edge
 -- IPv4 addresses are stored IPv4-mapped in IPv6.
 
 -- DROP TABLE `traffic_model_host_score_daily`;
