@@ -2470,7 +2470,7 @@ function M.get_sections(flags)
             section = i18n("traffic_model.traffic_model"),
             locked = lock_enterprise_l,
             hidden = is_windows
-        } {
+        }, {
             key = "traffic_model_baseline_days",
             title = i18n("prefs.traffic_model_baseline_days_title"),
             description = i18n("prefs.traffic_model_baseline_days_descr"),
