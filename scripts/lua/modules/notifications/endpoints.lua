@@ -125,6 +125,9 @@ local function set_endpoint_config_params(endpoint_key, endpoint_id, endpoint_co
    -- Write the endpoint config in another hash
    local k = string.format(ENDPOINT_CONFIGS_KEY, endpoint_key)
    ntop.setHashCache(k, endpoint_id, json.encode(safe_params))
+
+   -- The recipients cached by the notification runs carry the endpoint configuration
+   require("recipients").invalidate_cache()
 end
 
 -- #################################################################

@@ -51,6 +51,17 @@ local cached_recipients
 local cached_builtin_recipient
 local cached_policies
 
+-- Incremented at each change of a recipient or of an endpoint configuration
+-- (see recipients.invalidate_cache): the cached recipients are no longer valid
+local RECIPIENTS_VERSION_KEY = "ntopng.cache.recipients.recipients_version"
+-- Last recipient id assigned (see _assign_recipient_id)
+local LAST_RECIPIENT_ID_KEY = "ntopng.prefs.recipients.last_assigned_id"
+
+-- @brief Tell the periodic scripts that the cached recipients are no longer valid
+function recipients.invalidate_cache()
+    ntop.incrCache(RECIPIENTS_VERSION_KEY)
+end
+
 -- ##############################################
 
 function recipients.get_notification_types()
@@ -308,17 +319,23 @@ local function _assign_recipient_id()
         ids_by_key[recipient_id] = true
     end
 
-    -- Lookup for the first (smallest) available recipient id.
-    -- This is to effectively recycle recipient ids no longer used, that is,
-    -- belonging to deleted recipients
-    for i = 0, recipients.MAX_NUM_RECIPIENTS - 1 do
-        if not ids_by_key[i] then
-            next_recipient_id = i
+    -- Lookup for the first available recipient id after the last one assigned.
+    -- Ids of deleted recipients are recycled, but not at once: a notification
+    -- run still holding the deleted recipient (cached) would otherwise deliver
+    -- the notifications of the new recipient with the configuration of the old one
+    local last_id = tonumber(ntop.getPref(LAST_RECIPIENT_ID_KEY)) or -1
+
+    for i = 1, recipients.MAX_NUM_RECIPIENTS do
+        local id = (last_id + i) % recipients.MAX_NUM_RECIPIENTS
+
+        if not ids_by_key[id] then
+            next_recipient_id = id
             break
         end
     end
 
     if next_recipient_id then
+        ntop.setPref(LAST_RECIPIENT_ID_KEY, string.format("%d", next_recipient_id))
         -- Add the atomically assigned recipient id to the set of current recipient ids (set wants a string)
         ntop.setMembersCache(_get_recipient_ids_key(), string.format("%d", next_recipient_id))
     else
@@ -455,6 +472,7 @@ function recipients.add_recipient(endpoint_id, endpoint_recipient_name, recipien
 
                         -- Finally, register the recipient in C so we can start enqueuing/dequeuing notifications
                         ntop.recipient_register(recipient_id, minimum_severity)
+                        recipients.invalidate_cache()
 
                         -- Set a flag to indicate that a recipient has been created
                         if not ec.endpoint_conf.builtin and
@@ -533,6 +551,7 @@ function recipients.edit_recipient(recipient_id, endpoint_recipient_name, recipi
 
                     -- Register the recipient in C to make sure also the C knows about this edit
                     ntop.recipient_register(tonumber(recipient_id), minimum_severity)
+                    recipients.invalidate_cache()
 
                     res = {
                         status = "OK"
@@ -569,6 +588,7 @@ function recipients.delete_recipient(recipient_id)
 
             -- Finally, remove the recipient from C
             ntop.recipient_delete(recipient_id)
+            recipients.invalidate_cache()
             ret = true
         end
 
@@ -1111,7 +1131,7 @@ end
 -- @param periodic_frequency The frequency, in seconds, of this call
 -- @param force_export A boolean telling to forcefully export dispatched notifications
 -- @return nil
-local function process_notifications(ready_recipients, now, deadline, periodic_frequency, force_export)
+local function process_notifications(ready_recipients, now, deadline, periodic_frequency, force_export, recipients_version)
     -- Default
     local total_budget = 1000
     local budget_per_iter = 100
@@ -1141,6 +1161,12 @@ local function process_notifications(ready_recipients, now, deadline, periodic_f
             local ready_recipient = ready_recipients[i]
             local recipient = ready_recipient.recipient
             local m = ready_recipient.mod
+
+            -- A recipient has changed (e.g. deleted and its id assigned to a new one)
+            -- while this run was delivering: stop, the next run reads them again
+            if ntop.getCache(RECIPIENTS_VERSION_KEY) ~= recipients_version then
+                return num_processed
+            end
 
             debug_print("Dequeuing alerts for ready recipient: " .. recipient.recipient_name .. " recipient_id: " ..
                             recipient.recipient_id)
@@ -1235,6 +1261,8 @@ function recipients.process_notifications(now, deadline, periodic_frequency, for
     num = process_notifications_from_c_queue()
 
     -- Dequeue alerts enqueued into per-recipient queues from checks
+    local recipients_version = ntop.getCache(RECIPIENTS_VERSION_KEY)
+
     if not cached_recipients then
         -- Cache recipients to avoid re-reading them constantly
         -- NOTE: in case of recipient add/edit/delete, the vm executing this
@@ -1265,7 +1293,7 @@ function recipients.process_notifications(now, deadline, periodic_frequency, for
         end
     end
 
-    num = num + process_notifications(ready_recipients, now, deadline, periodic_frequency, force_export)
+    num = num + process_notifications(ready_recipients, now, deadline, periodic_frequency, force_export, recipients_version)
 
     return(num)
 end
