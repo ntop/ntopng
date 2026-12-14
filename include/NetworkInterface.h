@@ -978,6 +978,9 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   virtual void updatePacketsStats() {};
   virtual u_int32_t getNumDroppedPackets() { return 0; };
   virtual u_int getNumPacketDrops();
+  virtual u_int64_t getNumVLANMismatchDiscards() {
+    return (num_vlan_mismatch_discards);
+  };
   virtual u_int64_t getNumNewFlows();
   virtual u_int getNumFlows();
   inline u_int getNumL2Devices() { return (numL2Devices); };

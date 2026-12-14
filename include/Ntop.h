@@ -375,7 +375,7 @@ class Ntop {
    * @brief Set the expected VLAN by network.
    *
    * @param vlans Comma-separated <network>=<VLAN id> list.
-   * Note: sources not matching any network are checked against 0.0.0.0/0 (::/0), if set.
+   * Note: addresses not matching any network are checked against 0.0.0.0/0 (::/0), if set.
    */
   void setLocalNetworksVLANs(char* vlans);
 
@@ -384,11 +384,14 @@ class Ntop {
   };
 
   /**
-   * @brief Check the VLAN of a packet vs the expected VLAN for the source IP (-M).
+   * @brief Check the VLAN of a packet vs the expected VLAN (-M) of the source
+   * IP or, when the source has none, of the destination IP.
    *
-   * @return True if a VLAN is configured for the source and does not match.
+   * @return True if a VLAN is configured for the source (or destination) and
+   * does not match.
    */
-  bool isUnexpectedSrcVLAN(int family, void* src_addr, u_int16_t vlan_id);
+  bool isUnexpectedVLAN(int family, void* src_addr, void* dst_addr,
+                        u_int16_t vlan_id);
 
   /**
    * @brief Check if the ingress parameter is in the local networks.

@@ -5951,10 +5951,16 @@ void Ntop::setLocalNetworksVLANs(char* _vlans) {
 
 /* ******************************************* */
 
-bool Ntop::isUnexpectedSrcVLAN(int family, void* src_addr, u_int16_t vlan_id) {
-  /* Longest prefix match: sources not in a listed network match 0.0.0.0/0
-     (::/0), when configured, as remote */
+bool Ntop::isUnexpectedVLAN(int family, void* src_addr, void* dst_addr,
+                            u_int16_t vlan_id) {
+  /* Longest prefix match: addresses not in a listed network match 0.0.0.0/0
+     (::/0), when configured, as remote. The source wins: the destination is
+     checked only when the source has no expected VLAN, so that exactly one
+     copy of the traffic between a listed and an unlisted network is kept */
   int64_t expected_vlan = local_networks_vlans_tree.findAddress(family, src_addr);
+
+  if (expected_vlan == -1)
+    expected_vlan = local_networks_vlans_tree.findAddress(family, dst_addr);
 
   return ((expected_vlan != -1) && (expected_vlan != vlan_id));
 }

@@ -3677,13 +3677,14 @@ decode_packet_eth:
             goto decode_packet_eth;
         }
 
-        /* Source IP not matching the expected VLAN (-M): duplicated traffic,
-           discarded without updating any statistics */
+        /* Source (or destination) IP not matching the expected VLAN (-M):
+           duplicated traffic, discarded without updating any statistics */
         if (ntop->hasLocalNetworksVLANs() &&
-            ntop->isUnexpectedSrcVLAN(iph ? AF_INET : AF_INET6,
-                                      iph ? (void*)&iph->saddr
-                                          : (void*)&ip6->ip6_src,
-                                      outer_vlan_id)) {
+            ntop->isUnexpectedVLAN(
+                iph ? AF_INET : AF_INET6,
+                iph ? (void*)&iph->saddr : (void*)&ip6->ip6_src,
+                iph ? (void*)&iph->daddr : (void*)&ip6->ip6_dst,
+                outer_vlan_id)) {
           num_vlan_mismatch_discards++;
           goto dissect_packet_end;
         }
@@ -3889,13 +3890,15 @@ decode_packet_eth:
             goto decode_packet_eth;
           }
 
-          /* Source IP not matching the expected VLAN (-M): duplicated
-             traffic, discarded without updating any statistics */
+          /* Source (or destination) IP not matching the expected VLAN
+             (-M): duplicated traffic, discarded without updating any
+             statistics */
           if (ntop->hasLocalNetworksVLANs() &&
-              ntop->isUnexpectedSrcVLAN(iph ? AF_INET : AF_INET6,
-                                        iph ? (void*)&iph->saddr
-                                            : (void*)&ip6->ip6_src,
-                                        outer_vlan_id)) {
+              ntop->isUnexpectedVLAN(
+                  iph ? AF_INET : AF_INET6,
+                  iph ? (void*)&iph->saddr : (void*)&ip6->ip6_src,
+                  iph ? (void*)&iph->daddr : (void*)&ip6->ip6_dst,
+                  outer_vlan_id)) {
             num_vlan_mismatch_discards++;
             goto dissect_packet_end;
           }
@@ -8900,7 +8903,7 @@ void NetworkInterface::lua(lua_State* vm, bool fullStats) {
   lua_push_uint64_table_entry(vm, "drops", getNumPacketDrops());
   if (ntop->hasLocalNetworksVLANs()) /* -M */
     lua_push_uint64_table_entry(vm, "vlan_mismatch_discards",
-                                num_vlan_mismatch_discards);
+                                getNumVLANMismatchDiscards());
   lua_push_uint64_table_entry(vm, "new_flows", getNumNewFlows());
   lua_push_uint64_table_entry(vm, "devices", getNumL2Devices());
   lua_push_uint64_table_entry(vm, "current_macs", getNumMacs());
