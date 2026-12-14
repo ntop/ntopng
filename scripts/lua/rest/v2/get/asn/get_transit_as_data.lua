@@ -12,6 +12,7 @@ local rest_utils = require "rest_utils"
 --
 -- Traffic carried by the transit ASNs, per destination ASN: live or historical (ClickHouse)
 -- Optional asn: only this transit ASN
+-- Optional group_by=transit_asn: one row per transit ASN, all its destinations together (num_destinations)
 -- Optional paging, as the GUI table asks it (start, length, sort, order, map_search): only the rows of
 -- the page, recordsTotal = the rows matching the search. Without length: every row.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/asn/get_transit_as_data.lua?ifid=0&is_live=true&start=0&length=10&sort=transit_traffic&order=desc"
@@ -21,10 +22,12 @@ local rest_utils = require "rest_utils"
 local LIVE_SORT_FIELDS = {
     transit_asn = "transit_asn", transit_as = "transit_as", dst_asn = "dst_asn", dst_as = "dst_as",
     transit_share = "transit_share", transit_traffic = "transit_traffic", traffic = "traffic",
+    num_destinations = "num_destinations",
 }
 
 local ifid = _GET["ifid"]
 local is_live = toboolean(_GET["is_live"] or true)
+local group_by_transit = (_GET["group_by"] == "transit_asn")
 local page = {
     start = tonumber(_GET["start"]) or 0,
     length = tonumber(_GET["length"]),
@@ -76,6 +79,15 @@ local function get_as(asn)
     return as_by_asn[asn]
 end
 
+-- The destination AS as the AS column of the AS overview tables (as_table.lua): "ASN (name)" linked to
+-- its overview. ASN 0: the private hosts, without overview
+local function get_dst_as(asn)
+    local as = { id = asn, url = generateASNLink(asn) }
+    as.name = (asn == 0) and i18n("as_stats.private_hosts") or format_utils.formatASN(asn)
+    as_utils.addASNConfiguration(as, asn)
+    return as
+end
+
 -- Live: the rows are in memory, searched (ASN numbers and names), sorted and paged here
 local function live_page(rows)
     local search = string.lower(as_utils.cleanASSearch(page.search))
@@ -92,10 +104,11 @@ local function live_page(rows)
 
     local found = {}
     for _, row in ipairs(rows) do
-        if (search == "") or matches(row.transit_asn) or matches(row.dst_asn) then
+        -- Grouped by transit ASN: no dst_asn
+        if (search == "") or matches(row.transit_asn) or (row.dst_asn and matches(row.dst_asn)) then
             if sort_by_name then
                 local asn = ternary(sort_field == "transit_as", row.transit_asn, row.dst_asn)
-                row.sort_key = string.lower(get_as(asn).asname or "")
+                row.sort_key = string.lower((asn and get_as(asn).asname) or "")
             else
                 row.sort_key = row[sort_field]
             end
@@ -105,13 +118,18 @@ local function live_page(rows)
 
     -- As the historical rows: the destinations of the same transit AS stay together, the biggest first
     table.sort(found, function(a, b)
+        -- As the historical rows: the ASNs without a name last, in both orders
+        if sort_by_name and ((a.sort_key == "") ~= (b.sort_key == "")) then
+            return b.sort_key == ""
+        end
         if a.sort_key ~= b.sort_key then
             if desc then
                 return a.sort_key > b.sort_key
             end
             return a.sort_key < b.sort_key
         end
-        if a.transit_asn ~= b.transit_asn then
+        -- Grouped by transit ASN (no dst_asn): one row per transit ASN
+        if (a.transit_asn ~= b.transit_asn) or not a.dst_asn then
             return a.transit_asn < b.transit_asn
         end
         if a.traffic ~= b.traffic then
@@ -132,10 +150,14 @@ local function live_page(rows)
 end
 
 local transit_rows, total
-if is_live then
+if is_live and group_by_transit then
+    transit_rows, total = live_page(as_utils.retrieveTransitPeersLiveTraffic(options))
+elseif is_live then
     transit_rows, total = live_page(as_utils.retrieveTransitASLiveTraffic(options))
-else
+elseif group_by_transit then
     -- Historical: ClickHouse aggregates, searches, sorts and pages the rows
+    transit_rows, total = as_utils.retrieveTransitPeersHistoricalPage(options, page)
+else
     transit_rows, total = as_utils.retrieveTransitASHistoricalPage(options, page)
 end
 
@@ -145,11 +167,12 @@ for _, row in ipairs(transit_rows) do
         transit_asn = row.transit_asn,
         transit_as = get_as(row.transit_asn),
         dst_asn = row.dst_asn,
-        dst_as = get_as(row.dst_asn),
+        dst_as = row.dst_asn and get_dst_as(row.dst_asn),
         traffic = row.traffic,
         transit_traffic = row.transit_traffic,
         -- Share of the traffic of the transit ASN going to this destination ASN
         transit_share = row.transit_share,
+        num_destinations = row.num_destinations,
     }
 end
 
