@@ -14,9 +14,9 @@ ExecStartPre=/bin/sh -c '/bin/echo "$(/bin/date) ntopng StartPre" >> /var/log/nt
 ExecStartPre=/bin/sh -c 'if [ -x /etc/ntopng/pre ]; then /etc/ntopng/pre; fi'
 @SERVICE_PRE@
 ExecStartPre=/bin/sh -c '/usr/bin/ntopng-utils-manage-config -a check-restore  && /usr/bin/ntopng-utils-manage-config -a restore || true'
-ExecStartPre=/bin/sh -c '/bin/cat /etc/ntopng/ntopng.conf > /run/ntopng.conf.raw'
-ExecStartPre=/bin/sh -c '/bin/cat /etc/ntopng/ntopng.conf.d/*.conf >> /run/ntopng.conf.raw 2>/dev/null || true'
-ExecStartPre=/bin/sh -c '/bin/sed "/^[ ]*-e.*$\\|^[ ]*-G.*\\|^[ ]*--daemon.*\\|[ ]*--pid.*/s/^/#/" /run/ntopng.conf.raw > /run/ntopng.conf'
+ExecStartPre=/bin/sh -c 'umask 077; /bin/cat /etc/ntopng/ntopng.conf > /run/ntopng.conf.raw'
+ExecStartPre=/bin/sh -c 'umask 077; /bin/cat /etc/ntopng/ntopng.conf.d/*.conf >> /run/ntopng.conf.raw 2>/dev/null || true'
+ExecStartPre=/bin/sh -c 'umask 077; /bin/sed "/^[ ]*-e.*$\\|^[ ]*-G.*\\|^[ ]*--daemon.*\\|[ ]*--pid.*/s/^/#/" /run/ntopng.conf.raw > /run/ntopng.conf'
 
 ExecStart=/usr/bin/@APP@ /run/ntopng.conf
 

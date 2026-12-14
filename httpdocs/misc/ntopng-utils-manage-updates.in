@@ -49,7 +49,12 @@ if [ ! -z "${PORT}" ]; then
 	REDIS_CLI_OPT="${REDIS_CLI_OPT}-p ${PORT} "
 fi
 if [ ! -z "${PSWD}" ]; then
-	REDIS_CLI_OPT="${REDIS_CLI_OPT}-a ${PSWD} "
+	# Keep the password out of the command line (visible to all local users in the process list)
+	if ${REDIS_CLI} --help 2>&1 | grep -q "REDISCLI_AUTH"; then
+		export REDISCLI_AUTH="${PSWD}"
+	else
+		REDIS_CLI_OPT="${REDIS_CLI_OPT}-a ${PSWD} "
+	fi
 fi
 if [ ! -z "${DBID}" ]; then
 	REDIS_CLI_OPT="${REDIS_CLI_OPT}-n ${DBID} "
