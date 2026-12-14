@@ -21326,7 +21326,7 @@
           "Health"
         ],
         "summary": "Get the last ntopng log lines",
-        "description": "The last 33 lines of the ntopng log, newest first, as plain text. Needs access to the system interface; not available on OEM builds",
+        "description": "The last 33 lines of the ntopng log, newest first, as plain text. Administrators only; not available on OEM builds",
         "operationId": "get_system_last_log",
         "produces": [
           "application/json"
@@ -21337,7 +21337,7 @@
             "description": "OK: [line]"
           },
           "-3": {
-            "description": "NOT_GRANTED: the user cannot access the system interface"
+            "description": "NOT_GRANTED: the user is not an administrator"
           }
         }
       }

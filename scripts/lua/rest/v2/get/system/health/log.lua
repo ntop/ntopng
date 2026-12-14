@@ -8,8 +8,9 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 
 local rest_utils = require("rest_utils")
 
--- Not on OEM builds, as the old page; -1: the system interface
-if not ntop.isAllowedInterface(-1) or ntop.getInfo(false).oem then
+-- Not on OEM builds, as the old page. The log is about the whole instance and
+-- all its users: administrators only, as get/system/logs.lua
+if not isAdministrator() or ntop.getInfo(false).oem then
    rest_utils.answer(rest_utils.consts.err.not_granted)
    return
 end
