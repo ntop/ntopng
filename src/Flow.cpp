@@ -1768,9 +1768,10 @@ void Flow::setDetectedProtocol(ndpi_protocol proto_id, bool src2dst_direction) {
   /*
     The member of the protos union in use is selected with isProto(), that
     matches both the master and the application protocol. nDPI never combines
-    protocols that use different members (e.g. DNS.TLS) but here the pair can
-    come from a remote exporter: make sure it selects one member at most,
-    otherwise the same bytes would be read and written with different types.
+    protocols that use different members (e.g. DNS.TLS) but NetBIOS.SMBv23,
+    that uses protos.smb only (see isNetBIOS()), and here the pair can come
+    from a remote exporter: make sure it selects one member at most, otherwise
+    the same bytes would be read and written with different types.
   */
 
   u_int16_t master = getProtosUnionMember(proto_id.proto.master_protocol);
@@ -1784,7 +1785,8 @@ void Flow::setDetectedProtocol(ndpi_protocol proto_id, bool src2dst_direction) {
     if ((app != NDPI_PROTOCOL_UNKNOWN) && (app != NDPI_PROTOCOL_IP_ICMP))
       proto_id.proto.app_protocol = NDPI_PROTOCOL_UNKNOWN;
   } else if ((master != NDPI_PROTOCOL_UNKNOWN) &&
-             (app != NDPI_PROTOCOL_UNKNOWN) && (master != app)) {
+             (app != NDPI_PROTOCOL_UNKNOWN) && (master != app) &&
+             !((master == NDPI_PROTOCOL_NETBIOS) && (app == NDPI_PROTOCOL_SMBV23))) {
     proto_id.proto.app_protocol = NDPI_PROTOCOL_UNKNOWN;
   }
 
@@ -2865,7 +2867,7 @@ void Flow::hosts_periodic_stats_update(NetworkInterface* iface, Host* cli_host,
       break;
 
     case NDPI_PROTOCOL_NETBIOS:
-      if (cli_host) {
+      if (cli_host && isNetBIOS()) {
         if (protos.netbios.name)
           cli_host->offlineSetNetbiosName(protos.netbios.name, get_first_seen(),
                                           this);
@@ -7769,8 +7771,8 @@ void Flow::dissectSSDP(bool src2dst_direction, char* payload,
 void Flow::dissectNetBIOS(u_int8_t* payload, u_int16_t payload_len) {
   char name[64];
 
-  /* SMB flows (NetBIOS.SMBv23) use protos.smb, that overlaps protos.netbios */
-  if (isSMB()) return;
+  /* Not for SMB flows (see isNetBIOS()) */
+  if (!isNetBIOS()) return;
 
   /* Already dissected ? */
   if (protos.netbios.name) return;
@@ -8860,6 +8862,16 @@ void Flow::getMDNSInfo(ndpi_serializer* serializer) const {
 
 /* ***************************************************** */
 
+void Flow::getSMBInfo(ndpi_serializer* serializer) const {
+  if (isSMB() && protos.smb.filename) {
+    ndpi_serialize_start_of_block(serializer, "smb");
+    ndpi_serialize_string_string(serializer, "filename", protos.smb.filename);
+    ndpi_serialize_end_of_block(serializer);
+  }
+}
+
+/* ***************************************************** */
+
 void Flow::getNetBiosInfo(ndpi_serializer* serializer) const {
   if (isNetBIOS()) {
     ndpi_serialize_string_string(serializer, "name", protos.netbios.name);
@@ -9200,9 +9212,12 @@ void Flow::serializeProtocolJSONInfo(ndpi_serializer* serializer) {
       break;
 
     case NDPI_PROTOCOL_NETBIOS:
-      ndpi_serialize_start_of_block(serializer, "netbios");
-      getNetBiosInfo(serializer);
-      ndpi_serialize_end_of_block(serializer);
+      if (isNetBIOS()) {
+        ndpi_serialize_start_of_block(serializer, "netbios");
+        getNetBiosInfo(serializer);
+        ndpi_serialize_end_of_block(serializer);
+      } else
+        getSMBInfo(serializer); /* NetBIOS.SMBv23 */
       break;
 
     case NDPI_PROTOCOL_SIP:
@@ -9245,12 +9260,7 @@ void Flow::serializeProtocolJSONInfo(ndpi_serializer* serializer) {
       break;
 
     case NDPI_PROTOCOL_SMBV23:
-      if(protos.smb.filename != NULL) {
-	ndpi_serialize_start_of_block(serializer, "smb");
-	ndpi_serialize_string_string(serializer, "filename",
-				     protos.smb.filename);
-	ndpi_serialize_end_of_block(serializer);
-      }
+      getSMBInfo(serializer);
       break;
 
 #ifdef NTOPNG_PRO

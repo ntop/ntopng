@@ -745,7 +745,9 @@ class Flow : public GenericHashEntry {
   inline bool isOT() const { return (isModbus() || isS7Comm() || isProfinet()); }
   inline bool isMDNS() const { return (isProto(NDPI_PROTOCOL_MDNS));        }
   inline bool isSSDP() const { return (isProto(NDPI_PROTOCOL_SSDP));        }
-  inline bool isNetBIOS() const { return (isProto(NDPI_PROTOCOL_NETBIOS));  }
+  /* SMB flows (NetBIOS.SMBv23) are not NetBIOS flows: they use protos.smb,
+   * that overlaps protos.netbios */
+  inline bool isNetBIOS() const { return (isProto(NDPI_PROTOCOL_NETBIOS) && !isSMB()); }
   inline bool isSIP() const { return (isProto(NDPI_PROTOCOL_SIP));          }
   inline bool isDHCP() const { return (isProto(NDPI_PROTOCOL_DHCP));        }
   inline bool isDHCPv6() const { return (isProto(NDPI_PROTOCOL_DHCPV6));    }
@@ -1362,6 +1364,7 @@ class Flow : public GenericHashEntry {
   void getTLSInfo(ndpi_serializer* serializer) const;
   void getMDNSInfo(ndpi_serializer* serializer) const;
   void getNetBiosInfo(ndpi_serializer* serializer) const;
+  void getSMBInfo(ndpi_serializer* serializer) const;
   void getSIPInfo(ndpi_serializer* serializer) const;
   void getSSHInfo(ndpi_serializer* serializer) const;
 
