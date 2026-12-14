@@ -53,10 +53,15 @@ bool IECUnexpectedTypeId::loadConfiguration(json_object* config) {
     for (u_int i = 0; i < (u_int)json_object_array_length(items); i++) {
       json_object* item = json_object_array_get_idx(items, i);
       u_int32_t id = json_object_get_int(item);
-      int rx = snprintf(&str[idx], sizeof(str) - idx - 1, "%s%u",
-                        (i > 0) ? "," : "", id);
+      int rx;
 
-      if (rx > 0)
+      if (id >= 128) continue; /* Not a TypeID: the allowed set has 128 bits */
+
+      rx = snprintf(&str[idx], sizeof(str) - idx, "%s%u",
+                    (idx > 0) ? "," : "", id);
+
+      /* snprintf() returns the untruncated length: stop when it did not fit */
+      if ((rx > 0) && (rx < (int)(sizeof(str) - idx)))
         idx += rx;
       else
         break;
