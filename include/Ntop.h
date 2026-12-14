@@ -1036,6 +1036,7 @@ class Ntop {
   bool nDPILoadHostnameCategory(char* what, ndpi_protocol_category_t id,
                                 char* list_name);
   int nDPISetDomainMask(const char* domain, u_int64_t domain_mask);
+  int nDPILoadMaliciousSHA1File(const char* path);
   void setLastInterfacenDPIReload(time_t now);
   bool needsnDPICleanup();
   void setnDPICleanupNeeded(bool needed);

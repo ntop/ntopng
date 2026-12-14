@@ -250,7 +250,7 @@ LUA
 
 ## ICMP Data Exfiltration (`data_exfiltration`)
 
-**Condition:** ICMP flow, at periodic update: echo payload > 128 bytes (ICMPv4) or > 256 (ICMPv6), or any non-echo ICMP type, or > 1 MB payload; and ICMP payload entropy > 0.5.
+**Condition:** ICMP flow, at periodic update or flow end: echo payload > 128 bytes (ICMPv4) or > 256 (ICMPv6), or any non-echo ICMP type, or > 1 MB payload; and at least 3 of the first 10 client echo packets have a payload different from the first one (bytes after the 16-byte ping timestamp).
 
 **Enable only this check:**
 ```bash
@@ -260,9 +260,9 @@ curl -s -u "$NTOP_USER:$NTOP_PASS" -X POST "$NTOP/lua/rest/v2/toggle/checks/batc
 ```
 No parameters. Requires Enterprise M and a packet interface.
 
-**Generate it:** From a local host send large ICMP packets with random payload to a remote host: `sudo hping3 --icmp -d 1000 --file /dev/urandom -c 20 -i u200000 <remote-ip>` (repeated identical payloads such as plain `ping -s 1000` are ignored when entropy is low). Pcap option: `/home/biscosi/nDPI/tests/cfgs/default/pcap/icmp-tunnel.pcap`, via `tcpreplay -i <iface> <pcap>` or `ntopng -i <pcap>`.
+**Generate it:** From a local host send large ICMP packets with random payload to a remote host: `sudo hping3 --icmp -d 1000 --file /dev/urandom -c 20 -i u200000 <remote-ip>` (plain `ping -s 1000` repeats the same payload and is ignored). Pcap option: `/home/biscosi/nDPI/tests/cfgs/default/pcap/icmp-tunnel.pcap`, via `tcpreplay -i <iface> <pcap>` or `ntopng -i <pcap>`.
 
-**Check:** Alerts › Explorer › Flow, alert "ICMP Data Exfiltration"; at the next periodic update (some seconds into the flow).
+**Check:** Alerts › Explorer › Flow, alert "ICMP Data Exfiltration"; at the next periodic update or when the flow ends.
 
 ## Susp. Device Protocol (`device_protocol_not_allowed`)
 
@@ -279,22 +279,6 @@ No parameters. Define a rule first in Allowed Applications (`/lua/admin/edit_dev
 **Generate it:** From the host whose device type forbids it, generate the forbidden application, for example `curl -s -o /dev/null http://example.com/` when HTTP is not allowed.
 
 **Check:** Alerts › Explorer › Flow, alert "Susp. Device Protocol"; within seconds of protocol detection.
-
-## DNS Data Exfiltration (`dns_data_exfiltration`)
-
-**Condition:** DNS flow over UDP with more than 10 packets in total (both directions), checked at periodic update and at flow end.
-
-**Enable only this check:**
-```bash
-# disable every flow check, then enable this one (see "Setup" at the top of the file)
-curl -s -u "$NTOP_USER:$NTOP_PASS" -X POST "$NTOP/lua/rest/v2/toggle/checks/batch.lua" \
-  --data-urlencode 'check_subdir=flow' --data-urlencode 'script_keys=["dns_data_exfiltration"]' -d 'enabled=true'
-```
-No parameters. Requires Enterprise M and a packet interface.
-
-**Generate it:** Send more than 10 DNS packets from the same source port so they fall in one UDP flow: `for i in $(seq 1 12); do dig @<dns-server> -b <local-ip>#40000 +short +tries=1 x$i.example.com; done` (`<local-ip>` is the IP of the sending host; the answers add packets). Pcap option: `/home/biscosi/nDPI/tests/cfgs/default/pcap/dns_exfiltration.pcap`, via `tcpreplay -i <iface> <pcap>` or `ntopng -i <pcap>`.
-
-**Check:** Alerts › Explorer › Flow, alert "DNS Data Exfiltration"; at the next periodic update or flow end.
 
 ## Elephant Flows (`elephant_flows`)
 
@@ -929,7 +913,7 @@ It needs nDPI TCP fingerprinting to be on (not verified in ntopng). Pcap alterna
 
 ## Malicious SHA1 TLS Cert. (`ndpi_malicious_sha1_certificate`)
 
-**Condition:** SHA1 of the TLS server certificate is in the malicious SHA1 list loaded in nDPI.
+**Condition:** SHA1 of the TLS server certificate is in the abuse.ch SSLBL list (category list `abuse.ch SSLBL`, format `sha1`, enabled by default).
 
 **Enable only this check:**
 ```bash
@@ -939,11 +923,10 @@ curl -s -u "$NTOP_USER:$NTOP_PASS" -X POST "$NTOP/lua/rest/v2/toggle/checks/batc
 ```
 No parameters: nothing else to configure.
 
-**Generate it:** The list must be loaded, so a live test is not practical. Replay the nDPI test capture:
+**Generate it:** Connect to a server whose certificate is in the downloaded list, or replay the nDPI test capture after adding its fingerprint `0DDB34F875632C7E1EC09D75827F82D2336DFEB6` to `<data dir>/category_lists/abuse.ch SSLBL.txt` and reloading the lists (`$NTOP/lua/rest/v2/blacklist/reload.lua`), as the e2e test `alert_flow_ndpi_malicious_sha1_certificate` does:
 ```bash
 tcpreplay -i <iface> /home/biscosi/nDPI/tests/cfgs/default/pcap/tls_malicious_sha1.pcapng
 ```
-The alert appears only if the same SHA1 list is loaded in the ntopng nDPI (not verified).
 
 **Check:** Alerts > Explorer > Flow, alert "Malicious SHA1 TLS Cert."; it appears when the flow protocol is detected, usually within seconds to about a minute (alerts are dequeued periodically).
 

@@ -159,9 +159,9 @@ Runs your own Lua scripts on flows and raises an alert when a script decides so.
 Detects data leaving the network hidden inside ICMP packets (ping tunnels). Both peers are flagged as attackers because both need the exfiltration software.
 
 **Triggered when:**
-- The flow is ICMP, checked at each periodic update.
+- The flow is ICMP, checked at each periodic update and when the flow ends.
 - And one of these is true: an ICMPv4 echo request/reply with payload larger than 128 bytes; an ICMPv6 echo request/reply with payload larger than 256 bytes; any other ICMP message type; or the flow carries more than 1 MB of payload.
-- And the entropy of the ICMP packet payloads is above 0.5 (payloads differ from each other). Flows with near-identical payloads (usually a network problem, not exfiltration) are ignored.
+- And at least 3 of the first 10 echo packets sent by the client carry a payload different from the first one (the first 16 bytes, where ping puts a timestamp, are not compared). A normal ping repeats the same payload in every packet, so it is ignored.
 
 **Configure:** No parameters: only the enable switch.
 
@@ -180,21 +180,6 @@ A device used an application that its device type is not allowed to use (for exa
 - For unicast flows the device that broke the rule is flagged as attacker; the other peer is not flagged.
 
 **Configure:** No parameters in the dialog: only the enable switch. The allowed applications are edited in their own page.
-
-### DNS Data Exfiltration {#dns-data-exfiltration}
-
-| Category | Default | License | Interfaces |
-|---|---|---|---|
-| Cybersecurity | Enabled | Enterprise M | Packet |
-
-Detects a DNS flow that exchanges too many packets, a sign of data smuggled in DNS queries (DNS tunnelling). Both peers are flagged as attackers.
-
-**Triggered when:**
-- The flow is DNS over UDP.
-- And client-to-server plus server-to-client packets are more than 10 (fixed value).
-- Checked at each periodic update and when the flow ends.
-
-**Configure:** No parameters: only the enable switch.
 
 ### Elephant Flows {#elephant-flows}
 
@@ -702,7 +687,7 @@ Detects connections whose network fingerprint matches known malware or attack to
 Detects TLS servers that present a certificate known as malicious, by its SHA1 fingerprint.
 
 **Triggered when:**
-- The SHA1 fingerprint of a certificate sent by the TLS server is found in nDPI's malicious SHA1 list. The check runs only if that list is loaded.
+- The SHA1 fingerprint of a certificate sent by the TLS server is in the **abuse.ch SSLBL** list (Settings › Category Lists, enabled by default and downloaded every day). If the list is disabled, the alert is not raised.
 - The server is the accountable side.
 
 **Configure:** No parameters: only the enable switch.
@@ -1626,6 +1611,3 @@ Detects TCP peers advertising a receive window of zero, meaning they cannot acce
 - Not raised on sampled traffic interfaces.
 
 **Configure:** No parameters: only the enable switch.
-- Known issue: in this version the payload variation of ICMP packets is not measured, so this check never raises an alert.
-- Note: every DNS query/response pair with a new transaction id is a separate flow, so the packet count is reached only when the same transaction id is reused many times.
-- Known issue: ntopng does not load a list of malicious certificate fingerprints, so this alert is not raised.

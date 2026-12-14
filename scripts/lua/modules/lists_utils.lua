@@ -49,7 +49,7 @@ local MAX_TOTAL_DOMAIN_RULES = 200000
 
 local is_nedge = ntop.isnEdge and ntop.isnEdge()
 
--- supported formats: ip, ip_csv, domain, hosts
+-- supported formats: ip, ip_csv, domain, hosts, sha1
 --
 -- Examples:
 --    [ip] 1.2.3.4
@@ -58,6 +58,8 @@ local is_nedge = ntop.isnEdge and ntop.isnEdge()
 --    [domain] amalwaredomain.com
 --    [hosts] 127.0.0.1   amalwaredomain.com
 --    [hosts] 127.0.0.1   1.2.3.4
+--    [sha1] 2026-12-02 10:33:06,50651a66977ae38a8f2c99440d2d80d11f691eb4,PureRAT C&C (abuse.ch SSLBL:
+--           fingerprints of malicious TLS certificates, not hosts: the list category is not used)
 --
 
 -- ##############################################
@@ -592,6 +594,8 @@ local function loadFromListFile(list_name, list, user_custom_categories, stats)
         -- MAX_TOTAL_IP_RULES
         num_rules = ntop.loadCustomCategoryFile(list_fname, 3, list.category, list.name, ignore_private_ips) or 0
         stats.num_ips = stats.num_ips + num_rules
+    elseif list.format == "sha1" then
+        num_rules = math.max(ntop.loadMaliciousSHA1File(list_fname) or 0, 0)
     else
         traceError(TRACE_WARNING, TRACE_CONSOLE, "Unknown list format " .. list.format)
     end

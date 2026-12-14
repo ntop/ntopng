@@ -720,6 +720,22 @@ bool NetworkInterface::nDPILoadHostnameCategory(char* what, u_int16_t id,
 
 /* *************************************** */
 
+int NetworkInterface::nDPILoadMaliciousSHA1File(const char* path) {
+  if (!ndpi_struct_shadow)
+    initnDPIReload(); /* Might be an interface is being created and init was
+                         missed */
+
+  if (ndpi_struct_shadow == NULL) {
+    ntop->getTrace()->traceEvent(
+        TRACE_WARNING, "Internal error [%s]: invalid nDPI state", ifname);
+    return (-1);
+  }
+
+  return (ndpi_load_malicious_sha1_file(ndpi_struct_shadow, path));
+}
+
+/* *************************************** */
+
 int NetworkInterface::setDomainMask(const char* domain, u_int64_t domain_mask) {
   // ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s(%p) [%s]", __FUNCTION__,
   // ndpi_struct_shadow, domain);

@@ -54,8 +54,6 @@ FlowAlertsLoader::FlowAlertsLoader() {
                 BroadcastNonUDPTrafficAlert::getDefaultScore());
   registerAlert(CustomFlowLuaScriptAlert::getClassType(),
                 CustomFlowLuaScriptAlert::getDefaultScore());
-  registerAlert(DNSDataExfiltrationAlert::getClassType(),
-                DNSDataExfiltrationAlert::getDefaultScore());
   registerAlert(DataExfiltrationAlert::getClassType(),
                 DataExfiltrationAlert::getDefaultScore());
   registerAlert(DeviceProtocolNotAllowedAlert::getClassType(),

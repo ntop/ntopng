@@ -144,7 +144,6 @@ void FlowChecksLoader::registerChecks() {
 
 #ifdef NTOPNG_PRO
   if ((fcb = new DataExfiltration())) registerCheck(fcb);
-  if ((fcb = new DNSDataExfiltration())) registerCheck(fcb);
   if ((fcb = new ElephantFlow())) registerCheck(fcb);
   if ((fcb = new ExternalAlertCheckPro())) registerCheck(fcb);
   if ((fcb = new InvalidDNSQuery())) registerCheck(fcb);

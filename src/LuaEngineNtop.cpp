@@ -896,6 +896,19 @@ static bool is_valid_host(char* _host, enum list_file_type t,
 
 /* ****************************************** */
 
+/* @brief Loads the SHA1 fingerprints of malicious TLS certificates (abuse.ch SSLBL CSV) into nDPI.  Lua: ntop.loadMaliciousSHA1File(path) → integer (fingerprints loaded, -1 on error) */
+static int ntop_loadMaliciousSHA1File(lua_State* vm) {
+  ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
+
+  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_PARAM_ERROR));
+
+  lua_pushinteger(vm, ntop->nDPILoadMaliciousSHA1File(lua_tostring(vm, 1)));
+  return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
+}
+
+/* ****************************************** */
+
 /* @brief Loads IP/hostname entries from a file into a custom nDPI category.  Lua: ntop.loadCustomCategoryFile(cat_id, path) → integer */
 static int ntop_loadCustomCategoryFile(lua_State* vm) {
   char *path, *listname;
@@ -9656,6 +9669,7 @@ static luaL_Reg _ntop_reg[] = {
     {"loadCustomCategoryIp", ntop_loadCustomCategoryIp},
     {"loadCustomCategoryHost", ntop_loadCustomCategoryHost},
     {"loadCustomCategoryFile", ntop_loadCustomCategoryFile},
+    {"loadMaliciousSHA1File", ntop_loadMaliciousSHA1File},
     {"setDomainMask", ntop_setDomainMask},
     {"addTrustedIssuerDN", ntop_addTrustedIssuerDN},
 

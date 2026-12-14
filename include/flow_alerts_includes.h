@@ -109,7 +109,6 @@
 #include "flow_alerts/AccessControlListAlert.h"
 #include "flow_alerts/PeriodicityChangedAlert.h"
 #include "flow_alerts/LongLivedFlowAlert.h"
-#include "flow_alerts/DNSDataExfiltrationAlert.h"
 #include "flow_alerts/TCPConnectionNoAnswerAlert.h"
 #include "flow_alerts/NedgeBlockedFlowAlert.h"
 #include "flow_alerts/InvalidDNSQueryAlert.h"

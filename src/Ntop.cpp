@@ -5619,6 +5619,21 @@ bool Ntop::nDPILoadHostnameCategory(char* what, ndpi_protocol_category_t cat_id,
 
 /* ******************************************* */
 
+/* Loads the SHA1 fingerprints of the malicious TLS certificates (abuse.ch
+ * SSLBL CSV format) into nDPI being reloaded. Returns the number of
+ * fingerprints loaded, -1 on error */
+int Ntop::nDPILoadMaliciousSHA1File(const char* path) {
+  int rc = -1;
+
+  for (u_int i = 0; i < get_num_interfaces(); i++)
+    if (getInterface(i))
+      rc = getInterface(i)->nDPILoadMaliciousSHA1File(path);
+
+  return (rc /* last one returned */);
+}
+
+/* ******************************************* */
+
 int Ntop::nDPISetDomainMask(const char* domain, u_int64_t domain_mask) {
   int rc = 0;
 

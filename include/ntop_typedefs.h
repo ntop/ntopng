@@ -438,7 +438,7 @@ typedef enum {
   flow_alert_flow_blocked = 3,
   flow_alert_data_exfiltration = 4,
   flow_alert_device_protocol_not_allowed = 5,
-  flow_alert_dns_data_exfiltration = 6,
+  flow_alert_notused_dns_data_exfiltration = 6, // No longer used
   flow_alert_dns_invalid_query = 7,
   flow_alert_elephant_flow = 8,
   flow_alert_blacklisted_client_contact = 9,

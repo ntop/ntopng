@@ -158,8 +158,8 @@ Each alert type resolves its issues in one of these ways:
   alerts) resolve the issue when no signal is received for 24 hours.
 - **Only by a user**: alerts that indicate a compromise are never resolved
   automatically. These are *Malware Host Contacted*, *Malicious Fingerprint*,
-  *Malicious SHA1 Certificate*, *Data Exfiltration*, *DNS Data Exfiltration*,
-  *Lateral Movement*, *Web Mining* and *Local Host Blacklisted*.
+  *Malicious SHA1 Certificate*, *Data Exfiltration*, *Lateral Movement*,
+  *Web Mining* and *Local Host Blacklisted*.
 
 In the issues list and in the details, an open issue shows how it is resolved: a
 *Manual* badge when only a user can resolve it, otherwise an icon whose tooltip tells

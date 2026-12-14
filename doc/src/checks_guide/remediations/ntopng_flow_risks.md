@@ -159,35 +159,6 @@ This alert may co-occur if the device has other policy violations, suggesting po
 This alert should be considered moderate severity in most environments. It is particularly significant in highly secure networks with strict protocol restrictions (e.g., military, government, or finance sectors). Frequent occurrences of this alert may warrant a full network security audit.
 
 
-<a id="risk-006"></a>
-
-## DNS DATA EXFILTRATION {#dns-data-exfiltration}
-
-#. **Description:**
-This alert triggers when an unusual amount of DNS query traffic is detected, potentially indicating unauthorized data exfiltration via DNS tunneling.
-
-#. **Implied Security Risk:**
-Detecting this alert may signify a potential data breach where sensitive information is being covertly transmitted out of the network using DNS queries, posing significant confidentiality and compliance risks.
-
-1. **Potential Causes:**
-
-> 1. DNS tunneling for data exfiltration or command and control communication.
-> 2. Malware infection causing unusual DNS activity.
-> 3. Misconfiguration of DNS servers leading to unexpected query spikes.
-
-1. **Recommended Actions:**
-
-> 1. Investigate the source IP address(es) exhibiting anomalous behavior, including checking open ports, running processes, and network connections.
-> 2. Inspect traffic for signs of DNS tunneling by analyzing query patterns and content.
-> 3. Consult with security teams or external experts if evidence of malicious activity is found.
-
-1. **Additional Notes:**
-
-> - Frequency: Rare, but critical when triggered.
-> - Severity level: High - immediate investigation is required to prevent data loss and mitigate potential risks.
-> - Significance: This alert is particularly relevant in environments with high security requirements or strict data governance policies.
-
-
 <a id="risk-007"></a>
 
 ## DNS INVALID QUERY {#dns-invalid-query}

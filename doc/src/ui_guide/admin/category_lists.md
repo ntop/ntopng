@@ -119,7 +119,8 @@ One JSON per file, e.g.:
 ```
 
 `format` is `ip` (one IPv4 address per line) or `hosts` (one host name per line); see the built-in files for
-the other formats. The lists are downloaded at startup and then every `update_interval` seconds.
+the other formats. The `sha1` format (abuse.ch SSLBL list) holds the fingerprints of malicious TLS certificates,
+not hosts: they raise the *Malicious SHA1 TLS Cert.* alert. The lists are downloaded at startup and then every `update_interval` seconds.
 
 ## Related Pages {#related-pages}
 - [Preferences](/ui_guide/admin/preferences.md): other detection and alerting settings.

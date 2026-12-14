@@ -91,7 +91,6 @@
 
 #ifdef NTOPNG_PRO
 #include "flow_checks/DataExfiltration.h"
-#include "flow_checks/DNSDataExfiltration.h"
 #include "flow_checks/ElephantFlow.h"
 #include "flow_checks/ExternalAlertCheckPro.h"
 #include "flow_checks/InvalidDNSQuery.h"
