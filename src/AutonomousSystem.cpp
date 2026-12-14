@@ -214,16 +214,25 @@ void AutonomousSystem::updateBehaviorStats(const struct timeval* tv) {}
 void AutonomousSystem::findExportersStats(u_int64_t bytes_sent, u_int64_t bytes_rcvd,
 					  std::pair<struct ndpi_in6_addr, u_int16_t>* key) {
   std::map<std::pair<struct ndpi_in6_addr, u_int16_t>, TrafficCounter>::iterator it;
-  std::pair<struct ndpi_in6_addr, u_int16_t> a;
-  
-  // it = exporters_map.find(*key);
-  it = exporters_map.find(a);
+
+  it = exporters_map.find(*key);
 
   if (it != exporters_map.end()) {
     it->second.incStats(bytes_sent, bytes_rcvd);  // Update if exists already
-  } else {
+  } else if (exporters_map.size() < MAX_NUM_AS_EXPORTER_INTERFACES) {
     exporters_map[*key] = TrafficCounter();
     exporters_map[*key].incStats(bytes_sent, bytes_rcvd);
+  } else {
+    /* Exporter and interface come from the flows: do not let them grow the map */
+    static bool shown = false;
+
+    if (!shown) {
+      ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                   "Too many exporter interfaces for AS %u: "
+                                   "new ones are not accounted [max: %u]",
+                                   asn, MAX_NUM_AS_EXPORTER_INTERFACES);
+      shown = true;
+    }
   }
 }
 

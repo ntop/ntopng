@@ -1873,6 +1873,9 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
   "ntopng.prefs.config_sub_customer_asn_list"
 #define CONST_REMOTE_ASN_CONFIGURATION_REDIS_KEY \
   "ntopng.prefs.config_remote_asn_list"
+/* Max number of <exporter, interface> pairs an AS keeps statistics for:
+   both are read from the collected flows so they need to be bounded */
+#define MAX_NUM_AS_EXPORTER_INTERFACES 16384 /* Max exporter/interface pairs of the largest edition */
 
 #ifdef NTOPNG_PRO
 #define CONST_LOCAL_DEVICES_NETWORKS_CONFIGURATION_REDIS_KEY \
