@@ -21,6 +21,9 @@ local callback_utils = require("callback_utils")
 local rc = rest_utils.consts.success.ok
 local res = {}
 local field_aliases = {}
+-- Every requested field is copied, under its alias, into the record of each host
+local max_num_fields = 512
+local max_alias_len = 64
 
 local ifid = _GET["ifid"]
 local fields = _GET["field_alias"]
@@ -53,8 +56,24 @@ else
    --
    -- Build host stats fields to use with potential aliases...
    local field = fields:split(",") or {fields}
+   local requested_fields = {}
+   --
+   -- Too many fields...
+   if (#field > max_num_fields) then
+      rest_utils.answer(rest_utils.consts.err.invalid_args)
+      return
+   end
    for _, fa in pairs(field) do
       local comp = fa:split("=")
+      local field_name = comp and comp[1] or fa
+      local alias = comp and comp[2] or field_name
+      --
+      -- Same field requested more than once, or alias too long...
+      if requested_fields[field_name] or (#alias > max_alias_len) then
+         rest_utils.answer(rest_utils.consts.err.invalid_args)
+         return
+      end
+      requested_fields[field_name] = true
       if (comp ~= nil) then
          --
          -- Field and alias...
