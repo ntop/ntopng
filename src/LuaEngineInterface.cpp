@@ -421,6 +421,9 @@ static int ntop_interface_is_bridge_interface(lua_State* vm) {
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
 
+  if (!iface)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
   lua_pushboolean(vm, iface->is_bridge_interface());
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
@@ -4312,7 +4315,7 @@ static int ntop_load_scaling_factor_prefs(lua_State* vm) {
   NetworkInterface* curr_iface = getCurrentInterface(vm);
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
-  curr_iface->loadScalingFactorPrefs();
+  if (curr_iface) curr_iface->loadScalingFactorPrefs();
 
   lua_pushnil(vm);
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
@@ -4620,6 +4623,9 @@ static int ntop_get_rxonly_hosts_list(lua_State* vm) {
   if (lua_type(vm, 2) == LUA_TBOOLEAN)
     list_host_peers = lua_toboolean(vm, 2) ? true : false;
 
+  if (!curr_iface)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
   curr_iface->getRxOnlyHostsList(vm, local_host_rx_only, list_host_peers);
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
@@ -4869,6 +4875,9 @@ static int ntop_get_active_flows_stats(lua_State* vm) {
   Paginator* p = NULL;
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
+
+  if (!curr_iface)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   if ((p = new (std::nothrow) Paginator()) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
@@ -5541,7 +5550,7 @@ static void ntop_get_maps_filters(lua_State* vm, MapsFilters* filters) {
     filters->unicast = (bool)lua_toboolean(vm, 4);
   if (lua_type(vm, 5) == LUA_TNUMBER)
     filters->first_seen = (u_int32_t)lua_tonumber(vm, 5);
-  if (lua_type(vm, 6) == LUA_TSTRING)
+  if (curr_iface && (lua_type(vm, 6) == LUA_TSTRING))
     filters->ndpi_proto = ndpi_get_proto_by_name(curr_iface->get_ndpi_struct(),
                                                  (char*)lua_tostring(vm, 6));
 
@@ -5680,7 +5689,7 @@ static int ntop_flush_interface_periodicity_map(lua_State* vm) {
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
 #if defined(NTOPNG_PRO)
-  curr_iface->flushPeriodicityMap();
+  if (curr_iface) curr_iface->flushPeriodicityMap();
 #endif
 
   lua_pushnil(vm);
@@ -5699,7 +5708,7 @@ static int ntop_flush_interface_service_map(lua_State* vm) {
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
 #if defined(NTOPNG_PRO)
-  curr_iface->flushServiceMap();
+  if (curr_iface) curr_iface->flushServiceMap();
 #endif
 
   lua_pushnil(vm);
@@ -5811,8 +5820,8 @@ static int ntop_is_behaviour_analysis_available(lua_State* vm) {
 #if defined(NTOPNG_PRO)
   NetworkInterface* curr_iface = getCurrentInterface(vm);
 
-  lua_pushboolean(vm, curr_iface->isPeriodicityMapEnabled() ||
-                          curr_iface->isServiceMapEnabled());
+  lua_pushboolean(vm, curr_iface && (curr_iface->isPeriodicityMapEnabled() ||
+                                     curr_iface->isServiceMapEnabled()));
 #else
   lua_pushboolean(vm, false);
 #endif
@@ -6178,7 +6187,7 @@ static int ntop_aggregate_asn_flows(lua_State* vm) {
   NetworkInterface* curr_iface = getLuaVMUserdata(vm, iface);
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
-  lua_pushboolean(vm, curr_iface->aggregateASNModeFlows(vm));
+  lua_pushboolean(vm, curr_iface && curr_iface->aggregateASNModeFlows(vm));
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
@@ -6332,6 +6341,9 @@ static int ntop_interface_trigger_traffic_alert(lua_State* vm) {
   NetworkInterface* curr_iface = getCurrentInterface(vm);
   bool rc = false;
 
+  if (!curr_iface)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
   if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   ipaddress = (char*)lua_tostring(vm, 1);
@@ -6473,6 +6485,9 @@ static int ntop_rrd_harvest(lua_State* vm) {
   u_int32_t retention_days = 90;
   NetworkInterface* curr_iface = getCurrentInterface(vm);
   char path[MAX_PATH];
+
+  if (!curr_iface)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   if (lua_type(vm, 1) == LUA_TNUMBER) retention_days = lua_tonumber(vm, 1);
 

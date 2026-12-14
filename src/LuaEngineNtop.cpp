@@ -2367,7 +2367,7 @@ static int ntop_zmq_receive(lua_State* vm) {
   item.events = ZMQ_POLLIN;
   do {
     rc = zmq_poll(&item, 1, 1000);
-    if (rc < 0 || !curr_iface->isRunning()) /* CHECK */
+    if (rc < 0 || !curr_iface || !curr_iface->isRunning()) /* CHECK */
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   } while (rc == 0);
 
@@ -2608,7 +2608,7 @@ static int ntop_clickhouse_enabled(lua_State* vm) {
 
   /* Make sure database is enabled - e.g. not enabled on 'database'
    * runtime interfaces */
-  if (curr_iface->getDB() == NULL) enabled = false;
+  if (!curr_iface || curr_iface->getDB() == NULL) enabled = false;
 
   lua_pushboolean(vm, enabled);
 
@@ -3068,7 +3068,11 @@ static int ntop_is_pcap_download_allowed(lua_State* vm) {
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
-  lua_pushboolean(vm, ntop->isPcapDownloadAllowed(vm, curr_iface->get_name()));
+  /* No current interface (e.g. the one the user is restricted to is gone) */
+  if (curr_iface)
+    lua_pushboolean(vm, ntop->isPcapDownloadAllowed(vm, curr_iface->get_name()));
+  else
+    lua_pushboolean(vm, false);
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
 
@@ -6424,7 +6428,7 @@ static int ntop_stats_get_samplings_of_minutes_from_epoch(lua_State* vm) {
   /* Round at the closest hour */
   epoch_start -= (epoch_start % 60);
 
-  if (!(sm = iface->getStatsManager()))
+  if (!iface || !(sm = iface->getStatsManager()))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   if (sm->retrieveMinuteStatsInterval(epoch_start, epoch_end, &retvals))
@@ -6476,7 +6480,7 @@ static int ntop_stats_get_samplings_of_hours_from_epoch(lua_State* vm) {
   /* Round at the closest hour */
   epoch_start -= (epoch_start % 60);
 
-  if (!(sm = iface->getStatsManager()))
+  if (!iface || !(sm = iface->getStatsManager()))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   if (sm->retrieveHourStatsInterval(epoch_start, epoch_end, &retvals))
@@ -6528,7 +6532,7 @@ static int ntop_stats_get_samplings_of_days_from_epoch(lua_State* vm) {
   /* Round at the closest hour */
   epoch_start -= (epoch_start % 60);
 
-  if (!(sm = iface->getStatsManager()))
+  if (!iface || !(sm = iface->getStatsManager()))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   if (sm->retrieveDayStatsInterval(epoch_start, epoch_end, &retvals))
@@ -7565,7 +7569,7 @@ static int ntop_get_user_observation_point_id(lua_State* vm) {
     if (ntop->getRedis()->get(key, val, sizeof(val)) != -1) {
       u_int16_t observationPointId = (u_int16_t)atoi(val);
 
-      if (iface->haveObservationPointsDefined()) {
+      if (iface && iface->haveObservationPointsDefined()) {
         /* As in LuaEngine::setInterface(), no default observation point */
         if (!iface->hasObservationPointId(observationPointId))
           observationPointId = 0; /* Not existing */
