@@ -49,7 +49,8 @@ class Redis {
         const char* redis_password = NULL, u_int16_t redis_port = 6379,
         u_int8_t _redis_db_id = 0, bool giveup_on_failure = false,
         const char* tls_ca_cert = NULL, const char* tls_cert = NULL,
-        const char* tls_key = NULL, bool tls_skip_verify = false);
+        const char* tls_key = NULL, bool tls_skip_verify = false,
+        u_int command_timeout_sec = 0);
 
   char* getVersion();
   u_int32_t getNumVersion();

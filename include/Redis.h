@@ -56,6 +56,7 @@ class Redis {
   u_int32_t num_redis_version;
   u_int16_t redis_port;
   u_int8_t redis_db_id;
+  u_int command_timeout_sec; /* 0 = wait for replies with no time limit */
   bool operational;
   bool initializationCompleted;
   std::map<std::string, StringCache> stringCache;
@@ -82,7 +83,8 @@ class Redis {
         const char* redis_password = NULL, u_int16_t redis_port = 6379,
         u_int8_t _redis_db_id = 0, bool giveup_on_failure = false,
         const char* tls_ca_cert = NULL, const char* tls_cert = NULL,
-        const char* tls_key = NULL, bool tls_skip_verify = false);
+        const char* tls_key = NULL, bool tls_skip_verify = false,
+        u_int command_timeout_sec = 0);
   ~Redis();
 
   inline char* getVersion() { return (redis_version); }

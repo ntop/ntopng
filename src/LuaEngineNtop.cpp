@@ -9596,7 +9596,9 @@ static int ntop_rib_find(lua_State* vm) {
     ip_address = (char*)lua_tostring(vm, 1);
 
   try {
-    Redis *r = new Redis(ip_address_s, NULL, atoi(port_s), 0, true /* giveup_on_failure */);
+    /* This runs in a web server thread: do not wait forever for the BGP server */
+    Redis *r = new Redis(ip_address_s, NULL, atoi(port_s), 0, true /* giveup_on_failure */,
+			 NULL, NULL, NULL, false, CONST_BGP_SERVER_TIMEOUT_SEC);
 
     if(r != NULL) {
       if(!r->isOperational()) {

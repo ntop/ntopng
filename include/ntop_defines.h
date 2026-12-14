@@ -301,6 +301,7 @@
   "ntopng.prefs.bgp_server.ip_address"
 #define CONST_BGP_SERVER_PORT_REDIS_KEY \
   "ntopng.prefs.bgp_server.port"
+#define CONST_BGP_SERVER_TIMEOUT_SEC 10 /* Max wait for a reply of the BGP server */
 
 #define TRAFFIC_FILTERING_CACHE "ntopng.trafficfiltering.cache"
 #define TRAFFIC_FILTERING_TO_RESOLVE "ntopng.trafficfiltering.toresolve"

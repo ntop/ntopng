@@ -29,7 +29,7 @@ Redis::Redis(const char* _redis_host, const char* _redis_password,
              u_int16_t _redis_port, u_int8_t _redis_db_id,
              bool giveup_on_failure, const char* tls_ca_cert,
              const char* tls_cert, const char* tls_key,
-             bool tls_skip_verify) {
+             bool tls_skip_verify, u_int _command_timeout_sec) {
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
 
@@ -40,6 +40,7 @@ Redis::Redis(const char* _redis_host, const char* _redis_password,
   redis_tls_key = tls_key ? strdup(tls_key) : NULL;
   redis_tls_skip_verify = tls_skip_verify;
   redis_port = _redis_port, redis_db_id = _redis_db_id;
+  command_timeout_sec = _command_timeout_sec;
 #ifdef __linux__
   is_socket_connection = false;
 #endif
@@ -135,6 +136,14 @@ void Redis::reconnectRedis(bool giveup_on_failure) {
       goto conn_retry;
     }
 
+    /* The timeout above covers the connection only: without this one a server
+       that accepts the connection and never replies blocks the caller forever */
+    if (command_timeout_sec > 0) {
+      struct timeval command_timeout = {(time_t)command_timeout_sec, 0};
+
+      redisSetTimeout(redis, command_timeout);
+    }
+
 #ifdef HAVE_HIREDIS_SSL
     if (ssl_ctx) {
       if (redisInitiateSSLWithContext(redis, ssl_ctx) != REDIS_OK) {
@@ -161,9 +170,10 @@ void Redis::reconnectRedis(bool giveup_on_failure) {
     if (reply) freeReplyObject(reply);
     stats.num_other++;
     reply = (redisReply*)redisCommand(redis, "PING");
-    if (reply && (reply->type == REDIS_REPLY_ERROR)) {
+    if ((!reply) || (reply->type == REDIS_REPLY_ERROR)) {
+      /* No reply (I/O error or timeout): this connection is not usable */
       ntop->getTrace()->traceEvent(TRACE_ERROR, "%s",
-				   reply->str ? reply->str : "???");
+				   reply ? (reply->str ? reply->str : "???") : redis->errstr);
       
       goto conn_retry;
     }
@@ -171,9 +181,10 @@ void Redis::reconnectRedis(bool giveup_on_failure) {
     if (reply) freeReplyObject(reply);
     stats.num_other++;
     reply = (redisReply*)redisCommand(redis, "SELECT %u", redis_db_id);
-    if (reply && (reply->type == REDIS_REPLY_ERROR)) {
+    if ((!reply) || (reply->type == REDIS_REPLY_ERROR)) {
+      /* No reply (I/O error or timeout): this connection is not usable */
       ntop->getTrace()->traceEvent(TRACE_ERROR, "%s",
-				   reply->str ? reply->str : "???");
+				   reply ? (reply->str ? reply->str : "???") : redis->errstr);
       
       goto conn_retry;
     }

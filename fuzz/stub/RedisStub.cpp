@@ -25,7 +25,8 @@ Redis::Redis(const char* redis_host,
 	     const char* redis_password, u_int16_t redis_port,
 	     u_int8_t _redis_db_id, bool giveup_on_failure,
 	     const char* tls_ca_cert, const char* tls_cert,
-	     const char* tls_key, bool tls_skip_verify) {
+	     const char* tls_key, bool tls_skip_verify,
+	     u_int command_timeout_sec) {
   this->redisVersion = "RedisStub";
   this->localToResolve =
     std::make_unique<StringFifoQueue>(MAX_NUM_QUEUED_ADDRS);
