@@ -1123,8 +1123,11 @@ bool LuaEngine::setParamsTable(lua_State* vm,
           /* don't purify decoded_buf, it's purified in lua */
 
           if (rsp) {
-            ntop->getTrace()->traceEvent(TRACE_WARNING, "[HTTP] Invalid '%s'",
-                                         query);
+            /* Do not log the query: it is as large as the request and it
+               can carry credentials */
+            ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                         "[HTTP] Invalid parameter name in %s",
+                                         request_info->uri);
             ret = true;
           }
 
@@ -1142,6 +1145,10 @@ bool LuaEngine::setParamsTable(lua_State* vm,
         } else
           ntop->getTrace()->traceEvent(TRACE_WARNING, "Not enough memory");
       }
+
+      if (ret)
+        break; /* Potential attack: ignore the parameters that follow so that
+                  the work (and the warnings) per request are bounded */
 
       tok = strtok_r(NULL, "&", &where);
     } /* while */
@@ -1609,10 +1616,11 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
 
   /* Put the GET params into the environment */
   if (request_info->query_string)
-    *attack_attempt =
+    *attack_attempt |=
         setParamsTable(L, request_info, "_GET", request_info->query_string);
   else
-    *attack_attempt = setParamsTable(L, request_info, "_GET", NULL /* Empty */);
+    *attack_attempt |=
+        setParamsTable(L, request_info, "_GET", NULL /* Empty */);
 
   /* _SERVER */
   lua_newtable(L);
