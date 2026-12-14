@@ -289,8 +289,10 @@ class Utils {
   static bool getCPULoad(cpu_load_stats* out);
   static void luaMeminfo(lua_State* vm);
   static int retainWriteCapabilities();
+  static int dropUnusedCapabilities();
   static int gainWriteCapabilities();
   static int dropWriteCapabilities();
+  static int dropInheritedWriteCapabilities();
   static u_int32_t findInterfaceGatewayIPv4(const char* ifname);
 
   /* Data Format */

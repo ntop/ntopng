@@ -5388,6 +5388,8 @@ static void *worker_thread(void *thread_func_param) {
   struct mg_connection *conn;
 
   Utils::setThreadName("n-http-worker");
+  /* Started by mg_start() while HTTPserver has write capabilities enabled */
+  Utils::dropInheritedWriteCapabilities();
   
   conn = (struct mg_connection *) calloc(1, sizeof(*conn) + MAX_REQUEST_SIZE);
   if (conn == NULL) {
@@ -5524,6 +5526,8 @@ static void *master_thread(void *thread_func_param) {
   int i;
 
   Utils::setThreadName("n-mongoose");
+  /* Started by mg_start() while HTTPserver has write capabilities enabled */
+  Utils::dropInheritedWriteCapabilities();
   
   // Increase priority of the master thread
 #if defined(_WIN32)

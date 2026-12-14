@@ -1022,6 +1022,10 @@ int Utils::dropPrivileges() {
       return -1;
     }
 
+    /* Unless we are still root (e.g. -u root), leave this process only with
+       the capabilities that gainWriteCapabilities() can enable */
+    if (pw->pw_uid != 0) Utils::dropUnusedCapabilities();
+
     if (ntop) ntop->setDroppedPrivileges();
 
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "User changed to %s", username);
@@ -4571,11 +4575,66 @@ int Utils::retainWriteCapabilities() {
 
 /* ****************************************************** */
 
+/*
+  To be called right after the user has been changed, before other threads are
+  created: PR_SET_KEEPCAPS (see retainWriteCapabilities) preserves across
+  setuid() all the permitted capabilities of root (CAP_SETUID included) and
+  not just those listed in cap_values, that are the only ones to retain.
+*/
+int Utils::dropUnusedCapabilities() {
+  int rc = 0;
+
+#ifdef HAVE_LIBCAP
+  cap_t cur_caps, caps;
+
+  /* (1) Read the current process capabilities */
+  cur_caps = cap_get_proc();
+
+  /* (2) Create a capability set with no capabilities (nothing is effective
+     until gainWriteCapabilities is called) */
+  caps = cap_init();
+
+  if (cur_caps && caps) {
+    /* (3) Add the capabilities of interest that this process still has */
+    for (int i = 0; i < num_cap; i++) {
+      cap_flag_value_t v;
+
+      if ((cap_get_flag(cur_caps, cap_values[i], CAP_PERMITTED, &v) == 0) &&
+          (v == CAP_SET))
+        cap_set_flag(caps, CAP_PERMITTED, 1, &cap_values[i], CAP_SET);
+
+      if ((cap_get_flag(cur_caps, cap_values[i], CAP_INHERITABLE, &v) == 0) &&
+          (v == CAP_SET))
+        cap_set_flag(caps, CAP_INHERITABLE, 1, &cap_values[i], CAP_SET);
+    }
+
+    /* (4) Set the new process capabilities */
+    if (cap_set_proc(caps) == -1) {
+      ntop->getTrace()->traceEvent(
+          TRACE_WARNING, "Capabilities cap_set_proc error: %s",
+          strerror(errno));
+      rc = -1;
+    }
+  } else {
+    ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                 "Unable to read/allocate capabilities");
+    rc = -1;
+  }
+
+  if (cur_caps) cap_free(cur_caps);
+  if (caps) cap_free(caps);
+#endif
+
+  return (rc);
+}
+
+/* ****************************************************** */
+
 #if !defined(__APPLE__) && !defined(__FreeBSD__)
 
 static Mutex capabilitiesMutex;
 
-static int _setWriteCapabilities(int enable) {
+static int _setWriteCapabilities(int enable, bool use_lock = true) {
   int rc = 0;
 
 #ifdef HAVE_LIBCAP
@@ -4587,7 +4646,7 @@ static int _setWriteCapabilities(int enable) {
     The capabilitiesMutex lock is used to avoid that two threads concurrently
     enable/disable capabilities
    */
-  if (enable) capabilitiesMutex.lock(__FILE__, __LINE__);
+  if (enable && use_lock) capabilitiesMutex.lock(__FILE__, __LINE__);
 
   caps = cap_get_proc();
 
@@ -4637,7 +4696,7 @@ static int _setWriteCapabilities(int enable) {
     rc = -1;
   }
 
-  if (!enable) capabilitiesMutex.unlock(__FILE__, __LINE__);
+  if (!enable && use_lock) capabilitiesMutex.unlock(__FILE__, __LINE__);
 #else
   rc = -1;
 #endif
@@ -4683,6 +4742,25 @@ int Utils::dropWriteCapabilities() {
   if (ntop && !ntop->hasDroppedPrivileges()) return (0);
 
   return (_setWriteCapabilities(false));
+#else
+  return (0);
+#endif
+}
+
+/* ****************************************************** */
+
+/*
+  Capabilities are a per-thread attribute and a new thread starts with a copy
+  of those of its creator. A thread created between gainWriteCapabilities()
+  and dropWriteCapabilities() (e.g. those of the HTTP server) must call this
+  method when it starts, or it will keep the write capabilities enabled.
+*/
+int Utils::dropInheritedWriteCapabilities() {
+#if !defined(__APPLE__) && !defined(__FreeBSD__)
+  if (ntop && !ntop->hasDroppedPrivileges()) return (0);
+
+  /* The lock belongs to the thread that has called gainWriteCapabilities() */
+  return (_setWriteCapabilities(false, false /* no lock */));
 #else
   return (0);
 #endif
