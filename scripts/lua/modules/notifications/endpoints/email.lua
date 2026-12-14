@@ -85,10 +85,12 @@ local function buildMessageHeader(now_ts, from, to, cc, subject, body)
 
     -- Just to be sure, remove all the \r or \n from the lines and body,
     -- in some cases, the are not correctly formatted https://www.rfc-editor.org/rfc/rfc5321.html
+    -- The same for \0: it is not allowed in a message (RFC 5322) and ntop.sendMail()
+    -- reads the message as a C string, i.e. everything after a \0 would be lost
     for _, info in ipairs(unformatted_lines) do
-        lines[#lines + 1] = info:gsub("[\r\n]", "")
+        lines[#lines + 1] = info:gsub("[\0\r\n]", "")
     end
-    body = body:gsub("[\r\n]", " ") -- Put a space here instead of removing it
+    body = body:gsub("[\0\r\n]", " ") -- Put a space here instead of removing it
 
     -- A line of an email is at most 998 characters (RFC 5322): break a long HTML body after a tag
     local folded, position = {}, 1
