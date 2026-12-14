@@ -105,9 +105,17 @@ bool BlacklistedCountry::loadConfiguration(json_object* config) {
 
   /* Iterathe through the items array with country codes */
   if (json_object_object_get_ex(config, "items", &countries_json)) {
+    /* json_object_array_length() asserts on anything but an array */
+    if (!json_object_is_type(countries_json, json_type_array))
+      return (false);
+
     int size = json_object_array_length(countries_json);
     for (int i = 0; i < size; i++) {
       country_json = json_object_array_get_idx(countries_json, i);
+
+      /* Skip null or non-string items (json_object_get_string() can be NULL) */
+      if (!json_object_is_type(country_json, json_type_string))
+        continue;
 
       /* Add each country code to the set of blacklisted countries */
       std::string country = json_object_get_string(country_json);

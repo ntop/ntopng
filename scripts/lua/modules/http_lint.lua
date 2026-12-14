@@ -1955,6 +1955,9 @@ local function validateListItems(script, conf, key)
       end
 
       conf[key] = validated_items
+   elseif (conf_items ~= nil) then
+      -- Not a list: the checks parse this as a JSON array
+      return false, "Bad " .. key .. ": not a list"
    end
 
    return true, conf

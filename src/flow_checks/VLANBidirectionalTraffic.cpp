@@ -91,6 +91,10 @@ bool VLANBidirectionalTraffic::loadConfiguration(json_object* config) {
     vlans->clear_all_bits();
 
     if (json_object_object_get_ex(config, "items", &whitelist_json)) {
+      /* json_object_array_length() asserts on anything but an array */
+      if (!json_object_is_type(whitelist_json, json_type_array))
+        return (false);
+
       for (u_int i = 0; i < (u_int)json_object_array_length(whitelist_json);
            i++) {
         u_int16_t vlan_id = (u_int16_t)-1;
