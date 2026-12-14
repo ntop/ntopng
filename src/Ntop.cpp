@@ -5558,12 +5558,17 @@ DeviceProtoStatus Ntop::getDeviceAllowedProtocolStatus(DeviceType dev_type,
   /* Check if this application protocol is allowd for the specified device type
    */
   DeviceProtocolBitmask* bitmask = getDeviceAllowedProtocols(dev_type);
-  struct ndpi_bitmask* direction_bitmask =
-      as_client ? (&bitmask->clientAllowed) : (&bitmask->serverAllowed);
+  struct ndpi_bitmask* direction_bitmask;
   u_int16_t master_proto = ndpi_map_user_proto_id_to_ndpi_id(
       iface[0]->get_ndpi_struct(), proto.proto.master_protocol);
   u_int16_t app_proto = ndpi_map_user_proto_id_to_ndpi_id(
       iface[0]->get_ndpi_struct(), proto.proto.app_protocol);
+
+  /* No policies for an invalid device type */
+  if (bitmask == NULL) return device_proto_allowed;
+
+  direction_bitmask =
+      as_client ? (&bitmask->clientAllowed) : (&bitmask->serverAllowed);
 
 #ifdef HAVE_NEDGE
   /* On nEdge the concept of device protocol policies is only applied to

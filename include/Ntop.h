@@ -825,7 +825,8 @@ class Ntop {
 #endif /* NTOPNG_PRO */
 
   DeviceProtocolBitmask* getDeviceAllowedProtocols(DeviceType t) {
-    return (&deviceProtocolPresets[t]);
+    /* The unsigned comparison also rejects negative values */
+    return (((u_int)t < device_max_type) ? &deviceProtocolPresets[t] : NULL);
   }
   void refreshAllowedProtocolPresets(DeviceType t, bool client, lua_State* L,
                                      int index);
