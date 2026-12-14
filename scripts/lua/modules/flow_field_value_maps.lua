@@ -50,7 +50,7 @@ function flow_field_value_maps.options_topic_field_value_map(ifid, pen, field, v
    local res = ntop.getHashCache(k, value)
 
    local jres = json.decode(res)
-   if type(jres) == "table" and jres["name"] then
+   if type(jres) == "table" and type(jres["name"]) == "string" then
       return jres["name"]
    end
 
