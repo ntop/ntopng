@@ -55,6 +55,10 @@ static const char* dirs[] = {
 #endif
     NULL};
 
+#ifndef WIN32
+static char binary_dir[MAX_PATH] = {'\0'}; /* Directory of the ntopng binary */
+#endif
+
 extern struct keyval string_to_replace[]; /* LuaEngine.cpp */
 
 /* ******************************************* */
@@ -186,7 +190,35 @@ Ntop::Ntop(const char* appName)
         TRACE_ERROR, "Occurred while checking the current directory (errno=%d)",
         errno);
 
-  dirs[0] = startup_dir;
+  /*
+     Do not search the current directory for httpdocs and scripts:
+     it can be a directory where other users are able to create
+     files (e.g. /tmp) and the scripts found there would be executed
+     by ntopng. As on WIN32, use instead the directory of the ntopng
+     binary, so that ./ntopng still works when started from the source
+     tree. A binary found through the PATH (no / in appName) is an
+     installed one, that uses the installation directories below.
+  */
+  if (appName && strchr(appName, '/')) {
+    char* binary_path = realpath(appName, NULL);
+    char* slash = binary_path ? strrchr(binary_path, '/') : NULL;
+
+    struct stat st;
+
+    if (slash && (slash != binary_path) &&
+        ((size_t)(slash - binary_path) < sizeof(binary_dir))) {
+      slash[0] = '\0';
+
+      /* Not a directory where other users can create files (e.g. a binary
+         copied to /tmp): its scripts could have been planted there */
+      if ((stat(binary_path, &st) == 0) && !(st.st_mode & S_IWOTH)) {
+        snprintf(binary_dir, sizeof(binary_dir), "%s", binary_path);
+        dirs[0] = binary_dir;
+      }
+    }
+
+    if (binary_path) free(binary_path);
+  }
 
   install_dir[0] = '\0';
 
