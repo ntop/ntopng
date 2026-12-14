@@ -514,13 +514,14 @@ void Host::set_mac(Mac* _mac) {
 /* *************************************** */
 
 void Host::luaStrTableEntryLocked(lua_State* const vm, const char* entry_name,
-                                  const char* entry_value) {
+                                  char* const* entry_value) {
   /* Perform access to const entry values using a lock as entry value can change
-   * for example during a data reset */
-  if (entry_name) {
+   * for example during a data reset. NOTE: the address of the member is
+   * received (not its value) so that the pointer too is read under the lock */
+  if (entry_name && entry_value) {
     m.lock(__FILE__, __LINE__);
 
-    if (entry_value) lua_push_str_table_entry(vm, entry_name, entry_value);
+    if (*entry_value) lua_push_str_table_entry(vm, entry_name, *entry_value);
 
     m.unlock(__FILE__, __LINE__);
   }
@@ -1037,7 +1038,7 @@ void Host::lua(lua_State* vm, AddressTree* ptree, bool host_details,
 
       luaStrTableEntryLocked(
           vm, "ssdp",
-          ssdpLocation); /* locked to protect against data-reset changes */
+          &ssdpLocation); /* locked to protect against data-reset changes */
 
       /* ifid is useful for example for view interfaces to detemine
          the actual, original interface the host is associated to. */

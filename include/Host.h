@@ -210,7 +210,7 @@ class Host : public GenericHashEntry,
 #endif
   void lua_get_names(lua_State* const vm, char* const buf, ssize_t buf_size);
   void luaStrTableEntryLocked(lua_State* const vm, const char* entry_name,
-                              const char* entry);
+                              char* const* entry);
   void freeHostNames();
   void resetHostNames();
   void setNameByTime(char** name, time_t* name_time, char* new_name,
