@@ -21,6 +21,11 @@
 
 #include "ntop_includes.h"
 
+/* ICMP type and code are read from the packets (only a few tens of the 65536
+   combinations are defined): past this number of type/code combinations,
+   new ones are accounted per type only (as code 0) */
+#define MAX_NUM_ICMP_TYPE_CODES 256
+
 /* *************************************** */
 
 ICMPstats::ICMPstats() {
@@ -57,7 +62,15 @@ void ICMPstats::incStats(u_int32_t num_pkts, u_int8_t icmp_type,
 
   m.lock(__FILE__, __LINE__);
 
-  if ((it = stats.find(key)) != stats.end())
+  it = stats.find(key);
+
+  if ((it == stats.end()) && (stats.size() >= MAX_NUM_ICMP_TYPE_CODES)) {
+    /* Too many type/code combinations: account the type only */
+    key = get_typecode(icmp_type, 0);
+    it = stats.find(key);
+  }
+
+  if (it != stats.end())
     s = it->second;
   else
     memset(&s, 0, sizeof(s));
@@ -145,6 +158,8 @@ void ICMPstats::sum(ICMPstats* e) {
 
     if ((it = stats.find(key)) != stats.end())
       s = it->second;
+    else if (stats.size() >= MAX_NUM_ICMP_TYPE_CODES)
+      continue;
     else
       memset(&s, 0, sizeof(s));
 
