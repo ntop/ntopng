@@ -770,6 +770,49 @@ static bool bpf_program_has_backward_jumps(
 
 /* ****************************************** */
 
+/*
+  A live capture lasts as long as the user wants: check, while it runs, that
+  the user can still download traffic (user deleted, permission withdrawn,
+  session closed or API token replaced in the meantime). The password of
+  Basic requests is not checked again (each check may contact an external
+  authenticator and resets the failed logins counter of the client).
+*/
+static bool isLiveCaptureStillAllowed(lua_State* vm, struct mg_connection* conn,
+                                      const char* ifname) {
+  char* user = getLuaVMUserdata(vm, user);
+  const char* auth_header;
+  char session_key[32], session_id[NTOP_SESSION_ID_LENGTH] = "";
+  char key[CONST_MAX_LEN_REDIS_KEY], val[NTOP_USERNAME_MAXLEN];
+
+  if ((user == NULL) || (strcmp(user, NTOP_NOLOGIN_USER) == 0)) return (true);
+
+  if (!ntop->existsUser(user) || !ntop->isPcapDownloadAllowed(vm, ifname))
+    return (false);
+
+  Utils::make_session_key(session_key, sizeof(session_key));
+  mg_get_cookie(conn, session_key, session_id, sizeof(session_id));
+
+  if (session_id[0] != '\0') {
+    snprintf(key, sizeof(key), "ntopng.cache.sessions.%s", session_id);
+    return (ntop->getRedis()->get(key, val, sizeof(val)) >= 0);
+  }
+
+  auth_header = mg_get_header(conn, "Authorization");
+
+  if (auth_header && (!strncmp(auth_header, "Token ", 6) ||
+                      !strncmp(auth_header, "Bearer ", 7))) {
+    const char* token = strchr(auth_header, ' ') + 1;
+
+    return ((ntop->getRedis()->hashGet(NTOPNG_API_TOKEN_PREFIX, token, val,
+                                       sizeof(val)) >= 0) &&
+            (strcmp(val, user) == 0));
+  }
+
+  return (true);
+}
+
+/* ****************************************** */
+
 /* @brief Starts a live packet capture session on the interface; returns session info.  Lua: interface.liveCapture(params_table) → table */
 static int ntop_interface_live_capture(lua_State* vm) {
   NetworkInterface* curr_iface = getCurrentInterface(vm);
@@ -884,6 +927,13 @@ static int ntop_interface_live_capture(lua_State* vm) {
            mg_is_client_connected(c->conn)) {
       ntop->getTrace()->traceEvent(TRACE_INFO, "Capturing....");
       sleep(1);
+
+      if (!isLiveCaptureStillAllowed(vm, c->conn, curr_iface->get_name())) {
+        /* The packet thread ends it before the next packet (see
+           deliverLiveCapture): the context is not freed while in use */
+        c->live_capture.capture_until = 0;
+        break;
+      }
     }
 
     /* Always (e.g. stopLiveCapture() keeps the slot): the capture must not

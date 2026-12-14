@@ -29,7 +29,9 @@ A table, refreshed every 10 seconds:
 | **Captured Packets** | Packets captured so far, out of the maximum of the capture. |
 | **Capture Until** | When the capture stops, with the time left. |
 
-Each capture stops by itself at its time or packet limit.
+Each capture stops by itself at its time or packet limit. It also stops when the user who started it can no
+longer download traffic: the session is closed, the API token replaced, the user deleted or the permission
+withdrawn.
 
 ## Actions {#actions}
 
