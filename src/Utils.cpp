@@ -3369,21 +3369,28 @@ bool Utils::readIPv6(char* ifname, struct in6_addr* sin) {
   bool rc = false;
 #ifdef __linux__
   FILE* f;
-  int scope, prefix;
+  int scope, prefix, flags;
   unsigned char ipv6[16];
   char dname[IFNAMSIZ];
 
   f = fopen("/proc/net/if_inet6", "r");
   if (f == NULL) return (false);
 
-  while (19 == fscanf(f,
+  while (20 == fscanf(f,
                       " %2hhx%2hhx%2hhx%2hhx%2hhx%2hhx%2hhx%2hhx%2hhx%2hhx%"
-                      "2hhx%2hhx%2hhx%2hhx%2hhx%2hhx %*x %x %x %*x %s",
+                      "2hhx%2hhx%2hhx%2hhx%2hhx%2hhx %*x %x %x %x %s",
                       &ipv6[0], &ipv6[1], &ipv6[2], &ipv6[3], &ipv6[4],
                       &ipv6[5], &ipv6[6], &ipv6[7], &ipv6[8], &ipv6[9],
                       &ipv6[10], &ipv6[11], &ipv6[12], &ipv6[13], &ipv6[14],
-                      &ipv6[15], &prefix, &scope, dname)) {
+                      &ipv6[15], &prefix, &scope, &flags, dname)) {
     if (strcmp(ifname, dname) != 0) continue;
+
+    /* Skip addresses that cannot be used yet (bind() fails with
+       EADDRNOTAVAIL): duplicate address detection is in progress or failed */
+    if ((flags & 0x08U /* IFA_F_DADFAILED */) ||
+        ((flags & 0x40U /* IFA_F_TENTATIVE */) &&
+         !(flags & 0x04U /* IFA_F_OPTIMISTIC */)))
+      continue;
 
     if (scope == 0x0000U /* IPV6_ADDR_GLOBAL */) {
       memcpy(sin, ipv6, sizeof(ipv6));

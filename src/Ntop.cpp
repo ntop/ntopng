@@ -6366,7 +6366,13 @@ void Ntop::initPing() {
     cping = new (std::nothrow) ContinuousPing();
 
     /* Default */
-    default_ping = new (std::nothrow) Ping(NULL /* System interface */);
+    try {
+      default_ping = new Ping(NULL /* System interface */);
+    } catch (...) {
+      ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                   "Unable to create default pinger");
+      default_ping = NULL;
+    }
 
     /* Pinger per interface */
     ntop_if_t *devpointer, *cur;
@@ -6400,7 +6406,15 @@ void Ntop::initPing() {
         /* Already created by the loop on the devices above: overwriting it leaked it */
         if (ping.find(std::string(name)) != ping.end()) break;
 
-        Ping* p = new (std::nothrow) Ping(name);
+        Ping* p;
+
+        /* NOTE: Ping() throws on failure (e.g. when it is unable to bind
+           to the interface address), see also Ntop::getPing() */
+        try {
+          p = new Ping(name);
+        } catch (...) {
+          p = NULL;
+        }
 
         if (p) {
           ping[std::string(name)] = p;

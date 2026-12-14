@@ -88,6 +88,7 @@ Ping::Ping(char* _ifname) {
         EPROTONOSUPPORT /* Avoid flooding logs when IPv4 is not supported */) {
       ntop->getTrace()->traceEvent(
           TRACE_ERROR, "Ping IPv4 socket creation error: %s", strerror(errno));
+      if (ifname) free(ifname);
       throw "Unable to create ping socket";
     }
   } else {
@@ -105,6 +106,8 @@ Ping::Ping(char* _ifname) {
           ntop->getTrace()->traceEvent(
               TRACE_ERROR, "Unable to bind socket to IPv4 Address, error: %s",
               strerror(errno));
+          Utils::closeSocket(sd);
+          if (ifname) free(ifname);
           throw "Unable to create ping on the specified interface";
         }
       }
@@ -146,13 +149,19 @@ Ping::Ping(char* _ifname) {
           ntop->getTrace()->traceEvent(
               TRACE_ERROR, "Unable to bind socket to IPv6 Address, error %s",
               strerror(errno));
+          Utils::closeSocket(sd);
+          Utils::closeSocket(sd6);
+          if (ifname) free(ifname);
           throw "Unable to create ping on the specified IPv6 address";
         }
       }
     }
   }
 
-  if ((sd < 0) && (sd6 < 0)) throw "Socket creation error";
+  if ((sd < 0) && (sd6 < 0)) {
+    if (ifname) free(ifname);
+    throw "Socket creation error";
+  }
 }
 
 /* ****************************************** */
