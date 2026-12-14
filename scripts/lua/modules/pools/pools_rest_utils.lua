@@ -67,7 +67,7 @@ function pools_rest_utils.add_pool(pools)
       return
    end
 
-   if not name or not members then
+   if isEmptyString(name) or not members then
       rest_utils.answer(rest_utils.consts.err.invalid_args)
       return
    end
@@ -127,7 +127,7 @@ function pools_rest_utils.edit_pool(pools)
       return
    end
 
-   if not pool_id or not name or not members then
+   if not pool_id or isEmptyString(name) or not members then
       rest_utils.answer(rest_utils.consts.err.invalid_args)
       return
    end

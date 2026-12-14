@@ -262,7 +262,8 @@ function pools:add_pool(name, members, policy)
     local locked = self:_lock()
 
     if locked then
-        if name and members then
+        -- An empty name is not allowed as it identifies a non-existing pool (see get_pool)
+        if not isEmptyString(name) and members then
             local checks_ok = true
 
             -- Check if duplicate names exist
@@ -365,6 +366,11 @@ function pools:edit_pool(pool_id, new_name, new_members, new_policy)
             local checks_ok = true
 
             if new_name then
+               -- An empty name is not allowed as it identifies a non-existing pool (see get_pool)
+               if isEmptyString(new_name) then
+                   checks_ok = false
+               end
+
                -- Check if new_name is not the name of any other existing pool
                local same_name_pool = self:get_pool_by_name(new_name)
                if same_name_pool and same_name_pool.pool_id ~= pool_id then
