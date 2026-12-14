@@ -2643,20 +2643,22 @@ end
 
 -- Convert from table to CSV string
 function alert_store:to_csv(documents)
-    local csv = ""
+    -- rows are joined once at the end: appending each of them to a string
+    -- copies the whole output at every row (quadratic in the number of alerts)
+    local rows = {}
 
     local rnames = self:get_rnames_to_export()
 
     -- column heading output
-    local row = self:build_csv_row_header(rnames)
-    csv = csv .. row .. '\n'
+    rows[#rows + 1] = self:build_csv_row_header(rnames)
 
     for _, document in ipairs(documents) do
-        row = self:build_csv_row(rnames, document)
-        csv = csv .. row .. '\n'
+        rows[#rows + 1] = self:build_csv_row(rnames, document)
     end
 
-    return csv
+    rows[#rows + 1] = "" -- the last row ends with a newline too
+
+    return table.concat(rows, '\n')
 end
 
 function alert_store:get_rnames_to_export()
