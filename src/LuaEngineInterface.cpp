@@ -744,6 +744,29 @@ static int ntop_remove_data_from_assets(lua_State* vm) {
 
 /* ****************************************** */
 
+/*
+  The filter of a live capture is run in userspace with bpf_filter() by the
+  thread that processes the packets of the interface. Contrary to the kernel,
+  bpf_filter() follows backward jumps, and pcap_compile() generates them for
+  "[ip|ip6] protochain": a crafted packet is then enough to loop forever.
+  A program with no backward jumps always terminates.
+*/
+static bool bpf_program_has_backward_jumps(
+    const struct bpf_program* const fcode) {
+  for (u_int i = 0; i < fcode->bf_len; i++) {
+    const struct bpf_insn* const insn = &fcode->bf_insns[i];
+
+    /* Conditional jumps (jt/jf) are unsigned offsets, hence always forward */
+    if ((BPF_CLASS(insn->code) == BPF_JMP) && (BPF_OP(insn->code) == BPF_JA) &&
+        ((int32_t)insn->k < 0))
+      return (true);
+  }
+
+  return (false);
+}
+
+/* ****************************************** */
+
 /* @brief Starts a live packet capture session on the interface; returns session info.  Lua: interface.liveCapture(params_table) → table */
 static int ntop_interface_live_capture(lua_State* vm) {
   NetworkInterface* curr_iface = getCurrentInterface(vm);
@@ -824,7 +847,13 @@ static int ntop_interface_live_capture(lua_State* vm) {
                        PCAP_NETMASK_UNKNOWN) == -1)
         ntop->getTrace()->traceEvent(
             TRACE_WARNING, "Unable to set capture filter %s", bpf);
-      else
+      else if (bpf_program_has_backward_jumps(&c->live_capture.fcode)) {
+        ntop->getTrace()->traceEvent(
+            TRACE_WARNING,
+            "Capture filter %s refused: it is not guaranteed to terminate",
+            bpf);
+        pcap_freecode(&c->live_capture.fcode);
+      } else
         c->live_capture.bpfFilterSet = true;
       pcap_close(pcap_handle);
     }
