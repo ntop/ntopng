@@ -6579,6 +6579,11 @@ bool Ntop::createRuntimeInterface(char* name, char* source, int* iface_id) {
     return false;
   }
 
+  /* Allocate the data structures BEFORE registering the interface: the web
+   * server is already accepting requests, and as soon as the interface is
+   * registered it can be selected by other threads */
+  new_iface->allocateStructures(true /* disable flow dump to db */);
+
   if (old_iface == NULL) {
     /* Register new interface */
     if (!registerInterface(new_iface)) return false;
@@ -6587,7 +6592,6 @@ bool Ntop::createRuntimeInterface(char* name, char* source, int* iface_id) {
   initInterface(new_iface, disable_dump /* disable flow dump to db */);
   new_iface->reloadFlowChecks(getFlowChecksLoader());
   new_iface->reloadHostChecks(getHostChecksLoader());
-  new_iface->allocateStructures(true /* disable flow dump to db */);
   new_iface->startPacketPolling();
 
   if (old_iface != NULL) {

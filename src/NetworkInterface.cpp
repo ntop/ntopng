@@ -10239,7 +10239,10 @@ void NetworkInterface::allocateStructures(bool disable_dump) {
 
     FillObsHash();
 
-    networkStats = new NetworkStats*[numNetworks];
+    /* Zero-initialized as the interface can be already visible to other
+     * threads (see registerSubInterface), and getNetworkStats() must not
+     * return the entries that have not been allocated (below) yet */
+    networkStats = new NetworkStats*[numNetworks]();
     statsManager = new StatsManager(this);
     ndpiStats =
         new nDPIStats(true /* Enable throughput calculation */,
