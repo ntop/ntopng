@@ -26,6 +26,8 @@
 #define VLAN_HASH_KEY "ntopng.vlan.%d.cache"
 #define DESCRIPTION_HASH_KEY "ntopng.zmq_fields.%d.description"
 #define LABEL_HASH_KEY "ntopng.zmq_fields.%d.labels"
+/* Min interval (sec) between two traces of the same message content warning */
+#define CONTENT_WARNING_INTERVAL 60
 
 /* Limits for the template mappings received via ZMQ (see addMapping) */
 #define MAX_NUM_ZMQ_TEMPLATE_FIELDS 16384
@@ -955,6 +957,25 @@ u_int8_t ZMQParserInterface::parseEvent(const char* payload, int payload_size,
 
 /* **************************************************** */
 
+/*
+  Untrusted input: the warnings about the content of a message are triggered
+  by its sender, possibly for every field or record of the message, and each
+  trace is expensive (log write, Redis) and delays the collection. Trace each
+  of them at most once every CONTENT_WARNING_INTERVAL seconds: last_trace is
+  the (static) time of the last trace of the call site.
+*/
+static bool canTraceContentWarning(std::atomic<time_t>* last_trace) {
+  time_t now = time(NULL), last = last_trace->load();
+
+  if ((now >= last) && ((now - last) < CONTENT_WARNING_INTERVAL))
+    return (false);
+
+  last_trace->store(now);
+  return (true);
+}
+
+/* **************************************************** */
+
 bool ZMQParserInterface::parsePENZeroField(ParsedFlow* const flow,
                                            u_int32_t field,
                                            ParsedValue* value) {
@@ -997,12 +1018,16 @@ bool ZMQParserInterface::parsePENZeroField(ParsedFlow* const flow,
       ip_aux.set((char*)value->string);
 
       if (!ip_aux.isEmpty() &&
-	  !ntop->getPrefs()->do_override_src_with_post_nat_src())
+	  !ntop->getPrefs()->do_override_src_with_post_nat_src()) {
+	static std::atomic<time_t> last_trace(0);
+
 	/* tried to overwrite a non-empty IP with another non-empty IP */
-	ntop->getTrace()->traceEvent(
+	if (canTraceContentWarning(&last_trace))
+	  ntop->getTrace()->traceEvent(
 				     TRACE_WARNING,
 				     "Attempt to set source ip multiple times. "
 				     "Check exported fields");
+      }
     }
     break;
   case IP_PROTOCOL_VERSION:
@@ -1020,11 +1045,15 @@ bool ZMQParserInterface::parsePENZeroField(ParsedFlow* const flow,
       ip_aux.set((char*)value->string);
 
       if (!ip_aux.isEmpty() &&
-	  !ntop->getPrefs()->do_override_dst_with_post_nat_dst())
-	ntop->getTrace()->traceEvent(
+	  !ntop->getPrefs()->do_override_dst_with_post_nat_dst()) {
+	static std::atomic<time_t> last_trace(0);
+
+	if (canTraceContentWarning(&last_trace))
+	  ntop->getTrace()->traceEvent(
 				     TRACE_WARNING,
 				     "Attempt to set destination ip multiple times. "
 				     "Check exported fields");
+      }
     }
     break;
   case L4_SRC_PORT:
@@ -2413,17 +2442,19 @@ bool ZMQParserInterface::preprocessFlow(ParsedFlow* flow) {
                flow->dst_ip.isEmpty())
         flow->dst_ip.setVersion(6);
       else {
+        static std::atomic<time_t> last_trace(0);
         char buf_src[64], buf_dst[64];
         invalid_flow = true;
 
-        ntop->getTrace()->traceEvent(
-            TRACE_WARNING,
-            "IP version mismatch: client: %s (%d) server: %s (%d) - flow will "
-            "be ignored",
-            flow->src_ip.print(buf_src, sizeof(buf_src)),
-            flow->src_ip.getVersion(),
-            flow->dst_ip.print(buf_dst, sizeof(buf_dst)),
-            flow->dst_ip.getVersion());
+        if (canTraceContentWarning(&last_trace))
+          ntop->getTrace()->traceEvent(
+              TRACE_WARNING,
+              "IP version mismatch: client: %s (%d) server: %s (%d) - flow "
+              "will be ignored",
+              flow->src_ip.print(buf_src, sizeof(buf_src)),
+              flow->src_ip.getVersion(),
+              flow->dst_ip.print(buf_dst, sizeof(buf_dst)),
+              flow->dst_ip.getVersion());
       }
     }
   }
@@ -2609,10 +2640,15 @@ int ZMQParserInterface::parseSingleJSONFlow(json_object* o) {
         /* Arrays are handled by parseNProbeAgentField or stored as additional
          * fields */
         break;
-      default:
-        ntop->getTrace()->traceEvent(
-            TRACE_WARNING, "JSON type %u not supported [key: %s]\n", type, key);
+      default: {
+        static std::atomic<time_t> last_trace(0);
+
+        if (canTraceContentWarning(&last_trace))
+          ntop->getTrace()->traceEvent(
+              TRACE_WARNING, "JSON type %u not supported [key: %s]\n", type,
+              key);
         break;
+      }
     }
 
     if ((key != NULL) && (jvalue != NULL)) {
@@ -3438,10 +3474,14 @@ u_int8_t ZMQParserInterface::parseTLVCounter(const char* payload,
       case SFLOW_IF_PROMISCUOUS_MODE:
         stats.ifPromiscuousMode = (value.int_num == 1) ? true : false;
         break;
-      default:
-        ntop->getTrace()->traceEvent(TRACE_WARNING, "Unsupported Counter %u\n",
-                                     key_id);
+      default: {
+        static std::atomic<time_t> last_trace(0);
+
+        if (canTraceContentWarning(&last_trace))
+          ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                       "Unsupported Counter %u\n", key_id);
         break;
+      }
     }
 
     /* Restoring backed up character at the end of the string in place of '\0'
@@ -4129,10 +4169,12 @@ u_int8_t ZMQParserInterface::parseJSONCustomIE(const char* payload,
 	      json_object_iter_next(&it);
 	    } /* while */
 	  } else {
+	    static std::atomic<time_t> last_trace(0);
 	    enum json_type type = json_object_get_type(o);
 	    const char *type_name = json_type_to_name(type);
 	    
-	    ntop->getTrace()->traceEvent(TRACE_WARNING, "Unexpected type %s found", type_name);
+	    if (canTraceContentWarning(&last_trace))
+	      ntop->getTrace()->traceEvent(TRACE_WARNING, "Unexpected type %s found", type_name);
 	  }
 	}
       } /* for */
