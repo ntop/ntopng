@@ -298,6 +298,193 @@ ORDER BY (WHEN, INTERFACE_ID, SEVERITY, HOST_ADDR);
 
 @
 
+-- Comments of the model tables, for the MCP/LLM agents and the users: what each table is and the meaning and the values
+-- of every column (same format of db_schema_clickhouse.sql). Keep them in sync with the table definitions above and with
+-- traffic_model_utils.lua. Only ASCII and no quote and no at sign in the texts: the at sign alone on a line separates the statements.
+
+ALTER TABLE `traffic_model_daily_v4` MODIFY COMMENT 'Daily traffic model of the local hosts, IPv4: one row per day, interface, source, destination, application protocol, destination port and traffic class (MODEL_TYPE), built every night from the flows of the previous day. Only traffic between two local hosts is modeled (flows with both client and server local). It is the baseline used to detect anomalies: compare a day with the previous days. Join with the flows table through the addresses. Summed by SummingMergeTree (NUM_FLOWS, TOT_KB); partitioned by day on WHEN.';
+
+@
+
+ALTER TABLE `traffic_model_daily_v4`
+  MODIFY COLUMN `WHEN` COMMENT 'Day the traffic was seen (the model is built for the previous day)',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier (same as flows.INTERFACE_ID)',
+  MODIFY COLUMN `IPV4_SRC_ADDR` COMMENT 'Source (client) IPv4 address of the traffic',
+  MODIFY COLUMN `IPV4_DST_ADDR` COMMENT 'Destination (server) IPv4 address of the traffic',
+  MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI layer-7 application protocol identifier (same as flows.L7_PROTO)',
+  MODIFY COLUMN `L7_CATEGORY` COMMENT 'nDPI application category identifier (same as flows.L7_CATEGORY)',
+  MODIFY COLUMN `IP_DST_PORT` COMMENT 'Destination (server) port number',
+  MODIFY COLUMN `PROTOCOL` COMMENT 'IP transport protocol number (6=TCP, 17=UDP, 1=ICMP, etc.)',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class: 1 = bidirectional in working hours (09:00-17:59), 2 = bidirectional in non-working hours, 3 = unidirectional in working hours, 4 = unidirectional in non-working hours. Bidirectional means answered traffic (packets in both directions, no server RST, no unidirectional / no-data / connection-failed / probing alert); unidirectional means unanswered, reset or failed traffic',
+  MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day with this key (summed when rows with the same key are merged)',
+  MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of the flows of the day in both directions (summed when rows are merged)',
+  MODIFY COLUMN `AVG_KB_PER_FLOW` COMMENT 'Average kilobytes per flow of the day, computed once at insert time and NOT summed on merge: do not average it across rows, use TOT_KB / NUM_FLOWS instead',
+  MODIFY COLUMN `STDDEV_KB_PER_FLOW` COMMENT 'Population standard deviation of the kilobytes per flow of the day, computed once at insert time and NOT summed on merge',
+  MODIFY COLUMN `SRC_LABEL` COMMENT 'Resolved hostname or user-defined label of the source host',
+  MODIFY COLUMN `DST_LABEL` COMMENT 'Resolved hostname or user-defined label of the destination host';
+
+@
+
+ALTER TABLE `traffic_model_daily_v6` MODIFY COMMENT 'Daily traffic model of the local hosts, IPv6: one row per day, interface, source, destination, application protocol, destination port and traffic class (MODEL_TYPE), built every night from the flows of the previous day. Only traffic between two local hosts is modeled (flows with both client and server local). It is the baseline used to detect anomalies: compare a day with the previous days. Join with the flows table through the addresses. Summed by SummingMergeTree (NUM_FLOWS, TOT_KB); partitioned by day on WHEN.';
+
+@
+
+ALTER TABLE `traffic_model_daily_v6`
+  MODIFY COLUMN `WHEN` COMMENT 'Day the traffic was seen (the model is built for the previous day)',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier (same as flows.INTERFACE_ID)',
+  MODIFY COLUMN `IPV6_SRC_ADDR` COMMENT 'Source (client) IPv6 address of the traffic',
+  MODIFY COLUMN `IPV6_DST_ADDR` COMMENT 'Destination (server) IPv6 address of the traffic',
+  MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI layer-7 application protocol identifier (same as flows.L7_PROTO)',
+  MODIFY COLUMN `L7_CATEGORY` COMMENT 'nDPI application category identifier (same as flows.L7_CATEGORY)',
+  MODIFY COLUMN `IP_DST_PORT` COMMENT 'Destination (server) port number',
+  MODIFY COLUMN `PROTOCOL` COMMENT 'IP transport protocol number (6=TCP, 17=UDP, 1=ICMP, etc.)',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class: 1 = bidirectional in working hours (09:00-17:59), 2 = bidirectional in non-working hours, 3 = unidirectional in working hours, 4 = unidirectional in non-working hours. Bidirectional means answered traffic (packets in both directions, no server RST, no unidirectional / no-data / connection-failed / probing alert); unidirectional means unanswered, reset or failed traffic',
+  MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day with this key (summed when rows with the same key are merged)',
+  MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of the flows of the day in both directions (summed when rows are merged)',
+  MODIFY COLUMN `AVG_KB_PER_FLOW` COMMENT 'Average kilobytes per flow of the day, computed once at insert time and NOT summed on merge: do not average it across rows, use TOT_KB / NUM_FLOWS instead',
+  MODIFY COLUMN `STDDEV_KB_PER_FLOW` COMMENT 'Population standard deviation of the kilobytes per flow of the day, computed once at insert time and NOT summed on merge',
+  MODIFY COLUMN `SRC_LABEL` COMMENT 'Resolved hostname or user-defined label of the source host',
+  MODIFY COLUMN `DST_LABEL` COMMENT 'Resolved hostname or user-defined label of the destination host';
+
+@
+
+ALTER TABLE `server_model_daily_v4` MODIFY COMMENT 'Daily server model of the local hosts, IPv4: which hosts acted as which type of server (DNS, NTP, DHCP, SMTP, FTP, Windows domain controller, SSH, PowerShell, HTTP(S), OT/SCADA) on each day, derived from traffic_model_daily_v4 with answered (bidirectional) traffic only. Used to detect a host that starts to serve a new type of server. One row per day, interface, host, traffic class and server type; partitioned by day on WHEN.';
+
+@
+
+ALTER TABLE `server_model_daily_v4`
+  MODIFY COLUMN `WHEN` COMMENT 'Day the host was seen acting as a server',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
+  MODIFY COLUMN `IPV4_ADDR` COMMENT 'IPv4 address of the host acting as server',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class of the server traffic: 1 = working hours (09:00-17:59), 2 = non-working hours. Only answered (bidirectional) traffic is used, so only 1 and 2 appear',
+  MODIFY COLUMN `SERVER_TYPE` COMMENT 'Type of server: 1 DNS, 2 NTP, 3 DHCP, 4 SMTP, 5 FTP, 6 Windows domain controller (Kerberos and LDAP), 7 SSH, 8 PowerShell, 9 gateway, 10 HTTP or HTTPS (ports 80 and 443), 11 OT/SCADA (nDPI category IoT-Scada). Same ids as scripts/lua/modules/server_types.lua',
+  MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day served by the host as this server type',
+  MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of those flows in both directions',
+  MODIFY COLUMN `HOST_LABEL` COMMENT 'Resolved hostname or user-defined label of the server host';
+
+@
+
+ALTER TABLE `server_model_daily_v6` MODIFY COMMENT 'Daily server model of the local hosts, IPv6: which hosts acted as which type of server (DNS, NTP, DHCP, SMTP, FTP, Windows domain controller, SSH, PowerShell, HTTP(S), OT/SCADA) on each day, derived from traffic_model_daily_v6 with answered (bidirectional) traffic only. Used to detect a host that starts to serve a new type of server. One row per day, interface, host, traffic class and server type; partitioned by day on WHEN.';
+
+@
+
+ALTER TABLE `server_model_daily_v6`
+  MODIFY COLUMN `WHEN` COMMENT 'Day the host was seen acting as a server',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
+  MODIFY COLUMN `IPV6_ADDR` COMMENT 'IPv6 address of the host acting as server',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class of the server traffic: 1 = working hours (09:00-17:59), 2 = non-working hours. Only answered (bidirectional) traffic is used, so only 1 and 2 appear',
+  MODIFY COLUMN `SERVER_TYPE` COMMENT 'Type of server: 1 DNS, 2 NTP, 3 DHCP, 4 SMTP, 5 FTP, 6 Windows domain controller (Kerberos and LDAP), 7 SSH, 8 PowerShell, 9 gateway, 10 HTTP or HTTPS (ports 80 and 443), 11 OT/SCADA (nDPI category IoT-Scada). Same ids as scripts/lua/modules/server_types.lua',
+  MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day served by the host as this server type',
+  MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of those flows in both directions',
+  MODIFY COLUMN `HOST_LABEL` COMMENT 'Resolved hostname or user-defined label of the server host';
+
+@
+
+ALTER TABLE `traffic_model_anomaly_daily` MODIFY COMMENT 'New contacts anomalies of the local hosts: one row per day, source, destination, application protocol and traffic class when a local host contacted destinations it never contacted in the baseline (the previous days, same direction class). Only anomalies are stored: a source with at least 3 new destinations that are at least 20 percent of the ones it already had, or a new bidirectional contact on a remote administration protocol (SSH, PowerShell). Written nightly by traffic_model_utils.detect_anomalies; input of the host score and of the attack path and peer outlier checks. Partitioned by day on WHEN.';
+
+@
+
+ALTER TABLE `traffic_model_anomaly_daily`
+  MODIFY COLUMN `WHEN` COMMENT 'Day of the anomaly',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
+  MODIFY COLUMN `IP_VERSION` COMMENT 'IP version of the addresses: 4 or 6',
+  MODIFY COLUMN `SRC_ADDR` COMMENT 'Source host that contacted a new destination. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
+  MODIFY COLUMN `DST_ADDR` COMMENT 'New destination that the source never contacted in the baseline. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
+  MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI layer-7 application protocol identifier of the contact',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class: 1 = bidirectional in working hours (09:00-17:59), 2 = bidirectional in non-working hours, 3 = unidirectional in working hours, 4 = unidirectional in non-working hours. Bidirectional means answered traffic (packets in both directions, no server RST, no unidirectional / no-data / connection-failed / probing alert); unidirectional means unanswered, reset or failed traffic. The contact is new relative to the baseline of the same direction class (bidirectional or unidirectional)',
+  MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day of this contact',
+  MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of this contact on the day',
+  MODIFY COLUMN `SRC_NEW_DSTS` COMMENT 'Number of new destinations of this source on the day in the same direction class: rank by this column, a high value means a scan or lateral movement',
+  MODIFY COLUMN `BASELINE_DSTS` COMMENT 'Number of destinations the source already contacted in the baseline in the same direction class: read as SRC_NEW_DSTS new of BASELINE_DSTS known',
+  MODIFY COLUMN `BASELINE_DAYS` COMMENT 'Number of days of the baseline used',
+  MODIFY COLUMN `SRC_LABEL` COMMENT 'Resolved hostname or user-defined label of the source host',
+  MODIFY COLUMN `DST_LABEL` COMMENT 'Resolved hostname or user-defined label of the destination host';
+
+@
+
+ALTER TABLE `traffic_model_volume_anomaly_daily` MODIFY COMMENT 'Volume anomalies of the local hosts: one row per day and edge (source, destination, application protocol, direction class) whose traffic on the day is much higher or lower than the average of the baseline days of the same class (weekday or weekend, holidays apply). Days without the edge count as zero in the average. Only anomalies are stored: more than 3 standard deviations away, at least 50 percent and 100 KB of change, and at least 10 KB of traffic. Written nightly by traffic_model_utils.detect_anomalies; input of the host score. Partitioned by day on WHEN.';
+
+@
+
+ALTER TABLE `traffic_model_volume_anomaly_daily`
+  MODIFY COLUMN `WHEN` COMMENT 'Day of the anomaly',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
+  MODIFY COLUMN `IP_VERSION` COMMENT 'IP version of the addresses: 4 or 6',
+  MODIFY COLUMN `SRC_ADDR` COMMENT 'Source host of the edge. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
+  MODIFY COLUMN `DST_ADDR` COMMENT 'Destination host of the edge. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
+  MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI layer-7 application protocol identifier of the edge',
+  MODIFY COLUMN `UNIDIRECTIONAL` COMMENT 'Direction class of the edge: 0 = bidirectional (answered traffic, MODEL_TYPE 1-2), 1 = unidirectional (unanswered or failed, MODEL_TYPE 3-4)',
+  MODIFY COLUMN `KIND` COMMENT '1 = more traffic than usual, 2 = less traffic than usual (an edge that disappeared has TOT_KB = 0)',
+  MODIFY COLUMN `TOT_KB` COMMENT 'Kilobytes of the edge on the day',
+  MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the edge on the day (stored for reference, it does not trigger the anomaly)',
+  MODIFY COLUMN `BASELINE_AVG_KB` COMMENT 'Average daily kilobytes of the edge over the baseline days of the same class (days without the edge count as 0)',
+  MODIFY COLUMN `BASELINE_STDDEV_KB` COMMENT 'Population standard deviation of the daily kilobytes over the same days',
+  MODIFY COLUMN `BASELINE_AVG_FLOWS` COMMENT 'Average daily number of flows over the same days',
+  MODIFY COLUMN `SCORE` COMMENT 'Signed distance of TOT_KB from BASELINE_AVG_KB in spreads, where spread = max(standard deviation, 10 percent of the average): positive for more traffic, negative for less',
+  MODIFY COLUMN `DAYS_SEEN` COMMENT 'Number of baseline days of the same class in which the edge was present',
+  MODIFY COLUMN `BASELINE_DAYS` COMMENT 'Number of days of the baseline used',
+  MODIFY COLUMN `SRC_LABEL` COMMENT 'Resolved hostname or user-defined label of the source host',
+  MODIFY COLUMN `DST_LABEL` COMMENT 'Resolved hostname or user-defined label of the destination host';
+
+@
+
+ALTER TABLE `traffic_model_exception` MODIFY COMMENT 'User-maintained calendar of exceptions for the traffic model anomaly detection, filled by hand with INSERT. Each row is a yearly range of days (no year: it applies every year) that is either a holiday, analysed against the weekend baseline, or a day to ignore, neither analysed nor used as baseline. Not partitioned and not subject to retention.';
+
+@
+
+ALTER TABLE `traffic_model_exception`
+  MODIFY COLUMN `MONTH_FROM` COMMENT 'Month (1-12) of the first day of the exception, every year',
+  MODIFY COLUMN `DAY_FROM` COMMENT 'Day of the month of the first day of the exception',
+  MODIFY COLUMN `MONTH_TO` COMMENT 'Month (1-12) of the last day of the exception (included). A range across the new year has the end before the start, e.g. from 12/24 to 01/06',
+  MODIFY COLUMN `DAY_TO` COMMENT 'Day of the month of the last day of the exception (included)',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng interface the exception applies to; 65535 = all interfaces (a country or local holiday is set on the interfaces of that site)',
+  MODIFY COLUMN `KIND` COMMENT '1 = HOLIDAY: the day behaves like a weekend day and is compared with the weekend baseline; 2 = IGNORE: the day is not analysed and is excluded from every baseline (outage, migration)',
+  MODIFY COLUMN `DESCRIPTION` COMMENT 'Free text description of the exception (e.g. Christmas)';
+
+@
+
+ALTER TABLE `traffic_model_behavior_anomaly_daily` MODIFY COMMENT 'Behavior anomalies of the local hosts: one row per day, host and anomaly type (ANOMALY_TYPE) for ten checks that compare a host with its own baseline or with its peers: fan-out, fan-in, off-hours activity, failure ratio, new server role, protocol on an unusual port, new application category, flow size, attack path and peer outlier. Only anomalies are stored: a change unusual for the host and large enough to matter, only increases. Written nightly by traffic_model_utils.detect_anomalies; input of the host score. The meaning of VALUE, DETAIL and PEER_ADDR depends on ANOMALY_TYPE. Partitioned by day on WHEN.';
+
+@
+
+ALTER TABLE `traffic_model_behavior_anomaly_daily`
+  MODIFY COLUMN `WHEN` COMMENT 'Day of the anomaly',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
+  MODIFY COLUMN `IP_VERSION` COMMENT 'IP version of the addresses: 4 or 6',
+  MODIFY COLUMN `ANOMALY_TYPE` COMMENT 'Kind of anomaly: 1 fan-out (distinct destinations of a source), 2 fan-in (distinct sources of a destination), 3 off hours (share of flows in non-working hours), 4 failure ratio (share of unidirectional flows), 5 new server role, 6 protocol on an unusual port, 7 new application category, 8 flow size (average KB per flow), 9 attack path (A to B and B to C both new contacts), 10 peer outlier (new contact that none of the peers of the host made)',
+  MODIFY COLUMN `HOST_ADDR` COMMENT 'Host the anomaly is about: the source for types 1, 3, 4, 7, 8 and 10, the destination for type 2, the server for types 5 and 6, the pivot host B for type 9. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
+  MODIFY COLUMN `PEER_ADDR` COMMENT 'Other end of the anomaly when there is one: the client for type 6, the origin host A for type 9, the new destination for type 10; :: (all zeros) for the other types',
+  MODIFY COLUMN `UNIDIRECTIONAL` COMMENT 'Direction class of types 1 and 2: 0 = bidirectional (answered), 1 = unidirectional (unanswered or failed); 0 for the other types',
+  MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI layer-7 application protocol identifier: set for types 6 and 10, 0 otherwise',
+  MODIFY COLUMN `DETAIL` COMMENT 'Type-specific detail: server type id for type 5 (1 DNS, 3 DHCP, 4 SMTP, 5 FTP, 6 Windows domain controller, 7 SSH, 8 PowerShell, 11 OT/SCADA), destination port for type 6, nDPI application category id for type 7, 0 otherwise',
+  MODIFY COLUMN `VALUE` COMMENT 'Value of the anomaly: the metric of the day for types 1-4 and 8 (distinct hosts for 1-2, a 0-1 share for 3-4, KB per flow for 8); the number of flows for types 5, 6 and 7; the number of hosts reached from the pivot for type 9; the number of peers of the host for type 10',
+  MODIFY COLUMN `BASELINE_AVG` COMMENT 'Average of the metric over the baseline days of the same class (types 1-4 and 8); for type 7 the share (0-1) of the hosts of the interface that used the category in the baseline; 0 otherwise',
+  MODIFY COLUMN `BASELINE_STDDEV` COMMENT 'Population standard deviation of the metric over the baseline days (types 1-4 and 8), 0 otherwise',
+  MODIFY COLUMN `SCORE` COMMENT 'Distance of VALUE from BASELINE_AVG in spreads, where spread = max(standard deviation, 10 percent of the average) (types 1-4 and 8), 0 otherwise',
+  MODIFY COLUMN `DAYS_SEEN` COMMENT 'Number of baseline days of the same class in which the host was present (types 1-4 and 8), 0 otherwise',
+  MODIFY COLUMN `BASELINE_DAYS` COMMENT 'Number of days of the baseline used',
+  MODIFY COLUMN `HOST_LABEL` COMMENT 'Resolved hostname or user-defined label of HOST_ADDR',
+  MODIFY COLUMN `PEER_LABEL` COMMENT 'Resolved hostname or user-defined label of PEER_ADDR (empty when there is none)';
+
+@
+
+ALTER TABLE `traffic_model_host_score_daily` MODIFY COMMENT 'Anomaly score of the local hosts: one row per day and host with a score of at least 30, combining all the anomalies of the host (new contacts, volume and behavior anomaly tables) into one 0-100 score and a severity. This is the table to read to know which hosts to investigate: order by SCORE descending, the SIGNALS column explains why. Each kind of anomaly counts once per host (its strongest row), plus a bonus for every additional kind. Written nightly by traffic_model_utils.detect_anomalies and also written to the ntopng log. Partitioned by day on WHEN.';
+
+@
+
+ALTER TABLE `traffic_model_host_score_daily`
+  MODIFY COLUMN `WHEN` COMMENT 'Day the host was scored',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
+  MODIFY COLUMN `IP_VERSION` COMMENT 'IP version of the host address: 4 or 6',
+  MODIFY COLUMN `HOST_ADDR` COMMENT 'Scored host. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
+  MODIFY COLUMN `SCORE` COMMENT 'Anomaly score of the host, 0-100: points of the different kinds of anomaly of the host (the highest of each kind) plus 10 for every kind after the first, at most 100',
+  MODIFY COLUMN `SEVERITY` COMMENT 'Severity from the score: 1 = low (30 or more), 2 = medium (50 or more), 3 = high (70 or more), 4 = critical (85 or more)',
+  MODIFY COLUMN `NUM_SIGNALS` COMMENT 'Number of different kinds of anomaly of the host',
+  MODIFY COLUMN `SIGNALS` COMMENT 'Array of (signal, points) tuples, the strongest first, explaining the score. Signal is the ANOMALY_TYPE of traffic_model_behavior_anomaly_daily (1-19), or 20 = new contact, 21 = new contact on a remote administration protocol (SSH, PowerShell), 22 = more traffic on an edge, 23 = less traffic on an edge',
+  MODIFY COLUMN `HOST_LABEL` COMMENT 'Resolved hostname or user-defined label of the host';
+
+@
+
 -- IPv4: one scan of yesterday's flows produces all 4 model types
 INSERT INTO traffic_model_daily_v4
 (WHEN, INTERFACE_ID, IPV4_SRC_ADDR, IPV4_DST_ADDR, L7_PROTO, L7_CATEGORY, IP_DST_PORT, PROTOCOL, MODEL_TYPE,
