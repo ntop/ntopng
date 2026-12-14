@@ -226,12 +226,14 @@ end
 -- ! @param type_info data returned by one of the type_info building functions
 -- ! @param when (optional) the time when the release event occurs
 -- ! @return true if the alert was successfully stored, false otherwise
+-- ! @note entity_info.ifid (optional) is the interface the alert belongs to,
+-- !       the currently selected interface is used when not set
 function alerts_api.store(entity_info, type_info, when)
     if (not areAlertsEnabled()) then
         return (false)
     end
 
-    local ifid = interface.getId()
+    local ifid = entity_info.ifid or interface.getId()
     local granularity_sec = type_info.granularity and type_info.granularity.granularity_seconds or 0
     
     type_info.alert_type_params = type_info.alert_type_params or {}

@@ -47,7 +47,13 @@ function tracker.log(f_name, f_args)
   alert:set_score_notice()
   alert:set_subtype('function'.."/"..(f_name or '').."/"..(remote_addr or ''))
 
-  alert:store(alert_entity_builders.userEntity(entity_value))
+  -- NOTE: when the user is restricted to an allowed interface, interface.select()
+  -- above is forced to that interface: explicitly set the system interface,
+  -- as this is where user activities are stored and read
+  local entity_info = alert_entity_builders.userEntity(entity_value)
+  entity_info.ifid = tonumber(getSystemInterfaceId())
+
+  alert:store(entity_info)
 
   interface.select(tostring(old_iface))
 end
