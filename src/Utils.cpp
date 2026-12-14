@@ -4911,24 +4911,18 @@ bool Utils::isDefaultPort(struct ndpi_detection_module_struct* ndpi_struct,
 
 u_int32_t Utils::roundTime(u_int32_t now, u_int32_t rounder,
                            int32_t offset_from_utc) {
-  /* Align result to rounder. Operations intrinsically work in UTC. */
-  u_int32_t result = now - (now % rounder);
-  result += rounder;
+  /* Seconds elapsed since the last rounder-aligned boundary in local time,
+     that is, now plus the local offset from UTC (e.g., +3600 for UTC+1, -18000
+     for UTC-5). The alignment must be done in local time: aligning in UTC and
+     shifting the result by the offset afterwards skips the nearest boundary
+     when the offset is negative and UTC is already past its own boundary. */
+  int64_t elapsed = ((int64_t)now + offset_from_utc) % (int64_t)rounder;
 
-  /* Aling now to localtime using the local offset from UTC.
-     So for example UTC+1, which has a +3600 offset from UTC, will have the
-     local time one hour behind, that is, 10PM UTC are 9PM UTC+1. For an UTC-1,
-     which has a -3600 offset from UTC, the local time is one hour ahead, that
-     is, 10PM UTC are 11PM UTC-1. Hence, in practice, a negative offset needs to
-     be added whereas a positive offset needs to be substracted. */
-  result += -offset_from_utc;
+  /* now can be smaller than a negative offset (e.g., an epoch of zero) */
+  if (elapsed < 0) elapsed += rounder;
 
-  /* Don't allow results which are earlier than now. Adjust using rounder until
-     now is reached. This can happen when result has been adjusted with a
-     positive offset from UTC. */
-  while (result <= now) result += rounder;
-
-  return result;
+  /* The next boundary, which is always later than now */
+  return now + rounder - (u_int32_t)elapsed;
 }
 
 /* ************************************************* */
