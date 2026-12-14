@@ -85,7 +85,6 @@ class Ntop {
   bool tagsMappingReloadInProgress;
   bool interfacesShuttedDown;
   bool offline, forced_offline;
-  bool broadcast_ip_disabled;
   Bloom* resolvedHostsBloom; /* Used by all redis class instances */
   JobQueue jobsQueue;
   AddressTree local_interface_addresses;
@@ -381,8 +380,6 @@ class Ntop {
   /**
    * @brief Return true is broadcast addresses are disabled (point-to-point).
    */
-  bool isBroadcastIPDisabled() { return broadcast_ip_disabled; };
-  void disableBroadcastIP() { broadcast_ip_disabled = true; };
 
   /**
    * @brief Start ntopng packet processing.

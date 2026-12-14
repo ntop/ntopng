@@ -537,10 +537,6 @@ void usage() {
 	 "\"192.168.1.0/24=LAN_1,192.168.2.0/24=LAN_2,10.0.0.0/8\"\n"
 	 "                                    | -m "
 	 "\"/path/to/local_networks_file\"\n"
-	 "[--ppp-networks|-M] <local list>    | Disable detection of broadcast IP "
-	 "addresses\n"
-	 "                                    | for local networks "
-	 "(point-to-point addresses).\n"
 	 "[--ndpi-protocols|-p] <file>|<URL>  | Specify a nDPI protocol file\n"
 	 "                                    | (e.g. protos.txt) or URL (e.g. "
 	 "https://localhost/protos.txt)\n"
@@ -1434,7 +1430,6 @@ static const struct option long_options[] = {
 #endif
   {"export-flows", required_argument, NULL, 'I'},
   {"http-log", required_argument, NULL, 'L'},
-  {"ppp-networks", no_argument, NULL, 'M'},
   {"instance-name", required_argument, NULL, 'N'},
   {"capture-direction", required_argument, NULL, 'Q'},
   {"sticky-hosts", required_argument, NULL, 'S'},
@@ -1801,10 +1796,6 @@ int Prefs::setOption(int optkey, char* optarg) {
       }
     }
   } break;
-
-  case 'M':
-    ntop->disableBroadcastIP();
-    break;
 
 #ifndef HAVE_NEDGE
   case 'n':
@@ -2909,7 +2900,7 @@ int Prefs::loadFromCLI(int argc, char* argv[]) {
 			  argc, argv,
 #endif
 			  "k:eg:hi:w:r:sg:m:n:p:qd:t:x:y:1:2:3:4:5:6:l:L:uv:zA:B:c:CD:E:F:"
-			  "MN:G:I:O:Q:"
+			  "N:G:I:O:Q:"
 			  "S:TU:X:W:VZ:",
 			  long_options, NULL)) != '?') {
     if (c == 255) break;

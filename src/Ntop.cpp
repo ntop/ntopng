@@ -93,7 +93,6 @@ Ntop::Ntop(const char* appName) {
   start_time = last_modified_static_file_epoch = 0,
   epoch_buf[0] = '\0'; /* It will be initialized by start() */
   last_stats_reset = 0;
-  broadcast_ip_disabled = false;
   flow_id = 0;
   flow_id_initialized = false;
 
