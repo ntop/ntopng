@@ -10611,7 +10611,15 @@ void Flow::swap() {
   primary_forward_exporter = primary_reverse_exporter;
   primary_reverse_exporter = ei;
 
-  if (!ntop->getPrefs()->isFlowSwapHeuristicEnabled()) return;
+  if (!ntop->getPrefs()->isFlowSwapHeuristicEnabled()) {
+#ifdef HAVE_NEDGE
+    /* The heuristic has been disabled (it is a runtime preference) after the
+     * swap was requested: drop the request, as the flow would otherwise wait
+     * forever for a swap that is no longer performed */
+    swap_requested = 0;
+#endif
+    return;
+  }
 
 #if 0
   char buf[128];
