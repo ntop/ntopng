@@ -20,6 +20,8 @@ local function run_speedtest(hosts, granularity)
     local rsp
     local do_trace = toboolean(ntop.getCache("ntopng.prefs.trace.active_monitoring"))
 
+    collected_results = {}
+
     if (do_trace) then
         tprint("[run_speedtest] [" .. granularity .. "]\n")
     end
@@ -40,27 +42,25 @@ local function run_speedtest(hosts, granularity)
         return
     end
 
-    if not rsp["download.speed"] or not rsp["upload.speed"] then
+    -- Upload may be missing (upload test failed): still report download and latency
+    if not rsp["download.speed"] then
         return
+    end
+
+    local isp = nil
+
+    if (type(rsp["client.isp"]) == "string") then
+        isp = noHtml(rsp["client.isp"])
     end
 
     for key, host in pairs(hosts or {}) do
         -- NOTE: results are in Mbps -> for the timeseries convert into Bps
-        if (rsp["download.speed"] ~= nil) then
-            local isp = nil
-            local download_mbit = rsp["download.speed"]
-
-            if (type(rsp["client.isp"]) == "string") then
-                isp = noHtml(rsp["client.isp"])
-            end
-
-            collected_results[key] = {
-                value = download_mbit * 1000000 / 8,
-                resolved_addr = isp,
-                upload_speed = rsp["upload.speed"],
-                latency = rsp["server.latency"]
-            }
-        end
+        collected_results[key] = {
+            value = rsp["download.speed"] * 1000000 / 8,
+            resolved_addr = isp,
+            upload_speed = rsp["upload.speed"],
+            latency = rsp["server.latency"]
+        }
     end
 end
 

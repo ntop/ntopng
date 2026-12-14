@@ -17,11 +17,7 @@ local function addTopTimeseries(tags, tsOptions)
     local timeseries = {}
     local am_utils = require "am_utils"
 
-    -- google.com,metric:cicmp
-    local data = split(tags.host, ',')
-    local metric = split(data[2], ':')[2]
-
-    local host = am_utils.getHost(data[1], metric)
+    local host = am_utils.getHostByTag(tags.host)
     local measurement_info = {}
 
     local label = i18n("graphs.num_ms_rtt")
