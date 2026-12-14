@@ -4891,10 +4891,19 @@ static int set_ssl_option(struct mg_context *ctx) {
   /* ntop */
   ciphers = (const char*)ntop->getPrefs()->getCiphersList();
   if(ciphers == NULL) ciphers = CONST_DEFAULT_TLS_CIPHERS;
-
-  ntop->getTrace()->traceEvent(TRACE_NORMAL, "Using TLS ciphers %s", ciphers);
   
   SSL_CTX_set_cipher_list(ctx->ssl_ctx, ciphers);
+
+  // Attempt to configure PQ-hybrid + classical fallbacks (succeeds on OpenSSL 3.5+ or with oqsprovider)
+  if (SSL_CTX_set1_groups_list(ctx->ssl_ctx, CONST_PQ_HYBRID_TLS_CIPHERS) != 1) {
+    // On OpenSSL < 3.5 without oqsprovider, X25519MLKEM768 is unknown.
+    // The call fails without modifying ctx, so ctx retains OpenSSL's built-in defaults.
+    ERR_clear_error();
+    ntop->getTrace()->traceEvent(TRACE_NORMAL, "Using TLS 1.2 compatible TLS ciphers %s", ciphers);
+  } else {
+    ciphers = CONST_PQ_HYBRID_TLS_CIPHERS;
+    ntop->getTrace()->traceEvent(TRACE_NORMAL, "Using PQ-bybrid TLS ciphers %s", ciphers);
+  }
 
 #ifndef __APPLE__ /* Brew comes with an old OpenSSL version */
 #ifdef MODERN_OPENSSL

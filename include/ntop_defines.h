@@ -1775,7 +1775,9 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 #define NO_SITE_ID (u_int16_t) - 1 
 
 #define CONST_MAX_NUM_DEDUP_STATS 3
-#define CONST_DEFAULT_TLS_CIPHERS "HIGH:!aNULL:!MD5:!RC4"
+#define CONST_DEFAULT_TLS_CIPHERS   "HIGH:!aNULL:!MD5:!RC4"
+#define CONST_PQ_HYBRID_TLS_CIPHERS "X25519MLKEM768:X25519:P-256:P-384"
+
 #define CONST_ZMQ_PAYLOAD_LEN 131072 /* 128k max ZMQ message size */
 
 #define CONST_GATEWAY_CONFIGURATION_REDIS_KEY \
