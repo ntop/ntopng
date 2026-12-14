@@ -77,6 +77,14 @@ end
 -- ##############################################
 
 function shell.runScript(alerts, settings)
+    -- The script is a file of the folders below: no path components in its name.
+    -- The REST API refuses them too, but the name does not necessarily come from
+    -- there (e.g. it can be restored with a configuration import)
+    if type(settings.path) ~= "string" or isEmptyString(settings.path) or
+        settings.path:find("/", 1, true) or settings.path:find("..", 1, true) then
+        return (false)
+    end
+
     local where = {"/usr/share/ntopng/scripts/shell/", dirs.installdir .. "/scripts/shell/"}
     local fullpath = nil
     local do_debug = false
