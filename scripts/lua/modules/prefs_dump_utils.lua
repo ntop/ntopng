@@ -19,6 +19,15 @@ local empty_string_dump = "00000600CB7634C0FA2A9E49"
 
 local patterns = {"ntopng.prefs.*", "ntopng.user.*"}
 
+-- Hash of all the API tokens (token -> username) used to authenticate the requests.
+-- It is not part of the dump: it is built out of the per-user tokens (ntopng.user.<username>.api_token)
+-- NOTE: keep it in sync with ntop_defines.h NTOPNG_API_TOKEN_PREFIX
+local api_tokens_key = "ntopng.api_tokens"
+
+-- HTTP sessions and logins waiting for the second factor (MFA or Passkey)
+-- NOTE: keep them in sync with Ntop::invalidateUserSessions
+local sessions_patterns = {"ntopng.cache.sessions.*", "mfa.pending.*", "webauthn.pending.*"}
+
 -- Path of the file used when doing periodic dumps of redis preferences to file
 local dump_prefs_to_disk_file_path = os_utils.fixPath(dirs.workingdir .. "/runtimeprefs.json")
 
@@ -115,6 +124,39 @@ end
 
 -- ###########################################
 
+-- @brief Rebuilds the hash of all the API tokens out of the per-user tokens.
+--        Necessary after user keys have been deleted or restored, otherwise the tokens of the
+--        users that no longer exist (or that have been replaced) would still be accepted.
+local function reload_api_tokens()
+    ntop.delCache(api_tokens_key)
+
+    local keys = ntop.getKeysCache("ntopng.user.*.api_token")
+    for k, _ in pairs(keys or {}) do
+        local username = k:match("^ntopng%.user%.(.+)%.api_token$")
+        local api_token = ntop.getCache(k)
+
+        if username and api_token ~= "" then
+            ntop.setHashCache(api_tokens_key, api_token, username)
+        end
+    end
+end
+
+-- ###########################################
+
+-- @brief Deletes all the HTTP sessions and the pending logins.
+--        Necessary when users have been deleted or replaced, as sessions carry
+--        the user and its group and would otherwise stay valid until they expire.
+local function delete_all_sessions()
+    for _, pattern in pairs(sessions_patterns) do
+        local keys = ntop.getKeysCache(pattern)
+        for k, _ in pairs(keys or {}) do
+            ntop.delCache(k)
+        end
+    end
+end
+
+-- ###########################################
+
 -- @brief Restores preferences using preferences dump file located at `file_path`
 function prefs_dump_utils.restore_prefs_file(file_path)
     local file = io.open(file_path, "r")
@@ -154,6 +196,9 @@ function prefs_dump_utils.restore_prefs_file(file_path)
             end
         end
 
+        -- Only the API tokens of the restored users must be valid
+        reload_api_tokens()
+
         -- Necessary to reload all the restored and deleted preferences
         ntop.reloadPreferences(true --[[ also reset Redis defaults (e.g., admin user name, group, password) --]] )
     end
@@ -170,6 +215,10 @@ function prefs_dump_utils.check_restore_prefs_from_disk()
     if ntop.exists(where) then
         -- Restore the file
         prefs_dump_utils.restore_prefs_file(where)
+
+        -- Users have been replaced with those of the imported file: sessions
+        -- opened before the import must not survive it
+        delete_all_sessions()
 
         -- Cleanup after restore. Cleanup includes both the imported file
         -- and the file possibly created when doing periodic pref fumps
@@ -205,6 +254,10 @@ function prefs_dump_utils.check_prefs_factory_reset()
     if prefs_factory_reset_utils.is_prefs_factory_reset_requested() then
         -- Delete all the configuration keys
         delete_all_keys()
+
+        -- Users have been deleted: revoke their API tokens and sessions as well
+        reload_api_tokens()
+        delete_all_sessions()
 
         -- Necessary as all the preferences have been deleted: defaults will be reloaded
         ntop.reloadPreferences(true --[[also reset Redis defaults (e..g, admin user name, group, password) --]] )
