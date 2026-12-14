@@ -45,7 +45,8 @@ local REDIS_KEY_HITS = "ntopng.cache.system.blacklists_hits"
 local MAX_TOTAL_IP_RULES = 1000000
 -- Domain rules are the most expensive.
 -- On average they take ~7.5 KB/domain. 40k rules are loaded in about 7 seconds.
-local MAX_TOTAL_DOMAIN_RULES = 200000
+-- The default lists alone load about 300k of them (2026): keep room above that
+local MAX_TOTAL_DOMAIN_RULES = 500000
 
 local is_nedge = ntop.isnEdge and ntop.isnEdge()
 
