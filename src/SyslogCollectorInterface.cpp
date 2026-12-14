@@ -178,6 +178,36 @@ SyslogCollectorInterface::~SyslogCollectorInterface() {
 
 /* **************************************************** */
 
+/*
+  Nothing is ever sent to a client: without keepalive a client that disappears
+  without closing the connection (power loss, expired NAT/firewall state) is
+  never detected and holds its slot forever
+*/
+static void setKeepAlive(int sock) {
+  int val = DEFAULT_ZMQ_TCP_KEEPALIVE;
+
+  if (setsockopt(sock, SOL_SOCKET, SO_KEEPALIVE, (const char*)&val,
+                 sizeof(val)) != 0) {
+    ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                 "Unable to set tcp keepalive on syslog client");
+    return;
+  }
+
+#if defined(TCP_KEEPIDLE) && defined(TCP_KEEPINTVL) && defined(TCP_KEEPCNT)
+  /* Same timings as the ZMQ collector (see ZMQUtils::setKeepalive) */
+  val = DEFAULT_ZMQ_TCP_KEEPALIVE_IDLE;
+  setsockopt(sock, IPPROTO_TCP, TCP_KEEPIDLE, (const char*)&val, sizeof(val));
+
+  val = DEFAULT_ZMQ_TCP_KEEPALIVE_CNT;
+  setsockopt(sock, IPPROTO_TCP, TCP_KEEPCNT, (const char*)&val, sizeof(val));
+
+  val = DEFAULT_ZMQ_TCP_KEEPALIVE_INTVL;
+  setsockopt(sock, IPPROTO_TCP, TCP_KEEPINTVL, (const char*)&val, sizeof(val));
+#endif
+}
+
+/* **************************************************** */
+
 int SyslogCollectorInterface::handleNewConnection() {
   char client_ipv4_str[INET_ADDRSTRLEN];
   struct sockaddr_in client_addr;
@@ -199,6 +229,8 @@ int SyslogCollectorInterface::handleNewConnection() {
 
   ntop->getTrace()->traceEvent(TRACE_NORMAL, "Incoming connection from %s:%d",
                                client_ipv4_str, client_addr.sin_port);
+
+  setKeepAlive(new_client_sock);
 
   for (i = 0; i < MAX_SYSLOG_SUBSCRIBERS; ++i) {
     if (tcp_connections[i].socket == 0) {
