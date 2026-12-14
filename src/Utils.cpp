@@ -5555,13 +5555,14 @@ bool Utils::parseAuthenticatorJson(HTTPAuthenticator* auth, char* content) {
     if (json_object_object_get_ex(o, "admin", &w))
       auth->admin = (bool)json_object_get_boolean(w);
 
-    if (json_object_object_get_ex(o, "allowedIfname", &w))
+    /* A JSON null member is returned as a NULL object: handle it as not set */
+    if (json_object_object_get_ex(o, "allowedIfname", &w) && w)
       auth->allowedIfname = strdup((char*)json_object_get_string(w));
 
-    if (json_object_object_get_ex(o, "allowedNets", &w))
+    if (json_object_object_get_ex(o, "allowedNets", &w) && w)
       auth->allowedNets = strdup((char*)json_object_get_string(w));
 
-    if (json_object_object_get_ex(o, "language", &w))
+    if (json_object_object_get_ex(o, "language", &w) && w)
       auth->language = strdup((char*)json_object_get_string(w));
 
     json_object_put(o);
