@@ -2328,10 +2328,25 @@ bool Ntop::resetUserPassword(char* username, char* old_password,
   snprintf(key, sizeof(key), CONST_STR_USER_PASSWORD, username);
   mg_md5(password_hash, new_password, (char *) NULL);
 
-  if (ntop->getRedis()->set(key, password_hash, 0) < 0) return (false);
+  users_m.lock(__FILE__, __LINE__);
+
+  /* The old password has been checked above without the lock (an external
+     authenticator may be contacted): in the meantime the user may have been
+     deleted (and added again), or its password changed. Setting the password
+     of a deleted user would bring it back, with no group and no restrictions:
+     check again now that addUser() and deleteUser() are locked out */
+  if (!existsUser(username) ||
+      ((old_password != NULL) && (old_password[0] != '\0') &&
+       !checkLocalAuth(username, old_password, group)) ||
+      (ntop->getRedis()->set(key, password_hash, 0) < 0)) {
+    users_m.unlock(__FILE__, __LINE__);
+    return (false);
+  }
 
   /* Log out any other session still open with the old password */
   invalidateUserSessions(username, keep_session_id);
+
+  users_m.unlock(__FILE__, __LINE__);
 
   return (true);
 }
