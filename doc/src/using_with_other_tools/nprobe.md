@@ -149,6 +149,8 @@ reported by ntopng in the web interface.
 
 All the Observation Point IDs seen by ntopng are listed in the dropdown menu at the top of the page.
 By selecting an Observation Point it is possible to visualise only flows matching that Observation Point.
+Until an Observation Point is selected, or when **All Obs. Points** is selected, all flows are shown, including
+those with no Observation Point.
 
 ![Observastion Point Selection and Flow Details](../img/observation_points_flow.png)
 
