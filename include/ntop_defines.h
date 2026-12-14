@@ -1610,6 +1610,13 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
    --zmq-publish-events (they only send the handshake and subscriptions). */
 #define MAX_ZMQ_PUBLISHER_IN_MSG_LEN 1024
 
+/* Upper bounds on what the probes of a ZMQ interface can save in redis with
+ * snmp-ifaces and option messages (these keys are saved with no expiration) */
+#define MAX_NUM_ZMQ_SNMP_EXPORTERS 1024 /* Exporters with interface names */
+#define MAX_ZMQ_SNMP_IFNAMES_LEN 131072 /* JSON ifnames of an exporter */
+#define MAX_NUM_ZMQ_OPTION_MAPS 65536   /* <PEN, field, value> maps */
+#define MAX_ZMQ_OPTION_MAP_LEN 1024     /* JSON map of a <PEN, field, value> */
+
 #define DEFAULT_ZMQ_TCP_KEEPALIVE 1       /* Keepalive ON */
 #define DEFAULT_ZMQ_TCP_KEEPALIVE_IDLE 30 /* Keepalive after 30 seconds */
 #define DEFAULT_ZMQ_TCP_KEEPALIVE_CNT 3   /* Keepalive send 3 probes */

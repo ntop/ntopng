@@ -58,6 +58,7 @@ class ZMQParserInterface : public ParserInterface {
                        collector thread (templates) and read by the web threads
                        (Lua): only these need the read lock */
   u_int32_t polling_start_time;
+  u_int32_t num_snmp_exporters, num_option_maps; /* Entries saved in redis */
   bool once, is_sampled_traffic;
   u_int32_t flow_max_idle, returned_flow_max_idle;
 
@@ -92,12 +93,14 @@ class ZMQParserInterface : public ParserInterface {
                                  ContainerInfo* const container_info);
   static void freeContainerInfo(ContainerInfo* const container_info);
   void addMappingFromRedis();
+  void countRedisMappings();
   bool parseNProbeAgentField(ParsedFlow* const flow, const char* key,
                              ParsedValue* value, json_object* const jvalue);
   int parseSingleJSONFlow(json_object* o);
   int parseSingleTLVFlow(ndpi_deserializer* deserializer, u_int32_t record_id);
-  void setFieldMap(const ZMQ_FieldMap* const field_map) const;
-  void setFieldValueMap(const ZMQ_FieldValueMap* const field_value_map) const;
+  void setOptionMap(const char* hname, const char* key, const char* map);
+  void setFieldMap(const ZMQ_FieldMap* const field_map);
+  void setFieldValueMap(const ZMQ_FieldValueMap* const field_value_map);
 
   u_int8_t parseOptionFieldMap(json_object* const jo);
   u_int8_t parseOptionFieldValueMap(json_object* const jo);

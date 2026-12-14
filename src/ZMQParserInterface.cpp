@@ -228,6 +228,68 @@ ZMQParserInterface::ZMQParserInterface(const char* endpoint,
   addCounterMapping("ifPromiscuousMode", SFLOW_IF_PROMISCUOUS_MODE);
 
   addMappingFromRedis();
+  countRedisMappings();
+}
+
+/* **************************************************** */
+
+/*
+  The interface tables (snmp-ifaces) and the maps (option) sent by nprobe are
+  saved in redis with no expiration, so what is already there counts for the
+  limits on what can be saved
+*/
+void ZMQParserInterface::countRedisMappings() {
+  char pattern[CONST_MAX_LEN_REDIS_KEY], **keys = NULL;
+  int rc;
+
+  num_snmp_exporters = num_option_maps = 0;
+
+  /* Error */
+  if (!ntop->getRedis()) {
+    return;
+  }
+
+  rc = ntop->getRedis()->keys("cachedexporters.*", &keys);
+  if (rc > 0) {
+    for (int i = 0; i < rc; i++) {
+      if (keys[i]) free(keys[i]);
+    }
+
+    num_snmp_exporters = rc;
+  }
+
+  if (keys) free(keys);
+  keys = NULL;
+
+  /* Both CONST_FIELD_MAP_CACHE_KEY and CONST_FIELD_VALUE_MAP_CACHE_KEY */
+  snprintf(pattern, sizeof(pattern),
+           NTOPNG_CACHE_PREFIX ".ifid_%d.field_*map.pen_*", get_id());
+
+  rc = ntop->getRedis()->keys(pattern, &keys);
+  if (rc > 0) {
+    for (int i = 0; i < rc; i++) {
+      if (keys[i]) {
+        /* No need to go on counting when the limit has been reached */
+        if (num_option_maps < MAX_NUM_ZMQ_OPTION_MAPS) {
+          char** fields = NULL;
+          int num_fields = ntop->getRedis()->hashKeys(keys[i], &fields);
+
+          if (fields) {
+            for (int j = 0; j < num_fields; j++) {
+              if (fields[j]) free(fields[j]);
+            }
+
+            free(fields);
+            num_option_maps += num_fields;
+          }
+        }
+
+        free(keys[i]);
+      }
+    }
+  }
+
+  if (keys) free(keys);
 }
 
 /* **************************************************** */
@@ -3519,26 +3581,54 @@ u_int8_t ZMQParserInterface::parseTemplate(const char* payload,
 
 /* **************************************************** */
 
-void ZMQParserInterface::setFieldMap(
-    const ZMQ_FieldMap* const field_map) const {
+/*
+  The maps sent by nprobe are saved in redis with no expiration: limit both
+  their size and their number. Maps already in redis can still be updated.
+*/
+void ZMQParserInterface::setOptionMap(const char* hname, const char* key,
+                                      const char* map) {
+  if ((strlen(map) > MAX_ZMQ_OPTION_MAP_LEN) ||
+      ((num_option_maps >= MAX_NUM_ZMQ_OPTION_MAPS) &&
+       (ntop->getRedis()->hstrlen(hname, key) == 0 /* New map */))) {
+    static bool option_warning_sent = false;
+
+    if (!option_warning_sent) {
+      ntop->getTrace()->traceEvent(
+          TRACE_WARNING,
+          "Ignoring option map received via ZMQ: more than %u bytes or more "
+          "than %u maps in redis (%s)",
+          MAX_ZMQ_OPTION_MAP_LEN, MAX_NUM_ZMQ_OPTION_MAPS, hname);
+      option_warning_sent = true;
+    }
+
+    return;
+  }
+
+  /* HSET returns the number of fields that have been added */
+  if (ntop->getRedis()->hashSet(hname, key, map) > 0) num_option_maps++;
+}
+
+/* **************************************************** */
+
+void ZMQParserInterface::setFieldMap(const ZMQ_FieldMap* const field_map) {
   char hname[CONST_MAX_LEN_REDIS_KEY], key[32];
   snprintf(hname, sizeof(hname), CONST_FIELD_MAP_CACHE_KEY, get_id(),
            field_map->pen);
   snprintf(key, sizeof(key), "%u", field_map->field);
 
-  ntop->getRedis()->hashSet(hname, key, field_map->map);
+  setOptionMap(hname, key, field_map->map);
 }
 
 /* **************************************************** */
 
 void ZMQParserInterface::setFieldValueMap(
-    const ZMQ_FieldValueMap* const field_value_map) const {
+    const ZMQ_FieldValueMap* const field_value_map) {
   char hname[CONST_MAX_LEN_REDIS_KEY], key[32];
   snprintf(hname, sizeof(hname), CONST_FIELD_VALUE_MAP_CACHE_KEY, get_id(),
            field_value_map->pen, field_value_map->field);
   snprintf(key, sizeof(key), "%u", field_value_map->value);
 
-  ntop->getRedis()->hashSet(hname, key, field_value_map->map);
+  setOptionMap(hname, key, field_value_map->map);
 }
 
 /* **************************************************** */
@@ -3697,6 +3787,7 @@ u_int8_t ZMQParserInterface::parseSNMPIntefaces(const char* payload,
       json_object* value = json_object_iter_peek_value(&it);
       const char* rsp = json_object_to_json_string(value);
       char redis_key[64];
+      bool new_exporter = false, save = false;
 
       /*
         Saving 'short' interface names
@@ -3704,10 +3795,38 @@ u_int8_t ZMQParserInterface::parseSNMPIntefaces(const char* payload,
         Use lua/modules/snmp_mappings.lua to access them from Lua //
       */
       snprintf(redis_key, sizeof(redis_key), "cachedexporters.%s.ifnames", key);
-      ntop->getRedis()->set(redis_key, rsp);
 
-      ntop->getTrace()->traceEvent(TRACE_INFO, "[JSON] %s = %s", redis_key,
-                                   rsp);
+      /*
+        The key is saved with no expiration: it must be the IP address of an
+        exporter, and both the size of its interfaces table and the number of
+        exporters are limited. Exporters already in redis can still be updated.
+      */
+      if (Utils::isIPAddress(key) && json_object_is_type(value, json_type_object) &&
+          (strlen(rsp) <= MAX_ZMQ_SNMP_IFNAMES_LEN)) {
+        new_exporter = (ntop->getRedis()->len(redis_key) == 0);
+        save = (!new_exporter) ||
+               (num_snmp_exporters < MAX_NUM_ZMQ_SNMP_EXPORTERS);
+      }
+
+      if (save) {
+        if ((ntop->getRedis()->set(redis_key, rsp) == 0) && new_exporter)
+          num_snmp_exporters++;
+
+        ntop->getTrace()->traceEvent(TRACE_INFO, "[JSON] %s = %s", redis_key,
+                                     rsp);
+      } else {
+        static bool snmp_warning_sent = false;
+
+        if (!snmp_warning_sent) {
+          ntop->getTrace()->traceEvent(
+              TRACE_WARNING,
+              "Ignoring SNMP interfaces received via ZMQ: invalid exporter "
+              "IP, more than %u bytes or more than %u exporters in redis "
+              "(cachedexporters.*)",
+              MAX_ZMQ_SNMP_IFNAMES_LEN, MAX_NUM_ZMQ_SNMP_EXPORTERS);
+          snmp_warning_sent = true;
+        }
+      }
 
       /* Move to the next element */
       json_object_iter_next(&it);
