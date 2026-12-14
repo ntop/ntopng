@@ -1588,6 +1588,13 @@ bool Host::addIfMatching(lua_State* vm, AddressTree* ptree, char* key) {
   char ipbuf[64] = {0}, *ipbuf_ptr;
   Mac* m = mac; /* Need to cache them as they can be swapped/updated */
 
+  /*
+    All the strings searched below are stored in the buffers above, hence a
+    longer key cannot match: bail out without having strcasestr() scan the
+    whole (user-supplied, possibly huge) key several times for each host
+  */
+  if (strnlen(key, sizeof(ipbuf)) >= sizeof(ipbuf)) return (false);
+
   if (!match(ptree)) return (false);
   keybuf_ptr = get_hostkey(keybuf, sizeof(keybuf));
 

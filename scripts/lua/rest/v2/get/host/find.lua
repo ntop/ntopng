@@ -29,6 +29,15 @@ local search_all_interfaces = (ntop.getPref("ntopng.prefs.search_in_all_interfac
 
 local results = {}
 
+-- The query is not validated by http_lint (validateUnchecked) and it is matched
+-- against each host, network, AS... hence its length must be limited here,
+-- before it is used: a longer query is not a meaningful search
+local max_query_len = 256
+
+if not isEmptyString(query) and string.len(query) > max_query_len then
+   query = nil
+end
+
 if not isEmptyString(query) then
    -- clean trailing spaces
    query = trimString(query)
