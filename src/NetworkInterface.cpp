@@ -11294,12 +11294,25 @@ TimeseriesExporter* NetworkInterface::getCHTSExporter() {
 
 void NetworkInterface::checkMacIPAssociation(bool triggerEvent, u_char* _mac,
                                              u_int32_t ipv4, Mac* host_mac) {
-  if (!are_ip_reassignment_alerts_enabled()) return;
+  if (!are_ip_reassignment_alerts_enabled()) {
+    /* Check disabled: forget the associations learnt so far. This is done
+       here (and not when the flag is cleared) as ip_mac has no lock and
+       it is only accessed by the thread that dissects the packets */
+    if (!ip_mac.empty()) ip_mac.clear();
+    return;
+  }
 
   u_int64_t mac = Utils::mac2int(_mac);
 
   if ((ipv4 != 0) && (mac != 0) && (mac != 0xFFFFFFFFFFFF)) {
     std::map<u_int32_t, u_int64_t>::iterator it;
+
+    /* IP and MAC come from the wire (ARP/DHCP replies) and associations
+       are not purged: do not learn more IPs than the hosts an interface
+       can have (-x), known associations are still checked and updated */
+    if ((ip_mac.size() >= ntop->getPrefs()->get_max_num_hosts()) &&
+        (ip_mac.find(ipv4) == ip_mac.end()))
+      return;
 
     if (!triggerEvent)
       ip_mac[ipv4] = mac;
