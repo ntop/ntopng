@@ -979,7 +979,6 @@ typedef enum {
                                 ip, mac and vlan of a new asset) */
   asset_journal_dhcp_fingerprint,
   asset_journal_dns_name,
-  asset_journal_kerberos_name, /* Kerberos machine account */
   asset_journal_dhcp_name,
   asset_journal_mdns_name,
   asset_journal_netbios_name,

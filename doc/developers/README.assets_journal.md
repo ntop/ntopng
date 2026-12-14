@@ -139,7 +139,7 @@ of the Operating System or of the MAC address of an asset):
 | `vlan` | A VLAN added to the asset (`vlan_added`): the VLAN is not a field, see "VLANs" |
 | `tcp_fingerprint` | A TCP fingerprint added to or removed from the asset (list field `tcp_fingerprints`), and the field `tcp_fingerprint` of the entries written before it was a list |
 | `server_ports` | A server port added to the asset (`json_info.server_ports`), see "Server ports" |
-| `<field>` | A field of the asset: its name (`ip`, `mac`, `dhcp_fingerprint`, `dns_name`, `kerberos_name`, `dhcp_name`, `mdns_name`, `mdns_txt_name`, `netbios_name`; later `network`, `gateway_mac`, `model`, `device_type`, `manufacturer`, `ssid`, `router`, `snmp_*`, `switch_*`, `custom`) |
+| `<field>` | A field of the asset: its name (`ip`, `mac`, `dhcp_fingerprint`, `dns_name`, `dhcp_name`, `mdns_name`, `mdns_txt_name`, `netbios_name`, and `kerberos_name` in the entries written before it left the assets; later `network`, `gateway_mac`, `model`, `device_type`, `manufacturer`, `ssid`, `router`, `snmp_*`, `switch_*`, `custom`) |
 
 The field entries take the `name` of the field in `assets_journal.host_fields`
 (or its `subaction`, e.g. `os` for `os_type`), so a new field has its
@@ -233,7 +233,8 @@ host assets give events.
 |---|---|---|
 | `ip`, `mac` | Columns | Value changed (old and new value) |
 | Tags | `json_info.tags`, `tags_info` | One per tag added or removed, with the reason (observed, manual, configuration, seeding, TTL expiration, replaced, tag deleted) |
-| `dhcp_fingerprint`, `dns_name`, `kerberos_name` | `json_info` | Value changed |
+| `dhcp_fingerprint`, `dns_name` | `json_info` | Value changed |
+| `kerberos_name` | `json_info` | None: no longer sent by the hosts (`LocalHost::setKerberosClient`), the value stored by older versions is kept (`asset_merge.keepMissing`). Kept in `host_fields` for an imported asset that has it |
 | `usernames`, `tcp_fingerprints` (list fields, `asset_merge.LIST_FIELDS`) | `json_info` | One per element added or removed (the oldest one beyond the limit, or replaced by the host), see README.assets_vlan.md |
 | `server_ports` (per protocol) | `json_info` | One per port added, see "Server ports" |
 | `dhcp_name`, `mdns_name`, `mdns_txt_name`, `netbios_name` | `json_info` | Value changed, ignoring the case (see "Host names") |
@@ -262,9 +263,10 @@ tag), `tags_refreshed`, `tags_assigned`, `tags_removed`, `tags_pinned`, the
 
 Never journaled: `name` (column). It is not a value of its own but derived
 from other fields: the first one set among the server, DHCP, DNS, mDNS TXT,
-mDNS, TLS and HTTP names (`Host::get_name()`), computed when the host is dumped. A
+mDNS, TLS and HTTP names (`Host::get_name()` without the Kerberos machine
+name, the last choice of the host only), computed when the host is dumped. A
 change of the name is caused by a change of one of them, journaled one by
-one instead (`dns_name`, `kerberos_name`, `dhcp_name`, `mdns_txt_name`,
+one instead (`dns_name`, `dhcp_name`, `mdns_txt_name`,
 `mdns_name`, `netbios_name`; the TLS and HTTP names are never journaled, see above).
 
 ## Writing the entries

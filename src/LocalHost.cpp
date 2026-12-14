@@ -898,8 +898,8 @@ void LocalHost::offlineSetHTTPName(const char* http_n, time_t when) {
 /*
   Kerberos client of a flow (the host that is not the KDC), from reliable data
   only (see Flow::hosts_periodic_stats_update): a machine account (machine
-  set) sets the machine name (the most recent one), a user is one of the
-  usernames of the host.
+  set) sets the machine name (the most recent one, kept by the host only:
+  not in the asset), a user is one of the usernames of the host.
   Called at every periodic update of the flow, in no particular order: the
   times decide, so that the result does not depend on the order and does not
   flap when more flows are active.
@@ -907,7 +907,6 @@ void LocalHost::offlineSetHTTPName(const char* http_n, time_t when) {
 void LocalHost::setKerberosClient(const char* principal, const char* machine,
                                   Flow* f) {
   time_t last_seen = f ? f->get_last_seen() : time(NULL);
-  bool changed = false;
 
   if ((principal == NULL) || (principal[0] == '\0')) return;
 
@@ -931,18 +930,12 @@ void LocalHost::setKerberosClient(const char* principal, const char* machine,
                principal);
       snprintf(kerberos_machine->machine, sizeof(kerberos_machine->machine), "%s", machine);
       kerberos_machine->last_seen = last_seen;
-      changed = true;
     }
   }
 
   m.unlock(__FILE__, __LINE__);
 
-  /* NOTE: after unlocking m (see addDataToAssets) */
-  if (changed && addDataToAssets((char*)"kerberos_name", (char*)principal)) {
-#ifdef NTOPNG_PRO
-    addJournalCause(asset_journal_kerberos_name, 0, f);
-#endif
-  }
+  /* No kerberos names in the assets */
 }
 
 /* *************************************** */
