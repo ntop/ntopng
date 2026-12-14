@@ -26,6 +26,8 @@ local ifid         = _GET["ifid"]
 -- Pagination:
 local all          = _GET["all"]
 local currentPage  = _GET["currentPage"]
+-- Largest page of hosts that can be requested
+local MAX_HOSTS_PER_PAGE = 1000
 local perPage      = _GET["perPage"]
 local sortColumn   = _GET["sortColumn"] -- ip, name, since, last, alerts, country, vlan, num_flows, traffic, thpt
 local sortOrder    = _GET["sortOrder"]
@@ -67,7 +69,8 @@ end
 if (perPage == nil) then
    perPage = getDefaultTableSize()
 else
-   perPage = tonumber(perPage)
+   -- Each host of a page is a large table: bound the page size (requested by the client)
+   perPage = math.max(1, math.min(tonumber(perPage) or 10, MAX_HOSTS_PER_PAGE))
    tablePreferences("rows_number", perPage)
 end
 
