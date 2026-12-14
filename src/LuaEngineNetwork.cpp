@@ -76,6 +76,7 @@ static int ntop_network_get_alerts(lua_State* vm) {
 /* @brief Initializes the network check context for the given CIDR entity value, resolving it to a NetworkStats object for subsequent network.* calls.  Lua: network.checkContext(cidr_string) → boolean */
 static int ntop_network_check_context(lua_State* vm) {
   NtopngLuaContext* c = getLuaVMContext(vm);
+  NetworkInterface* iface = getCurrentInterface(vm);
   char* entity_val;
   bool ret = false;
 
@@ -87,9 +88,12 @@ static int ntop_network_check_context(lua_State* vm) {
   if ((entity_val = (char*)lua_tostring(vm, 1)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if ((c->network == NULL) ||
+  /* NOTE: each interface has its own NetworkStats for the same local network,
+   * so the network in the context can be reused only if it belongs to the
+   * currently selected interface (e.g. shutdown.lua iterates over all the
+   * interfaces in the same VM) */
+  if ((c->network == NULL) || (c->network->getAlertInterface() != iface) ||
       (strcmp(c->network->getEntityValue().c_str(), entity_val)) != 0) {
-    NetworkInterface* iface = getCurrentInterface(vm);
     u_int32_t network_id = ntop->getLocalNetworkId(entity_val);
 
     if (!iface || (network_id == (u_int32_t)-1) ||
