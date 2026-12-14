@@ -1445,8 +1445,8 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   inline u_int64_t getNumWrittenAlerts() { return (num_written_alerts); }
   inline u_int64_t getNumAlertsQueries() { return (num_alerts_queries); }
   void walkAlertables(AlertEntity alert_entity, const char* entity_value,
-                      AddressTree* allowed_nets, alertable_callback* callback,
-                      void* user_data);
+                      AddressTree* allowed_nets, Bitmap4096* allowed_pools,
+                      alertable_callback* callback, void* user_data);
   void getEngagedAlerts(lua_State* vm, AlertEntity alert_entity,
                         const char* entity_value, AlertType alert_type,
                         AlertLevel alert_severity, AlertRole role_filter,

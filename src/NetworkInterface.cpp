@@ -12407,17 +12407,20 @@ bool NetworkInterface::dequeueFlowFromCompanion(ParsedFlow** f) {
 
 struct alertable_walker_data {
   AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
   alertable_callback* callback;
   void* user_data;
 };
 
 static bool host_invoke_alertable_callback(GenericHashEntry* entity,
                                            void* user_data, bool* matched) {
-  AlertableEntity* alertable = dynamic_cast<AlertableEntity*>(entity);
+  Host* host = (Host*)entity;
   struct alertable_walker_data* data = (struct alertable_walker_data*)user_data;
 
-  if (alertable->matchesAllowedNetworks(data->allowed_nets)) {
-    data->callback(alert_entity_host, alertable, data->user_data);
+  if (host->matchesAllowedNetworks(data->allowed_nets) &&
+      (!data->allowed_pools ||
+       data->allowed_pools->isSetBit(host->get_host_pool()))) {
+    data->callback(alert_entity_host, host, data->user_data);
     *matched = true;
   }
 
@@ -12433,6 +12436,7 @@ static bool host_invoke_alertable_callback(GenericHashEntry* entity,
 void NetworkInterface::walkAlertables(AlertEntity alert_entity,
                                       const char* entity_value,
                                       AddressTree* allowed_nets,
+                                      Bitmap4096* allowed_pools,
                                       alertable_callback* callback,
                                       void* user_data) {
   std::map<std::pair<AlertEntity, std::string>,
@@ -12449,6 +12453,7 @@ void NetworkInterface::walkAlertables(AlertEntity alert_entity,
       data.callback = callback;
       data.user_data = user_data;
       data.allowed_nets = allowed_nets;
+      data.allowed_pools = allowed_pools;
 
       walker(&begin_slot, walk_all, walker_hosts,
              host_invoke_alertable_callback, &data);
@@ -12466,7 +12471,8 @@ void NetworkInterface::walkAlertables(AlertEntity alert_entity,
           (host = getHost(host_ip, vlan_id,
                           0 /* not sure it can be read by the VM */,
                           false /* not inline */)) &&
-          host->matchesAllowedNetworks(allowed_nets))
+          host->matchesAllowedNetworks(allowed_nets) &&
+          (!allowed_pools || allowed_pools->isSetBit(host->get_host_pool())))
         callback(alert_entity_host, host, user_data);
     }
   }
@@ -12480,9 +12486,12 @@ void NetworkInterface::walkAlertables(AlertEntity alert_entity,
       callback(alert_entity_interface, this, user_data);
   }
 
-  /* Networks */
-  if (((alert_entity == alert_entity_none) ||
-       (alert_entity == alert_entity_network))) {
+  /* Networks.
+   * A local network has no host pool and its alerts are about all its hosts,
+   * whatever their pool: there is nothing to match against the host pools a
+   * user is restricted to, so such a user gets none of them */
+  if (!allowed_pools && ((alert_entity == alert_entity_none) ||
+                         (alert_entity == alert_entity_network))) {
     u_int32_t num_local_networks = (u_int32_t)(ntop->getMaxLocalNetworksID() + 1);
 
     for (u_int32_t network_id = 0; network_id < num_local_networks;
@@ -12724,6 +12733,7 @@ void NetworkInterface::getEngagedAlerts(lua_State* vm, AlertEntity alert_entity,
   lua_newtable(vm);
 
   walkAlertables(alert_entity, entity_value, allowed_nets,
+                 getLuaVMUservalue(vm, allowed_pools),
                  get_engaged_alerts_callback, &data);
 }
 
