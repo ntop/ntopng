@@ -408,6 +408,8 @@ Right after comes the verification – by checking inserted credentials, the sys
 In the end the server generates a secured, signed token for the user for unlimited duration.
 Once the token has been issued, it can be used instead of usual login credentials, also,in case of necessity it can be offered to other users. Does not require providing others with personal passwords and can be considered a better security measure. Moreover, token authentication uses encrypted, machine- generated code to verify the user identity.
 
+The token is revoked when the password of the user changes: scripts using it need a new token. Replacing the token also closes the sessions opened with the old one.
+
 The token in ntopng can be generated following these steps:
 
 1. Open the settings
