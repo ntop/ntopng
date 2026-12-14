@@ -494,13 +494,42 @@ end
 
 -- ##############################################
 
+-- Points are queued as text lines, which line_protocol_to_tags_and_metrics() splits
+-- at ',' and '=' (and which end at the first NUL). Tag values can come from the
+-- network (e.g. a container id): percent-encode these characters so that the
+-- point read from the queue has the same tags as the point which was written.
+local function escape_queued_tags(tags)
+   local escaped = {}
+
+   for tag, value in pairs(tags) do
+      if type(value) == "string" then
+         value = value:gsub("[%%,=\0]", function(c)
+            return string.format("%%%02X", c:byte())
+         end)
+      end
+
+      escaped[tag] = value
+   end
+
+   return escaped
+end
+
+-- Reverts escape_queued_tags() on a tag value
+local function unescape_queued_tag(value)
+   return (value:gsub("%%(%x%x)", function(hex)
+      return string.char(tonumber(hex, 16))
+   end))
+end
+
+-- ##############################################
+
 function driver:append(schema, timestamp, tags, metrics)
    local base, rrd = schema_get_path(schema, tags)
    local rrdfile = os_utils.fixPath(base .. "/" .. rrd .. ".rrd")
 
    if use_rrd_queue then
       if not schema.options.is_critical_ts then
-         local res = interface.rrd_enqueue(schema.name, timestamp, tags, metrics)
+         local res = interface.rrd_enqueue(schema.name, timestamp, escape_queued_tags(tags), metrics)
 
          if not res then
             ntop.ts_inc_num_drops()
@@ -1590,7 +1619,7 @@ local function line_protocol_to_tags_and_metrics(protocol_line)
       for i = 2, #items do
          local tag_items = items[i]:split("=")
          if tag_items and #tag_items == 2 then
-            tags[tag_items[1]] = tonumber(tag_items[2]) or tag_items[2]
+            tags[tag_items[1]] = tonumber(tag_items[2]) or unescape_queued_tag(tag_items[2])
          end
       end
    end
