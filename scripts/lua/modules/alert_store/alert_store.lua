@@ -2711,7 +2711,17 @@ end
 
 -- Used to escape "'s by to_csv
 function alert_store:escape_csv(s)
-    if string.find(s, '[,"|\n]') then
+    -- Cells are filled with strings taken from the monitored traffic (URLs, names, ...):
+    -- prefix with a ' the characters a spreadsheet evaluates as a formula (CSV injection).
+    -- This is done at the beginning of the value and after any character a spreadsheet
+    -- may split the file at, as quoting does not keep the value in one cell when the
+    -- separator in use is not CSV_SEPARATOR. Plain numbers (e.g. -1) are left untouched.
+    if not tonumber(s) then
+        s = string.gsub(CSV_SEPARATOR .. s, '([,;|\t\r\n]["%s]*)([=+%-@])', "%1'%2")
+        s = string.sub(s, #CSV_SEPARATOR + 1)
+    end
+
+    if string.find(s, '[,"|\r\n]') then
         s = '"' .. string.gsub(s, '"', '""') .. '"'
     end
     return s
