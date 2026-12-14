@@ -1248,19 +1248,33 @@ local L4_PROTO_KEYS = {
    other_ip = -1
 }
 
-local function validateProtocolIdOrName(p)
-   -- Lower used because TCP instead of tcp wasn't seen as a l4proto
-   local tmp = string.lower(p)
-   local param = string.split(p, "%.")
+local validateProtocolIdOrName
 
-   if param and #param == 2 then
-      -- Example 5.26
-      return (validateChoice(ndpi_protos, param[1]) and validateChoice(ndpi_protos, param[2]))
-   else
-      return (validateChoice(ndpi_protos, p) or validateChoiceByKeys(L4_PROTO_KEYS, p) or
-	      validateChoiceByKeys(ndpi_protos, p)) or
-	 (validateChoice(ndpi_protos, tmp) or validateChoiceByKeys(L4_PROTO_KEYS, tmp) or
-	  validateChoiceByKeys(ndpi_protos, tmp)) or (p == 'none')
+do
+   -- nDPI protocol IDs as keys (ndpi_protos maps names to IDs), so that an ID is
+   -- validated with a table access instead of walking all the protocols: this
+   -- validator is called on every item of lists of arbitrary length (e.g. l4proto)
+   -- NOTE: inside a block as the main chunk is close to the Lua limit of 200 local variables
+   local ndpi_proto_ids = {}
+
+   for _, proto_id in pairs(ndpi_protos or {}) do
+      ndpi_proto_ids[proto_id] = true
+   end
+
+   validateProtocolIdOrName = function(p)
+      -- Lower used because TCP instead of tcp wasn't seen as a l4proto
+      local tmp = string.lower(p)
+      local param = string.split(p, "%.")
+
+      if param and #param == 2 then
+	 -- Example 5.26
+	 return (validateChoiceByKeys(ndpi_proto_ids, param[1]) and validateChoiceByKeys(ndpi_proto_ids, param[2]))
+      else
+	 return (validateChoiceByKeys(ndpi_proto_ids, p) or validateChoiceByKeys(L4_PROTO_KEYS, p) or
+		 validateChoiceByKeys(ndpi_protos, p)) or
+	    (validateChoiceByKeys(ndpi_proto_ids, tmp) or validateChoiceByKeys(L4_PROTO_KEYS, tmp) or
+	     validateChoiceByKeys(ndpi_protos, tmp)) or (p == 'none')
+      end
    end
 end
 
