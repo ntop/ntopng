@@ -1078,7 +1078,8 @@ char* Host::print(char* buf, u_int buf_len,
 /* ***************************************** */
 
 char* Host::get_name(char* buf, u_int buf_len,
-                     bool force_resolution_if_not_found) {
+                     bool force_resolution_if_not_found,
+                     bool use_kerberos_name) {
   char *addr = NULL, name_buf[128];
   int rc = -1;
   time_t now = time(NULL);
@@ -1136,9 +1137,11 @@ char* Host::get_name(char* buf, u_int buf_len,
   getHTTPName(name_buf, sizeof(name_buf));
   if (name_buf[0] && !Utils::isIPAddress(name_buf)) goto out;
 
-  /* Kerberos machine account (lowest priority) */
-  getKerberosName(name_buf, sizeof(name_buf), true /* machine name */);
-  if (name_buf[0] && !Utils::isIPAddress(name_buf)) goto out;
+  /* Kerberos machine account (lowest priority, never in the assets) */
+  if (use_kerberos_name) {
+    getKerberosName(name_buf, sizeof(name_buf), true /* machine name */);
+    if (name_buf[0] && !Utils::isIPAddress(name_buf)) goto out;
+  }
 
   if (!skip_resolution) {
     addr = ip.print(buf, buf_len);

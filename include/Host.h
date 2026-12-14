@@ -367,7 +367,8 @@ class Host : public GenericHashEntry,
 
   inline bool has_name_set() { return (names.server_name ? true : false); }
 
-  char* get_name(char* buf, u_int buf_len, bool force_resolution_if_not_found);
+  char* get_name(char* buf, u_int buf_len, bool force_resolution_if_not_found,
+                 bool use_kerberos_name = true);
   char* print(char* buf, u_int buf_len,
               bool force_resolution_if_not_found = false);
 
