@@ -1941,7 +1941,10 @@ bool Ntop::checkHTTPAuth(const char* user, const char* password,
   if (Utils::postHTTPJsonData(NULL,  // no token
                               NULL,  // no digest user
                               NULL,  // no digest password
-                              httpUrl, postData, 0, 0, &stats, returnData,
+                              httpUrl, postData,
+                              HTTP_AUTHENTICATOR_CONNECT_TIMEOUT,
+                              HTTP_AUTHENTICATOR_MAX_DURATION_TIMEOUT,
+                              &stats, returnData,
                               MAX_HTTP_AUTHENTICATOR_RETURN_DATA_LEN, &rc,
 			      ntop->getPrefs()->do_insecure_tls())) {
     if (rc == 200) {

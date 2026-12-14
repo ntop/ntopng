@@ -2013,6 +2013,7 @@ bool Utils::postHTTPJsonData(char* bearer_token, char* username, char* password,
     curl_easy_setopt(curl, CURLOPT_POSTFIELDSIZE, (long)strlen(json));
     curl_easy_setopt(curl, CURLOPT_WRITEDATA, &fetcher);
     curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, curl_get_writefunc);
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1);
 
     if (connect_timeout) {
 #ifdef HAVE_CURLOPT_CONNECTTIMEOUT_MS

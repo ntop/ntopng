@@ -1447,6 +1447,9 @@ typedef enum {
   NTOPNG_PREFS_PREFIX ".http_authenticator.log_positive_event_enabled"
 #define MAX_HTTP_AUTHENTICATOR_LEN 256
 #define MAX_HTTP_AUTHENTICATOR_RETURN_DATA_LEN 4096
+/* The authenticator is queried by the web server thread handling the login */
+#define HTTP_AUTHENTICATOR_CONNECT_TIMEOUT 5       /* sec */
+#define HTTP_AUTHENTICATOR_MAX_DURATION_TIMEOUT 10 /* sec */
 #define PREF_NTOP_LOCAL_AUTH NTOPNG_PREFS_PREFIX ".local.auth_enabled"
 
 /* OpenID Connect (OIDC) authentication */
