@@ -510,9 +510,12 @@ u_int32_t GenericHash::getNumIdleEntries() const {
 
 bool GenericHash::hasEmptyRoom() {
   /* The check below has been added to avoid adding entries when the system is
-   * under pressure */
+   * under pressure, that is, when idle entries still to be purged take more
+   * than half of the hash. Idle entries are not compared with the active ones
+   * as a burst of entries idling together on an almost empty hash would
+   * otherwise be enough to stop new entries */
   if((getNumIdleEntries() > MIN_NUM_IDLE_ENTRIES_IF /* Enable this mechanism when there is a consistent number of idle elements */)
-     && (getNumIdleEntries() > getNumEntries())) {
+     && (getNumIdleEntries() > max_hash_size / 2)) {
     // ntop->getTrace()->traceEvent(TRACE_NORMAL, "Hash full: [idle: %u][active:
     // %u]", getNumIdleEntries(), getNumEntries());
     return (false);
