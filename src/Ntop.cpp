@@ -6057,9 +6057,10 @@ void Ntop::initLocalNetworkMaxIdFromRedis() {
   n = redis->hashGetAll(CONST_LOCAL_NETS_ID_PREFS, &keys, &values);
   for (int i = 0; i < n; i++) {
     char* endptr;
-    u_int32_t id = (u_int32_t)strtoul(keys[i], &endptr, 10);
-    /* Numeric keys are the ID→name direction; skip name→ID entries */
-    if (*endptr == '\0') {
+    unsigned long id = strtoul(keys[i], &endptr, 10);
+    /* Numeric keys are the ID→name direction; skip name→ID entries.
+     * IDs are indexes of local_network_names[]: skip out of range ones */
+    if ((*endptr == '\0') && (id < CONST_MAX_NUM_NETWORKS)) {
       if ((int32_t)id > local_network_max_id)
         local_network_max_id = (int32_t)id;
     }
