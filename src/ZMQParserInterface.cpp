@@ -1575,7 +1575,10 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
     break;
 
   case L7_PROTO_RISK:
-    flow->setRisk((ndpi_risk)value->int_num);
+    /* Keep only the risks known to nDPI (NDPI_MAX_RISK <= 63): the other
+     * bits come from the exporter and have no meaning */
+    flow->setRisk((ndpi_risk)value->int_num &
+                  ((((ndpi_risk)1) << NDPI_MAX_RISK) - 1));
     break;
 
   case L7_PROTO_RISK_NAME:
