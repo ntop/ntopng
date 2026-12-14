@@ -446,8 +446,7 @@ class Prefs {
   inline bool do_insecure_tls() { return (insecure_tls); };
   inline bool do_snmp_polling() { return (snmp_polling); };
   bool do_active_monitoring();
-  /* AS mode switches active monitoring off, keeping its preference */
-  inline bool get_active_monitoring_pref() { return (active_monitoring && !asn_mode_enabled); };
+  inline bool get_active_monitoring_pref() { return (active_monitoring); };
   inline bool do_tls_quic_hostnaming() { return (tls_quic_hostnaming); };
   inline bool email_starttls_enabled() { return (starttls); };
   inline bool dump_pcap_to_clickhouse_enabled() {
