@@ -45,7 +45,9 @@ local function check_oneshot(measurement, hosts, granularity)
     -- ICMP results are retrieved in batch (see below ntop.collectPingResults)
     ntop.pingHost(ip_address, isIPv6(ip_address), false --[[ one shot ICMP]], ifname)
 
-    am_hosts[measurement][ip_address] = key
+    -- NOTE: multiple hosts can have (or resolve to) the same address
+    am_hosts[measurement][ip_address] = am_hosts[measurement][ip_address] or {}
+    table.insert(am_hosts[measurement][ip_address], key)
     resolved_hosts[measurement][key] = {
        resolved_addr = ip_address,
     }
@@ -79,16 +81,17 @@ local function collect_oneshot(measurement, granularity)
    local res = ntop.collectPingResults(false)
 
    for host, value in pairs(res or {}) do
-      local key = am_hosts[measurement][host]
-      
-      if(do_trace) then
-	 print("["..measurement.."] Reading ICMP response for host ".. host .."\n")
-	 print("["..measurement.."] value: ".. value .." key: "..(key or "nil").."\n")
-      end
-      
-      if resolved_hosts[measurement][key] then
-	 -- Report the host as reachable with its value
-	 resolved_hosts[measurement][key].value = tonumber(value)
+      -- The response is valid for all the hosts with this address
+      for _, key in ipairs(am_hosts[measurement][host] or {}) do
+	 if(do_trace) then
+	    print("["..measurement.."] Reading ICMP response for host ".. host .."\n")
+	    print("["..measurement.."] value: ".. value .." key: "..key.."\n")
+	 end
+
+	 if resolved_hosts[measurement][key] then
+	    -- Report the host as reachable with its value
+	    resolved_hosts[measurement][key].value = tonumber(value)
+	 end
       end
    end
       

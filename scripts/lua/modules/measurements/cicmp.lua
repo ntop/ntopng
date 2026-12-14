@@ -46,10 +46,12 @@ local function check_continuous(measurement, hosts, granularity)
     -- ICMP results are retrieved in batch (see below ntop.collectPingResults)
     ntop.pingHost(ip_address, isIPv6(ip_address), true --[[ continuous ICMP]], ifname)
 
-    am_hosts[measurement][ip_address] = {
+    -- NOTE: multiple hosts can have (or resolve to) the same address
+    am_hosts[measurement][ip_address] = am_hosts[measurement][ip_address] or {}
+    table.insert(am_hosts[measurement][ip_address], {
       key = key,
       info = host,
-    }
+    })
     resolved_hosts[measurement][key] = {
        resolved_addr = ip_address,
     }
@@ -77,13 +79,12 @@ local function collect_continuous(measurement, granularity)
    local res = ntop.collectPingResults(true)
    
    for host, value in pairs(res or {}) do
-      local h = am_hosts[measurement][host]
-      
       if(do_trace) then
 	 print("[cicmp] Reading ICMP response for host ".. host .."\n")
       end
       
-      if h and resolved_hosts[measurement][h.key] then
+      -- The response is valid for all the hosts with this address
+      for _, h in ipairs(am_hosts[measurement][host] or {}) do
 	 local v = resolved_hosts[measurement][h.key]
 	 
 	 -- Report the host as reachable with its value value
