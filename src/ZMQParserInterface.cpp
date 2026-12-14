@@ -2803,7 +2803,15 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
     // = %u", kt, et);
 
     if (et == ndpi_serialization_end_of_record) {
-      ndpi_deserialize_next(deserializer);
+      /* Untrusted input: the type byte may announce a key that is not in
+         the message, in which case nDPI does not move past the item.
+         Returning 0 would make parseTLVFlows() loop on it forever */
+      if (ndpi_deserialize_next(deserializer) < 0) {
+        ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                     "Invalid TLV item (record #%u)", record_id);
+        ret = -1;
+        goto error;
+      }
       goto end_of_record;
     }
 
