@@ -258,7 +258,6 @@ On IEC 60870-5-104 (a SCADA/power-grid protocol on TCP port 2404), alerts when t
 - The IEC 104 flow is analysed from its packets, counting transitions between consecutive information messages (type I). "Measure" TypeIDs are 40 or lower and 70; "command" TypeIDs are 45 to 64 and 100 to 107.
 - The alert fires once per flow when there are more than 20 measure-to-command transitions, or more than 20 command-to-measure transitions, or more than 5 command-to-command transitions.
 - Enabling the check stores a flag in Redis that the IEC analysis reads.
-- Known issue: in this version enabling the check does not activate the detection, so the alert is not raised.
 
 **Configure:** No parameters: only the enable switch.
 
@@ -1303,19 +1302,6 @@ Alerts when the Quality of Experience (QoE: a 0-100 score of how good the flow i
 
 **Configure:** No parameters: only the enable switch.
 
-### Rare Destination {#rare-destination}
-
-| Category | Default | License | Interfaces |
-|---|---|---|---|
-| Network | Enabled | Community | Packet |
-
-Meant to flag connections to destinations (host names) seen very rarely. In the current code the detection is not implemented, so this check never raises an alert.
-
-**Triggered when:**
-- Known issue: the detection is not implemented in this version, so the alert is never raised.
-
-**Configure:** No parameters: only the enable switch.
-
 ### Remote Access {#remote-access}
 
 | Category | Default | License | Interfaces |
@@ -1642,5 +1628,4 @@ Detects TCP peers advertising a receive window of zero, meaning they cannot acce
 **Configure:** No parameters: only the enable switch.
 - Known issue: in this version the payload variation of ICMP packets is not measured, so this check never raises an alert.
 - Note: every DNS query/response pair with a new transaction id is a separate flow, so the packet count is reached only when the same transaction id is reused many times.
-- Known issue: in this version IP addresses from category lists are not matched as Malware, so the alert is not raised for them.
 - Known issue: ntopng does not load a list of malicious certificate fingerprints, so this alert is not raised.

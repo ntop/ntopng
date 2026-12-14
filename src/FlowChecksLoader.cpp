@@ -127,7 +127,6 @@ void FlowChecksLoader::registerChecks() {
   if ((fcb = new LowGoodputFlow())) registerCheck(fcb);
   if ((fcb = new NotPurged())) registerCheck(fcb);
   if ((fcb = new RemoteAccess())) registerCheck(fcb);
-  if ((fcb = new RareDestination())) registerCheck(fcb);
   if ((fcb = new RemoteToLocalInsecureFlow())) registerCheck(fcb);
   if ((fcb = new RemoteToRemote())) registerCheck(fcb);
   if ((fcb = new TCPZeroWindow())) registerCheck(fcb);

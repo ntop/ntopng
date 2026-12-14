@@ -524,7 +524,7 @@ typedef enum {
   flow_alert_ndpi_minor_issues = 89,
   flow_alert_ndpi_tcp_issues = 90,
   flow_alert_vlan_bidirectional_traffic = 91,
-  flow_alert_rare_destination = 92,
+  flow_alert_notused_rare_destination = 92, // No longer used
   flow_alert_modbus_unexpected_function_code = 93,
   flow_alert_modbus_too_many_exceptions = 94,
   flow_alert_modbus_invalid_transition = 95,

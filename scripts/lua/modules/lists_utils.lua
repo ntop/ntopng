@@ -29,6 +29,8 @@ local trace_level = TRACE_INFO -- TRACE_NORMAL
 local CUSTOM_CATEGORY_MINING = 99
 local CUSTOM_CATEGORY_MALWARE = 100
 local CUSTOM_CATEGORY_ADVERTISEMENT = 101
+-- List name of the hosts added by the user to the categories (as in the older releases)
+local USER_CUSTOM_LIST_NAME = "__gui__"
 
 local DEFAULT_UPDATE_INTERVAL = 86400
 local MAX_LIST_ERRORS = 2
@@ -695,6 +697,20 @@ local function reloadListsNow()
 
     -- update lists state
     saveListsStatusToRedis(lists, status_fields)
+
+    -- Load the hosts added by the user to the categories (Applications and Categories page)
+    for category_id, hosts in pairs(user_custom_categories) do
+        for _, host in ipairs(hosts) do
+            if isIPv4(host) or isIPv4Network(host) then
+                ntop.loadCustomCategoryIp(host, category_id, USER_CUSTOM_LIST_NAME)
+            elseif isIPv6(host) or isIPv6Network(host) then
+                -- nDPI reads the IPv6 addresses in brackets
+                ntop.loadCustomCategoryIp("[" .. host .. "]", category_id, USER_CUSTOM_LIST_NAME)
+            else
+                ntop.loadCustomCategoryHost(host, category_id, USER_CUSTOM_LIST_NAME)
+            end
+        end
+    end
 
     -- Reload into memory
     ntop.finalizenDPIReload()

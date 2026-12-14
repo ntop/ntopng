@@ -94,8 +94,6 @@ FlowAlertsLoader::FlowAlertsLoader() {
 #endif
   registerAlert(NotPurgedAlert::getClassType(),
                 NotPurgedAlert::getDefaultScore());
-  registerAlert(RareDestinationAlert::getClassType(),
-                RareDestinationAlert::getDefaultScore());
   registerAlert(RemoteAccessAlert::getClassType(),
                 RemoteAccessAlert::getDefaultScore());
   registerAlert(RemoteToLocalInsecureFlowAlert::getClassType(),

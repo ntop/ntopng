@@ -8711,10 +8711,10 @@ u_int16_t Utils::getHostSiteId(NetworkInterface *iface, struct ndpi_in6_addr *ho
 
 /* ******************************************* */
 
-/* The custom lists of ntopng are loaded into nDPI with the list id and the
- * category packed in the category, (list_id << 8) + category, so that the
- * list that matched is known (see Ntop::nDPILoadHostnameCategory and
- * Ntop::nDPILoadIPCategory). The packed value is not a valid
+/* The host names of the custom lists of ntopng are loaded into nDPI with the
+ * list id and the category packed in the category, (list_id << 8) + category,
+ * so that the list that matched is known (see Ntop::nDPILoadHostnameCategory;
+ * the IPs are not packed, see Ntop::nDPILoadIPCategory). The packed value is not a valid
  * ndpi_protocol_category_t: loading it as a ndpi_protocol_category_t is
  * undefined behavior (e.g. reading a variable of that type), so it is kept as
  * an integer until it is passed to nDPI (packCustomCategory()), and read as

@@ -5579,7 +5579,10 @@ bool Ntop::nDPILoadIPCategory(char* what, ndpi_protocol_category_t cat_id,
   u_int8_t list_id;
   char* persistent_name = getPersistentCustomListName(list_name, &list_id);
   bool success = true;
-  u_int16_t id = Utils::packCustomCategory(cat_id, list_id);
+  /* Not packed with the list id: nDPI keeps the list name of the IPs
+   * (persistent_name) and compares the category with the malware one to set
+   * NDPI_MALWARE_HOST_CONTACTED */
+  u_int16_t id = (u_int16_t)cat_id;
 
   for (u_int i = 0; i < get_num_interfaces(); i++) {
     if (getInterface(i)) {

@@ -1208,30 +1208,6 @@ Bi-directional traffic in a VLAN may suggest loops or improper configuration, le
 \- This alert is particularly significant in environments with high VLAN segmentation, as it can help identify potential misconfigurations or attacks targeting specific broadcast domains.
 
 
-<a id="risk-092"></a>
-
-## RARE DESTINATION {#rare-destination}
-
-#. **Description:**
-This alert triggers when a monitored device communicates with a destination IP address which is not frequent in the monitored network.
-
-#. **Implied Security Risk:**
-Detecting this alert may suggest that the source IP address communicated with a new destination IP address, suggesting a behaviour change.
-
-1. **Potential Causes:**
-
-> 1. Internal threat: Compromised devices or malware communicating with a new destination IP address which is rare in the context of the monitored network.
-> 2. Brute-force attack: External attackers scanning the network for vulnerabilities or weak points.
-> 3. Misconfigured applications: Legitimate applications incorrectly configured to connect excessively to external destinations.
-
-1. **Recommended Actions:**
-
-> (see description)
-
-#. **Additional Notes:**
-This alert is designed to be rare, hence its name; therefore, false positives are less likely. However, network administrators should still validate alerts with low occurrence rates before taking action. This alert has a severity level of high and is particularly significant in environments with tight security controls or critical systems.
-
-
 <a id="risk-093"></a>
 
 ## MODBUS UNEXPECTED FUNCTION CODE {#modbus-unexpected-function-code}

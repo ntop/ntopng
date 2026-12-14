@@ -1795,7 +1795,7 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 #endif
 
 #define CHECKS_IEC_INVALID_COMMAND_TRANSITION \
-  "ntopng.checks.iec104_invalid_command_transition_enabled"
+  "ntopng.checks.iec104_invalid_command_transition_enable"
 #define CHECKS_IEC_UNEXPECTED_TYPE_ID \
   "ntopng.checks.iec104_unexpected_type_id_enabled"
 #define CHECKS_IEC_INVALID_TRANSITION \

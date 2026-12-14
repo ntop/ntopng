@@ -359,7 +359,7 @@ No parameters. Requires Enterprise L (C++ check). First configure the host class
 curl -s -u "$NTOP_USER:$NTOP_PASS" -X POST "$NTOP/lua/rest/v2/toggle/checks/batch.lua" \
   --data-urlencode 'check_subdir=flow' --data-urlencode 'script_keys=["iec_invalid_command_transition"]' -d 'enabled=true'
 ```
-No parameters. Packet interface only. Warning: the Lua definition sets Redis key `..._command_transition_enable` while the C++ code reads `..._command_transition_enabled`; if no alert appears, set it by hand: `redis-cli set ntopng.checks.iec104_invalid_command_transition_enabled 1` (not verified).
+No parameters. Packet interface only.
 
 **Generate it:** Needs real IEC 104 traffic with many command/measure alternations; there is no simple CLI recipe. Pcap options: `/home/biscosi/nDPI/tests/cfgs/default/pcap/IEC104.pcap` or `/home/biscosi/nDPI/tests/cfgs/default/pcap/iec60780-5-104.pcap`, read with `ntopng -i <pcap>` or replayed with `tcpreplay -i <iface> <pcap>`; they may not contain enough command transitions to fire the alert.
 
@@ -1620,21 +1620,6 @@ sudo tc qdisc del dev eth0 root
 Replace `eth0` with the monitored interface. The exact score depends on the QoE computation, so raise delay/loss if no alert appears.
 
 **Check:** Alerts > Explorer > Flow, "QoE Issues", shortly after the flow ends (idle timeout, up to about a minute).
-
-## Rare Destination (`rare_destination`)
-
-**Condition:** Never fires: detection is a TODO in the code.
-
-**Enable only this check:**
-```bash
-# disable every flow check, then enable this one (see "Setup" at the top of the file)
-curl -s -u "$NTOP_USER:$NTOP_PASS" -X POST "$NTOP/lua/rest/v2/toggle/checks/batch.lua" \
-  --data-urlencode 'check_subdir=flow' --data-urlencode 'script_keys=["rare_destination"]' -d 'enabled=true'
-```
-
-**Generate it:** Impossible, the alert branch is compiled out.
-
-**Check:** No alert expected.
 
 ## Remote Access (`remote_access`)
 
