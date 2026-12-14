@@ -142,6 +142,13 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   if ((zflow->vlan_id == 0) && ntop->getPrefs()->do_simulate_vlans())
     zflow->vlan_id = rand() % SIMULATE_VLANS_MAX_VALUE;
 
+  /*
+    Discard flows with invalid IPs before they are delivered to companion
+    interfaces and sub-interfaces, which create flows out of them unchecked
+  */
+  if ((zflow->src_ip.getVersion() == 0) || (zflow->dst_ip.getVersion() == 0))
+    return (false); /* Invalid IPs */
+
   if (!isSubInterface()) {
     bool processed = false;
 
@@ -294,23 +301,20 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     }
   }
 
-  if ((zflow->src_ip.getVersion() == 0) || (zflow->dst_ip.getVersion() == 0)) {
-    flow = NULL; /* Invalid IPs */
-  } else {
-    srcIP.set(&zflow->src_ip), dstIP.set(&zflow->dst_ip);
+  srcIP.set(&zflow->src_ip), dstIP.set(&zflow->dst_ip);
 
-    INTERFACE_PROFILING_SECTION_ENTER("NetworkInterface::processFlow: getFlow", 0);
+  INTERFACE_PROFILING_SECTION_ENTER("NetworkInterface::processFlow: getFlow",
+                                    0);
 
-    /* Updating Flow */
-    flow = getFlow(UNKNOWN_PKT_IFACE_IDX, srcMac, dstMac, zflow->vlan_id,
-                   zflow->observationPointId, zflow->get_private_flow_id(),
-                   NULL /* ICMPinfo */, &srcIP, &dstIP, zflow->src_port,
-                   zflow->dst_port, zflow->l4_proto, &src2dst_direction,
-                   zflow->first_switched, zflow->last_switched, 0, &new_flow,
-                   true, (u_int8_t*)zflow->src_mac, (u_int8_t*)zflow->dst_mac);
+  /* Updating Flow */
+  flow = getFlow(UNKNOWN_PKT_IFACE_IDX, srcMac, dstMac, zflow->vlan_id,
+                 zflow->observationPointId, zflow->get_private_flow_id(),
+                 NULL /* ICMPinfo */, &srcIP, &dstIP, zflow->src_port,
+                 zflow->dst_port, zflow->l4_proto, &src2dst_direction,
+                 zflow->first_switched, zflow->last_switched, 0, &new_flow,
+                 true, (u_int8_t*)zflow->src_mac, (u_int8_t*)zflow->dst_mac);
 
-    INTERFACE_PROFILING_SECTION_EXIT(0);
-  }
+  INTERFACE_PROFILING_SECTION_EXIT(0);
 
 #ifdef DEDUPLICATION_DEBUG
   {
