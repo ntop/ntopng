@@ -131,7 +131,7 @@ local function get_configured_pool(member)
 end
 
 local function get_current_pool(member)
-  local cur_pool = s:get_pool_id(member) -- pool on backend (updating)
+  local cur_pool = s:get_pool_id(member, isMacAddress(member)) -- pool on backend (updating)
   if cur_pool == 0 then cur_pool = nil end
   return cur_pool
 end
@@ -141,16 +141,21 @@ if host_pools_changed then
 
   if synchronous then
     -- Wait for the change to be applied (pools reloaded)
+    -- Note: a single reload applies all the members, so the timeout is for the
+    -- whole request and not per member (members that are never loaded, e.g. those
+    -- exceeding the max number of pool members, would wait 5s each otherwise)
+    local max_iterations = 50 -- max 5s
+    local iterations = 0
+
     for member, info in pairs(_POST["associations"] or {}) do
       local m = string.upper(member)
       if res["associations"][m]["status"] ~= "ERROR" then
-        local max_iterations = 50 -- max 5s
-        local iterations = 0
-        while get_current_pool(m) ~= get_configured_pool(m) and iterations < max_iterations do
+        local configured_pool = get_configured_pool(m)
+        while get_current_pool(m) ~= configured_pool and iterations < max_iterations do
           ntop.msleep(100)
           iterations = iterations + 1
         end
-        if iterations >= max_iterations then
+        if get_current_pool(m) ~= configured_pool then
           res["associations"][m]["status"] = "ERROR"
           res["associations"][m]["status_msg"] = "Request timed out: pool update is taking too long"
         end
