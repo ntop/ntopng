@@ -2275,6 +2275,15 @@ bool Utils::sendMail(lua_State* vm, char* from, char* to, char* cc,
     curl_easy_setopt(curl, CURLOPT_READDATA, upload_ctx);
     curl_easy_setopt(curl, CURLOPT_UPLOAD, 1L);
 
+    /*
+      Emails are sent by the thread that dispatches all the alert notifications
+      (alerts database included): without a time limit, a SMTP server that
+      stalls (e.g. it stops reading the message) blocks all of them
+    */
+    curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1);
+    curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, 30L /* sec */);
+    curl_easy_setopt(curl, CURLOPT_TIMEOUT, 60L /* sec */);
+
     if ((ntop->getTrace()->get_trace_level() >= TRACE_LEVEL_DEBUG) || verbose) {
       /* Show verbose message trace */
       curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);

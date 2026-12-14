@@ -31,6 +31,7 @@ local format_utils = require "format_utils"
 local debug_endpoint = false
 
 email.EXPORT_FREQUENCY = 60
+email.ITERATION_TIMEOUT = 3
 email.prio = 200
 
 local MAX_ALERTS_PER_EMAIL = 100
@@ -161,6 +162,7 @@ end
 
 -- Dequeue alerts from a recipient queue for sending notifications
 function email.dequeueRecipientAlerts(recipient, budget)
+    local start_time = os.time()
     local sent = 0
     local more_available = true
     local budget_used = 0
@@ -176,6 +178,12 @@ function email.dequeueRecipientAlerts(recipient, budget)
     -- Dequeue alerts up to budget x MAX_ALERTS_PER_EMAIL
     -- Note: in this case budget is the number of email to send
     while budget_used <= budget and more_available do
+        -- Do not keep the other recipients waiting when the SMTP server is slow
+        local diff = os.time() - start_time
+        if diff >= email.ITERATION_TIMEOUT then
+            break
+        end
+
         -- Dequeue MAX_ALERTS_PER_EMAIL notifications
 
         local notifications = {}
