@@ -13,6 +13,29 @@ local rest_utils = require("rest_utils")
 
 local redis_base_key = "ntopng.prefs.columns_config.%s.%s"
 
+-- The layouts are kept with no expiration: bound what a user can store.
+-- The GUI saves a few KB for each table (tables have at most some tens of columns)
+local max_table_id_len = 64
+local max_layout_len = 32768
+local max_num_layouts = 512
+
+-- #####################################
+
+-- @brief Number of layouts saved by a user
+local function get_num_layouts(user_id)
+   local num_layouts = 0
+
+   -- NOTE: the user name is not put in the pattern as it can contain glob characters
+   for key, _ in pairs(ntop.getKeysCache(string.format(redis_base_key, "*", "*")) or {}) do
+      -- Table ids have no dots (user names can): the user name follows the first one
+      if key:match("^ntopng%.prefs%.columns_config%.[^%.]+%.(.*)$") == user_id then
+         num_layouts = num_layouts + 1
+      end
+   end
+
+   return num_layouts
+end
+
 -- #####################################
 
 -- @brief Save columns configurations
@@ -25,12 +48,20 @@ local function save_column_config()
    local table_id = _POST["table_id"]
    local user_id = _SESSION["user"]
 
-  if(isEmptyString(table_id)) then
+  if(isEmptyString(table_id)) or (#table_id > max_table_id_len) or (type(visible_columns) ~= "table") then
     return(rest_utils.answer(rest_utils.consts.err.invalid_args))
   end
 
+  local layout = json.encode(visible_columns)
   local redis_key = string.format(redis_base_key, table_id, user_id)
-  ntop.setCache(redis_key, json.encode(visible_columns))
+
+  -- A layout that already exists can always be updated
+  if(#layout > max_layout_len)
+     or (isEmptyString(ntop.getCache(redis_key)) and (get_num_layouts(user_id) >= max_num_layouts)) then
+    return(rest_utils.answer(rest_utils.consts.err.invalid_args))
+  end
+
+  ntop.setCache(redis_key, layout)
 
   return(rest_utils.answer(rest_utils.consts.success.ok, visible_columns))
 end
