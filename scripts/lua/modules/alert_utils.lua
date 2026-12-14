@@ -335,7 +335,16 @@ function alert_utils.formatAlertMessage(ifid, alert, alert_json, local_explorer,
 		-- localization string
 		msg = i18n(description, msg)
 	elseif type(description) == "function" then
-		msg = description(ifid, alert, alert_json, local_explorer, verbose)
+		-- An alert that cannot be formatted (e.g. unexpected values received from
+		-- the network) must not break the list or the notifications of the others
+		local ok, res = pcall(description, ifid, alert, alert_json, local_explorer, verbose)
+
+		if ok then
+			msg = res
+		else
+			traceError(TRACE_WARNING, TRACE_CONSOLE, "Unable to format alert " .. tostring(alert.alert_id) .. ": " .. tostring(res))
+			msg = nil -- The alert title is used below
+		end
 	end
 
 	if type(msg) == "table" then

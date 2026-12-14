@@ -51,6 +51,13 @@ end
 -- @param alert The alert description table, including alert data such as the generating entity, timestamp, granularity, type
 -- @param alert_type_params Table `alert_type_params` as built in the `:init` method
 -- @return A human-readable string
+-- The reasons with a label (alert_messages.bgp_prefix_update_reason_<reason>)
+local known_reasons = {
+   add_new_prefix = true,
+   replace_existing_prefix = true,
+   withdraw_prefix = true,
+}
+
 function alert_bgp_prefix_update.format(ifid, alert, alert_type_params)
   -- NOTE: the returned message is HTML, whereas these values are stored as
   -- received from the BGP server (any JSON type): stringify and escape them
@@ -87,11 +94,11 @@ function alert_bgp_prefix_update.format(ifid, alert, alert_type_params)
       communities_str = table.concat(parts, ", ")
    end
  
-   -- Localise the reason tag; fall back to the raw value if missing
-   local reason_i18n = i18n("alert_messages.bgp_prefix_update_reason_" .. reason)
-   -- A reason with dots can also match something that is not a string
-   if type(reason_i18n) ~= "string" or isEmptyString(reason_i18n) then
-      reason_i18n = reason
+   -- Localise the reason tag (only a known one: the value is received from the
+   -- BGP server and must not become part of a key); fall back to the raw value
+   local reason_i18n = reason
+   if known_reasons[alert_type_params.reason] then
+      reason_i18n = i18n("alert_messages.bgp_prefix_update_reason_" .. alert_type_params.reason)
    end
  
    return i18n("alert_messages.bgp_prefix_update", {
