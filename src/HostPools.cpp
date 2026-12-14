@@ -486,6 +486,11 @@ void HostPools::reloadPool(u_int16_t _pool_id, VLANAddressTree* new_tree,
       free(member);
     }
 
+    /* Members exceeding the limit are not loaded, but they have been
+       allocated by Redis::smembers and must be freed as well */
+    for (int k = actual_num_members; k < num_members; k++)
+      if (pool_members[k]) free(pool_members[k]);
+
     free(pool_members);
   }
 }
