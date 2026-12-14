@@ -1621,6 +1621,50 @@ static void webauthn_authorize(struct mg_connection* conn,
 
 /* ****************************************** */
 
+/*
+  getAuthorizedUser() runs as soon as the headers are received, whereas the
+  body of a POST is read later, for as long as the client takes to send it:
+  check again that the session, token or password has not been revoked in the
+  meantime (logout, password change, user deletion) before running the script.
+  Redirects to the login page and returns false when it has been revoked.
+*/
+bool HTTPserver::isStillAuthorized(struct mg_connection* conn,
+                                   const struct mg_request_info* request_info,
+                                   const char* user, const char* group,
+                                   const char* csrf, bool localuser) {
+  char cur_user[NTOP_USERNAME_MAXLEN], cur_group[NTOP_GROUP_MAXLEN];
+  char cur_csrf[NTOP_CSRF_TOKEN_LENGTH];
+  bool cur_localuser;
+
+  /* Nothing to revoke: no user or URIs served without authentication */
+  if ((user[0] == '\0') || isWhitelistedURI(request_info->uri)) return (true);
+
+  /* The password of an external user (RADIUS, LDAP, HTTP) is not checked
+     twice: it can be a one-time password and it costs a remote query */
+  if (!localuser && (strcmp(csrf, NTOP_CSRF_TOKEN_NO_SESSION) == 0))
+    return (true);
+
+#ifdef HAVE_NEDGE
+  /* The captive portal credentials are in the body, already read */
+  if (strcmp(request_info->uri, AUTHORIZE_CAPTIVE_LUA_URL) == 0) return (true);
+#endif
+
+  if (getAuthorizedUser(conn, request_info, cur_user, sizeof(cur_user),
+                        cur_group, cur_csrf, &cur_localuser) &&
+      (strcmp(cur_user, user) == 0) && (strcmp(cur_group, group) == 0) &&
+      (strcmp(cur_csrf, csrf) == 0))
+    return (true);
+
+  ntop->getTrace()->traceEvent(TRACE_INFO,
+                               "[HTTP] User %s is no longer authorized [URI: %s]",
+                               user, request_info->uri);
+  redirect_to_login(conn, request_info, NULL, NULL);
+
+  return (false);
+}
+
+/* ****************************************** */
+
 // Used to retrieve a session cookie for third-party users via REST API
 // Note: there is no connection directly tied to this request (out of bound)
 bool HTTPserver::authorize_noconn(char* username, char* session_id,

@@ -1338,8 +1338,10 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
   const char* origin_header;
   bool send_redirect = false;
   bool state_changing = isStateChangingURI(request_info->uri);
+  bool is_post = (strcmp(request_info->request_method, "POST") == 0);
   IpAddress client_addr;
   int num_uploaded_files = 0;
+  char uploaded_file[2048] = {'\0'};
 
   *attack_attempt = false;
 
@@ -1438,8 +1440,6 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
                 mg_upload(conn, upload_dir, fname, sizeof(fname));
 
             if (num_uploaded_files > 0) {
-              char uploaded_file[2048];
-
               snprintf(uploaded_file, sizeof(uploaded_file), "%s/%s",
                        upload_dir, fname);
               ntop->fixPath(uploaded_file);
@@ -1792,6 +1792,15 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
 
   if (is_interface_allowed)
     getLuaVMUservalue(L, allowed_ifname) = iface->get_name();
+
+  /* The user is authorized before the body of a POST is read, which takes as
+     long as the client wants: check that the authorization has not been
+     revoked in the meantime, right before running the script */
+  if (is_post && !HTTPserver::isStillAuthorized(conn, request_info, user, group,
+                                                session_csrf, localuser)) {
+    if (uploaded_file[0] != '\0') unlink(uploaded_file);
+    return (CONST_LUA_OK);
+  }
 
   /* Enable response buffering for REST API endpoints so that
    * flushBufferedHTTPResponse() can apply gzip compression afterwards. */

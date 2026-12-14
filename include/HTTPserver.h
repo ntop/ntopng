@@ -61,6 +61,10 @@ class HTTPserver {
   static void getWebAuthnOrigin(struct mg_connection* conn, char* origin,
                                 size_t origin_len, char* rp_id,
                                 size_t rp_id_len);
+  static bool isStillAuthorized(struct mg_connection* conn,
+                                const struct mg_request_info* request_info,
+                                const char* user, const char* group,
+                                const char* csrf, bool localuser);
 
   bool authorize_noconn(char* username, char* session_id, u_int session_id_size,
                         u_int session_duration);
