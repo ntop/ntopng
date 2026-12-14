@@ -9,6 +9,11 @@ require "lua_utils"
 local json = require("dkjson")
 local tracker = require("tracker")
 
+-- The export is an action of the Manage Data page, that is for administrators only
+if not isAdministratorOrPrintErr(true --[[ JSON response ]]) then
+   return
+end
+
 sendHTTPContentTypeHeader('application/json', 'attachment; filename="exported_data.json"')
 
 local mode = _GET["mode"]
