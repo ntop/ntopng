@@ -6859,36 +6859,63 @@ bool Ntop::isInLocalASN(IpAddress* ip) {
 
 /* ******************************************* */
 
-#define TMP_PROTOS_FILE "/tmp/ntopng-ndpi-protocols-file"
+#define CUSTOM_PROTOS_FILE "ndpi-protocols-file"
 
+/*
+  Returns true when dest_file is a protocols file that has been downloaded
+  by this process: a file found under that name is never trusted as such
+*/
 bool Ntop::downloadCustomnDPIProtos(char* url, char* dest_file) {
-  struct stat statbuf;
+  static time_t last_download = 0;
+  char tmp_file[MAX_PATH + 64];
 
-  if (stat(dest_file, &statbuf) == 0) {
-    /* File exists */
-    time_t tdiff = time(NULL) - statbuf.st_mtime;
+  if ((last_download != 0) && ((time(NULL) - last_download) <= 5 /* sec */))
+    return (true); /* Fresh file: no need to re-download it */
 
-    // ntop->getTrace()->traceEvent(TRACE_WARNING, "-> %u", tdiff);
+  /*
+    Download into a new file and move it over the last downloaded copy only
+    when the transfer has completed
+  */
+#ifdef WIN32
+  snprintf(tmp_file, sizeof(tmp_file), "%s.tmp", dest_file);
+#else
+  int fd;
 
-    if (tdiff <= 5 /* sec */)
-      return (true); /* Fresh file: no need to re-download it */
+  snprintf(tmp_file, sizeof(tmp_file), "%s.XXXXXX", dest_file);
+
+  if ((fd = mkstemp(tmp_file)) == -1) {
+    ntop->getTrace()->traceEvent(TRACE_WARNING, "Unable to create %s [%s]",
+                                 tmp_file, strerror(errno));
+    return (last_download != 0);
   }
+
+  /* Created as root at startup and read again after privileges are dropped */
+  fchmod(fd, 0644);
+  close(fd);
+#endif
 
   HttpGetPostOptions opts;
   memset(&opts, 0, sizeof(opts));
   opts.connect_timeout      = 10;
   opts.max_duration_timeout = 30;
-  opts.write_fname          = dest_file;
+  opts.write_fname          = tmp_file;
   opts.follow_redirects     = true;
   opts.ip_version           = 4;
   bool rc = Utils::httpGetPostPutPatch(NULL, custom_ndpi_protos, method_get,
 				       ntop->getPrefs()->do_insecure_tls(), opts);
 
-  if (rc == false) {
-    ntop->getTrace()->traceEvent(TRACE_WARNING,
-                                 "Unable to access URL %s: ignored", url);
-    return (false);
+#ifdef WIN32
+  if (rc) unlink(dest_file); /* rename() does not replace an existing file */
+#endif
+
+  if ((rc == false) || (rename(tmp_file, dest_file) != 0)) {
+    unlink(tmp_file);
+    ntop->getTrace()->traceEvent(
+        TRACE_WARNING, "Unable to access URL %s: %s", url,
+        last_download ? "using the last downloaded copy" : "ignored");
+    return (last_download != 0);
   } else {
+    last_download = time(NULL);
     ntop->getTrace()->traceEvent(
         TRACE_NORMAL, "Successfully downloaded nDPI protocols file from URL %s",
         url);
@@ -6902,9 +6929,16 @@ char* Ntop::getCustomnDPIProtos() {
   if (custom_ndpi_protos != NULL) {
     if ((strncmp(custom_ndpi_protos, "http://", 7) == 0) ||
         (strncmp(custom_ndpi_protos, "https://", 8) == 0)) {
-      downloadCustomnDPIProtos(custom_ndpi_protos, (char*)TMP_PROTOS_FILE);
+      static char protos_file[MAX_PATH + 32];
 
-      return ((char*)TMP_PROTOS_FILE);
+      /* The working directory, unlike /tmp, is not writable by other users */
+      snprintf(protos_file, sizeof(protos_file), "%s/%s", get_working_dir(),
+               CUSTOM_PROTOS_FILE);
+
+      if (!downloadCustomnDPIProtos(custom_ndpi_protos, protos_file))
+        return (NULL);
+
+      return (protos_file);
     }
   }
 
