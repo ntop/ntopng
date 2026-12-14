@@ -36,7 +36,7 @@ local DEFAULT_UPDATE_INTERVAL = 86400
 local MAX_LIST_ERRORS = 2
 local MIN_DOWNLOAD_INTERVAL = 3600
 local SIXH_DOWNLOAD_INTERVAL = 21600
-local LIST_DOWNLOAD_TIMEOUT = 10 -- seconds
+local LIST_DOWNLOAD_TIMEOUT = 60 -- seconds: a list not completely downloaded in time is discarded
 
 local REDIS_KEY_HITS = "ntopng.cache.system.blacklists_hits"
 
