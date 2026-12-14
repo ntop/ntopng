@@ -4381,6 +4381,105 @@ static int ntop_delete_webauthn_credential(lua_State* vm) {
 
 /* ****************************************** */
 
+/* @brief Generate the challenge of a WebAuthn assertion that confirms a change of the user passkeys. Lua: ntop.generateWebAuthnAssertionOptions(username) -> table or nil */
+static int ntop_generate_webauthn_assertion_options(lua_State* vm) {
+  char *username;
+
+  ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
+
+  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((username = (char*)lua_tostring(vm, 1)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if (!allowSelfOrAdminUserManagement(vm, username))
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  char challenge[64];
+  if (!ntop->generateWebAuthnChallenge(challenge, sizeof(challenge)))
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  /* Store the challenge in Redis with TTL. Its own prefix keeps it apart from
+     the login (pending token) and registration challenges */
+  char key[256];
+
+  snprintf(key, sizeof(key), "%s.%s", WEBAUTHN_AUTH_CHALLENGE_PREFIX, challenge);
+  if (ntop->getRedis()->set(key, username, WEBAUTHN_AUTH_CHALLENGE_TTL) < 0)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  lua_newtable(vm);
+  lua_pushstring(vm, challenge);  lua_setfield(vm, -2, "challenge");
+  lua_pushstring(vm, username);   lua_setfield(vm, -2, "username");
+  return CONST_LUA_OK;
+}
+
+/* ****************************************** */
+
+/* @brief Verify a WebAuthn assertion made with a passkey of the user on a challenge of ntop.generateWebAuthnAssertionOptions(). Lua: ntop.verifyWebAuthnAssertion(username, cred_id, cdj_b64, auth_data_b64, signature_b64, challenge) -> boolean */
+static int ntop_verify_webauthn_assertion(lua_State* vm) {
+  char *username, *cred_id, *cdj_b64, *ad_b64, *sig_b64, *challenge;
+  struct mg_connection* conn;
+
+  ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
+
+  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((username = (char*)lua_tostring(vm, 1)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if (!allowSelfOrAdminUserManagement(vm, username))
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((cred_id = (char*)lua_tostring(vm, 2)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  if (ntop_lua_check(vm, __FUNCTION__, 3, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((cdj_b64 = (char*)lua_tostring(vm, 3)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  if (ntop_lua_check(vm, __FUNCTION__, 4, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((ad_b64 = (char*)lua_tostring(vm, 4)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  if (ntop_lua_check(vm, __FUNCTION__, 5, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((sig_b64 = (char*)lua_tostring(vm, 5)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  if (ntop_lua_check(vm, __FUNCTION__, 6, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((challenge = (char*)lua_tostring(vm, 6)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  if (!(conn = getLuaVMUserdata(vm, conn)))
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  /* Verify the assertion challenge has been issued to this user */
+  char key[256], stored_user[64];
+  snprintf(key, sizeof(key), "%s.%s", WEBAUTHN_AUTH_CHALLENGE_PREFIX, challenge);
+  if (ntop->getRedis()->get(key, stored_user, sizeof(stored_user)) < 0 ||
+      strcmp(stored_user, username) != 0) {
+    lua_pushboolean(vm, false);
+    return CONST_LUA_OK;
+  }
+  ntop->getRedis()->del(key); /* Consume challenge */
+
+  /* Origin and rp_id from the request as in webauthn_authorize(), never from
+     its parameters */
+  char origin[256], rp_id[256];
+  HTTPserver::getWebAuthnOrigin(conn, origin, sizeof(origin), rp_id,
+                                sizeof(rp_id));
+
+  lua_pushboolean(vm, ntop->verifyWebAuthnAssertion(username, cred_id, cdj_b64,
+                                                    ad_b64, sig_b64, challenge,
+                                                    origin, rp_id));
+  return CONST_LUA_OK;
+}
+
+/* ****************************************** */
+
 /* @brief Check if user has WebAuthn enabled. Lua: ntop.isWebAuthnEnabled(username) -> boolean */
 static int ntop_is_webauthn_enabled(lua_State* vm) {
   char* username;
@@ -9741,6 +9840,8 @@ static luaL_Reg _ntop_reg[] = {
     {"completeWebAuthnRegistration", ntop_complete_webauthn_registration},
     {"getWebAuthnCredentials", ntop_get_webauthn_credentials},
     {"deleteWebAuthnCredential", ntop_delete_webauthn_credential},
+    {"generateWebAuthnAssertionOptions", ntop_generate_webauthn_assertion_options},
+    {"verifyWebAuthnAssertion", ntop_verify_webauthn_assertion},
     {"isWebAuthnEnabled", ntop_is_webauthn_enabled},
     {"getWebAuthnPendingToken", ntop_get_webauthn_pending_token},
 

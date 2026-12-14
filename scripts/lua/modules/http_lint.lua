@@ -3196,6 +3196,11 @@ local known_parameters = {
    ["cred_name"] = validateSingleWord,
    ["rd_id"] = validateSingleWord,
    ["att_obj"] = validateSingleWord,
+   ["auth_challenge"] = validateSingleWord,
+   ["auth_cred_id"] = validateSingleWord,
+   ["auth_client_data"] = validateSingleWord,
+   ["auth_data"] = validateSingleWord,
+   ["auth_signature"] = validateSingleWord,
    
    -- Other
    ["send_test_email"] = validateEmpty,

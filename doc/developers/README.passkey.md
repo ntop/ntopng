@@ -195,6 +195,15 @@ webauthn.reg.<challenge_b64url>   →  "<username>"
 Created by `generateWebAuthnRegistrationOptions`, consumed and deleted by
 `completeWebAuthnRegistration`.
 
+#### Assertion challenge (TTL 5 minutes)
+
+```
+webauthn.auth.<challenge_b64url>   →  "<username>"
+```
+
+Created by `generateWebAuthnAssertionOptions`, consumed and deleted by
+`verifyWebAuthnAssertion` (confirmation of a passkey change, see below).
+
 #### Pending authentication token (TTL 5 minutes)
 
 ```
@@ -259,9 +268,21 @@ requests.
 | `complete_registration` | POST | Verify attestation and store credential |
 | `list` | GET | Return JSON array of credentials for a user |
 | `delete` | POST | Remove a credential by ID |
+| `get_assertion_options` | POST | Generate and return the challenge of the assertion that confirms a change |
 
 Authorization: admin users can manage any user's credentials; non-admin users
 can manage only their own credentials (enforced in both Lua and C++).
+
+Once a non-admin user has a passkey, `complete_registration` and `delete` are
+refused (`Passkey verification required`) unless the request also carries a
+fresh assertion made with one of the registered passkeys: the session (or API
+token) alone must not be able to replace or turn off the second factor, as the
+current TOTP code is required to disable MFA. The client asks for a challenge
+with `get_assertion_options`, calls `navigator.credentials.get()` and adds
+`auth_challenge`, `auth_cred_id`, `auth_client_data`, `auth_data` and
+`auth_signature` (base64url) to the request. The assertion is verified by
+`verifyWebAuthnAssertion()` as at login, and the challenge is single-use.
+Users who lost all their passkeys need an administrator to remove them.
 
 ### Frontend (password_dialog.lua)
 
@@ -293,6 +314,8 @@ Registered in `src/LuaEngineNtop.cpp`:
 | `ntop.completeWebAuthnRegistration(username, name, cred_id, cdj, attobj, challenge)` | `ntop_complete_webauthn_registration` |
 | `ntop.getWebAuthnCredentials(username)` | `ntop_get_webauthn_credentials` |
 | `ntop.deleteWebAuthnCredential(username, cred_id)` | `ntop_delete_webauthn_credential` |
+| `ntop.generateWebAuthnAssertionOptions(username)` | `ntop_generate_webauthn_assertion_options` |
+| `ntop.verifyWebAuthnAssertion(username, cred_id, cdj, auth_data, signature, challenge)` | `ntop_verify_webauthn_assertion` |
 | `ntop.isWebAuthnEnabled(username)` | `ntop_is_webauthn_enabled` |
 | `ntop.getWebAuthnPendingToken(token)` | `ntop_get_webauthn_pending_token` |
 
@@ -373,6 +396,7 @@ deleted on first use to prevent replay.
 | Challenge replay | Challenges stored in Redis with 5-minute TTL; deleted on first use |
 | CSRF on credential management | All POST requests to `change_user_webauthn.lua` require a valid `csrf=` token (rendered server-side) |
 | Unauthorized credential access | C++ `allowWebAuthnManagement()` enforces admin-or-self; Lua endpoint has an additional authorization check |
+| Second factor changed from a session | Non-admin users with a passkey must supply a fresh assertion of one of them to add or remove a passkey |
 | Assertion replay | `signCount` strictly increases; stale assertions rejected |
 | Origin binding | `origin` in `clientDataJSON` verified against the origin stored with the credential at registration, and against `scheme://Host` header of the actual HTTP request |
 | RP ID binding | `rpIdHash` in `authenticatorData` verified against `SHA256(hostname)` |

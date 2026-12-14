@@ -87,7 +87,7 @@ Passkey will only work if selected conditions are met:
 - For passkey authentication to work, your HTTP server must use HTTPS with a valid, trusted TLS certificate and modern hash algorithms. The signature algorithm must use the SHA-2 family (e.g., SHA-256). SHA-1 is no longer considered secure and is rejected by modern platforms. A simple way to create a valid certificate suitable with passkey is to use Let's Encrypt that can be uses as described in this post <https://www.ntop.org/securing-ntopng-with-ssl-and-lets-encrypt/>.
 - A passkey is bound to the URL (scheme, host name and port) of ntopng it has been added from, and it is accepted only when you log in through the same URL. If that URL changes (e.g. ntopng moves to another HTTPS port), the passkey has to be removed (by an administrator, if you can no longer log in) and added again.
 
-Similar to MFA, you can enable Passkey in the user's configuration page. As Passkey is a kind of MFA, either you enable MFA or Passkey (not both at the same time).
+Similar to MFA, you can enable Passkey in the user's configuration page. As Passkey is a kind of MFA, either you enable MFA or Passkey (not both at the same time). Once you have a passkey, adding or removing one asks you to confirm with one of your passkeys (an administrator can remove the passkeys of a user who lost them).
 
 ![Enable Passkey](img/add_passkey.png)
 

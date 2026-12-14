@@ -153,6 +153,9 @@
 #define WEBAUTHN_PENDING_TTL 300 /* 5 minutes */
 #define WEBAUTHN_REG_CHALLENGE_PREFIX "webauthn.reg"
 #define WEBAUTHN_REG_CHALLENGE_TTL 300
+/* Challenge of the assertion that confirms a change of the user passkeys */
+#define WEBAUTHN_AUTH_CHALLENGE_PREFIX "webauthn.auth"
+#define WEBAUTHN_AUTH_CHALLENGE_TTL 300
 #define CONST_STR_USER_WEBAUTHN_CRED_COUNT NTOPNG_USER_PREFIX ".%s.webauthn_cred_count"
 #define CONST_STR_USER_WEBAUTHN_CRED NTOPNG_USER_PREFIX ".%s.webauthn_cred_%d"
 #define WEBAUTHN_MAX_CREDS 10
