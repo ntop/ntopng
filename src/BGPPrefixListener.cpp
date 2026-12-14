@@ -35,6 +35,8 @@ static void* startPolling(void* arg) {
 
 BGPPrefixListener::BGPPrefixListener(char *url) {
   int64_t max_msg_size = CONST_ZMQ_PAYLOAD_LEN;
+  sock = NULL;
+  polling = bgp_prefix_polling_active = false;
 
   context = zmq_ctx_new();
   if(context == NULL) return;
@@ -49,6 +51,9 @@ BGPPrefixListener::BGPPrefixListener(char *url) {
     ntop->getTrace()->traceEvent(TRACE_ERROR,
 				 "Unable to connect to ZMQ endpoint %s: %s (%d)", url,
 				 strerror(errno), errno);
+    /* Close the socket first, otherwise zmq_ctx_destroy() blocks forever */
+    if(sock) zmq_close(sock);
+    sock = NULL;
     zmq_ctx_destroy(context);
     context = NULL;
     return;
@@ -60,8 +65,6 @@ BGPPrefixListener::BGPPrefixListener(char *url) {
   ntop->getTrace()->traceEvent(TRACE_NORMAL,
 			       "Subscribed to topic %s on %s",
 			       CONST_BGP_PREFIX_TOPIC, url);
-
-  polling = false;
 
   if(pthread_create(&threadId, nullptr, startPolling, this) != 0)
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Unable to start polling data");
