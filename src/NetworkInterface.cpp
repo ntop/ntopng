@@ -6621,7 +6621,7 @@ static bool flow_search_walker(GenericHashEntry* h, void* user_data,
         ntop->getTrace()->traceEvent(TRACE_WARNING,
                                      "Internal error: column %d not handled",
                                      retriever->sorter);
-        break;
+        return (true); /* Stop walking: do not log once per entry */
     }
 
     *matched = true;
@@ -6909,7 +6909,7 @@ static bool host_search_walker(GenericHashEntry* he, void* user_data,
     default:
       ntop->getTrace()->traceEvent(
           TRACE_WARNING, "Internal error: column %d not handled", r->sorter);
-      break;
+      return (true); /* Stop walking: do not log once per entry */
   }
 
   *matched = true;
@@ -7157,7 +7157,7 @@ static bool mac_search_walker(GenericHashEntry* he, void* user_data,
     default:
       ntop->getTrace()->traceEvent(
           TRACE_WARNING, "Internal error: column %d not handled", r->sorter);
-      break;
+      return (true); /* Stop walking: do not log once per entry */
   }
 
   *matched = true;
@@ -7217,7 +7217,7 @@ static bool as_search_walker(GenericHashEntry* he, void* user_data,
     default:
       ntop->getTrace()->traceEvent(
           TRACE_WARNING, "Internal error: column %d not handled", r->sorter);
-      break;
+      return (true); /* Stop walking: do not log once per entry */
   }
 
   if (prev_actNumEntries != r->actNumEntries) {
@@ -7273,7 +7273,7 @@ static bool obs_point_search_walker(GenericHashEntry* he, void* user_data,
     default:
       ntop->getTrace()->traceEvent(
           TRACE_WARNING, "Internal error: column %d not handled", r->sorter);
-      break;
+      return (true); /* Stop walking: do not log once per entry */
   }
 
   if (prev_actNumEntries != r->actNumEntries) {
@@ -7334,7 +7334,7 @@ static bool country_search_walker(GenericHashEntry* he, void* user_data,
     default:
       ntop->getTrace()->traceEvent(
           TRACE_WARNING, "Internal error: column %d not handled", r->sorter);
-      break;
+      return (true); /* Stop walking: do not log once per entry */
   }
 
   if (prev_actNumEntries != r->actNumEntries) {
@@ -7393,7 +7393,7 @@ static bool vlan_search_walker(GenericHashEntry* he, void* user_data,
     default:
       ntop->getTrace()->traceEvent(
           TRACE_WARNING, "Internal error: column %d not handled", r->sorter);
-      break;
+      return (true); /* Stop walking: do not log once per entry */
   }
 
   if (prev_actNumEntries != r->actNumEntries) {
@@ -7560,10 +7560,6 @@ int NetworkInterface::sortFlows(u_int32_t* begin_slot, bool walk_all,
     retriever->sorter = column_score, sorter = numericSorter;
   else if (!strcmp(sortColumn, "column_score"))
     retriever->sorter = column_score, sorter = numericSorter;
-  else if (!strcmp(sortColumn, "column_score_as_client"))
-    retriever->sorter = column_score_as_client, sorter = numericSorter;
-  else if (!strcmp(sortColumn, "column_score_as_server"))
-    retriever->sorter = column_score_as_server, sorter = numericSorter;
   else if (!strcmp(sortColumn, "column_thpt"))
     retriever->sorter = column_thpt, sorter = numericSorter;
   else if (!strcmp(sortColumn, "column_last_seen"))
@@ -8232,7 +8228,7 @@ int NetworkInterface::sortMacs(u_int32_t* begin_slot, bool walk_all,
   else {
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Unknown sort column %s",
                                  sortColumn);
-    sorter = numericSorter;
+    retriever->sorter = column_mac, sorter = numericSorter;
   }
 
   // make sure the caller has disabled the purge!!
@@ -8283,7 +8279,7 @@ int NetworkInterface::sortASes(struct flowHostRetriever* retriever,
   else
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Unknown sort column %s",
                                  sortColumn),
-        sorter = numericSorter;
+        retriever->sorter = column_asn, sorter = numericSorter;
 
   // make sure the caller has disabled the purge!!
   walker(&begin_slot, walk_all, walker_ases, as_search_walker,
@@ -8330,7 +8326,7 @@ int NetworkInterface::sortObsPoints(struct flowHostRetriever* retriever,
   else
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Unknown sort column %s",
                                  sortColumn),
-        sorter = numericSorter;
+        retriever->sorter = column_obs_point, sorter = numericSorter;
 
   // make sure the caller has disabled the purge!!
   walker(&begin_slot, walk_all, walker_obs, obs_point_search_walker,
@@ -8378,7 +8374,7 @@ int NetworkInterface::sortCountries(struct flowHostRetriever* retriever,
   else
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Unknown sort column %s",
                                  sortColumn),
-        sorter = numericSorter;
+        retriever->sorter = column_country, sorter = stringSorter;
 
   // make sure the caller has disabled the purge!!
   walker(&begin_slot, walk_all, walker_countries, country_search_walker,
@@ -8424,7 +8420,7 @@ int NetworkInterface::sortVLANs(struct flowHostRetriever* retriever,
   else
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Unknown sort column %s",
                                  sortColumn),
-        sorter = numericSorter;
+        retriever->sorter = column_vlan, sorter = numericSorter;
 
   // make sure the caller has disabled the purge!!
   walker(&begin_slot, walk_all, walker_vlans, vlan_search_walker,
