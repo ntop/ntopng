@@ -224,6 +224,17 @@ int SQLiteStoreManager::execFile(const char* path) {
 
 /* **************************************************** */
 
+/* Max duration (sec) of the queries run on behalf of users (limitRows): they
+   hold the database, that the alerts are stored into, for all their duration */
+#define SQLITE_MAX_QUERY_DURATION 10
+
+static int sqlite_query_deadline(void* data) {
+  /* Non zero: interrupt the query (SQLITE_INTERRUPT) */
+  return ((time(NULL) > *(time_t*)data) ? 1 : 0);
+}
+
+/* **************************************************** */
+
 struct SQLiteDataRetriever {
   lua_State* vm;
   u_int32_t current_offset;
@@ -274,7 +285,13 @@ int SQLiteStoreManager::execSQLQuery(lua_State* vm, const char* sql,
 
   ar.vm = vm, ar.current_offset = 0;
   ar.max_num_rows = limitRows ? SQLITE_MAX_NUM_ROWS_TO_LUA : 0;
+
+  time_t deadline = time(NULL) + SQLITE_MAX_QUERY_DURATION;
+
+  /* The handler is called every 100k virtual machine instructions */
+  if (limitRows) sqlite3_progress_handler(db, 100000, sqlite_query_deadline, &deadline);
   rc = sqlite3_exec(db, sql, process_sqlite_row, (void*)&ar, &zErrMsg);
+  if (limitRows) sqlite3_progress_handler(db, 0, NULL, NULL);
   
   if ((rc == SQLITE_ABORT) && ar.max_num_rows &&
       (ar.current_offset >= ar.max_num_rows)) {
