@@ -1810,6 +1810,24 @@ void Flow::setDetectedProtocol(ndpi_protocol proto_id, bool src2dst_direction) {
 
 /* *************************************** */
 
+/*
+  Flows carry user protocol ids (those of protos.txt or, for collected flows,
+  whatever the exporter has sent) whereas nDPI uses the ids of the
+  ndpi_protocol it is given as indexes of its protocols table: map them into
+  nDPI ids (NDPI_PROTOCOL_UNKNOWN when there is no such protocol).
+*/
+static ndpi_protocol mapUserProtoTonDPI(
+    struct ndpi_detection_module_struct* ndpi_struct, ndpi_protocol proto) {
+  proto.proto.master_protocol = ndpi_map_user_proto_id_to_ndpi_id(
+      ndpi_struct, proto.proto.master_protocol);
+  proto.proto.app_protocol = ndpi_map_user_proto_id_to_ndpi_id(
+      ndpi_struct, proto.proto.app_protocol);
+
+  return (proto);
+}
+
+/* *************************************** */
+
 /* Called when the extra dissection on the flow is completed. */
 void Flow::setExtraDissectionCompleted(bool src2dst_direction) {
   if (extra_dissection_completed) return;
@@ -1834,18 +1852,24 @@ void Flow::setExtraDissectionCompleted(bool src2dst_direction) {
         ndpi_fill_ip_protocol_category must be called explicitly.
       */
       u_int8_t list_id;
+      /* Only the category is taken from nDPI: the flow keeps its ids */
+      ndpi_protocol p =
+          mapUserProtoTonDPI(iface->get_ndpi_struct(), ndpiDetectedProtocol);
 
       if (get_cli_ip_addr()->get_ipv4() /* && get_srv_ip_addr()->get_ipv4() */)
         ndpi_fill_ip_protocol_category(
             iface->get_ndpi_struct(), ndpiFlow, get_cli_ip_addr()->get_ipv4(),
-            get_srv_ip_addr()->get_ipv4(), &ndpiDetectedProtocol);
+            get_srv_ip_addr()->get_ipv4(), &p);
       else if (get_cli_ip_addr()->get_ipv6() &&
                get_srv_ip_addr()->get_ipv6()) /* IPv6 (NULL for IPv4) */
         ndpi_fill_ipv6_protocol_category(
             iface->get_ndpi_struct(), ndpiFlow,
             (struct in6_addr*)get_cli_ip_addr()->get_ipv6(),
-            (struct in6_addr*)get_srv_ip_addr()->get_ipv6(),
-            &ndpiDetectedProtocol);
+            (struct in6_addr*)get_srv_ip_addr()->get_ipv6(), &p);
+
+      ndpiDetectedProtocol.category = p.category;
+      ndpiDetectedProtocol.custom_category_userdata =
+          p.custom_category_userdata;
 
       /* The category and the list id are packed together (see
        * Utils::unpackCustomCategory) */
@@ -8011,9 +8035,15 @@ void Flow::fillZMQFlowCategory(ndpi_protocol* res) {
   res->state = NDPI_STATE_CLASSIFIED;
 
   if (ndpiFlow && cli_ip && srv_ip && cli_ip->isIPv4()) {
-    if (ndpi_fill_ip_protocol_category(
-            ndpi_struct, ndpiFlow, cli_ip->get_ipv4(), srv_ip->get_ipv4(), res))
-      return;
+    /* Only the category is taken from nDPI: the flow keeps its ids */
+    ndpi_protocol p = mapUserProtoTonDPI(ndpi_struct, *res);
+    int rc = ndpi_fill_ip_protocol_category(
+        ndpi_struct, ndpiFlow, cli_ip->get_ipv4(), srv_ip->get_ipv4(), &p);
+
+    res->category = p.category;
+    res->custom_category_userdata = p.custom_category_userdata;
+
+    if (rc) return;
   }
 
   switch (ndpi_get_lower_proto(res->proto)) {
