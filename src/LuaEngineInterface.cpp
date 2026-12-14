@@ -5459,6 +5459,13 @@ static int ntop_interface_get_host_attributes(lua_State* vm) {
   get_host_vlan_info((char*)lua_tostring(vm, 1), &host_ip, &vlan_id, buf,
                      sizeof(buf));
 
+  /* This is called for every host alert stored from Lua, and the host key of
+     an alert is not necessarily an IP address (e.g. the HOST of a syslog
+     line): findHostByIP() would search it as a symbolic name, walking all
+     the active hosts of the interface */
+  if (!Utils::isIPAddress(host_ip))
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
   h = iface->findHostByIP(get_allowed_nets(vm), getLuaVMUservalue(vm, allowed_pools), host_ip, vlan_id,
                           getLuaVMUservalue(vm, observationPointId));
 
