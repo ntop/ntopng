@@ -135,6 +135,7 @@ class Redis {
   int lindex(const char* queue_name, int idx, char* buf, u_int buf_len);
   int ltrim(const char* queue_name, int start_idx, int end_idx);
   u_int hstrlen(const char* key, const char* value);
+  u_int hashLen(const char* key);
   u_int len(const char* key);
   u_int llen(const char* queue_name);
   int lset(const char* queue_name, u_int32_t idx, const char* value);

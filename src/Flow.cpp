@@ -11507,7 +11507,13 @@ void Flow::setHostTCPFingerprint(char* fp, ndpi_os os_hint) {
       ntop->getTrace()->traceEvent(
           TRACE_DEBUG, "** Unknown TCP fingerprint %s [%s]", fp, log);
 
-      ntop->getRedis()->hashSet(CONST_STR_UNKNOWN_TCP_FINGERPRINTS, fp, log);
+      /* The fingerprint is the name of the field, and each new one adds a
+       * field that is never removed: limit both their length (on collected
+       * flows it is chosen by the exporter) and their number */
+      if ((strlen(fp) < MAX_UNKNOWN_TCP_FINGERPRINT_LEN) &&
+          (ntop->getRedis()->hashLen(CONST_STR_UNKNOWN_TCP_FINGERPRINTS) <
+           MAX_NUM_UNKNOWN_TCP_FINGERPRINTS))
+        ntop->getRedis()->hashSet(CONST_STR_UNKNOWN_TCP_FINGERPRINTS, fp, log);
     }
   } else {
     /* Viewed interface: no hosts here, and the host of the view might not

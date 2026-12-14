@@ -440,6 +440,21 @@ u_int Redis::hstrlen(const char *key, const char *value) {
   return this->store[strKey].size();
 }
 
+/* Hash fields are stored as key@field (see hashSet()) */
+u_int Redis::hashLen(const char *key) {
+  stats.num_other++;
+  std::string prefix = std::string(key) + "@";
+  u_int num = 0;
+
+  for (auto it = this->store.lower_bound(prefix); it != this->store.end();
+       ++it) {
+    if (it->first.compare(0, prefix.size(), prefix) != 0) break;
+    num++;
+  }
+
+  return num;
+}
+
 u_int Redis::len(const char *key) {
   std::string strKey(key);
   if (this->store.find(strKey) == this->store.end()) return 0;

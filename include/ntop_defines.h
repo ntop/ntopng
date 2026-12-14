@@ -424,6 +424,11 @@ typedef enum {
 #define CONST_STR_USER_TOTP_ENABLED NTOPNG_USER_PREFIX ".%s.totp_enabled"
 #define CONST_STR_UNKNOWN_TCP_FINGERPRINTS \
   NTOPNG_CACHE_PREFIX ".unknown_tcp_fingerprints"
+/* Limits of the unknown TCP fingerprints saved to redis. nDPI fingerprints
+ * are shorter than 128 characters, those sent by a flow exporter can have any
+ * length */
+#define MAX_UNKNOWN_TCP_FINGERPRINT_LEN 128
+#define MAX_NUM_UNKNOWN_TCP_FINGERPRINTS 4096
 #define CONST_ALLOWED_NETS "allowed_nets"
 #define CONST_ALLOWED_IFNAME "allowed_ifname"
 #define CONST_USER_LANGUAGE "language"
