@@ -25,16 +25,6 @@
 			"title_i18n": "traffic_model.col.client"
 		},
 		{
-			"id": "name",
-			"data_field": "name",
-			"sortable": true,
-			"min-width": "160px",
-			"class": [
-				"text-nowrap"
-			],
-			"title_i18n": "traffic_model.col.name"
-		},
-		{
 			"id": "network",
 			"title_i18n": "traffic_model.col.network",
 			"data_field": "network",

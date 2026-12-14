@@ -1,0 +1,41 @@
+{
+	"id": "traffic_model_host_issues",
+	"data_url": "lua/pro/rest/v2/get/traffic_model/host_issues.lua",
+	"use_current_page": false,
+	"enable_search": false,
+	"paging": false,
+	"display_empty_rows": false,
+	"empty_message_i18n": "table_empty.traffic_model_host_issues",
+	"columns": [
+		{
+			"id": "title",
+			"data_field": "title",
+			"sortable": false,
+			"min-width": "180px",
+			"class": [
+				"text-nowrap"
+			],
+			"title_i18n": "traffic_model.anomalies.col.issue"
+		},
+		{
+			"id": "points",
+			"data_field": "points",
+			"sortable": false,
+			"min-width": "70px",
+			"class": [
+				"text-end",
+				"text-nowrap"
+			],
+			"title_i18n": "traffic_model.anomalies.col.points",
+			"render_type": "number"
+		},
+		{
+			"id": "explanation",
+			"data_field": "explanation",
+			"sortable": false,
+			"min-width": "500px",
+			"class": [],
+			"title_i18n": "traffic_model.anomalies.col.explanation"
+		}
+	]
+}
