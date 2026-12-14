@@ -497,7 +497,8 @@ class Ntop {
 
   /**
    * @brief Get the Id of network interface.
-   * @details This method accepts both interface names or Ids.
+   * @details This method accepts interface names only
+   *  (see getNetworkInterfaceByName()).
    *
    * @param name Name of network interface.
    * @return The network interface Id if exists, -1 otherwise.
@@ -539,6 +540,20 @@ class Ntop {
    * @return The network interface instance if exists, NULL otherwise.
    */
   NetworkInterface* getNetworkInterface(const char* name, lua_State* vm = NULL);
+
+  /**
+   * @brief Get the network interface identified by name.
+   * @details Unlike getNetworkInterface(), the string is never interpreted
+   *  as an interface Id. This method shall be called whenever the string
+   *  is known to be a name (e.g. the interface a user is restricted to),
+   *  as interface names (e.g. the name of a pcap file) can be numbers.
+   *  When vm is specified, the constraint on the user allowed interface
+   *  is enforced as in getNetworkInterface().
+   * @param name Name of network interface.
+   * @return The network interface instance if exists, NULL otherwise.
+   */
+  NetworkInterface* getNetworkInterfaceByName(const char* name,
+                                              lua_State* vm = NULL);
   inline char * getNetworkAlias(u_int id) { return((id < CONST_MAX_NUM_NETWORKS) ? local_network_aliases[id] : NULL); };
   
   inline NetworkInterface* getNetworkInterface(lua_State* vm, int ifid) {

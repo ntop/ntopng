@@ -4720,16 +4720,40 @@ bool Ntop::isExistingInterface(const char* name) const {
 
 /* ******************************************* */
 
+NetworkInterface* Ntop::getNetworkInterfaceByName(const char* name,
+                                                  lua_State* vm) {
+  char allowed_ifname[MAX_INTERFACE_NAME_LEN] = {0};
+
+  /* Same constraint enforced by getNetworkInterface() */
+  if (vm && getInterfaceAllowed(vm, allowed_ifname)) name = allowed_ifname;
+
+  if (name == NULL) return (NULL);
+
+  /* Names only: an interface name (e.g. a pcap file) can look like an Id */
+  for (int i = 0; i < num_defined_interfaces; i++) {
+    if (!iface[i]->isEnabled()) continue;
+    if (!strcmp(name, iface[i]->get_name())) return (iface[i]);
+  }
+
+  if (!strcmp(name, SYSTEM_INTERFACE_NAME)) return (getSystemInterface());
+
+  return (NULL);
+}
+
+/* ******************************************* */
+
 NetworkInterface* Ntop::getNetworkInterface(const char* name, lua_State* vm) {
   char allowed_ifname[MAX_INTERFACE_NAME_LEN] = {0};
   char* bad_num = NULL;
   int if_id;
+  bool is_number;
 
   if (vm && getInterfaceAllowed(vm, allowed_ifname)) {
     ntop->getTrace()->traceEvent(
         TRACE_DEBUG, "Forcing allowed interface. [requested: %s][selected: %s]",
         name, allowed_ifname);
-    return getNetworkInterface(allowed_ifname);
+    /* The allowed interface is a name, never an Id */
+    return getNetworkInterfaceByName(allowed_ifname);
   }
 
   if (name == NULL) return (NULL);
@@ -4737,11 +4761,13 @@ NetworkInterface* Ntop::getNetworkInterface(const char* name, lua_State* vm) {
   /* This method accepts both interface names or Ids.
    * Due to bad Lua number formatting, a float number may be received. */
   if_id = strtof(name, &bad_num);
+  is_number = ((bad_num == NULL) || (*bad_num == '\0'));
 
-  if ((if_id == SYSTEM_INTERFACE_ID) || !strcmp(name, SYSTEM_INTERFACE_NAME))
+  if ((is_number && (if_id == SYSTEM_INTERFACE_ID)) ||
+      !strcmp(name, SYSTEM_INTERFACE_NAME))
     return (getSystemInterface());
 
-  if ((bad_num == NULL) || (*bad_num == '\0')) {
+  if (is_number) {
     /* name is a number */
     return (getInterfaceById(if_id));
   }
@@ -4763,7 +4789,7 @@ NetworkInterface* Ntop::getNetworkInterface(const char* name, lua_State* vm) {
 /* ******************************************* */
 
 int Ntop::getInterfaceIdByName(lua_State* vm, const char* name) {
-  NetworkInterface* res = getNetworkInterface(name, vm);
+  NetworkInterface* res = getNetworkInterfaceByName(name, vm);
 
   if (res) return res->get_id();
 

@@ -32,7 +32,7 @@ static NetworkInterface* handle_null_interface(lua_State* vm) {
   // ntopng in the meantime?");
 
   if (ntop->getInterfaceAllowed(vm, allowed_ifname))
-    return ntop->getNetworkInterface(allowed_ifname);
+    return ntop->getNetworkInterfaceByName(allowed_ifname);
 
   return (ntop->getFirstInterface());
 }

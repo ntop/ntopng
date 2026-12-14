@@ -1035,7 +1035,8 @@ void LuaEngine::setInterface(const char* user, char* const ifname,
                                  ifname, user);
   }
 
-  if ((iface = ntop->getNetworkInterface(
+  /* ifname is an interface name (never an Id) */
+  if ((iface = ntop->getNetworkInterfaceByName(
            ifname, NULL /* allowed user interface check already enforced */)) !=
       NULL) {
     /* The specified interface still exists */
@@ -1802,7 +1803,7 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
   getLuaVMUservalue(L, allowed_pools) =
       (pools_bitmap.getNext(0) >= 0) ? &pools_bitmap : (Bitmap4096*)NULL;
 
-  iface = ntop->getNetworkInterface(ifname); /* Can't be null */
+  iface = ntop->getNetworkInterfaceByName(ifname); /* Can't be null */
   /* 'select' ther interface that has already been set into the _SESSION */
   getLuaVMContext(L)->setInterface(iface);
 
