@@ -83,6 +83,9 @@ function discord.sendMessage(message_body, settings)
    while retry_attempts > 0 do
       local message = {
          content  = message_body,
+         -- Alerts include strings of the monitored traffic: do not notify
+         -- the @everyone, @here, users and roles found in the content
+         allowed_mentions = { parse = {} },
       }
 
       if(username ~= "") then
@@ -112,10 +115,23 @@ end
 
 -- ##############################################
 
+-- @brief Escapes a plain text for the content of a Discord message.
+--        Discord renders the content as Markdown, and alerts include strings
+--        of the monitored traffic (URLs, host names, user names, ...): unescaped,
+--        a [label](http://url), a heading, a <t:0> or a <@id> in them would
+--        be rendered.
+--        '_' is left alone: it can only emphasise, and a '\' would break the
+--        URLs ntopng puts in its own messages (e.g. the active scan report).
+local function escapeDiscordText(text)
+   return (string.gsub(text, "[\\`*%[%]#~|<>]", "\\%0"))
+end
+
+-- ##############################################
+
 local function formatDiscordMessage(alert)
    local msg = format_utils.formatMessage(alert, {nohtml=true, add_cr=true, no_bracket_around_date=true, emoji=true, show_entity=true})
    
-   return(msg)
+   return(escapeDiscordText(msg))
 end
 
 -- ##############################################

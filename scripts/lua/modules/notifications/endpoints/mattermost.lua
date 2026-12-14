@@ -86,11 +86,30 @@ function mattermost.sendMattermost(message_body, settings)
   return rc
 end
 
+-- ##############################################
+
+-- @brief Escapes a plain text for the message of a Mattermost post.
+--        Mattermost renders the message as Markdown and notifies the users
+--        mentioned in it, and alerts include strings of the monitored traffic
+--        (URLs, host names, user names, ...): unescaped, a [label](http://url),
+--        an image, a heading or a table in them would be rendered, and @channel,
+--        @all, @here or @user would notify the members of the channel.
+--        Mentions have no escape: a zero width space after the '@' defuses them.
+--        '_' is left alone: it can only emphasise, and a '\' would break the
+--        URLs ntopng puts in its own messages (e.g. the active scan report).
+local function escapeMattermostText(text)
+  text = string.gsub(text, "[\\`*%[%]#~|]", "\\%0")
+
+  return (string.gsub(text, "@", "@\u{200B}"))
+end
+
+-- ##############################################
+
 local function formatMattermostMessage(alert)
   local msg = format_utils.formatMessage(alert,
     { nohtml = true, add_cr = true, no_bracket_around_date = true, emoji = true, show_entity = true })
 
-  return (msg)
+  return (escapeMattermostText(msg))
 end
 
 -- The function in charge of dequeuing alerts. Some code is boilerplate and

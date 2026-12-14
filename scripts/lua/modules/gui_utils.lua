@@ -18,8 +18,14 @@ local noHtmlEntityMap = {
 local function noHtmlEntitySwap(orig, n, s)
    local code = (n == "#" and tonumber(s, 10)) or (n == "#x" and tonumber(s, 16))
 
-   -- string.char() raises an error with values that do not fit a byte: leave them untouched
-   return (n == '' and noHtmlEntityMap[s]) or (code and code >= 0 and code <= 255 and string.char(code)) or orig
+   if code then
+      -- Printable ASCII only: the text may include strings of the monitored traffic, and a
+      -- decoded control character (e.g. &#10;) would add lines to the notification of an alert.
+      -- NOTE: string.char() also raises an error with values that do not fit a byte
+      return (code >= 32 and code <= 126) and string.char(code) or orig
+   end
+
+   return (n == '' and noHtmlEntityMap[s]) or orig
 end
 
 -- Finds the tag whose head (e.g. "<a ", "</a>", "<") matches the pattern: it ends at the first '>' after the head

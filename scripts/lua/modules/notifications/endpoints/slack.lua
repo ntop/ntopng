@@ -60,6 +60,17 @@ end
 
 -- ##############################################
 
+-- @brief Escapes a plain text for the text of a Slack message.
+--        Alerts include strings of the monitored traffic (URLs, host names,
+--        user names, ...): unescaped, a <http://url|label>, a <!channel> or
+--        a <@id> in them would be rendered by Slack and notify the channel.
+--        See https://api.slack.com/reference/surfaces/formatting#escaping
+local function escapeSlackText(text)
+  return (text:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"))
+end
+
+-- ##############################################
+
 function slack.sendMessage(entity_type, severity, text, settings)
   local channel_name = entity_type
 
@@ -136,7 +147,7 @@ function slack.dequeueRecipientAlerts(recipient, budget)
       -- Most recent notifications first
       for _, notif in pairsByValues(notifications, alert_utils.notification_timestamp_rev) do
         local msg = format_utils.formatMessage(notif, {nohtml=true, show_severity=false, show_entity=true})
-        messages[#messages + 1] = msg
+        messages[#messages + 1] = escapeSlackText(msg)
 
         if #messages >= MAX_ALERTS_PER_MESSAGE then
           break
