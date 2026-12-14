@@ -209,7 +209,7 @@ u_int16_t Ping::checksum(void* b, int len) {
 /* ****************************************** */
 
 int Ping::ping(char* _addr, bool use_v6) {
-  struct hostent* hname = gethostbyname2(_addr, use_v6 ? AF_INET6 : AF_INET);
+  struct addrinfo hints, *hname = NULL;
   struct sockaddr_in addr;
   struct sockaddr_in6 addr6;
   struct ping_packet pckt;
@@ -218,25 +218,39 @@ int Ping::ping(char* _addr, bool use_v6) {
   ssize_t res;
   char *h, buf[64];
 
-  if (hname == NULL) return (-1);
+  /*
+    NOTE:
+    gethostbyname2() must not be used here as it returns static memory, and
+    hosts are pinged by multiple threads (periodic scripts, continuous ping)
+  */
+  memset(&hints, 0, sizeof(hints));
+  hints.ai_family = use_v6 ? AF_INET6 : AF_INET;
+  hints.ai_socktype = SOCK_DGRAM; /* Avoid an entry for each socket type */
+
+  if ((getaddrinfo(_addr, NULL, &hints, &hname) != 0) || (hname == NULL))
+    return (-1);
 
   start(); /* In case thread is not started yet */
 
   if (use_v6) {
     bzero(&addr6, sizeof(addr6));
 
-    addr6.sin6_family = hname->h_addrtype;
+    addr6.sin6_family = hname->ai_family;
     addr6.sin6_port = 0;
-    memcpy(&addr6.sin6_addr, hname->h_addr, sizeof(addr6.sin6_addr));
+    memcpy(&addr6.sin6_addr,
+           &((struct sockaddr_in6*)hname->ai_addr)->sin6_addr,
+           sizeof(addr6.sin6_addr));
   } else {
     bzero(&addr, sizeof(addr));
 
-    addr.sin_family = hname->h_addrtype;
+    addr.sin_family = hname->ai_family;
     addr.sin_port = 0;
-    memcpy(&addr.sin_addr.s_addr, hname->h_addr_list[0],
+    memcpy(&addr.sin_addr.s_addr,
+           &((struct sockaddr_in*)hname->ai_addr)->sin_addr.s_addr,
            sizeof(addr.sin_addr.s_addr));
-    ;
   }
+
+  freeaddrinfo(hname);
 
   bzero(&pckt, sizeof(pckt));
   pckt.hdr.type = use_v6 ? ICMP6_ECHO_REQUEST : ICMP_ECHO;
