@@ -7878,7 +7878,7 @@ void Flow::dissectNetBIOS(u_int8_t* payload, u_int16_t payload_len) {
   /* Already dissected ? */
   if (protos.netbios.name) return;
 
-  if ((payload_len >= 12) &&
+  if ((payload_len > 12) &&
       ((payload[2] & 0x80) /* NetBIOS Response */ ||
        ((payload[2] & 0x78) == 0x28 /* NetBIOS Registration */)) &&
       (ndpi_netbios_name_interpret((u_char*)&payload[12], payload_len - 12,
