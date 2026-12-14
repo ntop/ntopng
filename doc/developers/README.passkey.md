@@ -169,7 +169,7 @@ All WebAuthn state is stored in Redis with no additional persistence layer.
 
 ```
 ntopng.user.<username>.webauthn_cred_count   →  "<n>"
-ntopng.user.<username>.webauthn_cred_0       →  "<cred_id_b64url>|<pk_x_hex>|<pk_y_hex>|<sign_count>|<name>"
+ntopng.user.<username>.webauthn_cred_0       →  "<cred_id_b64url>|<pk_x_hex>|<pk_y_hex>|<sign_count>@<origin>|<name>"
 ntopng.user.<username>.webauthn_cred_1       →  …
 …
 ntopng.user.<username>.webauthn_cred_9       →  …  (max 10 credentials, WEBAUTHN_MAX_CREDS)
@@ -183,6 +183,7 @@ The credential record fields are pipe-separated:
 | `pk_x_hex` | P-256 public key X coordinate (32 bytes, hex) |
 | `pk_y_hex` | P-256 public key Y coordinate (32 bytes, hex) |
 | `sign_count` | Last observed authenticator signature counter |
+| `origin` | Origin (`scheme://host[:port]`) the credential was registered from. Credentials stored by older versions have no `@<origin>`: they are bound to the origin of their next successful login |
 | `name` | User-assigned label (e.g. "My iPhone") |
 
 #### Registration challenge (TTL 5 minutes)
@@ -350,6 +351,10 @@ deleted on first use to prevent replay.
 4. **Check UP flag** (byte 32, bit 0).
 5. **Extract `signCount`** from bytes 33–36 (big-endian uint32).
 6. **Find credential** by matching `cred_id` against stored credentials.
+   The `origin` of `clientDataJSON` must also match the origin stored with the
+   credential at registration: the `Host` header checked in step 2 is chosen
+   by whoever delivers the assertion, so it cannot tell ntopng from another
+   HTTPS service on a different port of the same hostname.
 7. **Check `signCount`**: if the stored counter is non-zero, the new counter
    must be strictly greater (replay protection). Authenticators that always
    return 0 are accepted (stored counter stays 0).
@@ -369,7 +374,7 @@ deleted on first use to prevent replay.
 | CSRF on credential management | All POST requests to `change_user_webauthn.lua` require a valid `csrf=` token (rendered server-side) |
 | Unauthorized credential access | C++ `allowWebAuthnManagement()` enforces admin-or-self; Lua endpoint has an additional authorization check |
 | Assertion replay | `signCount` strictly increases; stale assertions rejected |
-| Origin binding | `origin` in `clientDataJSON` verified against `scheme://Host` header of the actual HTTP request |
+| Origin binding | `origin` in `clientDataJSON` verified against the origin stored with the credential at registration, and against `scheme://Host` header of the actual HTTP request |
 | RP ID binding | `rpIdHash` in `authenticatorData` verified against `SHA256(hostname)` |
 | User presence | UP flag (bit 0) checked in both registration and assertion |
 | Max credentials | Capped at 10 per user (`WEBAUTHN_MAX_CREDS`) to bound Redis key proliferation |
@@ -389,6 +394,12 @@ deleted on first use to prevent replay.
   `navigator.credentials.create()` call so the browser defaults to the
   effective domain, which handles named hostnames and `localhost` correctly.
   Deployment behind a reverse proxy with a proper DNS hostname is recommended.
+
+- **Bound to the registration origin.** A passkey is accepted only from the
+  origin (`scheme://host[:port]`) it was registered from. If ntopng is reached
+  through another port or scheme of the same hostname, the passkey has to be
+  removed (by an administrator, if the user can no longer log in) and
+  registered again from there.
 
 - **ES256 only.** Only ECDSA P-256 (`alg: -7`) is requested and verified.
   RSA-based authenticators (`RS256`) are not supported.
