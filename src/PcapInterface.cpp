@@ -474,7 +474,15 @@ static void* packetPollLoop(void* ptr) {
                 TRACE_WARNING,
                 "Network Interface %s (id %d) disappeared (is it is down ?)",
                 iface->getPcapIfaceName(i), i);
-            iface->reopen(i); /* Try to reopen the interface that disappeared */
+
+            /* Try to reopen the interface that disappeared. The new handle
+               has its own descriptor, which is not necessarily the number of
+               the one just closed (that can now belong to another thread):
+               poll the new one */
+            if (iface->reopen(i))
+              fds[i] = pcap_get_selectable_fd(iface->get_pcap_handle(i));
+            else
+              fds[i] = -1;
           }
         } /* for */
 
@@ -731,7 +739,10 @@ bool PcapInterface::reproducePcapOriginalSpeed() const {
 /* **************************************************** */
 
 bool PcapInterface::reopen(u_int8_t iface_id) {
-  if (pcap_handle[iface_id]) pcap_close(pcap_handle[iface_id]);
+  if (pcap_handle[iface_id]) {
+    pcap_close(pcap_handle[iface_id]);
+    pcap_handle[iface_id] = NULL; /* Not valid until the interface is back */
+  }
 
   Utils::gainWriteCapabilities();
 

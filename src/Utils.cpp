@@ -6734,6 +6734,10 @@ IpAddress* Utils::parseHostString(char* host_ip, u_int16_t* vlan_id /* out */) {
 bool Utils::nwInterfaceExists(char* if_name) {
   if (if_name == NULL) return (false);
 
+  /* The libpcap "any" pseudo-interface is not a network device (the system
+     does not list it) and it never disappears */
+  if (strcmp(if_name, "any") == 0) return (true);
+
 #ifdef WIN32
   return (true);
 #else
