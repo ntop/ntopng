@@ -726,7 +726,8 @@ function pools:bind_member(member, pool_id)
 	      -- New members are all pool members except for the member which is being removed
 	      local new_members = {}
 	      for _, cur_member in pairs(cur_pool["members"]) do
-		 if cur_member ~= m then
+		 -- NOTE: members stored by older versions may not be normalized
+		 if self:normalize_member(cur_member) ~= m then
 		    new_members[#new_members + 1] = cur_member
 		 end
 	      end

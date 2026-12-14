@@ -440,9 +440,128 @@ end
 
 -- ##############################################
 
+-- @brief Returns an IPv4 network without host bits and without leading zeros, nil if it is not valid
+local function normalize_ipv4_network(address, prefix)
+    local octets = {address:match("^(%d+)%.(%d+)%.(%d+)%.(%d+)$")}
+    local network = 0
+
+    if #octets ~= 4 or prefix > 32 then return nil end
+
+    for _, octet in ipairs(octets) do
+        octet = tonumber(octet)
+        if octet > 255 then return nil end
+        network = (network << 8) | octet
+    end
+
+    network = network & (0xFFFFFFFF << (32 - prefix))
+
+    return string.format("%d.%d.%d.%d", (network >> 24) & 0xFF, (network >> 16) & 0xFF,
+                         (network >> 8) & 0xFF, network & 0xFF)
+end
+
+-- ##############################################
+
+-- @brief Returns an IPv6 network without host bits, in upper case and with the longest run
+--        of zero groups written as ::, nil if it is not valid
+-- @param address A valid IPv6 address (see isIPv6)
+local function normalize_ipv6_network(address, prefix)
+    local function parse_groups(part)
+        local groups = {}
+
+        for group in part:gmatch("[^:]+") do
+            local a, b, c, d = group:match("^(%d+)%.(%d+)%.(%d+)%.(%d+)$")
+
+            if a then
+                -- The last two groups in IPv4 notation (e.g. ::FFFF:1.2.3.4). They are written as all
+                -- the other groups, as AddressTree::addAddress takes any member with a dot as an IPv4
+                groups[#groups + 1] = (tonumber(a) << 8) | tonumber(b)
+                groups[#groups + 1] = (tonumber(c) << 8) | tonumber(d)
+            else
+                groups[#groups + 1] = tonumber(group, 16)
+            end
+        end
+
+        return groups
+    end
+
+    if prefix > 128 then return nil end
+
+    -- NOTE: :: stands for all the groups which are not written
+    local first_groups, last_groups = address:match("^(.-)::(.*)$")
+    local groups = parse_groups(first_groups or address)
+    last_groups = parse_groups(last_groups or "")
+
+    while #groups + #last_groups < 8 do groups[#groups + 1] = 0 end
+    for _, group in ipairs(last_groups) do groups[#groups + 1] = group end
+
+    for i = 1, 8 do
+        local network_bits = math.max(0, math.min(16, prefix - 16 * (i - 1)))
+        groups[i] = string.format("%X", groups[i] & (0xFFFF << (16 - network_bits)) & 0xFFFF)
+    end
+
+    local network = ":" .. table.concat(groups, ":") .. ":"
+
+    for num_groups = 8, 2, -1 do
+        local from, to = network:find(":" .. string.rep("0:", num_groups), 1, true)
+
+        if from then return network:sub(2, from - 1) .. "::" .. network:sub(to + 1, -2) end
+    end
+
+    return network:sub(2, -2)
+end
+
+-- ##############################################
+
+-- @brief Returns the only way in which a member (MAC or CIDR@VLAN) is written, nil if it is not a member.
+--        The same host can be written in many ways (e.g. 192.168.1.10/32@0 is also 192.168.1.10/32@00,
+--        192.168.1.10/32@4096 and 192.168.001.10/032@0), which are all the same member for HostPools::reloadPool
+local function get_normalized_member(member)
+    -- A missing VLAN is VLAN 0 and a missing prefix is a host, see HostPools::reloadPool
+    local address, vlan = member:match("^([^@]+)@(%d+)$")
+    vlan = math.tointeger(tonumber(vlan or "0"))
+
+    if not vlan then return nil end
+
+    address = address or member
+    vlan = vlan & 0xFFF -- VLANs are 12 bit, see VLANAddressTree::addAddress
+
+    if address:match("^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$") then
+        return string.upper(address) .. ((vlan ~= 0) and ("@" .. vlan) or "")
+    end
+
+    local network, prefix = address:match("^([^/]+)/(%d+)$")
+    local is_ipv6 = isIPv6(network or address)
+    prefix = math.tointeger(tonumber(prefix or (is_ipv6 and "128" or "32")))
+
+    if not prefix then return nil end
+
+    if is_ipv6 then
+        network = normalize_ipv6_network(network or address, prefix)
+    else
+        network = normalize_ipv4_network(network or address, prefix)
+    end
+
+    if not network then return nil end
+
+    return string.format("%s/%d@%d", network, prefix, vlan)
+end
+
+-- ##############################################
+
+-- Normalize member, so that the same host or network is always written (and compared) in the same way
+function host_pools:normalize_member(member)
+    -- OVERRIDE
+    -- NOTE: members which are not valid (see is_valid_member) are only converted to upper case
+    return get_normalized_member(member) or pools.normalize_member(self, member)
+end
+
+-- ##############################################
+
 -- @brief Returns a boolean indicating whether the member is a valid pool member
 function host_pools:is_valid_member(member)
-    local res = isValidPoolMember(member)
+    -- A member which cannot be normalized would be stored as it is, and then loaded as another member
+    -- (e.g. both 192.168.1.10/32_v4 and 192.168.1.10/32@0.5 are 192.168.1.10/32@0 for HostPools::reloadPool)
+    local res = isValidPoolMember(member) and get_normalized_member(member) ~= nil
 
     return res
 end
