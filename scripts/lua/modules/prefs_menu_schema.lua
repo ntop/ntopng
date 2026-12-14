@@ -1700,6 +1700,18 @@ function M.get_sections(flags)
                 default = "0",
                 section = i18n("prefs.local_hosts_timeseries")
             }, {
+                key = "max_num_hosts_rrd",
+                title = i18n("prefs.max_num_hosts_rrd_title"),
+                description = i18n("prefs.max_num_hosts_rrd_description"),
+                type = "input",
+                input_type = "number",
+                redis_key = "ntopng.prefs.max_num_hosts_rrd",
+                default = "65536",
+                section = i18n("prefs.local_hosts_timeseries"),
+                attrs = {
+                    min = "1"
+                }
+            }, {
                 key = "hosts_ndpi_timeseries_creation",
                 title = i18n("prefs.toggle_ndpi_timeseries_creation_title"),
                 description = i18n("prefs.toggle_ndpi_timeseries_creation_description"),

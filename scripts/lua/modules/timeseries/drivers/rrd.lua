@@ -377,6 +377,123 @@ end
 
 -- ##############################################
 
+-- Hosts, containers and pods are created from what is seen in the monitored traffic
+-- (spoofed and tunnelled addresses, container ids sent by the exporters) and each of
+-- them gets its own directory of preallocated RRDs. Those with RRDs are then limited
+-- per interface: entities already on disk are always updated, new ones are added
+-- until the maximum is reached and no more than 1/128 of it every 5 minutes, so that
+-- a burst cannot take all the room at once.
+local default_max_num_hosts = 65536
+local max_num_containers = 2048 -- Also for pods
+local new_entities_round_duration = 300 -- seconds
+local new_entities_rounds_to_max = 128
+local num_entities_refresh = 3600 -- seconds
+local entities_limits = {} -- ifid.entity -> limits
+
+-- The entities with limited RRDs: the tag identifying the entity and the RRD
+-- written for each of them, used to count them on disk
+local limited_entities = {
+   host = { tag = "host", rrd = "bytes.rrd" },
+   container = { tag = "container", rrd = "num_flows.rrd" },
+   pod = { tag = "pod", rrd = "num_flows.rrd" },
+}
+
+-- Counts the entities of an interface with RRDs on disk
+local function count_entities_on_disk(ifid, entity)
+   local base = os_utils.fixPath(ntop.getDirs().workingdir .. "/" .. ifid .. "/rrd")
+   local rrd = limited_entities[entity].rrd
+
+   if entity ~= "host" then
+      -- NOTE: count the files, a "." in the id is a directory separator (getPathFromKey)
+      return table.len(ntop.getAllPaths(os_utils.fixPath(base .. "/" .. entity), rrd))
+   end
+
+   local num = 0
+
+   for name in pairs(ntop.readdir(base) or {}) do
+      -- Hosts are stored by IPv4 (e.g. 192/168/1/1), IPv6 (e.g. fe80/0000/...)
+      -- or MAC address (hosts/...), the other directories are not hosts
+      if (name == "hosts") or string.match(name, "^%x+$") then
+         num = num + table.len(ntop.getAllPaths(os_utils.fixPath(base .. "/" .. name), rrd))
+      end
+   end
+
+   return num
+end
+
+-- Returns false when the RRD to be created belongs to a new entity
+-- and the interface already has too many of them with RRDs
+local function can_create_rrd(schema, tags)
+   local entity = string.split(schema.name, ":")[1]
+   local info = limited_entities[entity]
+
+   if (info == nil) or (tags[info.tag] == nil) then
+      return true
+   end
+
+   local ifid = tags.ifid or -1
+   local entity_key = (entity == "host") and tags.host or (entity .. ":" .. tags[info.tag])
+
+   if ntop.exists(getRRDName(ifid, entity_key)) then
+      -- This entity already has RRDs
+      return true
+   end
+
+   local now = os.time()
+   local round = math.floor(now / new_entities_round_duration)
+   local limits_key = ifid .. "." .. entity
+   local limits = entities_limits[limits_key]
+
+   if limits == nil then
+      limits = {}
+      entities_limits[limits_key] = limits
+   end
+
+   if limits.round ~= round then
+      local max_num = max_num_containers
+
+      if entity == "host" then
+         max_num = tonumber(ntop.getPref("ntopng.prefs.max_num_hosts_rrd"))
+
+         if (max_num == nil) or (max_num < 1) then
+            max_num = default_max_num_hosts
+         end
+      end
+
+      limits.round = round
+      limits.max_num = math.floor(max_num)
+      limits.num_new = 0
+      limits.warned = false
+   end
+
+   -- The number is updated below as entities are added. Old RRDs are deleted
+   -- elsewhere, so when there is no room read it again from disk every now and then.
+   if (limits.num == nil) or
+      ((limits.num >= limits.max_num) and ((now - limits.num_time) >= num_entities_refresh)) then
+      limits.num = count_entities_on_disk(ifid, entity)
+      limits.num_time = now
+   end
+
+   if (limits.num >= limits.max_num) or
+      (limits.num_new >= math.ceil(limits.max_num / new_entities_rounds_to_max)) then
+      if not limits.warned then
+         traceError(TRACE_WARNING, TRACE_CONSOLE, string.format(
+            "[ifid %s] Too many %s with RRDs (%u on disk, %u added in the current 5 minutes, max %u): " ..
+            "discarding the timeseries of new ones", ifid, entity, limits.num, limits.num_new, limits.max_num))
+         limits.warned = true
+      end
+
+      return false
+   end
+
+   limits.num = limits.num + 1
+   limits.num_new = limits.num_new + 1
+
+   return true
+end
+
+-- ##############################################
+
 function driver:append(schema, timestamp, tags, metrics)
    local base, rrd = schema_get_path(schema, tags)
    local rrdfile = os_utils.fixPath(base .. "/" .. rrd .. ".rrd")
@@ -394,6 +511,10 @@ function driver:append(schema, timestamp, tags, metrics)
    end
 
    if not ntop.notEmptyFile(rrdfile) then
+      if not can_create_rrd(schema, tags) then
+         return false
+      end
+
       ntop.mkdir(base)
       if not create_rrd(schema, rrdfile, timestamp) then
          return false
@@ -1551,6 +1672,12 @@ function driver:export()
          timestamp = tonumber(timestamp)
 
          if not ntop.notEmptyFile(rrdfile) then
+            if not can_create_rrd(schema, line_protocol_to_tags_and_metrics(ts_point)["tags"]) then
+               -- Discard the point
+               num = num + 1
+               goto continue
+            end
+
             ntop.mkdir(rrdfile:match("^(.*)[/\\]"))
             if not create_rrd(schema, rrdfile, timestamp) then
                return(num)
@@ -1560,6 +1687,8 @@ function driver:export()
          update_rrd(schema, rrdfile, timestamp, parse_field_set(field_set))
 	 num = num + 1
       end
+
+      ::continue::
    end
 
    return(num)

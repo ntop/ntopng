@@ -38,6 +38,11 @@ E.g. 1,000 local hosts with Light timeseries need about 300 MB; with Full timese
 host, about 2.3 GB. RRD files are created once per host and kept until deleted, so count the hosts ever seen,
 not only the active ones.
 
+Local hosts are created from the addresses seen in the traffic, so the hosts with RRD files are limited per
+interface: **Maximum Number of Hosts with Timeseries** (65,536 by default) in the local hosts timeseries preferences.
+Hosts that already have RRD files are always updated; new hosts are added gradually, at most 1/128 of the maximum
+every 5 minutes, until the maximum is reached. Containers and pods are limited the same way, to 2,048 per interface.
+
 ## InfluxDB {#influxdb}
 
 InfluxDB grows over time: the space depends on the retention (Timeseries and Top Talkers retention, default
