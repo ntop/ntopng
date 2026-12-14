@@ -48,17 +48,17 @@ local am_hosts_key = string.format("ntopng.prefs.ifid_%d.am_hosts", getSystemInt
 -- @brief Key used to save the result of the measurement (if requested)
 --        Used for example to save the page fetched with HTTP/HTTPs measurements
 local function am_last_result_key(key)
-    return string.format("ntopng.cache.ifid_%d.am_hosts.last_result." .. key, getSystemInterfaceId())
+    return string.format("ntopng.cache.ifid_%d.am_hosts.last_result.%s", getSystemInterfaceId(), key)
 end
 
 -- ##############################################
 
 local function am_last_updates_key(key)
-    return string.format("ntopng.cache.ifid_%d.am_hosts.last_update_v1." .. key, getSystemInterfaceId())
+    return string.format("ntopng.cache.ifid_%d.am_hosts.last_update_v1.%s", getSystemInterfaceId(), key)
 end
 
 local function am_hour_stats_key(key)
-    return string.format("ntopng.cache.ifid_%d.am_hosts.hour_stats." .. key, getSystemInterfaceId())
+    return string.format("ntopng.cache.ifid_%d.am_hosts.hour_stats.%s", getSystemInterfaceId(), key)
 end
 
 -- ##############################################
