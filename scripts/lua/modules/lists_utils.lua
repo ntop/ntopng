@@ -398,7 +398,9 @@ local function checkListsUpdate(timeout)
             local started_at = os.time()
             local res = ntop.httpFetch(list.url, temp_fname, LIST_DOWNLOAD_TIMEOUT, LIST_DOWNLOAD_TIMEOUT)
 
-            if (res and (res["RESPONSE_CODE"] == 200)) then
+            -- NOTE: RESPONSE_CODE is set as soon as the response header is received, IS_PARTIAL
+            -- tells that the transfer failed later on (connection closed, timeout, write error)
+            if (res and (res["RESPONSE_CODE"] == 200) and (not res["IS_PARTIAL"])) then
                 -- download was successful, replace the original file
                 os.rename(temp_fname, list_file)
                 list.status.last_error = false
@@ -411,7 +413,9 @@ local function checkListsUpdate(timeout)
 
                 msg = msg .. "OK"
             else
-                -- failure
+                -- failure, keep the original file and discard what has been downloaded
+                os.remove(temp_fname)
+
                 local respcode = 0
                 local last_error = i18n("delete_data.msg_err_unknown")
 
