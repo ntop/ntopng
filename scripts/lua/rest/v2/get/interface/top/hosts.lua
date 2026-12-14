@@ -89,7 +89,7 @@ end
 
 if((num == 0) and (top_key ~= nil)) then
    res[#res+1] = {
-      label = top_key,
+      label = hostinfo2label(hosts_stats[top_key], true, false, true),
       value = top_value, 
       url = ntop.getHttpPrefix().."/lua/host_details.lua?"..hostinfo2url(top_key)
    }
