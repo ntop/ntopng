@@ -130,6 +130,29 @@ end
 
 -- ##############################################
 
+-- @brief Build the (quoted) LIKE pattern matching the values that contain str.
+--        The LIKE wildcards in str (% and _) are escaped to match them literally:
+--        str comes from the user and a pattern full of wildcards is orders of
+--        magnitude slower to evaluate on every row (with the alerts db locked)
+function alert_store:_like_contains(str)
+    if not str then
+        str = ""
+    end
+
+    -- Escape the wildcards (and the escape character itself) first, then the string
+    local literal = tostring(str):gsub("[\\%%_]", "\\%0")
+    local pattern = string.format("'%%%s%%'", self:_escape(literal))
+
+    if ntop_clickhouse_enabled then
+        -- Backslash is already the escape character of LIKE in ClickHouse
+        return pattern
+    else
+        return pattern .. " ESCAPE '\\'"
+    end
+end
+
+-- ##############################################
+
 -- @brief Check if the submitted fields are avalid (i.e., they are not injection attempts)
 function alert_store:_valid_fields(fields)
     local f = fields:split(",") or {fields}
@@ -431,7 +454,7 @@ function alert_store:build_sql_cond(cond, is_write)
             end
         else
             local title_cond = ternary(cond.op == 'in' or cond.op == 'nin',
-                string.format("json_extract(j.value, '$.title') LIKE '%%%s%%'", v),
+                string.format("json_extract(j.value, '$.title') LIKE %s", self:_like_contains(cond.value)),
                 string.format("json_extract(j.value, '$.title') = '%s'", v))
 
             sql_cond = string.format(
@@ -623,9 +646,9 @@ function alert_store:build_sql_cond(cond, is_write)
     else
         local escaped_val = self:_escape(cond.value)
         if cond.op == 'in' then
-            sql_cond = real_field .. ' LIKE ' .. string.format("'%%%s%%'", escaped_val)
+            sql_cond = real_field .. ' LIKE ' .. self:_like_contains(cond.value)
         elseif cond.op == 'nin' then
-            sql_cond = real_field .. ' NOT LIKE ' .. string.format("'%%%s%%'", escaped_val)
+            sql_cond = real_field .. ' NOT LIKE ' .. self:_like_contains(cond.value)
         elseif cond.op == 'empty' then
             sql_cond = real_field .. ' = ' .. "''"
         elseif cond.op == 'nempty' then
