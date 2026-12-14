@@ -42,6 +42,8 @@ ParsedFlowCore::ParsedFlowCore() {
   src_port = dst_port = 0;
   inIndex = outIndex = 0;
   observationPointId = 0;
+  icmp_type_code = 0; /* Set only when the flow carries ICMP_TYPE */
+  exporter_site_id = next_hop_site_id = 0;
   l7_proto = Flow::get_ndpi_unknown_protocol();
   vlan_id = 0;
   pkt_sampling_rate = 1; /* 1:1 (no sampling) */
@@ -67,6 +69,9 @@ ParsedFlowCore::ParsedFlowCore(const ParsedFlowCore& pfc) {
          sizeof(mapped_exporter_device_ip));
   memcpy(&next_hop, &pfc.next_hop, sizeof(next_hop));
   memcpy(&mapped_next_hop, &pfc.mapped_next_hop, sizeof(mapped_next_hop));
+  exporter_site_id = pfc.exporter_site_id;
+  next_hop_site_id = pfc.next_hop_site_id;
+  src_tos = pfc.src_tos, dst_tos = pfc.dst_tos;
   version = pfc.version;
   memcpy(&nprobe_ip, &pfc.nprobe_ip, sizeof(struct ndpi_in6_addr));
   unique_source_id = pfc.unique_source_id;
@@ -74,6 +79,7 @@ ParsedFlowCore::ParsedFlowCore(const ParsedFlowCore& pfc) {
   src_port = pfc.src_port, dst_port = pfc.dst_port;
   inIndex = pfc.inIndex, outIndex = pfc.outIndex;
   observationPointId = pfc.observationPointId;
+  icmp_type_code = pfc.icmp_type_code;
   l7_proto = pfc.l7_proto;
   vlan_id = pfc.vlan_id;
   pkt_sampling_rate = pfc.pkt_sampling_rate;
@@ -81,6 +87,7 @@ ParsedFlowCore::ParsedFlowCore(const ParsedFlowCore& pfc) {
   in_pkts = pfc.in_pkts, in_bytes = pfc.in_bytes;
   out_pkts = pfc.out_pkts, out_bytes = pfc.out_bytes;
   vrfId = pfc.vrfId;
+  in_fragments = pfc.in_fragments, out_fragments = pfc.out_fragments;
   absolute_packet_octet_counters = pfc.absolute_packet_octet_counters;
   memcpy(&tcp, &pfc.tcp, sizeof(tcp));
   first_switched = pfc.first_switched, last_switched = pfc.last_switched;

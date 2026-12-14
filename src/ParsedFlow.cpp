@@ -230,6 +230,8 @@ ParsedFlow::ParsedFlow(const ParsedFlow& pf)
   l7_error_code = pf.l7_error_code;
 
   memcpy(&qoe, &pf.qoe, sizeof(qoe));
+  tcp_stats_src_to_dst = pf.tcp_stats_src_to_dst;
+  tcp_stats_dst_to_src = pf.tcp_stats_dst_to_src;
 
   hr_src_to_dst_bytes = pf.hr_src_to_dst_bytes ? strdup(pf.hr_src_to_dst_bytes) : NULL;
   hr_dst_to_src_bytes = pf.hr_dst_to_src_bytes ? strdup(pf.hr_dst_to_src_bytes) : NULL;
