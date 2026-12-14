@@ -50,6 +50,8 @@ class ZMQParserInterface : public ParserInterface {
   std::unordered_map<std::string, u_int16_t> name_to_vlan;
   labels_map_t labels_map; /* Contains mappings between labels and integer IDs
                               (PEN and ID) */
+  std::set<std::string> native_labels; /* Labels defined by ntopng itself,
+                                          whose mapping cannot be changed */
   counters_map_t counters_map; /* Contains mappings between sFlow counter field
                                   labels and integer IDs */
   descriptions_map_t descriptions_map; /* Contains mappings between integer IDs

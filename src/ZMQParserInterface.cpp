@@ -229,6 +229,13 @@ ZMQParserInterface::ZMQParserInterface(const char* endpoint,
   addCounterMapping("ifOutErrors", SFLOW_IF_OUT_ERRORS);
   addCounterMapping("ifPromiscuousMode", SFLOW_IF_PROMISCUOUS_MODE);
 
+  /* The mappings above are the ones the flow parsers rely on: from now on
+     they cannot be changed by the templates received from the probes, nor by
+     what past templates have left in Redis */
+  for (labels_map_t::iterator it = labels_map.begin(); it != labels_map.end();
+       ++it)
+    native_labels.insert(it->first);
+
   addMappingFromRedis();
   countRedisMappings();
 }
@@ -450,7 +457,9 @@ void ZMQParserInterface::addMapping(const char* sym, u_int32_t num,
   if ((it = labels_map.find(label)) == labels_map.end())
     labels_map.insert(make_pair(label, cur_pair));
   else {
-    it->second.first = pen, it->second.second = num;
+    /* Do not let a template redefine a field known to ntopng */
+    if (native_labels.find(label) == native_labels.end())
+      it->second.first = pen, it->second.second = num;
     native_value = true;
   }
 
