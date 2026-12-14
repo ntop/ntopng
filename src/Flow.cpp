@@ -11842,14 +11842,14 @@ SNMPInterfaceRole Flow::getMainRole() {
 
 /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
 void Flow::setSrcPeerAS(u_int32_t v) {
-  if(v != srcAS) srcPeerAS = v;
+  if((v != srcAS) && (v != dstAS)) srcPeerAS = v;
 }
 
 /* *************************************** */
 
 /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
 void Flow::setDstPeerAS(u_int32_t v) {
-  if(v != dstAS) dstPeerAS = v;
+  if((v != dstAS) && (v != srcAS)) dstPeerAS = v;
 }
 
 /* *************************************** */
