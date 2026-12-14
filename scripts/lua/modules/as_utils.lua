@@ -59,6 +59,15 @@ local HISTORICAL_TRANSIT_PEER_FIELDS = { "transit_asn", "transit_traffic", "num_
 --- Names of the ASNs, to search or sort the historical transit ASNs by them
 local HISTORICAL_ASN_NAMES_SQL = "(SELECT asn, if(description != '', description, handle) AS asname FROM asn_info WHERE asn != 0)"
 
+--- Names of a list of ASNs (%s: the ASN numbers, comma separated)
+local ASN_NAMES_OF_LIST_SQL = "SELECT asn, if(description != '', description, handle) AS asname FROM asn_info WHERE asn IN (%s) AND asname != ''"
+--- ASNs per query of the names: keeps the query far below the ClickHouse max_query_size (256 KB)
+local ASN_NAMES_QUERY_SIZE = 10000
+
+--- Cache of the AS lookups (Geolocation::getASName, AS_NAME_CACHE in ntop_defines.h):
+--- { [ASN] = "handle|description" }, "" when not found
+local AS_NAME_CACHE_KEY = "ntopng.as.cache"
+
 --- Flows of the historical transit ASNs (%s: WHERE of the flows), one row for each transit ASN of a flow:
 --- a flow counts for its source and for its destination transit ASN (once if they are the same),
 --- flows without a transit ASN have an empty array and are dropped by the ARRAY JOIN
@@ -822,6 +831,42 @@ function as_utils.addASNConfiguration(record, asn)
         record.is_remote_asn = true
     end
     record.asn_category = as_utils.getASNCategory(asn)
+end
+
+---
+-- Names of a list of ASNs (description, or handle as fallback) read all together, for the lists of many
+-- ASNs (format_utils.formatASN looks up one AS at a time and can query the DB and RIPE, too slow for a
+-- list): the asn_info table of ClickHouse (every AS), without ClickHouse the cache of the AS lookups
+-- @param asns Array of ASN numbers (integers)
+-- @return table { [ASN as string] = name }, the ASNs without a name are missing
+function as_utils.getASNames(asns)
+    local names = {}
+
+    if #asns == 0 then
+        return names
+    end
+
+    if hasClickHouseSupport() then
+        for first = 1, #asns, ASN_NAMES_QUERY_SIZE do
+            local query = string.format(ASN_NAMES_OF_LIST_SQL,
+                table.concat(asns, ",", first, math.min(first + ASN_NAMES_QUERY_SIZE - 1, #asns)))
+            for _, row in ipairs(interface.execSQLQuery(query) or {}) do
+                names[row.asn] = row.asname
+            end
+        end
+        return names
+    end
+
+    local cached_names = ntop.getHashAllCache(AS_NAME_CACHE_KEY) or {}
+    for _, asn in ipairs(asns) do
+        local cached = cached_names[tostring(asn)]
+        local name = cached and (cached:match("|(.*)$") or cached)
+        if not isEmptyString(name) then
+            names[tostring(asn)] = name
+        end
+    end
+
+    return names
 end
 
 return as_utils

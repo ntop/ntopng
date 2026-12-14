@@ -2464,6 +2464,7 @@ local known_parameters = {
    ["src_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
    ["dst_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
    ["peer_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- A peer ASN number
+   ["asn_filter"] = validateChoiceInline({"src_asn", "dst_asn", "peer_asn"}), -- rest/v2/get/flow/asn_filter_options.lua
    ["country_id"] = validateNumber, -- A Country Code
    ["module"] = validateTopModule, -- A top script module
    ["step"] = validateNumber, -- A step value
