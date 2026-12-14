@@ -39,6 +39,46 @@
 
 /* *************************************** */
 
+/*
+  The IEC checks are enabled/disabled by the check definitions
+  (scripts/lua/modules/check_definitions/flow/iec_*.lua) that set a redis key.
+  processPacket() runs in the packet processing thread and needs the status
+  of a check potentially for every APDU of a packet, so redis cannot be
+  queried each time: the status is cached and read again from redis at most
+  once a second.
+*/
+class IEC104CheckStatus {
+ private:
+  const char* key;
+  std::atomic<time_t> next_refresh;
+  std::atomic<bool> enabled;
+
+ public:
+  IEC104CheckStatus(const char* _key)
+      : key(_key), next_refresh(0), enabled(false) {};
+
+  inline bool isEnabled() {
+    time_t now = time(NULL);
+
+    if (now >= next_refresh) {
+      char rsp[64];
+
+      enabled = ((!ntop->getRedis()->get((char*)key, rsp, sizeof(rsp))) &&
+                 (!strcmp(rsp, "1")));
+      next_refresh = now + 1;
+    }
+
+    return (enabled);
+  }
+};
+
+static IEC104CheckStatus invalid_transition_check(CHECKS_IEC_INVALID_TRANSITION);
+static IEC104CheckStatus invalid_command_transition_check(
+    CHECKS_IEC_INVALID_COMMAND_TRANSITION);
+static IEC104CheckStatus unexpected_type_id_check(CHECKS_IEC_UNEXPECTED_TYPE_ID);
+
+/* *************************************** */
+
 IEC104Stats::IEC104Stats() {
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
@@ -309,11 +349,7 @@ void IEC104Stats::processPacket(Flow* f, bool tx_direction,
                                              "Found new transition %u -> %u",
                                              last_type_i, type_id);
 #endif
-                char key[128], rsp[64];
-                snprintf(key, sizeof(key), CHECKS_IEC_INVALID_TRANSITION);
-
-                if ((!ntop->getRedis()->get(key, rsp, sizeof(rsp))) &&
-                    ((rsp[0] != '\0') && (!strcmp(rsp, "1"))))
+                if (invalid_transition_check.isEnabled())
                   alert = new IECInvalidTransitionAlert(
                       NULL, f, (struct timeval*)&h->ts, last_type_i, type_id);
 
@@ -349,11 +385,7 @@ void IEC104Stats::processPacket(Flow* f, bool tx_direction,
               u_int16_t c_score = CLIENT_ALERT_SCORE,
                         s_score = SERVER_ALERT_SCORE;
 
-              char key[128], rsp[64];
-              snprintf(key, sizeof(key), CHECKS_IEC_INVALID_COMMAND_TRANSITION);
-
-              if ((!ntop->getRedis()->get(key, rsp, sizeof(rsp))) &&
-                  ((rsp[0] != '\0') && (!strcmp(rsp, "1"))))
+              if (invalid_command_transition_check.isEnabled())
                 alert = new IECInvalidCommandTransitionAlert(
                     NULL, f, (struct timeval*)&h->ts, transitions.m_to_c,
                     transitions.c_to_m, transitions.c_to_c);
@@ -395,11 +427,7 @@ void IEC104Stats::processPacket(Flow* f, bool tx_direction,
             u_int16_t c_score = CLIENT_ALERT_SCORE,
                       s_score = SERVER_ALERT_SCORE;
 
-            char key[128], rsp[64];
-            snprintf(key, sizeof(key), CHECKS_IEC_UNEXPECTED_TYPE_ID);
-
-            if ((!ntop->getRedis()->get(key, rsp, sizeof(rsp))) &&
-                ((rsp[0] != '\0') && (!strcmp(rsp, "1"))))
+            if (unexpected_type_id_check.isEnabled())
               alert = new IECUnexpectedTypeIdAlert(NULL, f, type_id, asdu,
                                                    cause_tx, negative);
 
