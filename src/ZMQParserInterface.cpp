@@ -3723,7 +3723,9 @@ u_int8_t ZMQParserInterface::parseOptionFieldValueMap(json_object* const w) {
     if (json_object_object_get_ex(w, "value", &z)) {
       field_value_map.value = (u_int32_t)json_object_get_int(z);
 
-      if (json_object_object_get_ex(w, "map", &z)) {
+      /* The map must be a JSON object (e.g. {"name":"Skype"}) */
+      if (json_object_object_get_ex(w, "map", &z) &&
+          json_object_is_type(z, json_type_object)) {
         field_value_map.map = json_object_to_json_string(z);
 
         setFieldValueMap(&field_value_map);
