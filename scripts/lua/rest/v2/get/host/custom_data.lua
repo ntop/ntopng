@@ -9,6 +9,7 @@ require "lua_utils"
 local json = require ("dkjson")
 local tracker = require("tracker")
 local rest_utils = require("rest_utils")
+local callback_utils = require("callback_utils")
 
 --
 -- Read information about a host and maps host fields into custom fields
@@ -100,10 +101,24 @@ if ((hostparam ~= nil) or (not isEmptyString(hostparam))) then
    end
 else
    --
-   -- All hosts:
-   local hosts_stats = interface.getHostsInfo()
-   hosts_stats = hosts_stats["hosts"]
-   for key, value in pairs(hosts_stats) do
+   -- All hosts: they are read in batches and each host is sent as soon as
+   -- it has been read, so that the memory in use does not grow with the
+   -- number of active hosts
+   local streaming = not rest_utils.direct_mode
+   local separator = ""
+
+   tracker.log("get_host_custom_data_json", {ifid, "All Hosts", field_aliases})
+
+   if streaming then
+      -- Same answer as rest_utils.answer(rc, res), with the hosts in "rsp"
+      -- written to the socket instead of the HTTP response buffer
+      rest_utils.sendHTTPHeader('application/json', nil, nil, rc.http_code)
+      ntop.flushResponse()
+      print('{"rc":' .. rc.rc .. ',"rc_str":' .. json.encode(rc.str) .. ',"rc_str_hr":' ..
+               json.encode(i18n("rest_consts." .. rc.str) or "Unknown") .. ',"rsp":[')
+   end
+
+   for key, _ in callback_utils.getHostsIterator(false --[[ no details ]]) do
       local host = interface.getHostInfo(key)
       if (host ~= nil) then
          local hdata = {}
@@ -119,10 +134,19 @@ else
                end
             end
          end
-         res[#res + 1] = hdata
+         if streaming then
+            print(separator .. json.encode(hdata))
+            separator = ","
+         else
+            res[#res + 1] = hdata
+         end
       end
    end
-   tracker.log("get_host_custom_data_json", {ifid, "All Hosts", field_aliases})
-   rest_utils.answer(rc, res)
+
+   if streaming then
+      print(']}')
+   else
+      rest_utils.answer(rc, res)
+   end
    return
 end
