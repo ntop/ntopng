@@ -190,6 +190,9 @@
 #define VXLAN_PORT 4789
 #define CAPWAP_DATA_PORT 5247
 #define MAX_NUM_INTERFACE_HOSTS 131072
+/* A host can talk with as many peers as there are active flows: only those
+ * with most flows are returned to Lua (see FlowStats::lua) */
+#define MAX_NUM_TALKING_HOSTS 1024
 #define MAX_NUM_VIEW_INTERFACES 16
 
 #define LIMITED_NUM_INTERFACES 8

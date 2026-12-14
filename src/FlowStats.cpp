@@ -259,8 +259,37 @@ void FlowStats::lua(lua_State* vm) {
   lua_newtable(vm);
 
   std::map<std::string, u_int16_t>::iterator it2;
-  for (it2 = talking_hosts.begin(); it2 != talking_hosts.end(); it2++)
-    lua_push_uint32_table_entry(vm, it2->first.c_str(), it2->second);
+
+  if (talking_hosts.size() <= MAX_NUM_TALKING_HOSTS) {
+    for (it2 = talking_hosts.begin(); it2 != talking_hosts.end(); it2++)
+      lua_push_uint32_table_entry(vm, it2->first.c_str(), it2->second);
+  } else {
+    /*
+      There can be as many talking hosts as active flows, and the callers
+      do some work (labels, host lookups) for each of them: only return
+      the top MAX_NUM_TALKING_HOSTS (by number of flows)
+    */
+    std::vector<std::map<std::string, u_int16_t>::iterator> top;
+
+    top.reserve(talking_hosts.size());
+    for (it2 = talking_hosts.begin(); it2 != talking_hosts.end(); it2++)
+      top.push_back(it2);
+
+    std::partial_sort(top.begin(), top.begin() + MAX_NUM_TALKING_HOSTS,
+                      top.end(),
+                      [](const std::map<std::string, u_int16_t>::iterator& a,
+                         const std::map<std::string, u_int16_t>::iterator& b) {
+                        /* Sort by number of flows (top to bottom), then by
+                           address so that the hosts returned do not change
+                           from one call to the next */
+                        if (a->second != b->second)
+                          return (a->second > b->second);
+                        return (a->first < b->first);
+                      });
+
+    for (u_int i = 0; i < MAX_NUM_TALKING_HOSTS; i++)
+      lua_push_uint32_table_entry(vm, top[i]->first.c_str(), top[i]->second);
+  }
 
   lua_pushstring(vm, "talking_with");
   lua_insert(vm, -2);
