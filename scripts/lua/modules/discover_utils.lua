@@ -1207,9 +1207,11 @@ local function findDevice(ip, mac, manufacturer, _mdns, ssdp_str, ssdp_entries, 
     ssh_rsp = probeSSH(ip)
 
     -- Last resort is HTTP
-    -- The host may accept the connection and never reply: bound the whole request too
-    http_rsp = ntop.httpGet("http://" .. ip, nil, nil, 1 --[[ connect timeout (sec) ]], nil, nil, nil, nil, nil, nil,
-                            3 --[[ max duration (sec) ]])
+    -- The host may accept the connection and never reply: bound the whole request too.
+    -- NOTE: redirects are not followed, as the host could use them to make us
+    -- contact another host (SSRF)
+    http_rsp = ntop.httpGet("http://" .. ip, nil, nil, 1 --[[ connect timeout (sec) ]], nil, nil,
+                            false --[[ don't follow redirects ]], nil, nil, nil, 3 --[[ max duration (sec) ]])
     if ((http_rsp ~= nil) and (http_rsp.HTTP_HEADER ~= nil)) then
         local server = http_rsp.HTTP_HEADER["server"]
 
@@ -1332,8 +1334,10 @@ local function analyzeSSDP(ssdp)
     local function analyzeDescription(url, host)
         url = ntop.httpPurifyParam(url) -- Cleanup against XSS
 
-        local hresp = ntop.httpGet(url, "", "", 3 --[[ connect timeout (sec) ]], nil, nil, nil, nil, nil, nil,
-                                   10 --[[ max duration (sec) ]])
+        -- NOTE: redirects are not followed, otherwise the checks above are bypassed by
+        -- a host that redirects the (validated) URL to another host (SSRF)
+        local hresp = ntop.httpGet(url, "", "", 3 --[[ connect timeout (sec) ]], nil, nil,
+                                   false --[[ don't follow redirects ]], nil, nil, nil, 10 --[[ max duration (sec) ]])
         local manufacturer = ""
         local modelDescription = ""
         local modelName = ""
@@ -1342,7 +1346,8 @@ local function analyzeSSDP(ssdp)
         local services = {}
         local friendlyName = ""
 
-        if (hresp ~= nil) and (hresp["CONTENT"] ~= nil) then
+        -- Only a 200 response carries the device description (e.g. skip the body of a redirect)
+        if (hresp ~= nil) and (hresp["RESPONSE_CODE"] == 200) and (hresp["CONTENT"] ~= nil) then
             local xml = newParser()
             local r = xml:ParseXmlText(remove_xml_comments(hresp["CONTENT"]))
 
