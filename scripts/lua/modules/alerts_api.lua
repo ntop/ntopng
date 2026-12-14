@@ -55,9 +55,11 @@ end
 -- ##############################################
 
 -- Returns a string which identifies an alert
+-- NOTE: the interface is part of the id as the same entity (e.g. a local network)
+-- can have the same alert engaged on multiple interfaces at the same time
 function alerts_api.getAlertId(alert)
-    return (string.format("%s_%s_%s_%s_%s", alert.alert_type, alert.subtype or "", alert.granularity or "",
-        alert.entity_id, alert.entity_val))
+    return (string.format("%s_%s_%s_%s_%s_%s", alert.ifid, alert.alert_id, alert.subtype or "",
+        alert.granularity or "", alert.entity_id, alert.entity_val))
 end
 
 -- ##############################################
