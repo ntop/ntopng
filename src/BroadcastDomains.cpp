@@ -35,6 +35,8 @@ BroadcastDomains::BroadcastDomains(NetworkInterface* _iface) {
   broadcast_domains = broadcast_domains_shadow = NULL;
   next_update = last_update = 0;
   next_domain_id = 0;
+  reset_requested = false;
+  reset_in_progress = false;
 
   snprintf(key, sizeof(key), IFACE_BROADCAST_DOMAINS_KEY,
            (u_int)iface->get_id());
@@ -165,6 +167,19 @@ bool BroadcastDomains::isGhostLocalBroadcastDomain(bool is_interface_network) {
 void BroadcastDomains::reloadBroadcastDomains(bool force_immediate_reload) {
   time_t now = time(NULL);
 
+  if (reset_requested && !reset_in_progress) {
+    /* Reset requested by a non-inline thread (see reset()): it is served
+       here as this is the thread that owns inline_broadcast_domains */
+    if (inline_broadcast_domains) delete inline_broadcast_domains;
+
+    inline_broadcast_domains = new (std::nothrow) AddressTree(false);
+    next_domain_id = 0;
+    reset_in_progress = true;
+
+    /* Swap as soon as the shadow tree (if any) can be released */
+    next_update = last_update + 1;
+  }
+
   if (force_immediate_reload) goto reload;
 
   if (next_update) {
@@ -183,6 +198,12 @@ void BroadcastDomains::reloadBroadcastDomains(bool force_immediate_reload) {
 
       last_update = now;
       next_update = 0;
+
+      if (reset_in_progress) {
+        /* The reset is now visible to non-inline threads too */
+        reset_in_progress = false;
+        reset_requested = false;
+      }
     }
   }
 
@@ -257,7 +278,8 @@ static void bcast_domain_lua(ndpi_patricia_node_t* node, void* data,
 /* *************************************** */
 
 void BroadcastDomains::lua(lua_State* vm) {
-  AddressTree* cur_tree = broadcast_domains;
+  /* Do not report domains that are about to be reset (see reset()) */
+  AddressTree* cur_tree = reset_requested ? NULL : broadcast_domains;
   struct bcast_domain_walk_data data;
 
   /* Make a copy to avoid iterating it during inline insertion */
@@ -282,11 +304,7 @@ void BroadcastDomains::lua(lua_State* vm) {
 
 /* *************************************** */
 
-void BroadcastDomains::reset() {
-  if (inline_broadcast_domains) {
-    delete inline_broadcast_domains;
-    inline_broadcast_domains = NULL;
-  }
-
-  reloadBroadcastDomains(true);
-}
+/* NOTE: called by non-inline threads (e.g. the GUI). The trees can only be
+ * released by the inline thread that is using them, hence the reset is just
+ * requested here and then served by reloadBroadcastDomains() */
+void BroadcastDomains::reset() { reset_requested = true; }

@@ -37,6 +37,8 @@ class BroadcastDomains {
   u_int16_t next_domain_id;
   std::map<u_int16_t, struct bcast_domain_info>
       domains_info; /* Insertion: inline, read: non-inline */
+  std::atomic<bool> reset_requested; /* Set non-inline, served inline */
+  bool reset_in_progress; /* Accessed inline */
 
  public:
   BroadcastDomains(NetworkInterface* _iface);
