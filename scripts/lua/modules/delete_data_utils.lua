@@ -243,6 +243,9 @@ local function delete_interfaces_redis_keys(interfaces_list, preserve_prefs)
    for if_id, if_name in pairs(interfaces_list) do
       -- let's match some patterns here (don't write an hexahustive list of keys
       -- as it will become unmanageable)
+      -- NOTE: patterns are built with the interface id only. The interface name
+      -- is arbitrary (e.g. the name of an uploaded pcap file) and it would match
+      -- keys of other preferences (ntopng.prefs.local.*, ntopng.prefs.checks.*, ...)
 
       local keys_patterns = {
 	 -- examples:
@@ -269,12 +272,6 @@ local function delete_interfaces_redis_keys(interfaces_list, preserve_prefs)
 	 --  ntopng.prefs.iface_2.packet_drops_alert
 	 --  ntopng.prefs.iface_3.scaling_factor
 	 string.format("%s.iface_%d.*", pref_prefix, if_id),
-	 -- examples:
-	 --  ntopng.prefs.enp1s0f0.xxx
-	 string.format("%s.%s.*", pref_prefix, if_name),
-	 -- examples:
-	 --  ntopng.prefs.enp2s0f0_not_idle
-	 string.format("%s.%s_*", pref_prefix, if_name),
 	 -- examples:
 	 --  ntopng.dhcp.0.cache
 	 string.format("ntopng.dhcp.%d.*", if_id),
