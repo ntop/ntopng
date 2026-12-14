@@ -186,10 +186,11 @@ void Trace::traceEvent(int eventTraceLevel, const char* _file, const int line,
 
     if (traceRedis && traceRedis->isOperational() &&
         ntop->getRedis()->isOperational()) {
-      if (traceRedis->llen(NTOPNG_TRACE) >= MAX_NUM_NTOPNG_TRACES) {
+      /* Do not re-trace errors, re-tracing would yield a deadlock */
+      if (traceRedis->llen(NTOPNG_TRACE, false) >= MAX_NUM_NTOPNG_TRACES) {
 	char *out;
 
-	if(traceRedis->rpop(NTOPNG_TRACE, &out) == 0) {
+	if(traceRedis->rpop(NTOPNG_TRACE, &out, false) == 0) {
 	  snprintf(buf, sizeof(buf), "%s", out);
 	  free(out);
 	} else	

@@ -462,7 +462,7 @@ u_int Redis::len(const char *key) {
   return this->store[strKey].size();
 }
 
-u_int Redis::llen(const char *queue_name) {
+u_int Redis::llen(const char *queue_name, bool trace_errors /* = true */) {
   stats.num_llen++;
   std::string strKey(queue_name);
   if (this->listStore.find(strKey) == this->listStore.end()) return 0;
@@ -533,7 +533,8 @@ int Redis::lpop(const char *queue_name, char **buf) {
   return 0;
 }
 
-int Redis::rpop(const char *queue_name, char **buf) {
+int Redis::rpop(const char *queue_name, char **buf,
+                bool trace_errors /* = true */) {
   *buf = NULL;
   stats.num_lpop_rpop++;
   std::string strKey(queue_name);

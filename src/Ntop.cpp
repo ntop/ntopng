@@ -507,8 +507,11 @@ void Ntop::registerPrefs(Prefs* _prefs, bool quick_registration) {
     if (redis) redis->setDefaults();
   }
 
-  if ((!quick_registration) && (!prefs->limitResourcesUsage())) {
-    /* Initialize another redis instance for the trace of events */
+  if (!quick_registration) {
+    /* Initialize another redis instance for the trace of events. It must
+       never be the main instance (not even with --limit-resources) as redis
+       errors are traced with the main instance locked, and tracing them on
+       the same instance would yield a deadlock */
     ntop->getTrace()->initRedis(
         prefs->get_redis_host(), prefs->get_redis_password(),
         prefs->get_redis_port(), prefs->get_redis_db_id(),

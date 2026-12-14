@@ -1452,22 +1452,23 @@ u_int Redis::hashLen(const char* key) {
 
 /* ******************************************* */
 
-u_int Redis::llen(const char* queue_name) {
+u_int Redis::llen(const char* queue_name, bool trace_errors) {
   redisReply* reply;
   u_int num = 0;
 
-  l->lock(__FILE__, __LINE__);
+  l->lock(__FILE__, __LINE__, trace_errors);
   stats.num_llen++;
   reply = (redisReply*)redisCommand(redis, "LLEN %s", queue_name);
   if (!reply) reconnectRedis(true);
   if (reply) {
-    if (reply->type == REDIS_REPLY_ERROR)
-      ntop->getTrace()->traceEvent(TRACE_ERROR, "%s",
-                                   reply->str ? reply->str : "???");
-    else
+    if (reply->type == REDIS_REPLY_ERROR) {
+      if (trace_errors)
+        ntop->getTrace()->traceEvent(TRACE_ERROR, "%s",
+                                     reply->str ? reply->str : "???");
+    } else
       num = (u_int)reply->integer;
   }
-  l->unlock(__FILE__, __LINE__);
+  l->unlock(__FILE__, __LINE__, trace_errors);
   if (reply) freeReplyObject(reply);
 
   return (num);
@@ -1516,16 +1517,17 @@ int Redis::lrem(const char* queue_name, const char* value) {
 
 /* ******************************************* */
 
-int Redis::lrpop(const char* queue_name, char** buf, bool lpop) {
+int Redis::lrpop(const char* queue_name, char** buf, bool lpop,
+                 bool trace_errors) {
   int rc;
   redisReply* reply;
 
-  l->lock(__FILE__, __LINE__);
+  l->lock(__FILE__, __LINE__, trace_errors);
   stats.num_lpop_rpop++;
   reply = (redisReply*)redisCommand(redis, "%sPOP %s", lpop ? "L" : "R",
                                     queue_name);
   if (!reply) reconnectRedis(true);
-  if (reply && (reply->type == REDIS_REPLY_ERROR))
+  if (reply && (reply->type == REDIS_REPLY_ERROR) && trace_errors)
     ntop->getTrace()->traceEvent(TRACE_ERROR, "%s",
                                  reply->str ? reply->str : "???");
 
@@ -1536,7 +1538,7 @@ int Redis::lrpop(const char* queue_name, char** buf, bool lpop) {
     *buf = NULL, rc = -1;
 
   if (reply) freeReplyObject(reply);
-  l->unlock(__FILE__, __LINE__);
+  l->unlock(__FILE__, __LINE__, trace_errors);
 
   return (rc);
 }
@@ -1549,8 +1551,8 @@ int Redis::lpop(const char* queue_name, char** buf) {
 
 /* ******************************************* */
 
-int Redis::rpop(const char* queue_name, char** buf) {
-  return lrpop(queue_name, buf, false /* RPOP */);
+int Redis::rpop(const char* queue_name, char** buf, bool trace_errors) {
+  return lrpop(queue_name, buf, false /* RPOP */, trace_errors);
 }
 
 /* ******************************************* */
