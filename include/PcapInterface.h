@@ -32,6 +32,9 @@ class PcapInterface : public NetworkInterface {
   char* pcap_ifaces[MAX_NUM_PCAP_INTERFACES]; /* Used when interfaces such as
                                                  eth0,eth1 */
   pcap_t* pcap_handle[MAX_NUM_PCAP_INTERFACES];
+  /* Live handles are closed and replaced by the packet thread (see reopen())
+     with this lock held: other threads must hold it while using them */
+  Mutex pcap_handle_lock;
   unsigned int ifname_indexes[MAX_NUM_PCAP_INTERFACES];
   int iface_datalink[MAX_NUM_PCAP_INTERFACES];
   char* pcap_path;

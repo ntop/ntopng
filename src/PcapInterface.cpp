@@ -592,6 +592,9 @@ u_int32_t PcapInterface::getNumDroppedPackets() {
    * packet thread when moving to the next file (see set_pcap_handle()) */
   if (read_pkts_from_pcap_dump) return (0);
 
+  /* Live handles are closed by the packet thread too, see reopen() */
+  pcap_handle_lock.lock(__FILE__, __LINE__);
+
   for (u_int8_t i = 0; i < get_num_ifaces(); i++) {
     /* It seems this leads to crashes on Windows */
     struct pcap_stat pcapStat;
@@ -605,6 +608,8 @@ u_int32_t PcapInterface::getNumDroppedPackets() {
 #endif
     }
   }
+
+  pcap_handle_lock.unlock(__FILE__, __LINE__);
 
   return (tot);
 #endif
@@ -739,10 +744,16 @@ bool PcapInterface::reproducePcapOriginalSpeed() const {
 /* **************************************************** */
 
 bool PcapInterface::reopen(u_int8_t iface_id) {
-  if (pcap_handle[iface_id]) {
-    pcap_close(pcap_handle[iface_id]);
-    pcap_handle[iface_id] = NULL; /* Not valid until the interface is back */
-  }
+  pcap_t* handle;
+
+  /* Hide the handle from the other threads before closing it, and until the
+     interface has been opened again */
+  pcap_handle_lock.lock(__FILE__, __LINE__);
+  handle = pcap_handle[iface_id];
+  pcap_handle[iface_id] = NULL;
+  pcap_handle_lock.unlock(__FILE__, __LINE__);
+
+  if (handle) pcap_close(handle);
 
   Utils::gainWriteCapabilities();
 
@@ -754,9 +765,13 @@ bool PcapInterface::reopen(u_int8_t iface_id) {
     ntop->getTrace()->traceEvent(TRACE_INFO, "Trying to open %s",
                                  pcap_ifaces[iface_id]);
 
-    pcap_handle[iface_id] = openLive(pcap_ifaces[iface_id], pcap_error_buffer);
+    handle = openLive(pcap_ifaces[iface_id], pcap_error_buffer);
 
-    if (pcap_handle[iface_id]) {
+    if (handle) {
+      pcap_handle_lock.lock(__FILE__, __LINE__);
+      pcap_handle[iface_id] = handle;
+      pcap_handle_lock.unlock(__FILE__, __LINE__);
+
       ntop->getTrace()->traceEvent(TRACE_NORMAL, "Interface %s is back",
                                    pcap_ifaces[iface_id]);
       Utils::dropWriteCapabilities();
