@@ -4408,6 +4408,37 @@ static int ntop_get_webauthn_pending_token(lua_State* vm) {
 
 /* ****************************************** */
 
+/*
+  A synchronous DNS lookup blocks the calling thread until the resolver answers
+  or gives up, which takes tens of seconds when the name servers do not
+  respond. When the caller is a web server thread, do not let the lookups in
+  progress take all of them: above MAX_NUM_HTTP_DNS_LOOKUPS the lookup is not
+  performed and the caller is told that the name did not resolve. Periodic
+  scripts run on their own threads and are not limited.
+*/
+#define MAX_NUM_HTTP_DNS_LOOKUPS 2
+
+static std::atomic<u_int32_t> num_http_dns_lookups(0);
+
+static bool ntop_begin_dns_lookup(lua_State* vm) {
+  if (!getLuaVMContext(vm) || !getLuaVMUservalue(vm, conn))
+    return (true); /* Not a web server thread */
+
+  if (++num_http_dns_lookups <= MAX_NUM_HTTP_DNS_LOOKUPS) return (true);
+
+  num_http_dns_lookups--;
+  ntop->getTrace()->traceEvent(TRACE_INFO,
+                               "Too many DNS lookups in progress: skipping");
+  return (false);
+}
+
+static void ntop_end_dns_lookup(lua_State* vm) {
+  if (getLuaVMContext(vm) && getLuaVMUservalue(vm, conn))
+    num_http_dns_lookups--;
+}
+
+/* ****************************************** */
+
 /* Similar to ntop_get_resolved_address but actually perfoms the address
  * resolution now */
 /* @brief Triggers asynchronous DNS reverse lookup for an IP (prefer resolveAddress() from lua_utils).  Lua: ntop.resolveName(ip) → nil */
@@ -4421,7 +4452,12 @@ static int ntop_resolve_address(lua_State* vm) {
   if ((numIP = (char*)lua_tostring(vm, 1)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  ntop->resolveHostName(numIP, symIP, sizeof(symIP));
+  if (ntop_begin_dns_lookup(vm)) {
+    ntop->resolveHostName(numIP, symIP, sizeof(symIP));
+    ntop_end_dns_lookup(vm);
+  } else
+    symIP[0] = '\0'; /* Not resolved */
+
   lua_pushstring(vm, symIP);
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
@@ -5425,10 +5461,16 @@ static int ntop_resolve_host(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   ipv4 = lua_toboolean(vm, 2);
 
-  if (ntop->resolveHost(host, buf, sizeof(buf), ipv4))
-    lua_pushstring(vm, buf);
-  else
-    lua_pushnil(vm);
+  if (!ntop_begin_dns_lookup(vm))
+    lua_pushnil(vm); /* Not resolved */
+  else {
+    if (ntop->resolveHost(host, buf, sizeof(buf), ipv4))
+      lua_pushstring(vm, buf);
+    else
+      lua_pushnil(vm);
+
+    ntop_end_dns_lookup(vm);
+  }
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
