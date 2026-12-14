@@ -447,6 +447,8 @@ void NetworkDiscovery::arpScan(lua_State* vm) {
   arp.arph.ar_hln = 6;
   arp.arph.ar_pln = 4;
   arp.arph.ar_op = htons(1 /* ARP Request */);
+  /* Overwritten for each scanned network by sendArpNetwork() */
+  arp.arph.arp_spa = Utils::readIPv4((char*)ifname);
   memset(arp.arph.arp_tha, 0, sizeof(arp.arph.arp_tha));
 
   /* Let's add myself */
