@@ -1651,7 +1651,9 @@ function discover.discover2table(interface_name, recache)
                 osx_devices[ip_addr] = 1
             end
 
-            ntop.resolveName(ip) -- Force address resolution
+            -- NOTE: ip is the MDNS text here (chosen by the sender) and must not be
+            -- resolved: queue the address for (background) resolution as done for ARP
+            ntop.getResolvedName(ip_addr)
         end
     end
 
