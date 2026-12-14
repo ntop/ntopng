@@ -2490,9 +2490,7 @@ HTTPserver::HTTPserver(const char* _docs_dir, const char* _scripts_dir) {
   generate_x509_csrf_secret();
 #endif
 
-  parseACL(acl_management, sizeof(acl_management));
-
-  if (strcmp(acl_management, "+0.0.0.0/0") || http_binding_addr1[0] ||
+  if ((acl_management != "+0.0.0.0/0") || http_binding_addr1[0] ||
       http_binding_addr2[0] || https_binding_addr1[0] || https_binding_addr2[0])
     gui_access_restricted = true;
 
