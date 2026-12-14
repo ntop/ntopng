@@ -13305,7 +13305,7 @@
             "name": "scan_single_host",
             "in": "formData",
             "description": "true: one host, false: every host",
-            "required": false,
+            "required": true,
             "type": "boolean"
           },
           {

@@ -25,9 +25,17 @@ end
 local host = _POST["host"]
 local scan_type = _POST["scan_type"]
 local ports = _POST["scan_ports"]
-local single_host = toboolean(_POST["scan_single_host"]) or false
+local scan_single_host = _POST["scan_single_host"]
+local single_host = toboolean(scan_single_host) or false
 local scan_id = _POST["scan_id"]
 local cidr = _POST["vs_cidr"]
+
+-- scan_single_host is mandatory: _POST is empty in a GET, or in a POST without a
+-- valid CSRF, and a missing value must not be read as "scan all the hosts"
+if isEmptyString(scan_single_host) then
+   rest_utils.answer(rest_utils.consts.err.invalid_args)
+   return
+end
 
 if single_host then 
    -- The host goes to the nmap command line: a plain IP address (as add/host/to_scan.lua)
