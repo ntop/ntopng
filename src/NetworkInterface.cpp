@@ -10753,6 +10753,13 @@ void NetworkInterface::getASList(lua_State* vm) {
     num++;
   }
 
+  // Decrease reference counter for all AS entries (see incUses in
+  // as_search_walker)
+  for (u_int i = 0; i < retriever.actNumEntries; i++) {
+    if (retriever.elems[i].asValue)
+      retriever.elems[i].asValue->decUses();
+  }
+
   // finally free the elements regardless of the sorted kind
   if (retriever.elems) free(retriever.elems);
 }
