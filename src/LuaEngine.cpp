@@ -1820,7 +1820,27 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
   getLuaVMUservalue(L, allowed_pools) =
       (pools_bitmap.getNext(0) >= 0) ? &pools_bitmap : (Bitmap4096*)NULL;
 
-  iface = ntop->getNetworkInterfaceByName(ifname); /* Can't be null */
+  iface = ntop->getNetworkInterfaceByName(ifname);
+
+  /* The allowed interface of the user existed when the request has been
+     authorized (see Ntop::checkUserInterfaces in handle_lua_request), but it
+     can be gone by now as the request body has been read in the meantime
+     (e.g. a runtime interface has been replaced by one with another name).
+     Refuse the request as done for new ones: the script must not run without
+     the restriction. */
+  if (is_interface_allowed && (iface == NULL)) {
+    ntop->getTrace()->traceEvent(
+        TRACE_WARNING,
+        "[HTTP] user %s cannot access %s due to non-existent allowed_interface",
+        user, request_info->uri);
+
+    if (uploaded_file[0] != '\0') unlink(uploaded_file);
+
+    send_error(conn, 403 /* Forbidden */, "Forbidden", "%s",
+               ACCESS_DENIED_INTERFACES);
+    return (CONST_LUA_OK);
+  }
+
   /* 'select' ther interface that has already been set into the _SESSION */
   getLuaVMContext(L)->setInterface(iface);
 
