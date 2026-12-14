@@ -49,6 +49,10 @@ class AutonomousSystem : public GenericHashEntry,
   u_int32_t alerted_flows_as_client, alerted_flows_as_server;
   bool save_exporters_stats; /* Core ASN for which stats need to be saved */
   std::map<std::pair<struct ndpi_in6_addr, u_int16_t>, TrafficCounter, ExporterMapCmp> exporters_map;
+  RwLock exporters_lock; /* Protects exporters_map: it is updated by the
+                            thread that processes flows, and it is read
+                            (lua) and cleared (ASN configuration reload)
+                            by other threads */
 #ifdef NTOPNG_PRO
   QoEStats qoe_stats;
 #endif
@@ -128,10 +132,12 @@ class AutonomousSystem : public GenericHashEntry,
     return (alerted_flows_as_server);
   };
   inline void saveExporterStatsPrefs(bool _save_exporters_stats) {
+    exporters_lock.wrlock(__FILE__, __LINE__);
     save_exporters_stats = _save_exporters_stats;
 
     if (!save_exporters_stats)
       exporters_map.clear(); /* Empty the map in case it's present */
+    exporters_lock.unlock(__FILE__, __LINE__);
   }
   void findExportersStats(u_int64_t bytes_sent, u_int64_t bytes_rcvd,
                           std::pair<struct ndpi_in6_addr, u_int16_t>* key);

@@ -140,6 +140,7 @@ void AutonomousSystem::lua(lua_State* vm, DetailsLevel details_level,
 #ifdef NTOPNG_PRO
     qoe_stats.lua_qoe_stats(vm);
 #endif
+    exporters_lock.rdlock(__FILE__, __LINE__);
     if (!exporters_map.empty()) {
       lua_newtable(vm);
       for (std::map<std::pair<struct ndpi_in6_addr, u_int16_t>, TrafficCounter>::iterator it = exporters_map.begin(); it != exporters_map.end(); ++it) {
@@ -163,6 +164,7 @@ void AutonomousSystem::lua(lua_State* vm, DetailsLevel details_level,
       lua_insert(vm, -2);
       lua_settable(vm, -3);
     }
+    exporters_lock.unlock(__FILE__, __LINE__);
   }
 
   lua_newtable(vm);
@@ -215,6 +217,14 @@ void AutonomousSystem::findExportersStats(u_int64_t bytes_sent, u_int64_t bytes_
 					  std::pair<struct ndpi_in6_addr, u_int16_t>* key) {
   std::map<std::pair<struct ndpi_in6_addr, u_int16_t>, TrafficCounter>::iterator it;
 
+  exporters_lock.wrlock(__FILE__, __LINE__);
+
+  if (!save_exporters_stats) {
+    /* Disabled (and map emptied) by saveExporterStatsPrefs() in the meantime */
+    exporters_lock.unlock(__FILE__, __LINE__);
+    return;
+  }
+
   it = exporters_map.find(*key);
 
   if (it != exporters_map.end()) {
@@ -234,6 +244,8 @@ void AutonomousSystem::findExportersStats(u_int64_t bytes_sent, u_int64_t bytes_
       shown = true;
     }
   }
+
+  exporters_lock.unlock(__FILE__, __LINE__);
 }
 
 /* ***************************************** */
