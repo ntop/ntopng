@@ -275,6 +275,48 @@ end
 
 -- ##############################################
 
+-- Position of each alert in a cur_alerts table, by alert type, granularity and subtype.
+-- Built once per cur_alerts table (weak keys: it goes away with the table)
+local cur_alerts_indexes = setmetatable({}, {
+    __mode = "k"
+})
+
+local function index_cur_alert(index, cur_alert, position)
+    local by_granularity = index[cur_alert.alert_id]
+
+    if not by_granularity then
+        by_granularity = {}
+        index[cur_alert.alert_id] = by_granularity
+    end
+
+    local by_subtype = by_granularity[cur_alert.granularity]
+
+    if not by_subtype then
+        by_subtype = {}
+        by_granularity[cur_alert.granularity] = by_subtype
+    end
+
+    by_subtype[cur_alert.subtype] = position
+end
+
+local function get_cur_alerts_index(cur_alerts)
+    local index = cur_alerts_indexes[cur_alerts]
+
+    if not index then
+        index = {}
+
+        for position, cur_alert in ipairs(cur_alerts) do
+            index_cur_alert(index, cur_alert, position)
+        end
+
+        cur_alerts_indexes[cur_alerts] = index
+    end
+
+    return index
+end
+
+-- ##############################################
+
 -- @brief Determine whether the alert has already been triggered
 -- @param candidate_type the candidate alert type
 -- @param candidate_granularity the candidate alert granularity
@@ -295,25 +337,32 @@ end
 -- cur_alerts.1.alert_entity number 1
 local function already_triggered(cur_alerts, candidate_type, candidate_granularity, candidate_alert_subtype,
     remove_from_cur_alerts)
-    for i = #cur_alerts, 1, -1 do
-        local cur_alert = cur_alerts[i]
+    -- Do not scan cur_alerts: this is called once per alert handled by a check, and
+    -- the number of engaged alerts can be large (e.g., one per ghost network)
+    local index = get_cur_alerts_index(cur_alerts)
+    local by_granularity = index[candidate_type]
+    local by_subtype = by_granularity and by_granularity[candidate_granularity]
+    local i = by_subtype and by_subtype[candidate_alert_subtype]
 
-        if candidate_type == cur_alert.alert_id and candidate_granularity == cur_alert.granularity and
-            candidate_alert_subtype == cur_alert.subtype then
-            if remove_from_cur_alerts then
-                -- Remove from cur_alerts, this will save cycles for
-                -- subsequent calls of this method.
-                -- Using .remove is OK here as there won't unnecessarily move memory multiple times:
-                -- we return immeediately
-                -- NOTE: see un-removed alerts will be released by releaseEntityAlerts in interface.lua
-                table.remove(cur_alerts, i)
-            end
+    if not i then
+        return false
+    end
 
-            return true
+    if remove_from_cur_alerts then
+        -- Remove from cur_alerts by moving the last alert in its place (the order
+        -- of cur_alerts is not relevant), so that no memory is moved
+        -- NOTE: see un-removed alerts will be released by releaseEntityAlerts in interface.lua
+        local last_alert = table.remove(cur_alerts)
+
+        by_subtype[candidate_alert_subtype] = nil
+
+        if i <= #cur_alerts then
+            cur_alerts[i] = last_alert
+            index_cur_alert(index, last_alert, i)
         end
     end
 
-    return false
+    return true
 end
 
 -- ##############################################
