@@ -115,8 +115,11 @@ local mapping_column_lua_c = {
 }
 
 if _GET["start"] and _GET["length"] then
-   flows_filter.perPage = tonumber(_GET["length"])
-   flows_filter.maxHits = tonumber(_GET["length"])
+   -- Same limit applied to perPage by getFlowsFilter()
+   local length = getFlowsPageSize(_GET["length"])
+
+   flows_filter.perPage = length
+   flows_filter.maxHits = length
    flows_filter.toSkip = tonumber(_GET["start"])
 end
 

@@ -13,6 +13,24 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 require "lua_utils" -- tablePreferences(), getDefaultTable*(), split()
 local alert_consts = require "alert_consts"
 
+-- Max number of live flows returned in a page: each flow of the page is kept in memory with
+-- all its details (Lua tables, then JSON) until the response is sent. The GUI asks for 100 at most
+local MAX_FLOWS_PER_PAGE = 1000
+
+-- @brief Limit the page size requested for a list of live flows
+-- @param per_page The requested page size (e.g. _GET["perPage"] or _GET["length"])
+-- @return per_page, or MAX_FLOWS_PER_PAGE when it is not a number, negative
+--         (unlimited, for the paginator) or too large
+function getFlowsPageSize(per_page)
+    per_page = tonumber(per_page)
+
+    if (per_page == nil) or (per_page < 0) or (per_page > MAX_FLOWS_PER_PAGE) then
+        return MAX_FLOWS_PER_PAGE
+    end
+
+    return per_page
+end
+
 function getFlowsFilter()
     -- Pagination
     local sortColumn = _GET["sortColumn"]
@@ -93,6 +111,9 @@ function getFlowsFilter()
         perPage = tonumber(perPage)
         tablePreferences("rows_number", perPage)
     end
+
+    -- Both the requested page size and the stored preference are limited
+    perPage = getFlowsPageSize(perPage)
 
     if port ~= nil then
         port = tonumber(port)

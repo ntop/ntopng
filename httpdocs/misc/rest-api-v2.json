@@ -14996,7 +14996,7 @@
           {
             "name": "perPage",
             "in": "query",
-            "description": "Pagination: items per page (optional)",
+            "description": "Pagination: items per page (optional), at most 1000",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -26109,7 +26109,7 @@
           {
             "name": "length",
             "in": "query",
-            "description": "Number of flows to return (paging)",
+            "description": "Number of flows to return (paging), at most 1000",
             "required": false,
             "type": "integer"
           },
