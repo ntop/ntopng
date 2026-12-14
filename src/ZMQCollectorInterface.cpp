@@ -465,7 +465,7 @@ void ZMQCollectorInterface::collect_flows() {
               ntop->getTrace()->traceEvent(
                   TRACE_WARNING,
                   "Unsupported ZMQ message flags (%u), likely your nProbe is "
-                  "more recent than ntopng [%u][%u][%u][%u][%u]",
+                  "more recent than ntopng",
                   flags);
             }
           }

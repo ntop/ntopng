@@ -6487,7 +6487,8 @@ int Utils::pollSocket(int sock, int timeout /* msec */) {
 
   if (sock > FD_SETSIZE) {
     ntop->getTrace()->traceEvent(
-        TRACE_WARNING, "Unable to poll socket %d (too many file descriptors)");
+        TRACE_WARNING, "Unable to poll socket %d (too many file descriptors)",
+        sock);
     return -1;
   }
 
@@ -6523,7 +6524,7 @@ int Utils::pollSockets(int socks[], u_int num, int timeout /* msec */) {
     if (socks[i] > FD_SETSIZE) {
       ntop->getTrace()->traceEvent(
           TRACE_WARNING,
-          "Unable to poll socket %d (too many file descriptors)");
+          "Unable to poll socket %d (too many file descriptors)", socks[i]);
       return -1;
     }
     if (socks[i] > max_fd) max_fd = socks[i];
