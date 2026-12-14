@@ -1593,6 +1593,9 @@ static void webauthn_authorize(struct mg_connection* conn,
     return;
   }
 
+  /* Origin from the request. NOTE: the Host header is set by whoever delivers
+     the assertion, so verifyWebAuthnAssertion() also checks the origin the
+     credential has been registered from */
   char origin[256], rp_id[256];
   HTTPserver::getWebAuthnOrigin(conn, origin, sizeof(origin), rp_id,
                                 sizeof(rp_id));

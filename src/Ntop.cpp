@@ -3783,7 +3783,10 @@ int Ntop::getWebAuthnCredentialCount(const char* username) const {
 }
 
 /* Credential storage format (pipe-separated):
- *   <cred_id_b64url>|<pk_x_hex>|<pk_y_hex>|<sign_count>|<name> */
+ *   <cred_id_b64url>|<pk_x_hex>|<pk_y_hex>|<sign_count>[@<origin>]|<name>
+ * <origin> is the origin (scheme://host[:port]) the credential has been
+ * registered from, the only one assertions are accepted from. Credentials
+ * stored by older versions have no @<origin>. */
 
 static void webauthn_bytes_to_hex(const uint8_t* b, size_t len, char* hex) {
   for (size_t i = 0; i < len; i++)
@@ -3806,12 +3809,13 @@ bool Ntop::getWebAuthnCredential(const char* username, int idx,
                                    char* cred_id_b64, size_t cred_id_len,
                                    uint8_t* pk_x, uint8_t* pk_y,
                                    uint32_t* sign_count,
-                                   char* name, size_t name_len) const {
+                                   char* name, size_t name_len,
+                                   char* origin, size_t origin_len) const {
   char key[CONST_MAX_LEN_REDIS_KEY], val[1024];
   snprintf(key, sizeof(key), CONST_STR_USER_WEBAUTHN_CRED, username, idx);
   if (ntop->getRedis()->get(key, val, sizeof(val)) < 0) return false;
 
-  /* Parse: cred_id|pk_x_hex|pk_y_hex|sign_count|name */
+  /* Parse: cred_id|pk_x_hex|pk_y_hex|sign_count[@origin]|name */
   char* fields[5];
   char* p = val;
   for (int f = 0; f < 5; f++) {
@@ -3828,6 +3832,11 @@ bool Ntop::getWebAuthnCredential(const char* username, int idx,
   if (!webauthn_hex_to_bytes(fields[1], pk_x, 32)) return false;
   if (!webauthn_hex_to_bytes(fields[2], pk_y, 32)) return false;
   *sign_count = (uint32_t)strtoul(fields[3], NULL, 10);
+  if (origin && origin_len > 0) {
+    const char* at = strchr(fields[3], '@');
+    strncpy(origin, at ? at + 1 : "", origin_len - 1);
+    origin[origin_len - 1] = '\0';
+  }
   strncpy(name, fields[4], name_len - 1);
   name[name_len - 1] = '\0';
   return true;
@@ -3838,7 +3847,7 @@ bool Ntop::getWebAuthnCredential(const char* username, int idx,
 bool Ntop::storeWebAuthnCredential(const char* username,
                                      const char* cred_id_b64,
                                      const uint8_t* pk_x, const uint8_t* pk_y,
-                                     uint32_t sign_count,
+                                     uint32_t sign_count, const char* origin,
                                      const char* name) const {
   int n = getWebAuthnCredentialCount(username);
   if (n >= WEBAUTHN_MAX_CREDS) return false; /* Limit reached */
@@ -3849,8 +3858,9 @@ bool Ntop::storeWebAuthnCredential(const char* username,
 
   char key[CONST_MAX_LEN_REDIS_KEY], val[1024];
   snprintf(key, sizeof(key), CONST_STR_USER_WEBAUTHN_CRED, username, n);
-  snprintf(val, sizeof(val), "%s|%s|%s|%u|%s",
-           cred_id_b64, x_hex, y_hex, sign_count, name ? name : "Passkey");
+  snprintf(val, sizeof(val), "%s|%s|%s|%u@%s|%s",
+           cred_id_b64, x_hex, y_hex, sign_count, origin ? origin : "",
+           name ? name : "Passkey");
   if (ntop->getRedis()->set(key, val, 0) < 0) return false;
 
   char cnt_key[CONST_MAX_LEN_REDIS_KEY], cnt_val[16];
@@ -4025,23 +4035,25 @@ bool Ntop::verifyWebAuthnAssertion(const char* username,
   uint32_t sign_count = ((uint32_t)ad_raw[33] << 24) | ((uint32_t)ad_raw[34] << 16) |
                         ((uint32_t)ad_raw[35] << 8) | ad_raw[36];
 
-  /* 6. Find the credential by ID, saving pk and name for later */
+  /* 6. Find the credential by ID, saving pk, origin and name for later */
   int n = getWebAuthnCredentialCount(username);
   uint8_t pk_x[32], pk_y[32];
   uint32_t stored_sc = 0;
-  char found_name[64] = "Passkey";
+  char found_name[64] = "Passkey", found_origin[256] = "";
   bool found = false;
   int found_idx = -1;
   for (int i = 0; i < n && !found; i++) {
-    char id[512]; uint8_t x[32], y[32]; uint32_t sc; char nm[64];
+    char id[512]; uint8_t x[32], y[32]; uint32_t sc; char nm[64], org[256];
     if (getWebAuthnCredential(username, i, id, sizeof(id), x, y, &sc,
-                              nm, sizeof(nm)) &&
+                              nm, sizeof(nm), org, sizeof(org)) &&
         strcmp(id, cred_id_b64url) == 0) {
       memcpy(pk_x, x, 32); memcpy(pk_y, y, 32);
       stored_sc = sc;
       found_idx = i;
       strncpy(found_name, nm, sizeof(found_name) - 1);
       found_name[sizeof(found_name) - 1] = '\0';
+      strncpy(found_origin, org, sizeof(found_origin) - 1);
+      found_origin[sizeof(found_origin) - 1] = '\0';
       found = true;
     }
   }
@@ -4049,6 +4061,22 @@ bool Ntop::verifyWebAuthnAssertion(const char* username,
     ntop->getTrace()->traceEvent(TRACE_DEBUG,
         "[WebAuthn] credential id '%s' not found among %d stored credential(s) for user '%s'",
         cred_id_b64url, n, username);
+    return false;
+  }
+
+  /* The origin must be the one the credential has been registered from:
+     expected_origin is built from the Host header of the request, hence it
+     is chosen by whoever delivers the assertion. Credentials stored by older
+     versions have no origin: they are bound (see 8.) to the one of their
+     next successful login. */
+  if (found_origin[0] == '\0') {
+    if (strchr(origin_val, '|')) return false; /* Field separator */
+    strncpy(found_origin, origin_val, sizeof(found_origin) - 1);
+    found_origin[sizeof(found_origin) - 1] = '\0';
+  } else if (strcmp(origin_val, found_origin) != 0) {
+    ntop->getTrace()->traceEvent(TRACE_DEBUG,
+        "[WebAuthn] origin mismatch for user '%s': clientData origin='%s' registered='%s'",
+        username, origin_val, found_origin);
     return false;
   }
 
@@ -4075,14 +4103,14 @@ bool Ntop::verifyWebAuthnAssertion(const char* username,
     return false;
   }
 
-  /* 8. Update signCount in Redis using the saved name */
+  /* 8. Update signCount in Redis using the saved origin and name */
   char key[CONST_MAX_LEN_REDIS_KEY], val[1024];
   char x_hex[65], y_hex[65];
   webauthn_bytes_to_hex(pk_x, 32, x_hex);
   webauthn_bytes_to_hex(pk_y, 32, y_hex);
   snprintf(key, sizeof(key), CONST_STR_USER_WEBAUTHN_CRED, username, found_idx);
-  snprintf(val, sizeof(val), "%s|%s|%s|%u|%s",
-           cred_id_b64url, x_hex, y_hex, sign_count, found_name);
+  snprintf(val, sizeof(val), "%s|%s|%s|%u@%s|%s",
+           cred_id_b64url, x_hex, y_hex, sign_count, found_origin, found_name);
   ntop->getRedis()->set(key, val, 0);
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG,
@@ -4129,6 +4157,8 @@ bool Ntop::verifyAndStoreWebAuthnRegistration(
   if (ch_got_len <= 0 || ch_exp_len <= 0 || ch_got_len != ch_exp_len) return false;
   if (memcmp(ch_got, ch_exp, ch_got_len) != 0) return false;
   if (strcmp(origin_val, expected_origin) != 0) return false;
+  /* The origin is stored with the credential ('|' is the field separator) */
+  if (origin_val[0] == '\0' || strchr(origin_val, '|')) return false;
 
   /* 3. Extract authData from attestationObject */
   const uint8_t* auth_data;
@@ -4155,7 +4185,7 @@ bool Ntop::verifyAndStoreWebAuthnRegistration(
 
   /* 8. Store the credential */
   return storeWebAuthnCredential(username, cred_id_b64url,
-                                 ad.pk_x, ad.pk_y, ad.sign_count,
+                                 ad.pk_x, ad.pk_y, ad.sign_count, origin_val,
                                  cred_name && cred_name[0] ? cred_name : "Passkey");
 }
 

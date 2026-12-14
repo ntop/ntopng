@@ -698,11 +698,12 @@ class Ntop {
                              char* cred_id_b64, size_t cred_id_len,
                              uint8_t* pk_x, uint8_t* pk_y,
                              uint32_t* sign_count,
-                             char* name, size_t name_len) const;
+                             char* name, size_t name_len,
+                             char* origin = NULL, size_t origin_len = 0) const;
   bool storeWebAuthnCredential(const char* username,
                                const char* cred_id_b64,
                                const uint8_t* pk_x, const uint8_t* pk_y,
-                               uint32_t sign_count,
+                               uint32_t sign_count, const char* origin,
                                const char* name) const;
   bool deleteWebAuthnCredential(const char* username,
                                 const char* cred_id_b64) const;
