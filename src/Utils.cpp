@@ -6788,6 +6788,89 @@ char* Utils::createRandomString(char* buf, size_t buf_len) {
 
 /* ******************************************* */
 
+struct hash_secret {
+  u_int64_t k[2];
+};
+
+static struct hash_secret createHashSecret() {
+  struct hash_secret secret;
+
+#ifdef _WIN32
+  bool rc = (BCryptGenRandom(NULL, (PUCHAR)&secret, (ULONG)sizeof(secret),
+                             BCRYPT_USE_SYSTEM_PREFERRED_RNG) >= 0);
+#else
+  bool rc = (RAND_bytes((unsigned char*)&secret, (int)sizeof(secret)) == 1);
+#endif
+
+  if (!rc) {
+    for (u_int i = 0; i < sizeof(secret); i++)
+      ((u_int8_t*)&secret)[i] = (u_int8_t)rand();
+  }
+
+  return (secret);
+}
+
+/* ******************************************* */
+
+static inline u_int64_t rotl64(u_int64_t v, u_int bits) {
+  return ((v << bits) | (v >> (64 - bits)));
+}
+
+static inline void sipRound(u_int64_t v[4]) {
+  v[0] += v[1], v[1] = rotl64(v[1], 13), v[1] ^= v[0], v[0] = rotl64(v[0], 32);
+  v[2] += v[3], v[3] = rotl64(v[3], 16), v[3] ^= v[2];
+  v[0] += v[3], v[3] = rotl64(v[3], 21), v[3] ^= v[0];
+  v[2] += v[1], v[1] = rotl64(v[1], 17), v[1] ^= v[2], v[2] = rotl64(v[2], 32);
+}
+
+/* SipHash-2-4 (https://github.com/veorq/SipHash) */
+static u_int64_t sipHash(const u_int64_t secret[2], const u_int8_t* data,
+                         u_int len) {
+  u_int64_t v[4] = {secret[0] ^ 0x736f6d6570736575ULL,
+                    secret[1] ^ 0x646f72616e646f6dULL,
+                    secret[0] ^ 0x6c7967656e657261ULL,
+                    secret[1] ^ 0x7465646279746573ULL};
+  u_int64_t word = 0;
+
+  for (u_int i = 0; i < len; i++) {
+    word |= ((u_int64_t)data[i]) << (8 * (i % 8));
+
+    if ((i % 8) == 7) {
+      v[3] ^= word, sipRound(v), sipRound(v), v[0] ^= word;
+      word = 0;
+    }
+  }
+
+  /* Last block: the remaining bytes and the length */
+  word |= ((u_int64_t)len) << 56;
+  v[3] ^= word, sipRound(v), sipRound(v), v[0] ^= word;
+
+  v[2] ^= 0xff;
+  for (u_int i = 0; i < 4; i++) sipRound(v);
+
+  return (v[0] ^ v[1] ^ v[2] ^ v[3]);
+}
+
+/* ******************************************* */
+
+/*
+  Hash for the tables whose keys (IP and MAC addresses, VLANs...) are read
+  from the wire: it depends on a secret that is drawn at random when ntopng
+  starts, so that whoever sends the packets cannot choose the bucket they fall
+  into and turn the table into a list.
+
+  NOTE: the value changes at every restart, so it can only be used to select
+  a bucket and not as an identifier.
+*/
+u_int32_t Utils::keyedHash(const void* key, u_int key_len) {
+  static const struct hash_secret secret = createHashSecret();
+  u_int64_t hash = sipHash(secret.k, (const u_int8_t*)key, key_len);
+
+  return ((u_int32_t)(hash ^ (hash >> 32)));
+}
+
+/* ******************************************* */
+
 /* IMPORTANT: the returned IpAddress* must be freed by the caller */
 IpAddress* Utils::parseHostString(char* host_ip, u_int16_t* vlan_id /* out */) {
   IpAddress* ip_addr = NULL;

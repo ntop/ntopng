@@ -116,7 +116,7 @@ class Mac : public GenericHashEntry {
   MacLocation locate();
 #endif
 
-  inline u_int32_t key() { return (Utils::macHash(mac)); }
+  inline u_int32_t key() { return (Utils::keyedHash(mac, sizeof(mac))); }
   inline const u_int8_t* const get_mac() const { return (mac); }
 
   u_int64_t get_mac64();

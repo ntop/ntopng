@@ -4359,8 +4359,8 @@ u_int32_t Flow::key(Host* _cli, u_int16_t _cli_port, Host* _srv,
   k += _observation_point_id;
 #endif
 
-  if (_cli) k += _cli->key();
-  if (_srv) k += _srv->key();
+  if (_cli) k += _cli->get_ip()->key();
+  if (_srv) k += _srv->get_ip()->key();
 
   return (k);
 }
@@ -8291,7 +8291,7 @@ void Flow::lua_get_ip(lua_State* vm, bool client) const {
         vm, client ? "cli.ip" : "srv.ip",
         h->get_ip()->printMask(buf, sizeof(buf), h->isLocalHost()));
     lua_push_uint64_table_entry(vm, client ? "cli.key" : "srv.key",
-                                mask_host ? 0 : h->key());
+                                mask_host ? 0 : h->get_ip()->key());
 
     if (h->isProtocolServer())
       lua_push_bool_table_entry(

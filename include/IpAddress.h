@@ -88,6 +88,7 @@ class IpAddress {
   };
   int compare(const IpAddress* const ip) const;
   inline u_int32_t key() const { return (ip_key); };
+  u_int32_t hash(u_int32_t extra = 0) const;
   inline void set(u_int32_t _ipv4) {
     addr.ipVersion = 4, addr.ipType.ipv4 = _ipv4;
     compute_key();

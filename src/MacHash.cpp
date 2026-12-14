@@ -36,7 +36,7 @@ Mac* MacHash::get(const u_int8_t mac[6], bool is_inline_call) {
   if (mac == NULL)
     return (NULL);
   else {
-    u_int32_t hash = Utils::macHash((u_int8_t*)mac);
+    u_int32_t hash = Utils::keyedHash(mac, 6); /* As Mac::key() */
 
     hash %= num_hashes;
 

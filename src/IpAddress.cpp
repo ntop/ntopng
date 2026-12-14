@@ -258,6 +258,28 @@ void IpAddress::compute_key() {
 
 /* ******************************************* */
 
+/* Unlike key(), that whoever sends the packets can compute, this is meant to
+   select the bucket of the address in a hash table: see Utils::keyedHash().
+   extra is what is looked up together with the address, e.g. the VLAN */
+u_int32_t IpAddress::hash(u_int32_t extra) const {
+  u_int8_t buf[sizeof(extra) + sizeof(addr.ipType.ipv6)];
+  u_int len = sizeof(extra);
+
+  memcpy(buf, &extra, sizeof(extra));
+
+  if (addr.ipVersion == 4) {
+    memcpy(&buf[len], &addr.ipType.ipv4, sizeof(addr.ipType.ipv4));
+    len += sizeof(addr.ipType.ipv4);
+  } else if (addr.ipVersion == 6) {
+    memcpy(&buf[len], &addr.ipType.ipv6, sizeof(addr.ipType.ipv6));
+    len += sizeof(addr.ipType.ipv6);
+  }
+
+  return (Utils::keyedHash(buf, len));
+}
+
+/* ******************************************* */
+
 char* IpAddress::print(char* str, u_int str_len, u_int8_t bitmask) const {
   str[0] = '\0';
   return (intoa(str, str_len, bitmask));

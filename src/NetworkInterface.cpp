@@ -14666,7 +14666,7 @@ bool NetworkInterface::get_hosts_by_port(GenericHashEntry* node,
 
   /* Retrieve server host VLAN and host_key */
   u_int64_t vlan_id = (u_int64_t)f->get_vlan_id();
-  u_int64_t host_key = (((u_int64_t)h->key()) << 16);
+  u_int64_t host_key = (((u_int64_t)h->get_ip()->key()) << 16);
   host_key += ((u_int64_t)vlan_id);
 
   /* Retrieve host_details hash */

@@ -425,7 +425,14 @@ class Host : public GenericHashEntry,
   inline void incrConsecutiveHighScore() { stats->incrConsecutiveHighScore(); };
   inline void set_ipv4(u_int32_t _ipv4) { ip.set(_ipv4); };
   inline void set_ipv6(struct ndpi_in6_addr* _ipv6) { ip.set(_ipv6); };
-  inline u_int32_t key() { return (ip.key()); };
+  /* Selects the bucket in the hosts hash, out of what HostHash::get() compares.
+     Being keyed (see Utils::keyedHash()) it is not an identifier of the host:
+     use get_ip()->key() for that */
+  static inline u_int32_t key(const IpAddress* ip, u_int16_t vlan_id,
+                              u_int16_t observation_point_id) {
+    return (ip->hash((((u_int32_t)observation_point_id) << 16) | vlan_id));
+  };
+  inline u_int32_t key() { return (key(&ip, vlan_id, observationPointId)); };
   inline IpAddress* get_ip() { return (&ip); };
   inline bool isIPv4() const { return ip.isIPv4(); };
   inline bool isIPv6() const { return ip.isIPv6(); };
