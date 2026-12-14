@@ -83,6 +83,7 @@ end
 function host_pools:start_transaction()
    -- OVERRIDE
    self.transaction_started = true
+   self.transaction_assigned_members = nil
 end
 
 -- ##############################################
@@ -104,6 +105,80 @@ function host_pools:end_transaction()
     end
 
     self.transaction_started = nil
+    self.transaction_assigned_members = nil
+end
+
+-- ##############################################
+
+-- @brief Returns a flattened table with pool_member->pool_id pairs
+--        See pools:get_assigned_members() for additional comments
+function host_pools:get_assigned_members()
+    -- OVERRIDE
+    -- Reading the members of all pools is expensive. During a transaction (e.g., when binding many members)
+    -- they are read once, and then kept updated by _bind_member() and _unbind_member()
+    if not self.transaction_started then
+        return pools.get_assigned_members(self)
+    end
+
+    if not self.transaction_assigned_members then
+        self.transaction_assigned_members = pools.get_assigned_members(self)
+    end
+
+    return self.transaction_assigned_members
+end
+
+-- ##############################################
+
+-- @brief Bind a member to a pool
+--        See pools:_bind_member() for additional comments
+function host_pools:_bind_member(member, pool_id)
+    -- OVERRIDE
+    -- Pool members are kept in a set: just add the member which is being bound, without going through a
+    -- _persist which would rewrite all the members of the pool
+    pool_id = tonumber(pool_id)
+
+    -- Note: If the pool_id is pools.DEFAULT_POOL_ID, then `member` is not associated to any pool, it's safe to just return
+    if pool_id == pools.DEFAULT_POOL_ID then
+        return true, pools.ERRORS.NO_ERROR
+    end
+
+    local pool_name = pool_id and self:_get_pool_detail(pool_id, "name")
+    if not pool_name or pool_name == "" then
+        return false, pools.ERRORS.GENERIC -- Pool not existing
+    end
+
+    local m = self:normalize_member(member)
+    ntop.setMembersCache(self:_get_pool_members_key(pool_id), m)
+
+    if self.transaction_assigned_members then
+        self.transaction_assigned_members[m] = {pool_id = pool_id, name = pool_name}
+    end
+
+    -- The reload is just requested here (it is performed asynchronously), and a single member is written
+    -- atomically: differently from _persist, request it even when a transaction is started, so that the
+    -- change is applied also when the caller fails before calling end_transaction
+    ntop.reloadHostPools()
+
+    return true, pools.ERRORS.NO_ERROR
+end
+
+-- ##############################################
+
+-- @brief Unbind a member from the pool it is bound to
+--        See pools:_unbind_member() for additional comments
+function host_pools:_unbind_member(member, pool_id)
+    -- OVERRIDE
+    -- Just remove the member which is being unbound, see _bind_member
+    ntop.delMembersCache(self:_get_pool_members_key(pool_id), member)
+    -- Members stored by older versions (before 86b07aee7f) were not normalized (e.g. lower case MACs)
+    ntop.delMembersCache(self:_get_pool_members_key(pool_id), string.lower(member))
+
+    if self.transaction_assigned_members then
+        self.transaction_assigned_members[member] = nil
+    end
+
+    -- Request the reload even when a transaction is started, see _bind_member
+    ntop.reloadHostPools()
 end
 
 -- ##############################################
@@ -297,6 +372,9 @@ function host_pools:_persist(pool_id, name, members, policy)
         ntop.setMembersCache(pool_members_key, m)
     end
 
+    -- Members have been rewritten, have them read again
+    self.transaction_assigned_members = nil
+
     -- Policy
     -- NB: the policy is already a string
     ntop.setHashCache(pool_details_key, "policy", (policy or ""));
@@ -331,6 +409,7 @@ function host_pools:delete_pool(pool_id)
 
             -- Remove the key with all the pool member details
             ntop.delCache(self:_get_pool_members_key(pool_id))
+            self.transaction_assigned_members = nil
 
             -- Remove the pool_id from the set of all currently existing pool ids
             ntop.delMembersCache(self:_get_pool_ids_key(),

@@ -66,6 +66,10 @@ local res = {
   associations = _POST["associations"]
 }
 
+-- Many members can be bound with a single request: use a transaction so that
+-- assigned members are read once, and not once per member
+s:start_transaction()
+
 for member, info in pairs(_POST["associations"] or {}) do
   if member == nil then
     res["associations"][member]["status"] = "ERROR"
@@ -124,8 +128,14 @@ for member, info in pairs(_POST["associations"] or {}) do
   ::continue::
 end
 
+s:end_transaction()
+
+-- Assigned members (on redis), read once and not once per member
+local configured_members
+
 local function get_configured_pool(member)
-  local exp_pool = s:get_pool_by_member(member) -- pool on redis
+  if not configured_members then configured_members = s:get_assigned_members() end
+  local exp_pool = configured_members[s:normalize_member(member)] -- pool on redis
   if exp_pool ~= nil then exp_pool = exp_pool.pool_id end
   return exp_pool
 end

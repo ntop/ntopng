@@ -280,12 +280,14 @@ function pools:add_pool(name, members, policy)
             -- Check if members do not belong to any other pool
             local normalized_members = {}
             if checks_ok then
+                -- Assigned members are read once, and not once per member
+                local assigned_members = self:get_assigned_members()
+
                 for _, member in pairs(members) do
                     local m = self:normalize_member(member)
                     normalized_members[_] = m;
-                    local cur_pool = self:get_pool_by_member(m)
 
-                    if cur_pool then
+                    if assigned_members[m] then
                         -- Member already existing in another pool
                         checks_ok = false
                         break
@@ -389,8 +391,11 @@ function pools:edit_pool(pool_id, new_name, new_members, new_policy)
 
                -- Check if none of new_members belongs to any other exsiting pool
                if checks_ok then
+                   -- Assigned members are read once, and not once per member
+                   local assigned_members = self:get_assigned_members()
+
                    for _, new_member in pairs(new_members) do
-                       local new_member_pool = self:get_pool_by_member(new_member)
+                       local new_member_pool = assigned_members[self:normalize_member(new_member)]
 
                        if new_member_pool and new_member_pool["pool_id"] ~= pool_id then
                            -- Member already existing in another pool
@@ -702,6 +707,29 @@ end
 
 -- ##############################################
 
+-- @brief Unbind a member from the pool it is bound to
+--        PRIVATE FUNCTION, not to be called outside this class
+--        The caller must lock before calling, and `member` must be normalized
+function pools:_unbind_member(member, pool_id)
+    local cur_pool = self:get_pool(pool_id)
+
+    if cur_pool then
+        -- New members are all pool members except for the member which is being removed
+        local new_members = {}
+        for _, cur_member in pairs(cur_pool["members"]) do
+            if cur_member ~= member then
+                new_members[#new_members + 1] = cur_member
+            end
+        end
+
+        -- Persist the existing pool without the removed `member`
+        self:_persist(cur_pool["pool_id"], cur_pool["name"],
+                      new_members, cur_pool["policy"])
+    end
+end
+
+-- ##############################################
+
 -- @brief Bind `member` to pool identified with `pool_id`. If the member is already bound to another pool
 --        then the member is first unboud and the bound to `pool_id`.
 function pools:bind_member(member, pool_id)
@@ -717,25 +745,15 @@ function pools:bind_member(member, pool_id)
         local assigned_members = self:get_assigned_members()
         local m = self:normalize_member(member)
         if assigned_members[m] then
-	   local cur_pool = self:get_pool(assigned_members[m]["pool_id"])
+	   local cur_pool_id = assigned_members[m]["pool_id"]
 
-	   if cur_pool["pool_id"] == pool_id then
+	   if cur_pool_id == pool_id then
                 -- If the current pool id equals the new pool id, there's nothing to do and it is just safe to return
 	      ret, err = true, pools.ERRORS.NO_ERROR
-	   elseif cur_pool then
-	      -- New members are all pool members except for the member which is being removed
-	      local new_members = {}
-	      for _, cur_member in pairs(cur_pool["members"]) do
-		 -- NOTE: members stored by older versions may not be normalized
-		 if self:normalize_member(cur_member) ~= m then
-		    new_members[#new_members + 1] = cur_member
-		 end
-	      end
-
-              -- Persist the existing pool without the removed `member`
-              self:_persist(cur_pool["pool_id"], cur_pool["name"],
-                            new_members, cur_pool["policy"])
-            end
+	   else
+	      -- Only the member which is being removed is unbound from its current pool
+	      self:_unbind_member(m, cur_pool_id)
+	   end
         end
 
         if not ret then ret, err = self:_bind_member(m, pool_id) end

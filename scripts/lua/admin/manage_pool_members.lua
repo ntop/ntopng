@@ -61,6 +61,10 @@ end
 
 local res = {associations = _POST["associations"]}
 
+-- Many members can be bound with a single request: use a transaction so that
+-- assigned members are read once, and not once per member
+s:start_transaction()
+
 for member, info in pairs(_POST["associations"] or {}) do
    local pool = info["group"]
    local connectivity = info["connectivity"]
@@ -92,6 +96,8 @@ for member, info in pairs(_POST["associations"] or {}) do
    end
 
 end
+
+s:end_transaction()
 
 -- Formerly an array with interfaces as keys. Now that pools are global, placeholder "_all_" is used
 r["_all_"] = res
