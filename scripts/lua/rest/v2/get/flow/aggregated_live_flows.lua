@@ -82,6 +82,17 @@ local function host_flags(h)
     return flags
 end
 
+-- The record of a host grows with its traffic (e.g. every port it has contacted), and one host
+-- can be in every row: build it once per host and not once per row
+local hosts_info = {}
+local function get_host_info(ip, vlan_id)
+    local key = tostring(ip) .. "@" .. tostring(vlan_id)
+    if hosts_info[key] == nil then
+        hosts_info[key] = interface.getHostInfo(ip, vlan_id) or false
+    end
+    return hosts_info[key] or nil
+end
+
 local function set_host_info(host_vlan_id, host_ip, host_name, is_host_in_mem, flow_vlan_id)
     local host_info = {}
     local vlan_id_to_use = host_vlan_id
@@ -223,7 +234,7 @@ for _, data in pairs(aggregated_info or {}) do
 
     -- Format the client and server info
     if (add_client or response.add_client) then
-        local host = interface.getHostInfo(data.client_ip, data.cli_vlan_id or data.vlan_id)
+        local host = get_host_info(data.client_ip, data.cli_vlan_id or data.vlan_id)
         local in_memory = (host ~= nil)
         local is_alerted = (in_memory) and (host["num_alerts"] ~= nil) and (host["num_alerts"] > 0)
         -- Locality flag used by the sites dashboard to split aggregated live
@@ -253,7 +264,7 @@ for _, data in pairs(aggregated_info or {}) do
     end
 
     if (add_server or response.add_server) then
-        local host = interface.getHostInfo(data.server_ip, data.srv_vlan_id or data.vlan_id)
+        local host = get_host_info(data.server_ip, data.srv_vlan_id or data.vlan_id)
         local in_memory = (host ~= nil)
         local is_alerted = (in_memory) and (host["num_alerts"] ~= nil) and (host["num_alerts"] > 0)
         local is_local
@@ -278,7 +289,7 @@ for _, data in pairs(aggregated_info or {}) do
     end
 
     if (add_host or response.add_host) then
-        local host_info = interface.getHostInfo(data.ip, data.vlan_id)
+        local host_info = get_host_info(data.ip, data.vlan_id)
         host = {
             vlan_id = data.srv_vlan_id or data.vlan_id,
             label = hostinfo2label({

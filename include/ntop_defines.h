@@ -1613,6 +1613,9 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 /* Upper bound on the uncompressed payload size accepted from incoming ZMQ messages. */
 #define MAX_ZMQ_FLOW_BUF 524288
 
+/* Max number of ports of each map of the ports used by a local host */
+#define MAX_NUM_USED_PORTS 1024
+
 /* Upper bound on the size of the messages accepted from the subscribers of
    --zmq-publish-events (they only send the handshake and subscriptions). */
 #define MAX_ZMQ_PUBLISHER_IN_MSG_LEN 1024

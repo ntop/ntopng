@@ -170,6 +170,10 @@ static bool setPortProtocol(std::unordered_map<u_int16_t, ndpi_protocol>* ports,
   std::unordered_map<u_int16_t, ndpi_protocol>::iterator it = ports->find(port);
 
   if (it == ports->end()) {
+    /* The ports are chosen by the traffic (e.g. a port scan) and copied to
+       Lua with the host: bound them */
+    if (ports->size() >= MAX_NUM_USED_PORTS) return (false);
+
     (*ports)[port] = *proto;
     return (true);
   }
