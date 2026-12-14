@@ -337,6 +337,15 @@ local function run_query(q, min_step)
    end
 end
 
+-- All the results are kept in memory until the answer is sent: bound the queries
+-- of a request (a chart of all the local networks sends one per network)
+local MAX_NUM_QUERIES = 1024
+
+if (type(queries) == "table") and (#queries > MAX_NUM_QUERIES) then
+   rest_utils.answer(rest_utils.consts.err.invalid_args)
+   return
+end
+
 if queries and type(queries) == "table" then
    for _, q in ipairs(queries) do
       local qid = tostring(q.id or "")

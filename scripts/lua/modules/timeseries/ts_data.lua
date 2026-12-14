@@ -8,6 +8,10 @@ require "check_redis_prefs" -- Redis preferences checking
 -- Main module for handling timeseries data operations
 local ts_data = {}
 
+-- Max points per serie a request can ask for (http_context.limit): a larger
+-- value disables the downsampling and the whole serie is kept in memory
+local MAX_NUM_POINTS = 1000
+
 -- Private function: Adds host information to timeseries tags
 -- This function is called when timeseries data is memory-resident
 -- and enriches tags with MAC and IP information when available
@@ -283,7 +287,7 @@ function ts_data.get_timeseries(http_context)
    -- Build query options from HTTP context
    local options = {
       min_num_points = 2, -- Minimum data points to return
-      max_num_points = tonumber(http_context.limit) or 60, -- Maximum data points
+      max_num_points = math.max(1, math.min(tonumber(http_context.limit) or 60, MAX_NUM_POINTS)), -- Maximum data points
       min_step = tonumber(http_context.min_step), -- Step of the other series of the same chart
       initial_point = toboolean(http_context.initial_point), -- Include initial point
       epoch_begin = tonumber(http_context.epoch_begin) or (os.time() - 3600), -- Start time (default: 1 hour ago)
