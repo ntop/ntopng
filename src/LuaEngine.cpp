@@ -1791,6 +1791,22 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
 
   lua_setglobal(L, "_SESSION"); /* Like in php */
 
+  /* The restrictions of the user (allowed networks, host pools, interface)
+     have been read above, and a missing one means no restriction: make sure
+     that they were not missing because the user has been deleted after this
+     request has been authorized. The group, that is what makes a local user
+     exist, is deleted before any of them (see Ntop::deleteUserKeys) and set
+     after all of them (see Ntop::addUser): if it is there now, they were all
+     in place when read. */
+  if (localuser && !ntop->existsUser(user)) {
+    ntop->getTrace()->traceEvent(
+        TRACE_INFO, "[HTTP] User %s no longer exists [URI: %s]", user,
+        request_info->uri);
+
+    send_error(conn, 403 /* Forbidden */, "Forbidden", "%s", "Login Required");
+    return (CONST_LUA_OK);
+  }
+
   if (user[0] != '\0') {
     char val[16];
     getLuaVMUservalue(L, user) = (char*)user;

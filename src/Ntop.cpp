@@ -2823,7 +2823,9 @@ bool Ntop::assignUserId(u_int8_t* new_user_id) {
 /* ******************************************* */
 
 bool Ntop::existsUser(const char* username) const {
-  char key[CONST_MAX_LEN_REDIS_KEY], val[2] /* Don't care about the content */;
+  /* Don't care about the content, but it must fit: Redis::get() caches what
+     it returns, and a truncated group would be served to the next reader */
+  char key[CONST_MAX_LEN_REDIS_KEY], val[64];
 
   snprintf(key, sizeof(key), CONST_STR_USER_GROUP, username);
   if (ntop->getRedis()->get(key, val, sizeof(val)) >= 0)
@@ -2861,23 +2863,17 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
   }
 
   /* Leftovers of a deleted user with the same name: only the granted
-     permissions are set below, and the second factor must not be inherited */
-  deleteUserKeys(username);
+     permissions are set below, and the second factor must not be inherited.
+     The sessions go first, as in deleteUser() */
   invalidateUserSessions(username);
+  deleteUserKeys(username);
 
   snprintf(key, sizeof(key), CONST_STR_USER_FULL_NAME, username);
   ntop->getRedis()->set(key, full_name, 0);
 
-  snprintf(key, sizeof(key), CONST_STR_USER_GROUP, username);
-  ntop->getRedis()->set(key, (char*)host_role, 0);
-
   snprintf(key, sizeof(key), CONST_STR_USER_ID, username);
   snprintf(new_user_id_buf, sizeof(new_user_id_buf), "%d", new_user_id);
   ntop->getRedis()->set(key, new_user_id_buf, 0);
-
-  snprintf(key, sizeof(key), CONST_STR_USER_PASSWORD, username);
-  mg_md5(password_hash, password, (char *) NULL);
-  ntop->getRedis()->set(key, password_hash, 0);
 
   snprintf(key, sizeof(key), CONST_STR_USER_NETS, username);
   ntop->getRedis()->set(key, allowed_networks, 0);
@@ -2924,6 +2920,16 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
     snprintf(key, sizeof(key), CONST_STR_USER_ALLOWED_HOST_POOLS, username);
     ntop->getRedis()->set(key, allowed_host_pools, 0);
   }
+
+  /* Last, what makes the user exist (the group, see existsUser) and able to
+     log in (the password): a missing restriction (allowed networks, interface,
+     host pools) means no restriction, so they must all be in place before */
+  snprintf(key, sizeof(key), CONST_STR_USER_GROUP, username);
+  ntop->getRedis()->set(key, (char*)host_role, 0);
+
+  snprintf(key, sizeof(key), CONST_STR_USER_PASSWORD, username);
+  mg_md5(password_hash, password, (char *) NULL);
+  ntop->getRedis()->set(key, password_hash, 0);
 
   users_m.unlock(__FILE__, __LINE__);
 
@@ -4369,6 +4375,9 @@ void Ntop::deleteUserKeys(const char* username) const {
   snprintf(key, sizeof(key), CONST_STR_USER_FULL_NAME, username);
   ntop->getRedis()->del(key);
 
+  /* The group (see existsUser) must be deleted before any of the restrictions
+     (allowed networks, interface, host pools), see
+     LuaEngine::handle_script_request */
   snprintf(key, sizeof(key), CONST_STR_USER_GROUP, username);
   ntop->getRedis()->del(key);
 
@@ -4481,7 +4490,7 @@ void Ntop::deleteUserKeys(const char* username) const {
 /* ******************************************* */
 
 bool Ntop::deleteUser(char* username) {
-  char user_id_buf[8];
+  char user_id_buf[8], api_token[NTOP_SESSION_ID_LENGTH];
   char key[CONST_MAX_LEN_REDIS_KEY];
 
   users_m.lock(__FILE__, __LINE__);
@@ -4498,8 +4507,23 @@ bool Ntop::deleteUser(char* username) {
     ntop->getRedis()->srem(PREF_NTOP_USER_IDS, user_id_buf);
   }
 
+  /* Revoke whatever authenticates the user before deleteUserKeys() removes
+     its restrictions (allowed networks, interface, host pools): a missing
+     restriction means no restriction, so a session or a token that outlives
+     them would be served the data of everybody. The password and the API
+     token go first, so that no new session is opened while the existing ones
+     are being invalidated (one by one, and their number is up to the user) */
+  snprintf(key, sizeof(key), CONST_STR_USER_PASSWORD, username);
+  ntop->getRedis()->del(key);
+
+  if (getUserAPIToken(username, api_token, sizeof(api_token)))
+    ntop->getRedis()->hashDel(NTOPNG_API_TOKEN_PREFIX, api_token);
+
+  invalidateUserSessions(username);
+
   deleteUserKeys(username);
 
+  /* Once more, for the logins that were in progress */
   invalidateUserSessions(username);
 
   users_m.unlock(__FILE__, __LINE__);
