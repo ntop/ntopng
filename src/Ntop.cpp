@@ -2225,7 +2225,7 @@ bool Ntop::checkUserPassword(const char* user, const char* password,
 /* ******************************************* */
 
 static int getLoginAttempts(struct mg_connection* conn) {
-  char ipbuf[32], key[128], val[16];
+  char ipbuf[64], key[128], val[16];
   int cur_attempts = 0;
   IpAddress client_addr;
 
