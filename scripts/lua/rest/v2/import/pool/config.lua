@@ -27,6 +27,13 @@ if not auth.has_capability(auth.capabilities.pools) then
    return
 end
 
+-- Users restricted to a subset of the host pools can neither create pools nor choose
+-- the members of the existing ones (see pools_rest_utils.add_pool and edit_pool)
+if auth.allowed_host_pools() then
+   rest_utils.answer(rest_utils.consts.err.not_granted)
+   return
+end
+
 -- ################################################
 
 local raw, is_csv = import_export_rest_utils.get_raw_conf()

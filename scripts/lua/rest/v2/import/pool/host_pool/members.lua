@@ -25,8 +25,9 @@ if not pool_id or not members_file_content then
     return
 end
 
--- Make sure the user is allowed to access this pool
-if not auth.is_allowed_host_pool(pool_id) then
+-- Users restricted to a subset of the host pools cannot choose the members of
+-- the pools they are restricted to (see pools_rest_utils.edit_pool)
+if auth.allowed_host_pools() then
     rest_utils.answer(rest_utils.consts.err.not_granted)
     return
 end

@@ -38,6 +38,25 @@ end
 
 -- ##############################################
 
+-- Checks whether `members` (an array) are exactly the current members of `pool_id` of the `s` pool instance
+local function are_current_pool_members(s, pool_id, members)
+   local cur_pool = s:get_pool(pool_id)
+   local cur_members = {}
+   local new_members = {}
+
+   for _, member in pairs(cur_pool and cur_pool["members"] or {}) do
+      cur_members[s:normalize_member(member)] = true
+   end
+
+   for _, member in pairs(members) do
+      new_members[s:normalize_member(member)] = true
+   end
+
+   return table.compare(cur_members, new_members)
+end
+
+-- ##############################################
+
 -- @brief Add a pool
 function pools_rest_utils.add_pool(pools)
    local name = _POST["pool_name"]
@@ -122,6 +141,13 @@ function pools_rest_utils.edit_pool(pools)
 
    -- Make sure the user is allowed to access this pool
    if not is_pool_accessible(s, pool_id) then
+      rest_utils.answer(rest_utils.consts.err.not_granted)
+      return
+   end
+
+   -- Users restricted to a subset of the pools cannot choose the members of the pools they are
+   -- restricted to (they can rename a pool, in which case the current members are submitted)
+   if is_pool_restricted_user(s) and not are_current_pool_members(s, pool_id, members_list) then
       rest_utils.answer(rest_utils.consts.err.not_granted)
       return
    end
@@ -520,6 +546,12 @@ end
 -- @brief Get all pools of all the available (currently implemented) pool instances
 function pools_rest_utils.delete_all_instances_pools()
    if not auth.has_capability(auth.capabilities.pools) then
+      rest_utils.answer(rest_utils.consts.err.not_granted)
+      return
+   end
+
+   -- Users restricted to a subset of the pools cannot delete the pools they cannot access
+   if auth.allowed_host_pools() then
       rest_utils.answer(rest_utils.consts.err.not_granted)
       return
    end
