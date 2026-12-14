@@ -144,6 +144,22 @@ PcapInterface::PcapInterface(const char* name, u_int8_t ifIdx,
       read_pkts_from_pcap_dump = true,
       purge_idle_flows_hosts = ntop->getPrefs()->purgeHostsFlowsOnPcapFiles();
       iface_datalink[0] = pcap_datalink(pcap_handle[0]);
+    } else if (delete_pcap_when_done) {
+      /* File uploaded at runtime (see Ntop::createRuntimeInterface): it must
+         be a pcap. Directories and playlists make ntopng read other files of
+         the host, hence they are reserved to the command line (-i) */
+      char id_str[8];
+
+      ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                   "%s is not a valid pcap file: %s", ifname,
+                                   pcap_error_buffer);
+
+      /* Release the interface id during next ntopng startup */
+      snprintf(id_str, sizeof(id_str), "%d", get_id());
+      ntop->getRedis()->hashSet(PCAP_DUMP_INTERFACES_DELETE_HASH, id_str,
+                                get_name());
+
+      throw EINVAL;
     } else {
       bool is_dir =
           ((stat(ifname, &buf) == 0) && (S_ISDIR(buf.st_mode))) ? true : false;
