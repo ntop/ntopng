@@ -44,7 +44,14 @@ class Host : public GenericHashEntry,
   RelaxedValue<u_int16_t> host_pool_id;
   RelaxedValue<u_int8_t> host_pool_id_is_from_mac; /* pool id comes from a MAC match (bool) */
   u_int8_t num_remote_access;
-  HostStats *stats, *stats_shadow;
+  HostStats* stats; /* Always stats_ref.get() */
+  /* The stats are replaced, upon reset, by the thread that updates them (see
+     checkStatsReset) while other threads are reading them. stats_ref owns the
+     stats in use and is protected by m, stats_shadow keeps the replaced ones
+     until the next visit of the host, for those who read a counter through
+     the plain pointer. That time is not enough for those who walk the stats
+     (e.g. lua): they must hold a reference (see getStatsRef) */
+  std::shared_ptr<HostStats> stats_ref, stats_shadow;
   time_t last_stats_reset;
 #ifdef NTOPNG_PRO
   QoEStats qoe_stats;
@@ -978,6 +985,18 @@ class Host : public GenericHashEntry,
   }
 
   inline HostStats* getStats() { return (stats); }
+  /* To be used in place of the plain pointer by the threads, other than the
+     one that updates the stats, that walk them: the stats returned are not
+     freed by a reset until the reference is released */
+  inline std::shared_ptr<HostStats> getStatsRef() {
+    std::shared_ptr<HostStats> s;
+
+    m.lock(__FILE__, __LINE__);
+    s = stats_ref;
+    m.unlock(__FILE__, __LINE__);
+
+    return (s);
+  }
   void setBlacklistName(char* name);
   inline void blacklistHost(char* blacklist_name) {
     setBlacklistName(blacklist_name);

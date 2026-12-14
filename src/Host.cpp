@@ -123,8 +123,10 @@ Host::~Host() {
   if (rst_scan.attacker_counter) delete rst_scan.attacker_counter;
   if (rst_scan.victim_counter) delete rst_scan.victim_counter;
 
-  if (stats) delete stats;
-  if (stats_shadow) delete stats_shadow;
+  /* Freed here, or by the last reader that holds a reference */
+  stats = NULL;
+  stats_ref.reset();
+  stats_shadow.reset();
 
   if (blacklist_name) free(blacklist_name);
 
@@ -287,7 +289,7 @@ void Host::initialize(Mac* _mac, int32_t _iface_idx, u_int16_t _vlanId,
   host_pool_id_is_from_mac = false;
   /* stats = NULL; useless initi, it will be instantiated by specialized classes
    */
-  stats = stats_shadow = NULL;
+  stats = NULL;
   is_mac_meaningful = false;
   data_delete_requested = 0, stats_reset_requested = 0,
   name_reset_requested = 0, prefs_loaded = 0;
@@ -659,8 +661,10 @@ void Host::lua_get_os(lua_State* vm) {
 /* ***************************************************** */
 
 void Host::lua_get_ndpi_info(lua_State* vm) {
-  if (stats)
-    stats->luaNdpiStats(vm);
+  std::shared_ptr<HostStats> s = getStatsRef();
+
+  if (s)
+    s->luaNdpiStats(vm);
   else
     lua_pushnil(vm);
 }
@@ -958,10 +962,12 @@ void Host::lua(lua_State* vm, AddressTree* ptree, bool host_details,
     qoe_stats.lua_qoe_stats(vm);
 #endif
 
-    if (stats)
-      stats->lua(vm, mask_host,
-                 Utils::bool2DetailsLevel(verbose, host_details)),
-          stats->luaHostBehaviour(vm);
+    /* Hold a reference: the stats can be reset while they are walked */
+    std::shared_ptr<HostStats> s = getStatsRef();
+
+    if (s)
+      s->lua(vm, mask_host, Utils::bool2DetailsLevel(verbose, host_details)),
+          s->luaHostBehaviour(vm);
 
     lua_get_num_flows(vm);
     lua_get_num_contacts(vm);
@@ -2282,16 +2288,20 @@ void Host::blacklistedStatsResetRequested() {
 /* *************************************** */
 
 void Host::checkStatsReset() {
-  if (stats_shadow) {
-    delete stats_shadow;
-    stats_shadow = NULL;
-  }
+  /* The stats replaced at the previous call are freed here, or by the last
+     reader still walking them (see getStatsRef): a reader can take longer than
+     the time between two calls */
+  stats_shadow.reset();
 
   if (statsResetRequested()) {
-    HostStats* new_stats = allocateStats();
+    std::shared_ptr<HostStats> new_stats(allocateStats());
 
-    stats_shadow = stats;
-    stats = new_stats;
+    m.lock(__FILE__, __LINE__);
+    stats_shadow = stats_ref;
+    stats_ref = new_stats;
+    stats = new_stats.get();
+    m.unlock(__FILE__, __LINE__);
+
     blacklistedStatsResetRequested();
 
     /* Reset internal state */
@@ -3290,14 +3300,16 @@ void Host::setDeviceType(DeviceType devtype) {
 
 void Host::checkpoint(lua_State* vm) {
   /* Just push the info needed by scripts/lua/modules/top_talkers_utils.lua */
-  if (stats) {
+  std::shared_ptr<HostStats> s = getStatsRef();
+
+  if (s) {
     char buf_id[64], *host_id;
     lua_newtable(vm);
     lua_push_str_table_entry(vm, "tskey", get_tskey(buf_id, sizeof(buf_id)));
     lua_push_bool_table_entry(vm, "localhost", isLocalHost());
     lua_get_ip(vm);
     lua_get_as(vm);
-    stats->checkpoint(vm);
+    s->checkpoint(vm);
     host_id = get_hostkey(buf_id, sizeof(buf_id));
     lua_pushstring(vm, host_id);
     lua_insert(vm, -2);

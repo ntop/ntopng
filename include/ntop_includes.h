@@ -201,6 +201,7 @@ https://translate.google.co.uk/translate?sl=auto&tl=en&u=http%3A%2F%2Fbugsfixed.
 #include <algorithm>
 #include <vector>
 #include <list>
+#include <memory>
 #include <iostream>
 #include <type_traits>
 #include <string>

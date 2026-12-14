@@ -196,12 +196,14 @@ class LocalHost : public Host {
   virtual const char* getOSDetail(char* const buf, ssize_t buf_len);
   virtual void updateHostTrafficPolicy(char* key);
 
-  virtual void luaHTTP(lua_State* vm) { stats->luaHTTP(vm); };
+  /* NOTE: the lua methods below hold a reference to the stats they walk, see
+     Host::getStatsRef */
+  virtual void luaHTTP(lua_State* vm) { getStatsRef()->luaHTTP(vm); };
   virtual void luaDNS(lua_State* vm, bool verbose) {
-    stats->luaDNS(vm, verbose);
+    getStatsRef()->luaDNS(vm, verbose);
   };
   virtual void luaICMP(lua_State* vm, bool isV4, bool verbose) {
-    stats->luaICMP(vm, isV4, verbose);
+    getStatsRef()->luaICMP(vm, isV4, verbose);
   };
   virtual void lua_get_timeseries(lua_State* vm);
   virtual void lua_peers_stats(lua_State* vm) const;
@@ -212,7 +214,9 @@ class LocalHost : public Host {
   virtual HTTPstats* getHTTPstats() { return (stats->getHTTPstats()); };
   virtual DnsStats* getDNSstats() { return (stats->getDNSstats()); };
   virtual ICMPstats* getICMPstats() { return (stats->getICMPstats()); };
-  virtual void luaTCP(lua_State* vm) { stats->lua(vm, false, details_normal); };
+  virtual void luaTCP(lua_State* vm) {
+    getStatsRef()->lua(vm, false, details_normal);
+  };
   virtual u_int16_t getNumActiveContactsAsClient() {
     return stats->getNumActiveContactsAsClient();
   };
@@ -243,7 +247,9 @@ class LocalHost : public Host {
   }
 
   virtual void luaHostBehaviour(lua_State* vm) {
-    if (stats) stats->luaHostBehaviour(vm);
+    std::shared_ptr<HostStats> s = getStatsRef();
+
+    if (s) s->luaHostBehaviour(vm);
   }
 
   virtual inline void incCountriesContacts(char* country) {

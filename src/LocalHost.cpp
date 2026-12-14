@@ -122,6 +122,7 @@ void LocalHost::initialize() {
   BroadcastDomains* bd = iface->getBroadcastDomains();
 
   stats = allocateStats();
+  stats_ref.reset(stats);
   updateHostPool(true /* inline with packet processing */,
                  true /* first inc */);
 
@@ -549,8 +550,11 @@ void LocalHost::lua_get_timeseries(lua_State* vm) {
   /* The timeseries point */
   lua_newtable(vm);
 
-  if (stats != NULL) {
-    LocalHostStats* l = (LocalHostStats*)stats;
+  /* Hold a reference: the stats can be reset while they are walked */
+  std::shared_ptr<HostStats> s = getStatsRef();
+
+  if (s) {
+    LocalHostStats* l = (LocalHostStats*)s.get();
 
     l->lua_get_timeseries(vm);
   }
