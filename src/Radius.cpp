@@ -468,9 +468,13 @@ bool Radius::authenticate(const char* user, const char* password,
             0) {
           /* The "Filter-Id" attribute is used to set user privileges */
           if (strcmp(name, "Filter-Id") == 0) {
-            if (strcmp(value, radiusAdminGroup) == 0)
+            /* A group that is not configured (empty) matches nobody,
+             * including an empty "Filter-Id" */
+            if ((radiusAdminGroup[0] != '\0') &&
+                (strcmp(value, radiusAdminGroup) == 0))
               *is_admin = true;
-            else if (strcmp(value, radiusUnprivCapabilitiesGroup) == 0)
+            else if ((radiusUnprivCapabilitiesGroup[0] != '\0') &&
+                     (strcmp(value, radiusUnprivCapabilitiesGroup) == 0))
               *has_unprivileged_capabilities = true;
 
             // break; /* We care only about "Filter-Id" */
