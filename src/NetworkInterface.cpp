@@ -1740,7 +1740,10 @@ NetworkInterface* NetworkInterface::getDynInterface(u_int64_t criteria,
 #ifndef HAVE_NEDGE
   std::map<u_int64_t, NetworkInterface*>::iterator subIface =
       flowHashing.find(criteria);
-  char buf[128], buf1[48];
+  char buf[MAX_INTERFACE_NAME_LEN], buf1[48];
+  /* Interface names must be unique (see Ntop::registerInterface): if the name
+   * does not fit, cut the name of this interface rather than the criteria */
+  const int max_ifname_len = sizeof(buf) - 64 /* Room for the criteria */;
   const char* vIface_type;
 
   if (subIface != flowHashing.end()) {
@@ -1766,7 +1769,7 @@ NetworkInterface* NetworkInterface::getDynInterface(u_int64_t criteria,
   switch (flowHashingMode) {
     case flowhashing_vlan:
       vIface_type = CONST_INTERFACE_TYPE_VLAN;
-      snprintf(buf, sizeof(buf), "%s [VLAN Id: %u]", ifname,
+      snprintf(buf, sizeof(buf), "%.*s [VLAN Id: %u]", max_ifname_len, ifname,
                (unsigned int)criteria);
       break;
 
@@ -1777,19 +1780,20 @@ NetworkInterface* NetworkInterface::getDynInterface(u_int64_t criteria,
 
     case flowhashing_exporter_ip:
       vIface_type = CONST_INTERFACE_TYPE_FLOW;
-      snprintf(buf, sizeof(buf), "%s [Exporter IP: %s]", ifname,
+      snprintf(buf, sizeof(buf), "%.*s [Exporter IP: %s]", max_ifname_len,
+               ifname,
                Utils::intoaV4(ntohl((unsigned int)criteria), buf1, sizeof(buf1)));
       break;
 
     case flowhashing_iface_idx:
       vIface_type = CONST_INTERFACE_TYPE_FLOW;
-      snprintf(buf, sizeof(buf), "%s [IfIdx: %u]", ifname,
+      snprintf(buf, sizeof(buf), "%.*s [IfIdx: %u]", max_ifname_len, ifname,
                (unsigned int)criteria);
       break;
 
     case flowhashing_ingress_iface_idx:
       vIface_type = CONST_INTERFACE_TYPE_FLOW;
-      snprintf(buf, sizeof(buf), "%s [InIfIdx: %u]", ifname,
+      snprintf(buf, sizeof(buf), "%.*s [InIfIdx: %u]", max_ifname_len, ifname,
                (unsigned int)criteria);
       break;
 
@@ -1799,19 +1803,40 @@ NetworkInterface* NetworkInterface::getDynInterface(u_int64_t criteria,
       u_int32_t if_id = (u_int32_t)(criteria & 0xFFFFFFFF);
 
       vIface_type = CONST_INTERFACE_TYPE_FLOW;
-      snprintf(buf, sizeof(buf), "%s [Exporter IP: %s][InIfIdx: %u]", ifname,
+      snprintf(buf, sizeof(buf), "%.*s [Exporter IP: %s][InIfIdx: %u]",
+               max_ifname_len, ifname,
                Utils::intoaV4(ntohl(exporter_ip), buf1, sizeof(buf1)), if_id);
     } break;
 
     case flowhashing_vrfid:
       vIface_type = CONST_INTERFACE_TYPE_FLOW;
-      snprintf(buf, sizeof(buf), "%s [VRF Id: %u]", ifname,
+      snprintf(buf, sizeof(buf), "%.*s [VRF Id: %u]", max_ifname_len, ifname,
                (unsigned int)criteria);
       break;
 
     default:
       return (NULL);
       break;
+  }
+
+  /* Ntop::registerInterface refuses (and deletes) an interface whose name is
+   * already in use: check it before building the interface, as this method is
+   * called for every flow/packet until the sub-interface is registered */
+  for (int i = 0; i < ntop->get_num_interfaces(); i++) {
+    NetworkInterface* iface = ntop->getInterface(i);
+
+    if (iface && (strcmp(iface->get_name(), buf) == 0)) {
+      static bool duplicated_name_error = false;
+
+      if (!duplicated_name_error) {
+        ntop->getTrace()->traceEvent(
+            TRACE_WARNING, "Sub-interface not created: name %s already in use",
+            buf);
+        duplicated_name_error = true;
+      }
+
+      return (NULL);
+    }
   }
 
 #ifdef HAVE_ZMQ
