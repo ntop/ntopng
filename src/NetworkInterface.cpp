@@ -1818,9 +1818,6 @@ NetworkInterface* NetworkInterface::getDynInterface(u_int64_t criteria,
 
 /* **************************************************** */
 
-#define TIME_T_BITS (sizeof(time_t) * CHAR_BIT)
-#define TIME_T_MAX  ((time_t)(((uintmax_t)1 << (TIME_T_BITS - 1)) - 1))
-
 bool NetworkInterface::processPacket(
     int32_t if_index, u_int32_t bridge_iface_idx, int datalink_type,
     bool* ingressPacket, const struct bpf_timeval* when,
@@ -1858,32 +1855,8 @@ bool NetworkInterface::processPacket(
   u_int8_t tcp_window_scale = 0;
 #endif
   bool create_flow_if_missing = true;
-#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
-  static bool shown = false;
-#endif
-  
-  *hostFlow = NULL;
 
-  /* Sanity check on the timestamp: time_t is (almost always) a signed 64-bit integer,
-     so arithmetic on it can trigger undefined behavior when the value is close
-     to the max representable value. This surfaced during fuzzing under UBSan,
-     using extremely pathological inputs.
-     Rather than adding checks throughout the codebase, we drop packets with
-     unrealistic timestamps here instead. */
-  /* TODO: should we enable this check unconditionally? */
-#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
-  if(when->tv_sec > TIME_T_MAX - 3600 * 24 /* Some random value */) {
-    /* We can't safely call incStats here because it uses the very
-       timestamp that we want to ignore... */
-    if (!shown) {
-      ntop->getTrace()->traceEvent(TRACE_WARNING,
-				   "Dropping packet with invalid timestamp: %lld",
-				   (long long)when->tv_sec);
-      shown = true;
-    }
-    return (pass_verdict);
-  }
-#endif
+  *hostFlow = NULL;
 
 #ifdef HAVE_NEDGE
   if ((iph == NULL) && (ip6 == NULL)) {
@@ -2979,6 +2952,9 @@ u_int16_t NetworkInterface::guessEthType(const u_char* p, u_int len,
 
 /* **************************************************** */
 
+#define TIME_T_BITS (sizeof(time_t) * CHAR_BIT)
+#define TIME_T_MAX  ((time_t)(((uintmax_t)1 << (TIME_T_BITS - 1)) - 1))
+
 bool NetworkInterface::dissectPacket(
     int32_t if_index, u_int32_t bridge_iface_idx, int datalink_type,
     bool ingressPacket, u_int8_t* sender_mac, const struct pcap_pkthdr* h,
@@ -2995,7 +2971,32 @@ bool NetworkInterface::dissectPacket(
   bool pass_verdict = true, new_flow = false;
   ;
   u_int32_t len_on_wire = h->len * getScalingFactor();
+#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+  static bool shown = false;
+#endif
+
   *flow = NULL;
+
+  /* Sanity check on the timestamp: time_t is (almost always) a signed 64-bit integer,
+     so arithmetic on it can trigger undefined behavior when the value is close
+     to the max representable value. This surfaced during fuzzing under UBSan,
+     using extremely pathological inputs.
+     Rather than adding checks throughout the codebase, we drop packets with
+     unrealistic timestamps here instead. */
+  /* TODO: should we enable this check unconditionally? */
+#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+  if(h->ts.tv_sec > TIME_T_MAX - 3600 * 24 /* Some random value */) {
+    /* We can't safely call incStats here because it uses the very
+       timestamp that we want to ignore... */
+    if (!shown) {
+      ntop->getTrace()->traceEvent(TRACE_WARNING,
+				   "Dropping packet with invalid timestamp: %lld",
+				   (long long)h->ts.tv_sec);
+      shown = true;
+    }
+    return (pass_verdict);
+  }
+#endif
 
   /* Note dummy ethernet is always 0 unless sender_mac is set (Netfilter only)
    */
