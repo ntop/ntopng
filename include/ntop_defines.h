@@ -256,6 +256,8 @@
 #define MIN_NUM_VISITED_ENTRIES 1024
 #define MAX_NUM_QUEUED_ADDRS \
   500 /* Maximum number of queued address for resolution */
+#define MAX_NUM_QUEUED_ASNS \
+  500 /* Maximum number of queued ASNs for name resolution */
 #define MAX_NUM_QUEUED_CONTACTS 25000
 #define MAX_FLOW_BUCKET_LEN \
   256 /* Flows walked in a FlowHash bucket (~4 on average) to add a new one */

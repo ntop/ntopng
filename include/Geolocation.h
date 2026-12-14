@@ -45,9 +45,22 @@ class Geolocation {
 #ifdef TEST_GEOLOCATION
   void testme();
 #endif
+
+  /* ASNs whose name has to be asked to RIPE stat (by asnResolveLoop) */
+  std::deque<u_int32_t> asnToResolve;
+  Mutex asnToResolveLock;
+  pthread_t asnResolveThread;
+  bool asnResolveThreadRunning;
+
+  void queueASNToResolve(u_int32_t asn);
+  void resolveASName(u_int32_t asn);
+
  public:
   Geolocation();
   ~Geolocation();
+
+  void startASNResolveLoop();
+  void asnResolveLoop();
 
   inline bool isAvailable() {
 #ifdef HAVE_MAXMINDDB

@@ -654,6 +654,7 @@ void Ntop::start() {
   loadLocalInterfaceAddress();
 
   address->startResolveAddressLoop();
+  if (geo) geo->startASNResolveLoop();
 
   system_interface->allocateStructures();
 

@@ -37,6 +37,8 @@ Geolocation::Geolocation() {
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
 
+  asnResolveThreadRunning = false;
+
   if (custom_dir == NULL) custom_dir = (char*)".";
 
 #ifdef HAVE_MAXMINDDB
@@ -188,6 +190,11 @@ bool Geolocation::loadGeoDB(const char* base_path, const char* db_name,
 /* *************************************** */
 
 Geolocation::~Geolocation() {
+  if (asnResolveThreadRunning) {
+    asnResolveThreadRunning = false;
+    pthread_join(asnResolveThread, NULL);
+  }
+
 #ifdef HAVE_MAXMINDDB
   if (mmdbs_ok) {
     MMDB_close(&geo_ip_asn_mmdb);
@@ -502,8 +509,7 @@ static int asn_info_cb(std::vector<std::string>* row,
 
 bool Geolocation::getASName(u_int32_t asn, char* handle, u_int handle_len,
                             char* description, u_int description_len) {
-  char buf[256], val[16], json[2048];
-  long rc;
+  char buf[256], val[16];
 
   snprintf(val, sizeof(val), "%u", asn);
 
@@ -550,7 +556,41 @@ bool Geolocation::getASName(u_int32_t asn, char* handle, u_int handle_len,
     }
   }
 
-  /* Last resort: get AS info from RIPE stat */
+  /*
+    Last resort: get AS info from RIPE stat. This is a HTTPS request that can
+    take seconds, and the callers are mostly web server threads printing ASNs
+    chosen by flow exporters or users: do not make it here but let
+    asnResolveLoop() do it. Until then the name is not known.
+  */
+  queueASNToResolve(asn);
+
+  return (false);
+}
+
+/* *************************************** */
+
+void Geolocation::queueASNToResolve(u_int32_t asn) {
+  if ((asn == 0) || ntop->isOffline() || (!asnResolveThreadRunning)) return;
+
+  asnToResolveLock.lock(__FILE__, __LINE__);
+
+  /* Skip the ASNs already queued, and drop new ones when the queue is full */
+  if ((asnToResolve.size() < MAX_NUM_QUEUED_ASNS) &&
+      (std::find(asnToResolve.begin(), asnToResolve.end(), asn) ==
+       asnToResolve.end()))
+    asnToResolve.push_back(asn);
+
+  asnToResolveLock.unlock(__FILE__, __LINE__);
+}
+
+/* *************************************** */
+
+/* Ask RIPE stat the name of the AS, and cache the answer (also when negative) */
+void Geolocation::resolveASName(u_int32_t asn) {
+  char buf[256], val[16], json[2048], cached[512];
+  long rc;
+
+  snprintf(val, sizeof(val), "%u", asn);
   snprintf(buf, sizeof(buf), "https://stat.ripe.net/data/as-overview/data.json?resource=AS%u", asn);
   json[0] = '\0';
   rc = Utils::httpGet(buf, NULL, NULL, NULL, 5 /* connect timeout */,
@@ -563,7 +603,7 @@ bool Geolocation::getASName(u_int32_t asn, char* handle, u_int handle_len,
     json_object *o, *obj;
     enum json_tokener_error jerr = json_tokener_success;
 
-    if ((o = json_tokener_parse_verbose(json, &jerr)) == NULL) return (false);
+    if ((o = json_tokener_parse_verbose(json, &jerr)) == NULL) return;
 
     if (json_object_object_get_ex(o, "data", &obj)) {
       json_object* obj1;
@@ -583,16 +623,13 @@ bool Geolocation::getASName(u_int32_t asn, char* handle, u_int handle_len,
 #endif
 
         /* RIPE provides a single holder string — use it for both fields */
-        snprintf(description, description_len, "%s", res);
-        snprintf(handle,      handle_len,      "%s", res);
-
-        snprintf(cached, sizeof(cached), "%s|%s", handle, description);
+        snprintf(cached, sizeof(cached), "%s|%s", res, res);
         ntop->getRedis()->hashSet(AS_NAME_CACHE, val, cached);
         json_object_put(o);
 
         //ntop->getTrace()->traceEvent(TRACE_NORMAL, "AS INFO From RIPE [%s]", cached);
 
-        return (true);
+        return;
       }
 
       json_object_put(o);
@@ -601,6 +638,49 @@ bool Geolocation::getASName(u_int32_t asn, char* handle, u_int handle_len,
 
   /* Not found */
   ntop->getRedis()->hashSet(AS_NAME_CACHE, val, "");
+}
 
-  return (false);
+/* *************************************** */
+
+static void* asnResolveLoopFctn(void* ptr) {
+  ((Geolocation*)ptr)->asnResolveLoop();
+  return (NULL);
+}
+
+/* *************************************** */
+
+void Geolocation::asnResolveLoop() {
+  ntop->registerThread("asn-res", pthread_self());
+
+  while (asnResolveThreadRunning && (!ntop->getGlobals()->isShutdown())) {
+    u_int32_t asn = 0;
+
+    asnToResolveLock.lock(__FILE__, __LINE__);
+    if (!asnToResolve.empty()) asn = asnToResolve.front();
+    asnToResolveLock.unlock(__FILE__, __LINE__);
+
+    if (asn == 0) {
+      sleep(1);
+      continue;
+    }
+
+    if (!ntop->isOffline()) resolveASName(asn);
+
+    /* Removed only now, so that it is not queued again in the meantime */
+    asnToResolveLock.lock(__FILE__, __LINE__);
+    asnToResolve.pop_front();
+    asnToResolveLock.unlock(__FILE__, __LINE__);
+  }
+}
+
+/* *************************************** */
+
+void Geolocation::startASNResolveLoop() {
+  if (asnResolveThreadRunning) return;
+
+  asnResolveThreadRunning = true;
+
+  if (pthread_create(&asnResolveThread, NULL, asnResolveLoopFctn,
+                     (void*)this) != 0)
+    asnResolveThreadRunning = false;
 }
