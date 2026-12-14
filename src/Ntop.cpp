@@ -2376,6 +2376,11 @@ bool Ntop::resetUserPassword(char* username, char* old_password,
     return (false);
   }
 
+  /* Revoke the API token: it was issued to a holder of the old password, it
+     never expires and it can be used to open new sessions (hence it is
+     deleted before invalidating the sessions) */
+  deleteUserAPITokens(username);
+
   /* Log out any other session still open with the old password */
   invalidateUserSessions(username, keep_session_id);
 
@@ -4320,6 +4325,37 @@ static bool otherUserNameOverlaps(const char* username) {
 
 /* ******************************************* */
 
+/* Delete the API Token of the specified user, first from the hash of all
+   tokens, then from the user. All the tokens of the user found in the hash are
+   deleted, not only the one stored with the user: concurrent requests for a
+   new token can leave more than one of them valid. */
+void Ntop::deleteUserAPITokens(const char* username) const {
+  char key[CONST_MAX_LEN_REDIS_KEY];
+  char **tokens = NULL, **users = NULL;
+  int num_tokens;
+
+  num_tokens =
+      ntop->getRedis()->hashGetAll(NTOPNG_API_TOKEN_PREFIX, &tokens, &users);
+
+  if (tokens && users) {
+    for (int i = 0; i < num_tokens; i++) {
+      if (tokens[i] && users[i] && (strcmp(users[i], username) == 0))
+        ntop->getRedis()->hashDel(NTOPNG_API_TOKEN_PREFIX, tokens[i]);
+
+      if (tokens[i]) free(tokens[i]);
+      if (users[i]) free(users[i]);
+    }
+
+    free(tokens);
+    free(users);
+  }
+
+  snprintf(key, sizeof(key), CONST_STR_USER_API_TOKEN, username);
+  ntop->getRedis()->del(key);
+}
+
+/* ******************************************* */
+
 /* Delete all the per-user keys of the specified user: account, preferences,
    permissions, API token, second factor (MFA and Passkeys). Also called before
    adding a user, as older versions left some of them when deleting a user,
@@ -4363,17 +4399,8 @@ void Ntop::deleteUserKeys(const char* username) const {
   snprintf(key, sizeof(key), CONST_STR_USER_DATE_FORMAT, username);
   ntop->getRedis()->del(key);
 
-  /*
-     Delete the API Token, first from the hash of all tokens,
-     then from the user
-  */
-  char api_token[NTOP_SESSION_ID_LENGTH];
-  if (getUserAPIToken(username, api_token, sizeof(api_token))) {
-    ntop->getRedis()->hashDel(NTOPNG_API_TOKEN_PREFIX, api_token);
-  }
-
-  snprintf(key, sizeof(key), CONST_STR_USER_API_TOKEN, username);
-  ntop->getRedis()->del(key);
+  /* Delete the API Token */
+  deleteUserAPITokens(username);
 
   /*
      Permissions, MFA and passkeys: left in redis, a user created again with
