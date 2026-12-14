@@ -98,6 +98,11 @@ function ts_dump.asn_update_rrds(when, ifstats, verbose)
 		asn = tonumber(asn)
 		local asn_stats = interface.getASInfo(asn)
 
+		-- The AS can be purged after getASList()
+		if not asn_stats then
+			goto continue
+		end
+
 		-- ASN 0 is the private and unknown hosts: not an AS of any category
 		if asn ~= 0 then
 			local category = as_utils.getASNCategory(asn) or as_utils.uncategorized_asn
@@ -230,6 +235,8 @@ function ts_dump.asn_update_rrds(when, ifstats, verbose)
 				bytes_ipv6 = asn_stats["ipv6_bytes"],
 			}, when)
 		end
+
+		::continue::
 	end
 
 	-- Per-category counter: previous value + bytes of the last 5 minutes. Summing the ASN counters
