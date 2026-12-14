@@ -19,6 +19,23 @@ function tz_utils.ListTimeZones()
    return res
 end
 
+-- Set of the timezone names, built the first time it is needed
+local timezone_names = nil
+
+-- Returns true if tz is one of the timezones listed by tz_utils.ListTimeZones().
+-- The text file is read only once, no matter how many times this is called
+function tz_utils.isValidTimeZone(tz)
+   if timezone_names == nil then
+      timezone_names = {}
+
+      for _, t in ipairs(tz_utils.ListTimeZones()) do
+	 timezone_names[t] = true
+      end
+   end
+
+   return (timezone_names[tz] == true)
+end
+
 function tz_utils.TimeZone()
    -- currently not portable for WINDOWS
    local f = io.open(os_utils.fixPath("/etc/timezone"), "r")

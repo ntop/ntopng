@@ -882,18 +882,9 @@ end
 local function validateTimeZoneName(tz)
    local tz_utils = require("tz_utils")
 
-   local timezones = tz_utils.ListTimeZones()
-   if timezones then
-      for _, t in ipairs(timezones) do
-	 if tz == t then
-	    return true
-	 end
-      end
-      return false
-   end
-
-   -- never reached as timezones are listed in a text file
-   return false
+   -- NOTE: this can be called once per element of a (nested) JSON payload,
+   -- so it must not read the timezones text file every time
+   return tz_utils.isValidTimeZone(tz)
 end
 
 local function validateNotificationSeverity(tz)
