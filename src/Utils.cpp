@@ -1022,7 +1022,7 @@ int Utils::dropPrivileges() {
       return -1;
     }
 
-    /* Unless we are still root (e.g. -u root), leave this process only with
+    /* Unless we are still root (e.g. -U root), leave this process only with
        the capabilities that gainWriteCapabilities() can enable */
     if (pw->pw_uid != 0) Utils::dropUnusedCapabilities();
 
