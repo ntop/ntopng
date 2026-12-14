@@ -2302,27 +2302,23 @@ bool HTTPserver::check_ssl_cert(char* ssl_cert_path, size_t ssl_cert_path_len) {
 
 /* ****************************************** */
 
-void HTTPserver::parseACL(char* const acl, u_int acl_len) {
+void HTTPserver::parseACL(std::string& acl) {
   char *net, *net_ctx, *slash, *sign, *acl_key;
   u_int32_t mask, bits, num = 0;
   struct in_addr ipaddr;
   const char* comma = ",";
   std::vector<std::pair<u_int32_t, std::string> > rules;
 
-  if (!acl || !acl_len) return;
+  acl.clear();
 
-  if (!(acl_key = (char*)malloc(acl_len))) {
-    ntop->getTrace()->traceEvent(TRACE_ERROR,
-                                 "Unable to allocate acl_key memory");
-    return;
-  }
+  /* Read the whole list regardless of its length: with a fixed-size buffer
+     the rules that do not fit are silently not enforced, and a rule whose
+     mask is cut (e.g. /24 -> /2) is enforced as a much larger network */
+  acl_key =
+      ntop->getRedis()->getWithAlloc((char*)HTTP_ACL_MANAGEMENT_PORT, true);
 
-  acl[0] = '\0';
-  ntop->getRedis()->get((char*)HTTP_ACL_MANAGEMENT_PORT, acl_key, acl_len,
-                        true);
-
-  if (acl_key[0] == '\0')
-    snprintf(acl, acl_len, "+0.0.0.0/0");
+  if ((acl_key == NULL) || (acl_key[0] == '\0'))
+    acl = "+0.0.0.0/0";
   else {
     for (net = strtok_r(acl_key, comma, &net_ctx); net;
          net = strtok_r(NULL, comma, &net_ctx)) {
@@ -2356,15 +2352,16 @@ void HTTPserver::parseACL(char* const acl, u_int acl_len) {
                        return (a.first < b.first);
                      });
 
-    for (u_int i = 0; i < rules.size(); i++)
-      snprintf(&acl[strlen(acl)], acl_len - strlen(acl) - 1, "%s%s",
-               num++ ? (char*)"," : (char*)"", rules[i].second.c_str());
+    for (u_int i = 0; i < rules.size(); i++) {
+      if (num++) acl += ",";
+      acl += rules[i].second;
+    }
 
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "Access Control List set to: %s",
-                                 acl);
+                                 acl.c_str());
   }
 
-  free(acl_key);
+  if (acl_key) free(acl_key);
 }
 
 /* ****************************************** */
@@ -2471,12 +2468,15 @@ HTTPserver::HTTPserver(const char* _docs_dir, const char* _scripts_dir) {
 
   cur_http_options = 0;
 
+  /* NOTE: to be done before acl_management is passed to addHTTPOption() */
+  parseACL(acl_management);
+
   /* HTTP options */
   addHTTPOption("enable_keep_alive", "no");
   addHTTPOption("listening_ports", ports);
   addHTTPOption("enable_directory_listing", "no");
   addHTTPOption("document_root", _docs_dir);
-  addHTTPOption("access_control_list", acl_management);
+  addHTTPOption("access_control_list", acl_management.c_str());
   /* (char*)"extra_mime_types", (char*)"" */ /* see mongoose.c */
 
   addHTTPOption("num_threads",

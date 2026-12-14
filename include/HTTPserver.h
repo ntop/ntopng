@@ -35,8 +35,8 @@ class HTTPserver {
   bool ssl_enabled, gui_access_restricted;
   char* wispr_captive_data;
   bool check_ssl_cert(char* ssl_cert_path, size_t ssl_cert_path_len);
-  char ports[256], acl_management[256], ssl_cert_path[2 * MAX_PATH],
-      access_log_path[2 * MAX_PATH];
+  char ports[256], ssl_cert_path[2 * MAX_PATH], access_log_path[2 * MAX_PATH];
+  std::string acl_management;
   const char *http_binding_addr1, *http_binding_addr2;
   const char *https_binding_addr1, *https_binding_addr2;
   const char* http_options[32];
@@ -45,7 +45,7 @@ class HTTPserver {
   void addHTTPOption(const char* k, const char* v);
   void startHttpServer();
 
-  static void parseACL(char* const acl, u_int acl_len);
+  static void parseACL(std::string& acl);
 #ifdef HAVE_NEDGE
   char* captive_redirect_addr;
   struct mg_context* httpd_captive_v4;
