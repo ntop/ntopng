@@ -982,11 +982,15 @@ bool LuaEngine::switchInterface(struct lua_State* vm, const char* ifid,
   if (observation_point_id[0]) {
     u_int16_t obs_id = (u_int16_t)strtoll(observation_point_id, NULL, 10);
 
-    if (iface->hasObservationPointId(obs_id)) {
+    if ((obs_id == 0) /* No observation point selected: show all traffic */ ||
+        iface->hasObservationPointId(obs_id)) {
+      char obs_id_val[8];
+
       snprintf(obs_id_key, sizeof(obs_id_key),
                NTOPNG_PREFS_PREFIX ".%s.observationPointId", user);
+      snprintf(obs_id_val, sizeof(obs_id_val), "%u", obs_id);
 
-      ntop->getRedis()->set(obs_id_key, observation_point_id);
+      ntop->getRedis()->set(obs_id_key, obs_id_val);
     }
   }
 
@@ -1049,14 +1053,18 @@ void LuaEngine::setInterface(const char* user, char* const ifname,
     snprintf(key, sizeof(key), NTOPNG_PREFS_PREFIX ".%s.observationPointId",
              user);
 
+    /*
+      Observation points are created out of what exporters send, hence they
+      cannot be used as default: the view is restricted to an observation
+      point only when the user has selected it. 0 means no observation point
+      selected, i.e. all traffic (with or without observation point) is shown.
+    */
     if (ntop->getRedis()->get(key, buf, sizeof(buf)) != -1) {
       observationPointId = atoi(buf);
 
       if (!iface->hasObservationPointId(observationPointId))
-        observationPointId =
-            iface->getFirstObservationPointId(); /* Not existing */
-    } else
-      observationPointId = iface->getFirstObservationPointId(); /* Not found */
+        observationPointId = 0; /* Not existing */
+    }
   }
 
   /* Set the observationPointId in the VM */

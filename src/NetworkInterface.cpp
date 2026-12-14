@@ -5455,6 +5455,18 @@ static bool find_vlan_by_vlan_id(GenericHashEntry* he, void* user_data,
 
 /* **************************************************** */
 
+static bool get_obs_point_ids(GenericHashEntry* he, void* user_data,
+                              bool* matched) {
+  std::vector<u_int16_t>* obs_point_ids = (std::vector<u_int16_t>*)user_data;
+
+  obs_point_ids->push_back(((ObservationPoint*)he)->getObsPoint());
+  *matched = true;
+
+  return (false); /* false = keep on walking */
+}
+
+/* **************************************************** */
+
 Host* NetworkInterface::getHostByIP(IpAddress* ip, u_int16_t vlan_id,
                                     u_int16_t observation_point_id,
                                     bool isInlineCall) {
@@ -5498,6 +5510,24 @@ Host* NetworkInterface::getHost(char* host_ip, u_int16_t vlan_id,
 
     ip.set(host_ip);
     h = getHostByIP(&ip, vlan_id, observation_point_id, isInlineCall);
+
+    if ((h == NULL) && (observation_point_id == 0) && (!isInlineCall) &&
+        haveObservationPointsDefined()) {
+      /*
+        No observation point selected and no such host without observation
+        point: as hosts are kept per observation point, search the host in
+        the observation points seen so far
+      */
+      std::vector<u_int16_t> obs_point_ids;
+      u_int32_t begin_slot = 0;
+      bool walk_all = true;
+
+      walker(&begin_slot, walk_all, walker_obs, get_obs_point_ids,
+             (void*)&obs_point_ids);
+
+      for (size_t i = 0; (h == NULL) && (i < obs_point_ids.size()); i++)
+        h = getHostByIP(&ip, vlan_id, obs_point_ids[i], isInlineCall);
+    }
   }
 
   return (h);
@@ -5895,7 +5925,8 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
   memset(&deviceIP, 0, sizeof(deviceIP));
 
   if (f && (!f->idle())) {
-    if (f->getObservationPointId() != retriever->observationPointId) {
+    if ((retriever->observationPointId != 0) /* 0 = none selected */ &&
+        (f->getObservationPointId() != retriever->observationPointId)) {
 #if 0
       ntop->getTrace()->traceEvent(TRACE_WARNING,
 				   "Skipping VLAN: %u-%u / observationPointId: %u-%u",

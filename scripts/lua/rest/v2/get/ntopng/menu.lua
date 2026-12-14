@@ -411,7 +411,8 @@ local current_observation_point_id = nil
 do
    local obs_info = interface.getObsPointsInfo()
    if obs_info and obs_info["ObsPoints"] and table.len(obs_info["ObsPoints"]) > 0 then
-      observation_points = {}
+      -- 0 = no observation point selected, all the traffic is shown
+      observation_points = { { obs_point = 0, alias = i18n("all_obs_points") } }
       for _, v in pairsByField(obs_info["ObsPoints"], "obs_point", asc) do
          observation_points[#observation_points + 1] = {
             obs_point = v["obs_point"],

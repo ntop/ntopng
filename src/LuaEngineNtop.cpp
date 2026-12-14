@@ -7517,11 +7517,9 @@ static int ntop_get_user_observation_point_id(lua_State* vm) {
       u_int16_t observationPointId = (u_int16_t)atoi(val);
 
       if (iface->haveObservationPointsDefined()) {
-        if (!iface->hasObservationPointId(observationPointId)) {
-          observationPointId = iface->getFirstObservationPointId();
-          snprintf(val, sizeof(val), "%u", observationPointId);
-          ntop->getRedis()->set(key, val);
-        }
+        /* As in LuaEngine::setInterface(), no default observation point */
+        if (!iface->hasObservationPointId(observationPointId))
+          observationPointId = 0; /* Not existing */
 
         getLuaVMUservalue(vm, observationPointId) = observationPointId;
         rc = true;
