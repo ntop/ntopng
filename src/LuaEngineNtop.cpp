@@ -4006,9 +4006,11 @@ static int ntop_create_user_api_token(lua_State* vm) {
 
   if (ntop->get_HTTPserver() &&
       ntop->get_HTTPserver()->create_api_token(username, api_token,
-                                               sizeof(api_token)))
+                                               sizeof(api_token))) {
+    /* Sessions opened with the old token must not outlive it */
+    invalidateSessionsOnNewFactor(vm, username);
     lua_pushstring(vm, api_token);
-  else
+  } else
     lua_pushnil(vm);
 
   return CONST_LUA_OK;
@@ -4353,7 +4355,12 @@ static int ntop_delete_webauthn_credential(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   if ((cred_id = (char*)lua_tostring(vm, 2)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  lua_pushboolean(vm, ntop->deleteWebAuthnCredential(username, cred_id));
+  bool ok = ntop->deleteWebAuthnCredential(username, cred_id);
+
+  /* Sessions opened with the removed Passkey must not outlive it */
+  if (ok) invalidateSessionsOnNewFactor(vm, username);
+
+  lua_pushboolean(vm, ok);
   return CONST_LUA_OK;
 }
 
