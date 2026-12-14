@@ -59,7 +59,8 @@ extern struct keyval string_to_replace[]; /* LuaEngine.cpp */
 
 /* ******************************************* */
 
-Ntop::Ntop(const char* appName) {
+Ntop::Ntop(const char* appName)
+    : local_networks_vlans_tree(true, NULL, false /* no locking */) {
   srand((int)time(0) ^ (int)getpid()); /* Initialize random seed */
   seed = rand();
 
@@ -506,6 +507,9 @@ void Ntop::registerPrefs(Prefs* _prefs, bool quick_registration) {
     /* http://www.networksorcery.com/enp/protocol/ip/multicast.htm */
     setLocalNetworks((char*)CONST_DEFAULT_LOCAL_NETS);
   }
+
+  if (prefs->get_local_networks_vlans())
+    setLocalNetworksVLANs(prefs->get_local_networks_vlans());
 
   checkReloadAlertExclusions();
 
@@ -5902,6 +5906,57 @@ void Ntop::addLocalNetworkList(const char* rule) {
 
     net = strtok_r(NULL, ",", &tmp);
   }
+}
+
+/* ******************************************* */
+
+/* Format: 192.168.1.0/24=5,10.0.0.0/8=27,0.0.0.0/0=30 */
+void Ntop::setLocalNetworksVLANs(char* _vlans) {
+  char* vlans = strdup(_vlans);
+  char *tmp, *entry;
+
+  if (vlans == NULL) return;
+
+  entry = strtok_r(vlans, ",", &tmp);
+
+  while (entry != NULL) {
+    char* vlan_str = strchr(entry, '=');
+    char* endptr;
+    long vlan_id = -1;
+
+    if (vlan_str) {
+      *vlan_str = '\0', vlan_str++;
+      vlan_id = strtol(vlan_str, &endptr, 10);
+      if ((*vlan_str == '\0') || (*endptr != '\0')) vlan_id = -1;
+    }
+
+    if ((vlan_id < 0) || (vlan_id > 4095))
+      ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                   "Invalid network VLAN %s (expected "
+                                   "<network>=<VLAN id 0..4095>): skipping it",
+                                   entry);
+    else if (!local_networks_vlans_tree.addAddresses(entry, (int64_t)vlan_id))
+      ntop->getTrace()->traceEvent(
+          TRACE_ERROR, "Unable to parse network %s: skipping it", entry);
+    else
+      ntop->getTrace()->traceEvent(TRACE_NORMAL,
+                                   "Expected VLAN %ld for network %s", vlan_id,
+                                   entry);
+
+    entry = strtok_r(NULL, ",", &tmp);
+  }
+
+  free(vlans);
+}
+
+/* ******************************************* */
+
+bool Ntop::isUnexpectedSrcVLAN(int family, void* src_addr, u_int16_t vlan_id) {
+  /* Longest prefix match: sources not in a listed network match 0.0.0.0/0
+     (::/0), when configured, as remote */
+  int64_t expected_vlan = local_networks_vlans_tree.findAddress(family, src_addr);
+
+  return ((expected_vlan != -1) && (expected_vlan != vlan_id));
 }
 
 /* ******************************************* */

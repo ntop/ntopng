@@ -176,6 +176,7 @@ function dumpInterfaceStats(ifid)
       -- Flows created since startup (a counter: the GUI computes the new flows per second)
       res["new_flows"] = ifstats.stats.new_flows
       res["num_deduplicated_flows"] = ifstats.stats.num_deduplicated_flows
+      res["vlan_mismatch_discards"] = ifstats.stats.vlan_mismatch_discards
       local function getExportStats(db_type)
          local s = {}
          s["flow_export_count"] = ifstats.stats_since_reset[db_type].flow_export_count

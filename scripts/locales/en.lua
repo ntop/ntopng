@@ -7886,6 +7886,7 @@ local lang = {
     ["discarded_flows"] = "Discarded Flows (by ntopng)",
     ["discarded_probing_traffic"] = "Discarded Probing Traffic",
     ["discarded_records"] = "Discarded Records (Bad Flows)",
+    ["discarded_vlan_mismatch"] = "Discarded Packets (Unexpected VLAN)",
     ["dispatched_logs"] = "Dispatched Events",
     ["dropped_alerts_info"] = "Number of non-engaged alerts which could not be written to disk because of a full alerts queue.",
     ["dropped_export_to_db"] = "Dropped export (to DB)",

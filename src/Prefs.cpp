@@ -49,6 +49,7 @@ Prefs::Prefs(Ntop* _ntop) {
   num_simulated_ips = 0, enable_behaviour_analysis = false;
   custom_if_mtu = 0;
   local_networks_set = false, shutdown_when_done = false;
+  local_networks_vlans = NULL;
   enable_users_login = true, disable_localhost_login = false;
   enable_dns_resolution = sniff_dns_responses = sniff_name_responses =
     sniff_local_name_responses = true,
@@ -344,6 +345,7 @@ Prefs::~Prefs() {
   if (http_index_page) free(http_index_page);
   free(http_prefix);
   free(local_networks);
+  if (local_networks_vlans) free(local_networks_vlans);
   free(redis_host);
   if (redis_password) free(redis_password);
   if (redis_tls_ca_cert) free(redis_tls_ca_cert);
@@ -537,6 +539,23 @@ void usage() {
 	 "\"192.168.1.0/24=LAN_1,192.168.2.0/24=LAN_2,10.0.0.0/8\"\n"
 	 "                                    | -m "
 	 "\"/path/to/local_networks_file\"\n"
+	 "[--local-networks-vlans|-M] <list>  | Expected VLAN of the packets sent by "
+	 "local networks.\n"
+	 "                                    | <list> is a comma-separated list "
+	 "or a path to a file\n"
+	 "                                    | of <network>=<VLAN id> entries. "
+	 "Packets whose source\n"
+	 "                                    | IP belongs to a listed network "
+	 "with a different VLAN\n"
+	 "                                    | are discarded (duplicated traffic)."
+	 "Sources not in a listed\n"
+	 "                                    | network are remote: "
+	 "use 0.0.0.0/0=<VLAN id>\n"
+	 "                                    | (::/0 for IPv6) to check them "
+	 "(0 = untagged).\n"
+	 "                                    | Example:\n"
+	 "                                    | -M "
+	 "\"192.168.1.0/24=5,10.0.0.0/8=27,0.0.0.0/0=30\"\n"
 	 "[--ndpi-protocols|-p] <file>|<URL>  | Specify a nDPI protocol file\n"
 	 "                                    | (e.g. protos.txt) or URL (e.g. "
 	 "https://localhost/protos.txt)\n"
@@ -1406,6 +1425,7 @@ static const struct option long_options[] = {
   {"traffic-filtering", required_argument, NULL, 'k'},
   {"disable-login", required_argument, NULL, 'l'},
   {"local-networks", required_argument, NULL, 'm'},
+  {"local-networks-vlans", required_argument, NULL, 'M'},
 #ifndef HAVE_NEDGE
   {"dns-mode", required_argument, NULL, 'n'},
 #endif
@@ -1793,6 +1813,31 @@ int Prefs::setOption(int optkey, char* optarg) {
 	}
 
 	free(cur_nets);
+      }
+    }
+  } break;
+
+  case 'M': {
+    char* cur_vlans = parseLocalNetworks(optarg);
+
+    if (cur_vlans) {
+      if (local_networks_vlans == NULL)
+	local_networks_vlans = cur_vlans;
+      else {
+	/* Multiple -M options are concatenated (comma separated) */
+	int new_local_networks_vlans_size =
+	  strlen(local_networks_vlans) + strlen(cur_vlans) + 2;
+	char* new_local_networks_vlans =
+	  (char*)malloc(new_local_networks_vlans_size);
+
+	if (new_local_networks_vlans) {
+	  snprintf(new_local_networks_vlans, new_local_networks_vlans_size,
+		   "%s,%s", local_networks_vlans, cur_vlans);
+	  free(local_networks_vlans);
+	  local_networks_vlans = new_local_networks_vlans;
+	}
+
+	free(cur_vlans);
       }
     }
   } break;
@@ -2900,7 +2945,7 @@ int Prefs::loadFromCLI(int argc, char* argv[]) {
 			  argc, argv,
 #endif
 			  "k:eg:hi:w:r:sg:m:n:p:qd:t:x:y:1:2:3:4:5:6:l:L:uv:zA:B:c:CD:E:F:"
-			  "N:G:I:O:Q:"
+			  "M:N:G:I:O:Q:"
 			  "S:TU:X:W:VZ:",
 			  long_options, NULL)) != '?') {
     if (c == 255) break;

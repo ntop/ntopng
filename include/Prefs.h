@@ -155,7 +155,7 @@ class Prefs {
   bool enable_runtime_flows_dump; /**< runtime preference to enable/disable
                                      flows dump from the UI */
   InterfaceInfo* ifNames;
-  char* local_networks;
+  char *local_networks, *local_networks_vlans;
   bool local_networks_set, shutdown_when_done, simulate_vlans, simulate_macs,
       ignore_vlans, ignore_macs;
   bool insecure_tls; /**< Unsecure TLS connections a-la curl */
@@ -284,6 +284,7 @@ class Prefs {
     if (!local_networks_set) return NULL;
     return (local_networks);
   };
+  inline char* get_local_networks_vlans() { return (local_networks_vlans); };
   inline void disable_dns_resolution() { enable_dns_resolution = false; };
   inline void resolve_all_hosts() { resolve_all_host_ip = true; };
   inline bool is_dns_resolution_enabled_for_all_hosts() {

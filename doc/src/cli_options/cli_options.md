@@ -74,6 +74,18 @@ Options:
                                     | -m "192.168.1.0/24,172.16.0.0/16"
                                     | -m "192.168.1.0/24=LAN_1,192.168.2.0/24=LAN_2,10.0.0.0/8"
                                     | -m "/path/to/local_networks_file"
+[--local-networks-vlans|-M] <list>  | Expected VLAN of the packets sent by
+                                    | local networks. <list> is a comma-separated
+                                    | list or a path to a file of
+                                    | <network>=<VLAN id> entries. Packets whose
+                                    | source IP belongs to a listed network with
+                                    | a different (outer) VLAN are discarded
+                                    | (duplicated traffic). Sources not in a listed
+                                    | network are remote: use 0.0.0.0/0=<VLAN id>
+                                    | (::/0 for IPv6) to check them too
+                                    | (VLAN 0 = untagged).
+                                    | Example:
+                                    | -M "192.168.1.0/24=5,10.0.0.0/8=27,0.0.0.0/0=30"
 [--ndpi-protocols|-p] <file>.protos | Specify a nDPI protocol file
                                     | (eg. protos.txt)
 [--redis|-r] <fmt>                  | Redis connection. <fmt> is specified as

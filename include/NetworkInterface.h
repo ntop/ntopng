@@ -250,6 +250,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   /* Live Capture */
   Mutex active_captures_lock;
   u_int8_t num_live_captures;
+  u_int64_t num_vlan_mismatch_discards; /* Packets discarded by -M */
   NtopngLuaContext* live_captures[MAX_NUM_PCAP_CAPTURES];
   static bool matchLiveCapture(NtopngLuaContext* const luactx,
                                const struct pcap_pkthdr* const h,

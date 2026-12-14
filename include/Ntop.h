@@ -177,6 +177,13 @@ class Ntop {
   int32_t local_network_max_id; /* highest assigned local network ID, -1 if none */
   AddressTree local_network_tree, cloud_local_network_tree;
 
+  /* Expected VLAN of packets sent by networks configured with -M.
+   * Note:
+   * - Use 0.0.0.0/0 and ::/0 for remote hosts
+   * - Tree value is the VLAN ID.
+   * - Filled at startup only, so no locking required */
+  AddressTree local_networks_vlans_tree;
+
   /* Threads info */
   struct ThreadInfo {
     std::string name;
@@ -363,6 +370,25 @@ class Ntop {
    * 131.114.21.0/24,10.0.0.0/255.0.0.0 .
    */
   void setLocalNetworks(char* nets);
+
+  /**
+   * @brief Set the expected VLAN by network.
+   *
+   * @param vlans Comma-separated <network>=<VLAN id> list.
+   * Note: sources not matching any network are checked against 0.0.0.0/0 (::/0), if set.
+   */
+  void setLocalNetworksVLANs(char* vlans);
+
+  inline bool hasLocalNetworksVLANs() {
+    return (!local_networks_vlans_tree.isEmpty());
+  };
+
+  /**
+   * @brief Check the VLAN of a packet vs the expected VLAN for the source IP (-M).
+   *
+   * @return True if a VLAN is configured for the source and does not match.
+   */
+  bool isUnexpectedSrcVLAN(int family, void* src_addr, u_int16_t vlan_id);
 
   /**
    * @brief Check if the ingress parameter is in the local networks.
