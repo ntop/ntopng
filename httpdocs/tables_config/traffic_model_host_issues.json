@@ -18,6 +18,16 @@
 			"title_i18n": "traffic_model.anomalies.col.issue"
 		},
 		{
+			"id": "subject",
+			"data_field": "subject",
+			"sortable": false,
+			"min-width": "200px",
+			"class": [
+				"text-nowrap"
+			],
+			"title_i18n": "traffic_model.anomalies.col.subject"
+		},
+		{
 			"id": "points",
 			"data_field": "points",
 			"sortable": false,
@@ -36,6 +46,16 @@
 			"min-width": "500px",
 			"class": [],
 			"title_i18n": "traffic_model.anomalies.col.explanation"
+		},
+		{
+			"id": "details",
+			"data_field": "idx",
+			"sortable": false,
+			"min-width": "90px",
+			"class": [
+				"text-center"
+			],
+			"title_i18n": "traffic_model.anomalies.col.details"
 		}
 	]
 }

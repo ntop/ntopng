@@ -3004,6 +3004,7 @@ local known_parameters = {
    ["server_type"] = validateNumber,
    ["min_severity"] = validateNumber, -- traffic model anomalies: lowest severity listed
    ["servers_only"] = validateBool, -- traffic model anomalies: only the hosts of the server model
+   ["issue"] = validateNumber, -- traffic model anomalies: position of an issue of a host (its flows are listed)
    ["rule_client"] = validateHostRule,
    ["rule_server"] = validateHostRule,
    ["rule_action"] = validateChoiceInline({ "pass", "drop" }),
