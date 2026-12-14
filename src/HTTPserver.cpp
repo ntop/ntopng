@@ -2307,6 +2307,7 @@ void HTTPserver::parseACL(char* const acl, u_int acl_len) {
   u_int32_t mask, bits, num = 0;
   struct in_addr ipaddr;
   const char* comma = ",";
+  std::vector<std::pair<u_int32_t, std::string> > rules;
 
   if (!acl || !acl_len) return;
 
@@ -2333,13 +2334,32 @@ void HTTPserver::parseACL(char* const acl, u_int acl_len) {
         mask = 1 << (32 - bits);
 
         if (inet_pton(AF_INET, net, &ipaddr) == 1) {
+          char rule[32];
+
           ipaddr.s_addr = htonl(ntohl(ipaddr.s_addr) & ~(mask - 1));
-          snprintf(&acl[strlen(acl)], acl_len - strlen(acl) - 1, "%s%c%s/%d",
-                   num++ ? (char*)"," : (char*)"", *sign, inet_ntoa(ipaddr),
+          snprintf(rule, sizeof(rule), "%c%s/%d", *sign, inet_ntoa(ipaddr),
                    bits);
+          rules.push_back(std::make_pair(bits, std::string(rule)));
         }
       }
     }
+
+    /*
+      The web server applies the last rule that matches: pass it the rules
+      from the shortest prefix to the longest one, so that with overlapping
+      networks the longest match wins regardless of the order in which they
+      have been configured (rules with the same prefix keep their order)
+    */
+    std::stable_sort(rules.begin(), rules.end(),
+                     [](const std::pair<u_int32_t, std::string>& a,
+                        const std::pair<u_int32_t, std::string>& b) {
+                       return (a.first < b.first);
+                     });
+
+    for (u_int i = 0; i < rules.size(); i++)
+      snprintf(&acl[strlen(acl)], acl_len - strlen(acl) - 1, "%s%s",
+               num++ ? (char*)"," : (char*)"", rules[i].second.c_str());
+
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "Access Control List set to: %s",
                                  acl);
   }
