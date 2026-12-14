@@ -690,6 +690,33 @@ end
 
 -- ##############################################
 
+-- Returns the interface name to pass to ntop.addUser / ntop.changeAllowedIfname
+-- for the allowed_interface parameter (an interface id, or "" for any interface).
+-- Returns nil when the id is not one of the interfaces of the requesting user:
+-- the "" returned by getInterfaceName() in that case would mean any interface
+function getAllowedInterfaceName(allowed_interface)
+	if allowed_interface == "" then
+		return ""
+	end
+
+	-- http_lint validates the id as a number (e.g. "0.0" is interface 0)
+	local interface_id = math.tointeger(tonumber(allowed_interface))
+
+	if interface_id == nil then
+		return nil
+	end
+
+	local iface = getInterfaceName(tostring(interface_id))
+
+	if isEmptyString(iface) then
+		return nil
+	end
+
+	return iface
+end
+
+-- ##############################################
+
 function getHumanReadableInterfaceName(interface_name, ignore_custom_name)
 	local interface_id = nil
 

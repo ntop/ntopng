@@ -51,6 +51,20 @@ end
 
 username = string.lower(username)
 
+-- NOTE: an empty name removes the restriction, so an interface that cannot be
+-- resolved must be refused (before changing anything) rather than stored
+local allowed_ifname = nil
+
+if(allowed_interface ~= nil) then
+   allowed_ifname = getAllowedInterfaceName(allowed_interface)
+
+   if(allowed_ifname == nil) then
+      rc = { result = -1, message = "Error in changing the allowed interface" }
+      print(json.encode(rc))
+      return
+   end
+end
+
 -- The built-in admin always stays an administrator (the GUI disables the role
 -- select, this also covers direct calls)
 if (username == "admin") and (host_role ~= nil) and (host_role ~= "administrator") then
@@ -71,12 +85,6 @@ end
 -- request of the user served while one restriction is being replaced with
 -- another (e.g. the networks with an interface) must not find both missing
 if(networks ~= nil) or (allowed_host_pools ~= nil) or (allowed_interface ~= nil) then
-   local allowed_ifname
-
-   if(allowed_interface ~= nil) then
-      allowed_ifname = getInterfaceName(allowed_interface)
-   end
-
    if(not ntop.changeUserRestrictions(username, networks, allowed_host_pools, allowed_ifname)) then
       rc = { result = -1, message = "Error in changing the allowed networks, host pools or interface" }
       print(json.encode(rc))

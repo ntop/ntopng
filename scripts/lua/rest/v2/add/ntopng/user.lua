@@ -95,8 +95,17 @@ if(all_users[username] ~= nil) then
    return
 end
 
+-- NOTE: an empty name means any interface, so an interface that cannot be
+-- resolved must be refused rather than stored
+local allowed_ifname = getAllowedInterfaceName(allowed_interface)
+
+if allowed_ifname == nil then
+   rest_utils.answer(rest_utils.consts.err.invalid_args, res)
+   return
+end
+
 if not ntop.addUser(username, full_name, password, host_role, networks,
-		    getInterfaceName(allowed_interface), host_pool_id, language,
+		    allowed_ifname, host_pool_id, language,
                     allow_pcap_download, allow_historical_flows, allow_alerts,
                     allowed_host_pools) then
    rest_utils.answer(rest_utils.consts.err.add_user_failed, res)
