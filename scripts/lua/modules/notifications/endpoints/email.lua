@@ -235,10 +235,11 @@ function email.dequeueRecipientAlerts(recipient, budget)
         -- Body
         local messages = {}
         for _, notif in ipairs(notifications) do
+            -- Reports are HTML, alerts are encoded as they include strings seen on the network
             messages[#messages + 1] = format_utils.formatMessage(notif, {
                 show_entity = true,
                 nohtml = false,
-                nolabelhtml = true
+                escape_html = true
             })
         end
         local message_body = table.concat(messages, "<br>")

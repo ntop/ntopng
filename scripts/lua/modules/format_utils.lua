@@ -879,6 +879,16 @@ function format_utils.formatMessage(notification, options)
 
    -- In case it is an alert, format it by using the standard function
    local alert_utils = require "alert_utils"
+
+   if options and options.escape_html then
+      -- The message is going to be part of an HTML document (e.g. an email), and alerts carry
+      -- strings received from the network (URLs, host names, user names, ...): format the alert
+      -- as text, as done for the other recipients, and encode it
+      local message = alert_utils.formatAlertNotification(notification, table.merge(options, { nohtml = true }))
+
+      return safeHtml(message)
+   end
+
    local message = alert_utils.formatAlertNotification(notification, options)
 
    return message
