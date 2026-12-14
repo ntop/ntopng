@@ -1119,7 +1119,8 @@ function recipients.dispatch_notification(notification, current_script, notifica
             ternary(notification.issue ~= nil, 0, notification.score),
             notification.alert_id,
             notification.entity_id,
-            notification_category)
+            notification_category,
+            notification.host_pool_id)
     end
 end
 

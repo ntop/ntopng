@@ -32,10 +32,8 @@ function pools_alert_utils.get_host_pool_id(entity_info)
    -- Removed am_host case, because the am alert should not have a pool!
    --if alert_entity == alert_entities.am_host or
    if alert_entity == alert_entities.host then
-      local host_info = split(pool_member, "@")
-      if #host_info == 2 then
-         pool_member = host_info[2]
-      end
+      -- The entity value is the host key (address@vlan, see hostAlertEntity):
+      -- keep it as is, get_pool_id() splits it into address and VLAN
    -- SNMP alert to Host
    elseif alert_entity == alert_entities.snmp_device then
       local snmp_device_info = split(pool_member, "_")

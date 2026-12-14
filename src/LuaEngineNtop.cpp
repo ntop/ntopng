@@ -8646,6 +8646,7 @@ static int ntop_recipient_enqueue(lua_State* vm) {
   u_int32_t score = 0;
   AlertCategory alert_category = alert_category_other;
   AlertEntity alert_entity = alert_entity_other;
+  u_int16_t host_pool = NO_HOST_POOL_ID;
 
   if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TNUMBER) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
@@ -8669,6 +8670,11 @@ static int ntop_recipient_enqueue(lua_State* vm) {
       (ntop_lua_check_range(vm, __FUNCTION__, 6, alert_category_other, MAX_NUM_ALERT_CATEGORIES) == CONST_LUA_OK))
     alert_category = (AlertCategory)lua_tointeger(vm, 6);
 
+  /* Pool of the host the alert is about (host alerts triggered in Lua),
+     matched against the host pools of the recipient when enqueueing */
+  if (lua_type(vm, 7) == LUA_TNUMBER)
+    host_pool = (u_int16_t)lua_tonumber(vm, 7);
+
   notification = new AlertFifoItem();
 
   if (notification) {
@@ -8678,6 +8684,7 @@ static int ntop_recipient_enqueue(lua_State* vm) {
     notification->alert_id = alert_id;
     notification->alert_entity = alert_entity;
     notification->alert_category = alert_category;
+    notification->host.host_pool = host_pool;
     // ntop->getTrace()->traceEvent(TRACE_NORMAL, "Enqueing alert: %s", alert);
     rv = ntop->recipient_enqueue(recipient_id, notification);
   }
