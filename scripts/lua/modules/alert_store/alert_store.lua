@@ -33,6 +33,10 @@ local TOP_LIMIT = 10
 -- Alert timestamps are stored as 32 bit unsigned integers (e.g. DateTime in ClickHouse)
 local MAX_EPOCH = 0xFFFFFFFF
 
+-- Max length (bytes) of the user label stored with each acknowledged alert
+-- (same limit as the label input of the acknowledge dialogs)
+local MAX_USER_LABEL_LEN = 255
+
 local CSV_SEPARATOR = "|"
 
 -- Max number of comma-separated values of a filter
@@ -1308,6 +1312,27 @@ end
 
 -- ##############################################
 
+-- @brief Limit the length of a user label and escape it for the acknowledge query.
+-- The label is stored once per matching alert, so its size must be bounded.
+function alert_store:_escape_user_label(label)
+    label = tostring(label or "")
+
+    if #label > MAX_USER_LABEL_LEN then
+        local len = MAX_USER_LABEL_LEN
+
+        -- Do not cut in the middle of a (multi-byte) UTF-8 character
+        while len > 0 and (label:byte(len + 1) & 0xC0) == 0x80 do
+            len = len - 1
+        end
+
+        label = label:sub(1, len)
+    end
+
+    return self:_escape(label)
+end
+
+-- ##############################################
+
 -- @brief Labels alerts according to specified filters
 function alert_store:acknowledge(label)
     local table_name = self:get_write_table_name()
@@ -1318,11 +1343,11 @@ function alert_store:acknowledge(label)
     if ntop_clickhouse_enabled then
         q = string.format(
             "ALTER TABLE `%s` UPDATE `alert_status` = %u, `user_label` = '%s', `user_label_tstamp` = %u WHERE %s",
-            table_name, alert_consts.alert_status.acknowledged.alert_status_id, self:_escape(label), os.time(),
+            table_name, alert_consts.alert_status.acknowledged.alert_status_id, self:_escape_user_label(label), os.time(),
             where_clause)
     else
         q = string.format("UPDATE `%s` SET `alert_status` = %u, `user_label` = '%s', `user_label_tstamp` = %u WHERE %s",
-            table_name, alert_consts.alert_status.acknowledged.alert_status_id, self:_escape(label), os.time(),
+            table_name, alert_consts.alert_status.acknowledged.alert_status_id, self:_escape_user_label(label), os.time(),
             where_clause)
     end
 

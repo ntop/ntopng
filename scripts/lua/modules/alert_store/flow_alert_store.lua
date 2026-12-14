@@ -178,7 +178,7 @@ function flow_alert_store:acknowledge(label)
 			self:get_column_name("alert_status", true),
 			alert_consts.alert_status.acknowledged.alert_status_id,
 			self:get_column_name("user_label", true),
-			self:_escape(label),
+			self:_escape_user_label(label),
 			self:get_column_name("user_label_tstamp", true),
 			os.time(),
 			where_clause
@@ -188,7 +188,7 @@ function flow_alert_store:acknowledge(label)
 			"UPDATE `%s` SET `alert_status` = %u, `user_label` = '%s', `user_label_tstamp` = %u WHERE %s",
 			table_name,
 			alert_consts.alert_status.acknowledged.alert_status_id,
-			self:_escape(label),
+			self:_escape_user_label(label),
 			os.time(),
 			where_clause
 		)
