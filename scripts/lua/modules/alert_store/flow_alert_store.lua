@@ -1195,16 +1195,25 @@ function flow_alert_store:format_record(value, no_html, verbose)
 
 	record[RNAME.ALERT_NAME.name] = alert_name
 
+	local cli_host_pool_name = getPoolName(value["cli_host_pool_id"])
+	local srv_host_pool_name = getPoolName(value["srv_host_pool_id"])
+
+	if not no_html then
+		-- Pool names are chosen by the users and these labels are rendered as HTML by the GUI
+		cli_host_pool_name = safeHtml(cli_host_pool_name)
+		srv_host_pool_name = safeHtml(srv_host_pool_name)
+	end
+
 	local cli_host_pool_id = RNAME.CLI_HOST_POOL_ID.name
 	record[cli_host_pool_id] = {
 		value = value["cli_host_pool_id"],
-		label = getPoolName(value["cli_host_pool_id"]),
+		label = cli_host_pool_name,
 	}
 
 	local srv_host_pool_id = RNAME.SRV_HOST_POOL_ID.name
 	record[srv_host_pool_id] = {
 		value = value["srv_host_pool_id"],
-		label = getPoolName(value["srv_host_pool_id"]),
+		label = srv_host_pool_name,
 	}
 
 	local cli_network = RNAME.CLI_NETWORK.name

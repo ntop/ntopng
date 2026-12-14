@@ -548,10 +548,17 @@ function host_alert_store:format_record(value, no_html)
         label = getLocalNetworkAliasById(value['network'])
     }
 
+    local host_pool_name = getPoolName(tonumber(value['host_pool_id']))
+
+    if not no_html then
+        -- Pool names are chosen by the users and this label is rendered as HTML by the GUI
+        host_pool_name = safeHtml(host_pool_name)
+    end
+
     local host_pool_id = RNAME.HOST_POOL_ID.name
     record[host_pool_id] = {
         value = value['host_pool_id'],
-        label = getPoolName(tonumber(value['host_pool_id']))
+        label = host_pool_name
     }
 
     record[RNAME.ALERT_NAME.name] = alert_name
