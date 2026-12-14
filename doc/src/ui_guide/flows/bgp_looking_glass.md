@@ -44,12 +44,13 @@ After a search, next to the box you also see:
 
 | Column | Meaning |
 |---|---|
+| **Best** | A trophy on the route BGP chose as the best path. It is the first column, so it stays visible when the table is too wide for the screen. |
 | **Prefix** | The block of addresses announced in BGP that contains the IP. |
-| **BGP Peer Id** | The BGP neighbor that announced the route, with its name and site when known. The **Best** badge (trophy) marks the route BGP chose as the best path. The icon after it opens the host details. |
+| **BGP Peer Id** | The BGP neighbor that announced the route, with its name and site when known. The icon after it opens the host details. |
 | **BGP Peer ASN** | The AS of the peer, with its name. The icon after it opens the hosts of that AS. |
 | **Origin** | How the route was learned (e.g. IGP, EGP, incomplete). |
-| **AS Path** | The ASes the traffic goes through, in order. Hover an AS number to see its name. |
-| **Next Hop** | The router the traffic is sent to. |
+| **AS Path** | The ASes the traffic goes through, in order, one per line with its name. The icon after each AS opens the hosts of that AS. |
+| **Next Hop** | The router the traffic is sent to, with its name when an SNMP device has this IP (as in the flows). |
 | **Local Pref.** | BGP preference value used to choose a route (100 when the route does not carry one). |
 | **MED** | Multi Exit Discriminator: the preference the neighbor AS suggests between several entry points. |
 | **Communities** | BGP tags attached to the route, one per line. |

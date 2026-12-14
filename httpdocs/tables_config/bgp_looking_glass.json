@@ -8,6 +8,15 @@
     "empty_message_i18n": "table_empty.bgp_looking_glass",
     "columns": [
         {
+            "title_i18n": "flow_details.bgp_best",
+            "data_field": "is_best_path",
+            "sortable": true,
+            "class": [
+                "text-center",
+                "text-nowrap"
+            ]
+        },
+        {
             "title_i18n": "flow_details.bgp_prefix",
             "data_field": "prefix",
             "sortable": true,

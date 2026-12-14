@@ -26358,7 +26358,7 @@
           "Flows"
         ],
         "summary": "Get the BGP routes of an IP address",
-        "description": "The routes of the BGP RIB entry of an IP address (BGP feed), one row per prefix and peer: prefix, asn (of the IP), peer, peer_name and peer_site (when known), is_best_path, peer_asn { asn, name }, origin, as_path [{ asn, name }], next_hop, med, local_pref and communities. An empty list when the IP is missing, invalid or has no route.",
+        "description": "The routes of the BGP RIB entry of an IP address (BGP feed), one row per prefix and peer: prefix, asn (of the IP), peer, peer_name and peer_site (when known), is_best_path, peer_asn { asn, name }, origin, as_path [{ asn, name }], next_hop and next_hop_name (when known, from the SNMP devices), med, local_pref and communities. An empty list when the IP is missing, invalid or has no route.",
         "operationId": "get_bgp_looking_glass",
         "produces": [
           "application/json"
