@@ -3853,6 +3853,11 @@ int Ntop::getWebAuthnCredentialCount(const char* username) const {
  * registered from, the only one assertions are accepted from. Credentials
  * stored by older versions have no @<origin>. */
 
+/* The credentials of a user are kept in the slots 0..count-1, and deleting
+ * one moves the last credential into its slot: the count and the slot of a
+ * credential are valid only while this lock is held */
+static Mutex webauthn_creds_lock;
+
 static void webauthn_bytes_to_hex(const uint8_t* b, size_t len, char* hex) {
   for (size_t i = 0; i < len; i++)
     snprintf(hex + i * 2, 3, "%02x", b[i]);
@@ -3914,8 +3919,13 @@ bool Ntop::storeWebAuthnCredential(const char* username,
                                      const uint8_t* pk_x, const uint8_t* pk_y,
                                      uint32_t sign_count, const char* origin,
                                      const char* name) const {
+  webauthn_creds_lock.lock(__FILE__, __LINE__);
+
   int n = getWebAuthnCredentialCount(username);
-  if (n >= WEBAUTHN_MAX_CREDS) return false; /* Limit reached */
+  if (n >= WEBAUTHN_MAX_CREDS) { /* Limit reached */
+    webauthn_creds_lock.unlock(__FILE__, __LINE__);
+    return false;
+  }
 
   char x_hex[65], y_hex[65];
   webauthn_bytes_to_hex(pk_x, 32, x_hex);
@@ -3926,18 +3936,27 @@ bool Ntop::storeWebAuthnCredential(const char* username,
   snprintf(val, sizeof(val), "%s|%s|%s|%u@%s|%s",
            cred_id_b64, x_hex, y_hex, sign_count, origin ? origin : "",
            name ? name : "Passkey");
-  if (ntop->getRedis()->set(key, val, 0) < 0) return false;
+  if (ntop->getRedis()->set(key, val, 0) < 0) {
+    webauthn_creds_lock.unlock(__FILE__, __LINE__);
+    return false;
+  }
 
   char cnt_key[CONST_MAX_LEN_REDIS_KEY], cnt_val[16];
   snprintf(cnt_key, sizeof(cnt_key), CONST_STR_USER_WEBAUTHN_CRED_COUNT, username);
   snprintf(cnt_val, sizeof(cnt_val), "%d", n + 1);
-  return (ntop->getRedis()->set(cnt_key, cnt_val, 0) >= 0);
+  bool rc = (ntop->getRedis()->set(cnt_key, cnt_val, 0) >= 0);
+
+  webauthn_creds_lock.unlock(__FILE__, __LINE__);
+
+  return rc;
 }
 
 /* ---------------------------------------- */
 
 bool Ntop::deleteWebAuthnCredential(const char* username,
                                      const char* cred_id_b64) const {
+  webauthn_creds_lock.lock(__FILE__, __LINE__);
+
   int n = getWebAuthnCredentialCount(username);
   int found = -1;
   for (int i = 0; i < n; i++) {
@@ -3949,7 +3968,10 @@ bool Ntop::deleteWebAuthnCredential(const char* username,
       break;
     }
   }
-  if (found < 0) return false;
+  if (found < 0) {
+    webauthn_creds_lock.unlock(__FILE__, __LINE__);
+    return false;
+  }
 
   char key[CONST_MAX_LEN_REDIS_KEY];
 
@@ -3957,7 +3979,10 @@ bool Ntop::deleteWebAuthnCredential(const char* username,
   if (found < n - 1) {
     char last_val[1024];
     snprintf(key, sizeof(key), CONST_STR_USER_WEBAUTHN_CRED, username, n - 1);
-    if (ntop->getRedis()->get(key, last_val, sizeof(last_val)) < 0) return false;
+    if (ntop->getRedis()->get(key, last_val, sizeof(last_val)) < 0) {
+      webauthn_creds_lock.unlock(__FILE__, __LINE__);
+      return false;
+    }
     char found_key[CONST_MAX_LEN_REDIS_KEY];
     snprintf(found_key, sizeof(found_key), CONST_STR_USER_WEBAUTHN_CRED, username, found);
     ntop->getRedis()->set(found_key, last_val, 0);
@@ -3972,6 +3997,9 @@ bool Ntop::deleteWebAuthnCredential(const char* username,
   snprintf(cnt_key, sizeof(cnt_key), CONST_STR_USER_WEBAUTHN_CRED_COUNT, username);
   snprintf(cnt_val, sizeof(cnt_val), "%d", n - 1);
   ntop->getRedis()->set(cnt_key, cnt_val, 0);
+
+  webauthn_creds_lock.unlock(__FILE__, __LINE__);
+
   return true;
 }
 
@@ -3979,6 +4007,8 @@ bool Ntop::deleteWebAuthnCredential(const char* username,
 
 bool Ntop::getWebAuthnCredentialsJSON(const char* username,
                                        char* json_out, size_t len) const {
+  webauthn_creds_lock.lock(__FILE__, __LINE__);
+
   int n = getWebAuthnCredentialCount(username);
   json_object* out = json_object_new_array();
 
@@ -4001,6 +4031,9 @@ bool Ntop::getWebAuthnCredentialsJSON(const char* username,
     json_object_object_add(entry, "sign_count", json_object_new_int64(sc));
     json_object_array_add(out, entry);
   }
+
+  webauthn_creds_lock.unlock(__FILE__, __LINE__);
+
   strncpy(json_out, json_object_to_json_string(out), len - 1);
   json_out[len - 1] = '\0';
   json_object_put(out); /* Free memory */
@@ -4100,7 +4133,11 @@ bool Ntop::verifyWebAuthnAssertion(const char* username,
   uint32_t sign_count = ((uint32_t)ad_raw[33] << 24) | ((uint32_t)ad_raw[34] << 16) |
                         ((uint32_t)ad_raw[35] << 8) | ad_raw[36];
 
-  /* 6. Find the credential by ID, saving pk, origin and name for later */
+  /* 6. Find the credential by ID, saving pk, origin and name for later.
+   *    The lock is held until signCount has been written back (step 8):
+   *    a credential deleted in the meantime would be stored again, over
+   *    the one that has been moved into its slot */
+  webauthn_creds_lock.lock(__FILE__, __LINE__);
   int n = getWebAuthnCredentialCount(username);
   uint8_t pk_x[32], pk_y[32];
   uint32_t stored_sc = 0;
@@ -4123,6 +4160,7 @@ bool Ntop::verifyWebAuthnAssertion(const char* username,
     }
   }
   if (!found) {
+    webauthn_creds_lock.unlock(__FILE__, __LINE__);
     ntop->getTrace()->traceEvent(TRACE_DEBUG,
         "[WebAuthn] credential id '%s' not found among %d stored credential(s) for user '%s'",
         cred_id_b64url, n, username);
@@ -4135,18 +4173,23 @@ bool Ntop::verifyWebAuthnAssertion(const char* username,
      versions have no origin: they are bound (see 8.) to the one of their
      next successful login. */
   if (found_origin[0] == '\0') {
-    if (strchr(origin_val, '|')) return false; /* Field separator */
+    if (strchr(origin_val, '|')) { /* Field separator */
+      webauthn_creds_lock.unlock(__FILE__, __LINE__);
+      return false;
+    }
     strncpy(found_origin, origin_val, sizeof(found_origin) - 1);
     found_origin[sizeof(found_origin) - 1] = '\0';
   } else if (strcmp(origin_val, found_origin) != 0) {
     ntop->getTrace()->traceEvent(TRACE_DEBUG,
         "[WebAuthn] origin mismatch for user '%s': clientData origin='%s' registered='%s'",
         username, origin_val, found_origin);
+    webauthn_creds_lock.unlock(__FILE__, __LINE__);
     return false;
   }
 
   /* Sign count check: reject if stored > 0 and new <= stored (replay) */
   if (stored_sc > 0 && sign_count <= stored_sc) {
+    webauthn_creds_lock.unlock(__FILE__, __LINE__);
     ntop->getTrace()->traceEvent(TRACE_DEBUG,
         "[WebAuthn] signCount replay check failed for user '%s': stored=%u new=%u",
         username, stored_sc, sign_count);
@@ -4162,6 +4205,7 @@ bool Ntop::verifyWebAuthnAssertion(const char* username,
   memcpy(msg.data() + ad_len, cdj_hash, 32);
 
   if (!verify_ecdsa_p256(pk_x, pk_y, msg.data(), msg.size(), sig_raw, sig_len)) {
+    webauthn_creds_lock.unlock(__FILE__, __LINE__);
     ntop->getTrace()->traceEvent(TRACE_DEBUG,
         "[WebAuthn] ECDSA signature verification failed for user '%s' cred_id='%s'",
         username, cred_id_b64url);
@@ -4177,6 +4221,8 @@ bool Ntop::verifyWebAuthnAssertion(const char* username,
   snprintf(val, sizeof(val), "%s|%s|%s|%u@%s|%s",
            cred_id_b64url, x_hex, y_hex, sign_count, found_origin, found_name);
   ntop->getRedis()->set(key, val, 0);
+
+  webauthn_creds_lock.unlock(__FILE__, __LINE__);
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG,
       "[WebAuthn] assertion verified OK for user '%s' cred_id='%s'",
@@ -4445,6 +4491,8 @@ void Ntop::deleteUserKeys(const char* username) const {
 
   resetTOTPSteps(username);
 
+  webauthn_creds_lock.lock(__FILE__, __LINE__);
+
   for (int i = 0; i < WEBAUTHN_MAX_CREDS; i++) {
     snprintf(key, sizeof(key), CONST_STR_USER_WEBAUTHN_CRED, username, i);
     ntop->getRedis()->del(key);
@@ -4452,6 +4500,8 @@ void Ntop::deleteUserKeys(const char* username) const {
 
   snprintf(key, sizeof(key), CONST_STR_USER_WEBAUTHN_CRED_COUNT, username);
   ntop->getRedis()->del(key);
+
+  webauthn_creds_lock.unlock(__FILE__, __LINE__);
 
   /* GUI settings written by the Lua pages (getRedisPrefix() and others) */
   snprintf(key, sizeof(key), NTOPNG_PREFS_PREFIX ".%s.ifname", username);
