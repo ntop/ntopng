@@ -415,7 +415,9 @@ class Flow : public GenericHashEntry {
       u_int16_t max_icmp_payload_size;
 
       struct {
-        float min_entropy, max_entropy;
+        /* First echo packets of the client (see updateICMPPayloadChanges) */
+        u_int32_t first_payload_hash;
+        u_int8_t num_samples, num_changed_payloads;
       } client_to_server;
     } icmp;
 
@@ -1798,9 +1800,8 @@ class Flow : public GenericHashEntry {
   inline u_int8_t getCli2SrvECN() { return (cli2srv_tos & 0x3); }
   inline u_int8_t getSrv2CliECN() { return (srv2cli_tos & 0x3); }
 
-  inline float getICMPPacketsEntropy() {
-    return (protos.icmp.client_to_server.max_entropy -
-            protos.icmp.client_to_server.min_entropy);
+  inline u_int8_t getICMPNumChangedPayloads() const {
+    return (protos.icmp.client_to_server.num_changed_payloads);
   }
 
   inline bool timeToPeriodicDump(u_int sec) {
@@ -1948,6 +1949,8 @@ class Flow : public GenericHashEntry {
   inline void setFlowAccounted() { iface_flow_accounted = 1; };
   void accountFlowTraffic(bool src2dst_direction, bool apply_direction = true);
   void setICMPTypeCode(u_int16_t icmp_type_code);
+  void updateICMPPayloadChanges(bool src2dst_direction, const u_int8_t* l4,
+                                u_int16_t l4_len);
   inline void setQoE(u_int8_t c2s, u_int8_t s2c) {
     if ((c2s != NTOP_QOE_UNKNOWN) || (s2c != NTOP_QOE_UNKNOWN))
       collected_qoe.src_to_dst = c2s, collected_qoe.dst_to_src = s2c,

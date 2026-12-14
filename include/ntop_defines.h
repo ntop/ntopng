@@ -517,6 +517,12 @@ typedef enum {
 #define MAX_DYNAMIC_STATS_VALUES 12
 
 // ICMP
+/* Echo packets (client to server) whose payload is compared with the first */
+#define MAX_ICMP_PAYLOAD_SAMPLES 10
+/* Type, code, checksum, identifier and sequence number */
+#define ICMP_ECHO_HEADER_LEN 8
+/* Timestamp at the beginning of the payload (struct timeval of Linux ping) */
+#define ICMP_ECHO_TIMESTAMP_LEN 16
 #ifndef ICMP_TIMESTAMP
 #define ICMP_TIMESTAMP 13
 #endif

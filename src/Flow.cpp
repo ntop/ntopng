@@ -7254,6 +7254,40 @@ void Flow::setICMPTypeCode(u_int16_t icmp_type_code) {
 
 /* *************************************** */
 
+/* Counts how many of the first echo packets sent by the client carry a
+ * payload different from the first one. A ping repeats the same payload in
+ * every packet (after the timestamp some ping tools put at its beginning),
+ * a payload that changes carries data (see DataExfiltration) */
+void Flow::updateICMPPayloadChanges(bool src2dst_direction, const u_int8_t* l4,
+                                    u_int16_t l4_len) {
+  u_int8_t icmp_type = l4[0];
+  u_int32_t payload_hash;
+
+  if ((!src2dst_direction) ||
+      (l4_len <= ICMP_ECHO_HEADER_LEN + ICMP_ECHO_TIMESTAMP_LEN) ||
+      (protos.icmp.client_to_server.num_samples >= MAX_ICMP_PAYLOAD_SAMPLES))
+    return;
+
+  if (protocol == IPPROTO_ICMP) {
+    if ((icmp_type != ICMP_ECHO) && (icmp_type != ICMP_ECHOREPLY)) return;
+  } else if ((icmp_type != ICMP6_ECHO_REQUEST) &&
+             (icmp_type != ICMP6_ECHO_REPLY))
+    return;
+
+  payload_hash = ndpi_quick_hash(
+      &l4[ICMP_ECHO_HEADER_LEN + ICMP_ECHO_TIMESTAMP_LEN],
+      l4_len - ICMP_ECHO_HEADER_LEN - ICMP_ECHO_TIMESTAMP_LEN);
+
+  if (protos.icmp.client_to_server.num_samples == 0)
+    protos.icmp.client_to_server.first_payload_hash = payload_hash;
+  else if (payload_hash != protos.icmp.client_to_server.first_payload_hash)
+    protos.icmp.client_to_server.num_changed_payloads++;
+
+  protos.icmp.client_to_server.num_samples++;
+}
+
+/* *************************************** */
+
 /*
   The peer h of the flow has sent data (e.g. a TLS Server Hello), not only TCP
   control packets (e.g. a RST answering the request). The peer is matched by

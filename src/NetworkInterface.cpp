@@ -2443,6 +2443,8 @@ pre_get_flow:
           flow->setICMP(src2dst_direction, icmp_type, icmp_code, l4);
           flow->updateICMPFlood(when, src2dst_direction);
           flow->setICMPPayloadSize(trusted_l4_packet_len);
+          flow->updateICMPPayloadChanges(src2dst_direction, l4,
+                                        trusted_l4_packet_len);
           trusted_payload_len = trusted_l4_packet_len, payload = l4;
         }
         break;
