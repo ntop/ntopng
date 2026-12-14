@@ -2303,8 +2303,9 @@ bool HTTPserver::check_ssl_cert(char* ssl_cert_path, size_t ssl_cert_path_len) {
 /* ****************************************** */
 
 void HTTPserver::parseACL(std::string& acl) {
-  char *net, *net_ctx, *slash, *sign, *acl_key;
+  char *net, *net_ctx, *slash, *sign, *acl_key, *end;
   u_int32_t mask, bits, num = 0;
+  bool invalid_rule = false;
   struct in_addr ipaddr;
   const char* comma = ",";
   std::vector<std::pair<u_int32_t, std::string> > rules;
@@ -2322,23 +2323,51 @@ void HTTPserver::parseACL(std::string& acl) {
   else {
     for (net = strtok_r(acl_key, comma, &net_ctx); net;
          net = strtok_r(NULL, comma, &net_ctx)) {
+      char rule_txt[64];
+
+      /* Blanks around the rule are not part of it */
+      while (isspace((unsigned char)*net)) net++;
+      for (end = &net[strlen(net)]; (end > net) && isspace((unsigned char)end[-1]); end--) end[-1] = '\0';
+
+      if (*net == '\0') continue;
+
+      snprintf(rule_txt, sizeof(rule_txt), "%s", net);
       sign = net++; /* Either a + or a - */
+      bits = 32;    /* No mask: a single address, as the web server reads it */
 
       if ((slash = strchr(net, '/'))) {
         *slash++ = '\0';
-        bits = atoi(slash);
-        mask = 1 << (32 - bits);
+        bits = strtoul(slash, &end, 10);
 
-        if (inet_pton(AF_INET, net, &ipaddr) == 1) {
-          char rule[32];
+        if ((*slash == '\0') || (*end != '\0') || (bits > 32)) bits = (u_int32_t)-1;
+      }
 
-          ipaddr.s_addr = htonl(ntohl(ipaddr.s_addr) & ~(mask - 1));
-          snprintf(rule, sizeof(rule), "%c%s/%d", *sign, inet_ntoa(ipaddr),
-                   bits);
-          rules.push_back(std::make_pair(bits, std::string(rule)));
-        }
+      if (((*sign != '+') && (*sign != '-')) || (bits > 32) ||
+          (inet_pton(AF_INET, net, &ipaddr) != 1)) {
+        /* Skipping a rule would allow what it was meant to deny */
+        ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                     "Invalid Access Control List rule '%s': "
+                                     "expected [+|-]x.x.x.x[/x]",
+                                     rule_txt);
+        invalid_rule = true;
+        break;
+      } else {
+        char rule[32];
+
+        mask = bits ? (0xFFFFFFFF << (32 - bits)) : 0;
+        ipaddr.s_addr = htonl(ntohl(ipaddr.s_addr) & mask);
+        snprintf(rule, sizeof(rule), "%c%s/%d", *sign, inet_ntoa(ipaddr),
+                 bits);
+        rules.push_back(std::make_pair(bits, std::string(rule)));
       }
     }
+
+    if (invalid_rule) {
+      /* What the list was meant to deny is not known: localhost only */
+      rules.clear();
+      rules.push_back(std::make_pair(32, std::string("+127.0.0.1/32")));
+    } else if (rules.empty()) /* Only blanks */
+      rules.push_back(std::make_pair(0, std::string("+0.0.0.0/0")));
 
     /*
       The web server applies the last rule that matches: pass it the rules
