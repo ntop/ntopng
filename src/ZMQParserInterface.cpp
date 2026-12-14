@@ -2603,10 +2603,44 @@ bool ZMQParserInterface::preprocessFlow(ParsedFlow* flow) {
 
 /* **************************************************** */
 
+/*
+  Untrusted input: the strings and the additional fields of a record are kept
+  in memory until the flow is purged, and the limit on the number of flows
+  bounds the memory only as long as a flow has a bounded size. Every record
+  has a budget of MAX_ZMQ_FLOW_RECORD_LEN bytes of keys and values: returns
+  false for the items that exceed it, that the caller has to skip.
+*/
+static bool accountFlowRecordItem(u_int32_t* record_len, u_int32_t item_len) {
+  /* The values are kept with the flow, that merges the fields of all its
+     records: also limit each of them */
+  if ((item_len > MAX_ZMQ_FLOW_FIELD_LEN) ||
+      (item_len > (MAX_ZMQ_FLOW_RECORD_LEN - *record_len))) {
+    static bool warning_shown = false;
+
+    if (!warning_shown) {
+      ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                   "Flow record longer than %u bytes or "
+                                   "field longer than %u bytes: discarded",
+                                   MAX_ZMQ_FLOW_RECORD_LEN,
+                                   MAX_ZMQ_FLOW_FIELD_LEN);
+      warning_shown = true;
+    }
+
+    return (false);
+  }
+
+  *record_len += item_len;
+
+  return (true);
+}
+
+/* **************************************************** */
+
 int ZMQParserInterface::parseSingleJSONFlow(json_object* o) {
   ParsedFlow flow;
   struct json_object_iterator it, itEnd;
   int ret = 0;
+  u_int32_t record_len = 0;
 
   /* A flow must be a JSON object: anything else (e.g. an array element
      that is a number or a string) cannot be iterated with json_object_iter_* */
@@ -2624,6 +2658,28 @@ int ZMQParserInterface::parseSingleJSONFlow(json_object* o) {
     json_object* additional_o = NULL;
     enum json_type type = json_object_get_type(jvalue);
     ParsedValue value = {0};
+    u_int32_t item_len = strlen(key);
+    const char* jstr;
+
+    /* Untrusted input: see accountFlowRecordItem() */
+    switch (type) {
+      case json_type_string:
+        item_len += json_object_get_string_len(jvalue);
+        break;
+      case json_type_object:
+      case json_type_array:
+        if ((jstr = json_object_to_json_string(jvalue)) != NULL)
+          item_len += strlen(jstr);
+        break;
+      default:
+        item_len += sizeof(u_int64_t);
+        break;
+    }
+
+    if (!accountFlowRecordItem(&record_len, item_len)) {
+      json_object_iter_next(&it);
+      continue;
+    }
 
     /* Extract the value based on its JSON type */
     switch (type) {
@@ -2780,6 +2836,7 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
   ParsedFlow flow;
   int ret = 0, rc;
   bool recordFound = false;
+  u_int32_t record_len = 0;
 
   /* Reset data */
   flow.direction = UNKNOWN_FLOW_DIRECTION;
@@ -2888,6 +2945,13 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
       ret = -1;
       goto error;
     }
+
+    /* Untrusted input: see accountFlowRecordItem() */
+    if (!accountFlowRecordItem(
+            &record_len,
+            (key_is_string ? key.str_len : sizeof(u_int32_t)) +
+                (value_is_string ? vs.str_len : sizeof(u_int64_t))))
+      goto next_item;
 
     if (key_is_string) {
       u_int8_t kbkp = key.str[key.str_len];
@@ -3020,6 +3084,7 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
      */
     if (value_is_string) vs.str[vs.str_len] = vbkp;
 
+  next_item:
     /* Move to the next element */
     if (ndpi_deserialize_next(deserializer) < 0) {
       ntop->getTrace()->traceEvent(TRACE_WARNING,

@@ -529,8 +529,15 @@ u_int32_t ParsedFlow::get_private_flow_id() {
 void ParsedFlow::addAdditionalField(const char* key, json_object* field) {
   if (!additional_fields_json)
     additional_fields_json = json_object_new_object();
-  if (additional_fields_json)
+
+  /* Untrusted input: each field costs a JSON object and a hash table entry
+     whatever its length, so their number is limited too */
+  if (additional_fields_json &&
+      (json_object_object_length(additional_fields_json) <
+       MAX_NUM_FLOW_ADDITIONAL_FIELDS))
     json_object_object_add(additional_fields_json, key, field);
+  else
+    json_object_put(field);
 }
 
 /* *************************************** */

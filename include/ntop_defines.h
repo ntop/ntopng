@@ -1621,6 +1621,14 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 #define MAX_NUM_ZMQ_OPTION_MAPS 65536   /* <PEN, field, value> maps */
 #define MAX_ZMQ_OPTION_MAP_LEN 1024     /* JSON map of a <PEN, field, value> */
 
+/* Upper bound on the keys and values accepted from a single collected flow record. */
+#define MAX_ZMQ_FLOW_RECORD_LEN 16384
+/* Upper bound on the additional JSON fields kept for a collected flow. */
+#define MAX_NUM_FLOW_ADDITIONAL_FIELDS 128
+/* Upper bound on a single value of a collected flow record: values are kept
+ * with the flow, and longer ones are discarded (not cut, as they can be JSON) */
+#define MAX_ZMQ_FLOW_FIELD_LEN 4096
+
 #define DEFAULT_ZMQ_TCP_KEEPALIVE 1       /* Keepalive ON */
 #define DEFAULT_ZMQ_TCP_KEEPALIVE_IDLE 30 /* Keepalive after 30 seconds */
 #define DEFAULT_ZMQ_TCP_KEEPALIVE_CNT 3   /* Keepalive send 3 probes */
