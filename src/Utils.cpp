@@ -1698,6 +1698,7 @@ static int curl_post_writefunc(void* ptr, size_t size, size_t nmemb,
 
 struct snmp_upload_status {
   char* lines;
+  size_t lines_left; /* Bytes of lines not yet handed over to curl */
   char msg_log[1024];
 };
 
@@ -1740,22 +1741,21 @@ static int curl_debugfunc(CURL* handle, curl_infotype type, char* data,
 static size_t curl_smtp_payload_source(void* ptr, size_t size, size_t nmemb,
                                        void* userp) {
   struct snmp_upload_status* upload_ctx = (struct snmp_upload_status*)userp;
+  size_t len;
 
   if ((size == 0) || (nmemb == 0) || ((size * nmemb) < 1)) {
     return 0;
   }
 
-  char* eol = strstr(upload_ctx->lines, "\r\n");
+  /*
+    The buffer provided by curl is (size * nmemb) bytes long (size is always
+    1): fill it as much as possible instead of returning one byte per call
+  */
+  len = min(size * nmemb, upload_ctx->lines_left);
+  memcpy(ptr, upload_ctx->lines, len);
+  upload_ctx->lines += len, upload_ctx->lines_left -= len;
 
-  if (eol) {
-    size_t len = min(size, (size_t)(eol - upload_ctx->lines + 2));
-    memcpy(ptr, upload_ctx->lines, len);
-    upload_ctx->lines += len;
-
-    return len;
-  }
-
-  return 0;
+  return len;
 }
 
 #endif
@@ -2294,7 +2294,8 @@ bool Utils::sendMail(lua_State* vm, char* from, char* to, char* cc,
 
     /* Retry in case of network failure with the same (TLS) settings */
     do {
-      upload_ctx->lines = message; /* Rewind the message body */
+      /* Rewind the message body */
+      upload_ctx->lines = message, upload_ctx->lines_left = strlen(message);
       res = curl_easy_perform(curl);
       num_runs++;
     } while ((res != CURLE_OK) && (num_runs < 2));
