@@ -2495,8 +2495,12 @@ bool Ntop::changeUserRole(char* username, char* usertype) const {
       Sessions cache the group they were created with (see create_session),
       so on a role change log out the user to make the new role effective
     */
-    if (strcmp(old_group, usertype) != 0)
+    if (strcmp(old_group, usertype) != 0) {
+      /* Sessions are created holding the same lock (see create_login_session) */
+      ntop->get_users_lock()->lock(__FILE__, __LINE__);
       ntop->invalidateUserSessions(username);
+      ntop->get_users_lock()->unlock(__FILE__, __LINE__);
+    }
   }
 
   return (true);

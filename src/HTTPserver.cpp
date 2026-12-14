@@ -430,21 +430,21 @@ static bool isLocalReferer(const char* referer) {
 
 /* ****************************************** */
 
-// Create a new session and set the session Cookie
-static void set_session_cookie(const struct mg_connection* const conn,
-                               const char* user, const char* group,
-                               bool localuser, const char* referer) {
-  char session_id[64], session_key[32];
-  std::string safe_referer;
-  u_int session_duration;
-
+// Create a new session for a login: returns 1 when it has been created, 0 when
+// no session is needed (no cookie to send), -1 on error. Called holding the
+// users lock (see Ntop::get_users_lock), as what invalidates sessions
+static int create_login_session(const struct mg_connection* const conn,
+                                const char* user, const char* group,
+                                bool localuser, char* session_id,
+                                u_int session_id_size,
+                                u_int* session_duration) {
   if (!strncmp(mg_get_request_info((struct mg_connection*)conn)->uri,
                LIVE_TRAFFIC_URL, strlen(LIVE_TRAFFIC_URL)) ||
       !strncmp(mg_get_request_info((struct mg_connection*)conn)->uri,
                POOL_MEMBERS_ASSOC_URL, strlen(POOL_MEMBERS_ASSOC_URL)))
-    return;
+    return (0);
 
-  if (HTTPserver::authorized_localhost_user_login(conn)) return;
+  if (HTTPserver::authorized_localhost_user_login(conn)) return (0);
 
   // do_auto_logout() is the getter for the command-line specified
   // preference that defaults to true (i.e., auto_logout is enabled by default)
@@ -454,12 +454,29 @@ static void set_session_cookie(const struct mg_connection* const conn,
   // of runtime preferences.
   if (!ntop->getPrefs()->do_auto_logout() ||
       !ntop->getPrefs()->do_auto_logout_at_runtime())
-    session_duration = EXTENDED_HTTP_SESSION_DURATION;
+    *session_duration = EXTENDED_HTTP_SESSION_DURATION;
   else
-    session_duration = ntop->getPrefs()->get_auth_session_duration();
+    *session_duration = ntop->getPrefs()->get_auth_session_duration();
 
-  if (!create_session(user, group, localuser, session_id, sizeof(session_id),
-                      session_duration)) {
+  return (create_session(user, group, localuser, session_id, session_id_size,
+                         *session_duration)
+              ? 1
+              : -1);
+}
+
+/* ****************************************** */
+
+// Send the response of a login: the Cookie of the session created by
+// create_login_session() (rc), or an error
+static void send_session_cookie(const struct mg_connection* const conn, int rc,
+                                const char* session_id,
+                                u_int session_duration, const char* referer) {
+  char session_key[32];
+  std::string safe_referer;
+
+  if (rc == 0) return;
+
+  if (rc < 0) {
     send_error((struct mg_connection*)conn, 403 /* Forbidden */, "Forbidden",
                "Login denied");
     return;
@@ -497,6 +514,24 @@ static void set_session_cookie(const struct mg_connection* const conn,
       safe_referer.c_str());
 
   traceHTTP(conn, 302);
+}
+
+/* ****************************************** */
+
+// Create a new session and set the session Cookie
+static void set_session_cookie(const struct mg_connection* const conn,
+                               const char* user, const char* group,
+                               bool localuser, const char* referer) {
+  char session_id[64];
+  u_int session_duration = 0;
+  int rc;
+
+  ntop->get_users_lock()->lock(__FILE__, __LINE__);
+  rc = create_login_session(conn, user, group, localuser, session_id,
+                            sizeof(session_id), &session_duration);
+  ntop->get_users_lock()->unlock(__FILE__, __LINE__);
+
+  send_session_cookie(conn, rc, session_id, session_duration, referer);
 }
 
 /* ****************************************** */
@@ -1440,31 +1475,50 @@ static void authorize(struct mg_connection* conn,
              ntop->getPrefs()->get_http_prefix());
   }
 
-  /* If WebAuthn is enabled for this user, prefer it as second factor */
-  if (ntop->isWebAuthnEnabled(user)) {
-    char token[33], challenge[64];
-    if (ntop->createWebAuthnPendingToken(user, group, *localuser, referer,
-                                          token, sizeof(token),
-                                          challenge, sizeof(challenge))) {
-      redirect_to_webauthn(conn, token);
-      return;
-    }
-      /* If token creation fails, fall through */
-  }
+  char token[33], challenge[64], session_id[64];
+  bool webauthn_pending = false, mfa_pending = false;
+  u_int session_duration = 0;
+  int rc = 0;
 
-  /* If TOTP/MFA is enabled for this user, require a second factor */
-  if (ntop->isTOTPEnabled(user)) {
-    char token[33];
-    if (ntop->createMFAPendingToken(user, group, *localuser, referer, token,
-                                    sizeof(token))) {
-      redirect_to_mfa(conn, token);
-      return;
-    }
-    /* If token creation fails, fall through to normal login */
+  /* The password of a local user may have been changed (or the user deleted)
+     after it has been checked above: check it again holding the lock held
+     while the sessions and the pending logins of a user are invalidated, so
+     that what is created here is either invalidated with them or not created */
+  ntop->get_users_lock()->lock(__FILE__, __LINE__);
+
+  if (*localuser && !ntop->checkLocalAuth(user, password, group))
+    bad_user_pwd = true;
+  else if (ntop->isWebAuthnEnabled(user) &&
+           ntop->createWebAuthnPendingToken(user, group, *localuser, referer,
+                                            token, sizeof(token), challenge,
+                                            sizeof(challenge)))
+    /* WebAuthn enabled for this user: preferred as second factor */
+    webauthn_pending = true;
+  else if (ntop->isTOTPEnabled(user) &&
+           ntop->createMFAPendingToken(user, group, *localuser, referer, token,
+                                       sizeof(token)))
+    /* TOTP/MFA enabled for this user: require a second factor */
+    mfa_pending = true;
+  else
+    /* No second factor (or its token creation failed): normal login */
+    rc = create_login_session(conn, user, group, *localuser, session_id,
+                              sizeof(session_id), &session_duration);
+
+  ntop->get_users_lock()->unlock(__FILE__, __LINE__);
+
+  if (bad_user_pwd) {
+    redirect_to_login(conn, request_info, referer, "wrong-credentials");
+    return;
+  } else if (webauthn_pending) {
+    redirect_to_webauthn(conn, token);
+    return;
+  } else if (mfa_pending) {
+    redirect_to_mfa(conn, token);
+    return;
   }
 
   /* Send session cookie and set user for the new session */
-  set_session_cookie(conn, user, group, *localuser, referer);
+  send_session_cookie(conn, rc, session_id, session_duration, referer);
   strncpy(username, user, NTOP_USERNAME_MAXLEN);
   username[NTOP_USERNAME_MAXLEN - 1] = '\0';
 }
@@ -1534,9 +1588,6 @@ static void mfa_authorize(struct mg_connection* conn,
     return;
   }
 
-  /* Token is valid and TOTP code is correct: consume the token */
-  ntop->deleteMFAPendingToken(token);
-
   /* Create the session with the group the user has been authenticated with
      (not with the one of the local user with the same name, if any) */
   strncpy(group, grp, NTOP_GROUP_MAXLEN - 1);
@@ -1546,7 +1597,34 @@ static void mfa_authorize(struct mg_connection* conn,
   if (referer[0] != '/')
     snprintf(referer, sizeof(referer), "%s/", ntop->getPrefs()->get_http_prefix());
 
-  set_session_cookie(conn, user, group, *localuser, referer);
+  /* Token is valid and TOTP code is correct: consume the token and create the
+     session holding the users lock, unless the token has been invalidated
+     (e.g. password change) in the meantime */
+  {
+    char session_id[64], cur_user[NTOP_USERNAME_MAXLEN], cur_grp[NTOP_GROUP_MAXLEN],
+        cur_referer[256];
+    u_int session_duration = 0;
+    bool cur_lu;
+    int rc = -1;
+
+    ntop->get_users_lock()->lock(__FILE__, __LINE__);
+    if (ntop->getMFAPendingToken(token, cur_user, sizeof(cur_user), cur_grp,
+                                 sizeof(cur_grp), &cur_lu, cur_referer,
+                                 sizeof(cur_referer))) {
+      ntop->deleteMFAPendingToken(token);
+      rc = create_login_session(conn, user, group, *localuser, session_id,
+                                sizeof(session_id), &session_duration);
+    }
+    ntop->get_users_lock()->unlock(__FILE__, __LINE__);
+
+    if (rc < 0) {
+      mg_printf(conn, "HTTP/1.1 302 Found\r\nLocation: %s/lua/login.lua?reason=session-expired\r\n\r\n",
+                ntop->getPrefs()->get_http_prefix());
+      return;
+    }
+
+    send_session_cookie(conn, rc, session_id, session_duration, referer);
+  }
   strncpy(username, user, NTOP_USERNAME_MAXLEN);
   username[NTOP_USERNAME_MAXLEN - 1] = '\0';
 }
@@ -1609,15 +1687,41 @@ static void webauthn_authorize(struct mg_connection* conn,
     return;
   }
 
-  ntop->deleteWebAuthnPendingToken(token);
-
   /* As in mfa_authorize(): group and kind of user from the password check */
   strncpy(group, grp, NTOP_GROUP_MAXLEN - 1);
   group[NTOP_GROUP_MAXLEN - 1] = '\0';
   *localuser = lu;
   if (referer[0] != '/')
     snprintf(referer, sizeof(referer), "%s/", ntop->getPrefs()->get_http_prefix());
-  set_session_cookie(conn, user, group, *localuser, referer);
+
+  /* As in mfa_authorize(): consume the token and create the session holding
+     the users lock, unless the token has been invalidated in the meantime */
+  {
+    char session_id[64], cur_user[NTOP_USERNAME_MAXLEN], cur_grp[NTOP_GROUP_MAXLEN],
+        cur_referer[256], cur_challenge[128];
+    u_int session_duration = 0;
+    bool cur_lu;
+    int rc = -1;
+
+    ntop->get_users_lock()->lock(__FILE__, __LINE__);
+    if (ntop->getWebAuthnPendingToken(token, cur_user, sizeof(cur_user), cur_grp,
+                                      sizeof(cur_grp), &cur_lu, cur_referer,
+                                      sizeof(cur_referer), cur_challenge,
+                                      sizeof(cur_challenge))) {
+      ntop->deleteWebAuthnPendingToken(token);
+      rc = create_login_session(conn, user, group, *localuser, session_id,
+                                sizeof(session_id), &session_duration);
+    }
+    ntop->get_users_lock()->unlock(__FILE__, __LINE__);
+
+    if (rc < 0) {
+      mg_printf(conn, "HTTP/1.1 302 Found\r\nLocation: %s/lua/login.lua?reason=session-expired\r\n\r\n",
+                ntop->getPrefs()->get_http_prefix());
+      return;
+    }
+
+    send_session_cookie(conn, rc, session_id, session_duration, referer);
+  }
   strncpy(username, user, NTOP_USERNAME_MAXLEN);
   username[NTOP_USERNAME_MAXLEN - 1] = '\0';
 }
@@ -1635,6 +1739,24 @@ bool HTTPserver::isStillAuthorized(struct mg_connection* conn,
                                    const struct mg_request_info* request_info,
                                    const char* user, const char* group,
                                    const char* csrf, bool localuser) {
+  if (isAuthorizationValid(conn, request_info, user, group, csrf, localuser))
+    return (true);
+
+  ntop->getTrace()->traceEvent(TRACE_INFO,
+                               "[HTTP] User %s is no longer authorized [URI: %s]",
+                               user, request_info->uri);
+  redirect_to_login(conn, request_info, NULL, NULL);
+
+  return (false);
+}
+
+/* ****************************************** */
+
+/* The check of isStillAuthorized(), with no answer sent */
+bool HTTPserver::isAuthorizationValid(struct mg_connection* conn,
+                                      const struct mg_request_info* request_info,
+                                      const char* user, const char* group,
+                                      const char* csrf, bool localuser) {
   char cur_user[NTOP_USERNAME_MAXLEN], cur_group[NTOP_GROUP_MAXLEN];
   char cur_csrf[NTOP_CSRF_TOKEN_LENGTH];
   bool cur_localuser;
@@ -1657,11 +1779,6 @@ bool HTTPserver::isStillAuthorized(struct mg_connection* conn,
       (strcmp(cur_user, user) == 0) && (strcmp(cur_group, group) == 0) &&
       (strcmp(cur_csrf, csrf) == 0))
     return (true);
-
-  ntop->getTrace()->traceEvent(TRACE_INFO,
-                               "[HTTP] User %s is no longer authorized [URI: %s]",
-                               user, request_info->uri);
-  redirect_to_login(conn, request_info, NULL, NULL);
 
   return (false);
 }

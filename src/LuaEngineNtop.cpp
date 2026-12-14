@@ -3131,7 +3131,10 @@ static void invalidateSessionsOnNewFactor(lua_State* vm, const char* username) {
   if (session_user && (strcmp(session_user, username) == 0))
     getRequestSessionId(vm, session_id, sizeof(session_id));
 
+  /* Sessions are created holding the same lock (see create_login_session) */
+  ntop->get_users_lock()->lock(__FILE__, __LINE__);
   ntop->invalidateUserSessions(username, session_id);
+  ntop->get_users_lock()->unlock(__FILE__, __LINE__);
 }
 
 /* ****************************************** */
@@ -3988,11 +3991,27 @@ static int ntop_create_user_session(lua_State* vm) {
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
 
-  if (!ntop->get_HTTPserver())
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  /* As the login: the credentials of the request are checked again holding the
+     lock held while the sessions of a user are invalidated (e.g. password
+     change), so that the new session is either invalidated with them or not
+     created */
+  ntop->get_users_lock()->lock(__FILE__, __LINE__);
 
-  ntop->get_HTTPserver()->authorize_noconn(
-      username, session_id, sizeof(session_id), session_duration);
+  struct mg_connection* conn = getLuaVMUservalue(vm, conn);
+  char* curr_user = getLuaVMUserdata(vm, user);
+  const char* curr_group = getLuaVMUservalue(vm, group);
+  const char* curr_csrf = getLuaVMUservalue(vm, csrf);
+
+  if (ntop->get_HTTPserver() &&
+      ((conn == NULL) || (curr_user == NULL) ||
+       HTTPserver::isAuthorizationValid(conn, mg_get_request_info(conn),
+                                       curr_user, curr_group ? curr_group : "",
+                                       curr_csrf ? curr_csrf : "",
+                                       ntop->isLocalUser(vm))))
+    ntop->get_HTTPserver()->authorize_noconn(
+        username, session_id, sizeof(session_id), session_duration);
+
+  ntop->get_users_lock()->unlock(__FILE__, __LINE__);
 
   lua_pushstring(vm, session_id);
   return CONST_LUA_OK;

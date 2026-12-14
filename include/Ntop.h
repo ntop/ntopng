@@ -247,8 +247,6 @@ class Ntop {
 
   bool getUserPasswordHashLocal(const char* user, char* password_hash,
                                 u_int password_hash_len) const;
-  bool checkLocalAuth(const char* user, const char* password,
-                      char* group) const;
   bool checkHTTPAuth(const char* user, const char* password, char* group) const;
   bool checkLDAPAuth(const char* user, const char* password, char* group) const;
   bool checkRadiusAuth(const char* user, const char* password,
@@ -271,6 +269,8 @@ class Ntop {
   BGPPrefixListener *bgp;
   
  public:
+  bool checkLocalAuth(const char* user, const char* password,
+                      char* group) const;
   /**
    * @brief A Constructor
    * @details Creating a new Ntop.
@@ -1106,6 +1106,9 @@ class Ntop {
 
   inline char* getTZname() { return (myTZname); }
   inline Mutex* get_pools_lock() { return (&pools_lock); };
+  /* Held while users are added or deleted, and while the sessions of a user
+     are created or invalidated */
+  inline Mutex* get_users_lock() { return (&users_m); };
 
   bool createRuntimeInterface(char* name, char* source, int* iface_id);
 
