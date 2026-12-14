@@ -27,6 +27,9 @@
 class UsedPorts {
  private:
   Host* h;
+  /* Protects the ports and the bitmap below: they are updated by the threads
+   * processing the flows, emptied by a host data reset and read by Lua */
+  Mutex m;
   /* Used for both TCP and UDP */
   std::unordered_map<u_int16_t /* port */, ndpi_protocol> udp_server_ports,
       tcp_server_ports;

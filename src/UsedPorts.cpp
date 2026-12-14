@@ -83,6 +83,8 @@ UsedPorts::~UsedPorts() {
 /* *************************************** */
 
 void UsedPorts::reset() {
+  m.lock(__FILE__, __LINE__);
+
   udp_server_ports.clear(), tcp_server_ports.clear();
   udp_client_contacted_ports.clear(), tcp_client_contacted_ports.clear();
 
@@ -93,6 +95,8 @@ void UsedPorts::reset() {
     if (bitmap_server_ports) delete bitmap_server_ports;
     bitmap_server_ports = new (std::nothrow) ServerPortsBitmap();
   }
+
+  m.unlock(__FILE__, __LINE__);
 }
 
 /* *************************************** */
@@ -101,9 +105,16 @@ void UsedPorts::setLuaArray(
     lua_State* vm, NetworkInterface* iface, bool isTCP,
     std::unordered_map<u_int16_t, ndpi_protocol>* ports) {
   if (ports) {
-    std::unordered_map<u_int16_t, ndpi_protocol>::iterator it;
+    std::vector<std::pair<u_int16_t, ndpi_protocol>> ports_copy;
+    std::vector<std::pair<u_int16_t, ndpi_protocol>>::iterator it;
 
-    for (it = ports->begin(); it != ports->end(); ++it) {
+    /* Walk a copy, not to hold the lock (and with it the threads processing
+     * the flows) while the Lua table is built */
+    m.lock(__FILE__, __LINE__);
+    ports_copy.assign(ports->begin(), ports->end());
+    m.unlock(__FILE__, __LINE__);
+
+    for (it = ports_copy.begin(); it != ports_copy.end(); ++it) {
       char str[32], buf[64];
 
       snprintf(str, sizeof(str), "%s:%u", isTCP ? "tcp" : "udp", it->first);
@@ -203,6 +214,8 @@ bool UsedPorts::setServerPort(bool isTCP, u_int16_t port,
 
   if (isSecondaryFlowProtocol(proto)) return (false);
 
+  m.lock(__FILE__, __LINE__);
+
   restore();
 
   if (isTCP) {
@@ -213,6 +226,8 @@ bool UsedPorts::setServerPort(bool isTCP, u_int16_t port,
     if (bitmap_server_ports) bitmap_server_ports->addPort(false, port);
   }
 
+  m.unlock(__FILE__, __LINE__);
+
   return set_new_port;
 }
 
@@ -222,8 +237,10 @@ void UsedPorts::setContactedPort(bool isTCP, u_int16_t port,
                                  ndpi_protocol* proto) {
   if (isSecondaryFlowProtocol(proto)) return;
 
+  m.lock(__FILE__, __LINE__);
   setPortProtocol(isTCP ? &tcp_client_contacted_ports : &udp_client_contacted_ports, port,
                   proto);
+  m.unlock(__FILE__, __LINE__);
 }
 
 /* *************************************** */
