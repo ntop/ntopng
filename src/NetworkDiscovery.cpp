@@ -432,6 +432,8 @@ void NetworkDiscovery::arpScan(lua_State* vm) {
     return;
   }
 
+  /* arp_spa is set later in sendArpNetwork() but is read below */
+  memset(&arp, 0, sizeof(arp));
   Utils::readMac(ifname, arp.arph.arp_sha);
 
   /* Send DHCP discovery */

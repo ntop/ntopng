@@ -3261,9 +3261,12 @@ u_int64_t Utils::macaddr_int(const u_int8_t* mac) {
 
 void Utils::readMac(const char* _ifname, dump_mac_t mac_addr) {
 #if defined(__linux__) || defined(__FreeBSD__) || defined(__APPLE__)
-  char ifname[15];
+  char ifname[IFNAMSIZ];
   macstr_t mac_addr_buf;
   int res;
+
+  /* Never leave the caller's buffer unset when the MAC cannot be read */
+  memset(mac_addr, 0, 6);
 
   ifname2devname(_ifname, ifname, sizeof(ifname));
 
@@ -3453,7 +3456,7 @@ u_int32_t Utils::getMaxIfSpeed(const char* _ifname) {
   struct ifreq ifr;
   struct ethtool_cmd edata;
   u_int32_t ifSpeed = 1000;
-  char ifname[15];
+  char ifname[IFNAMSIZ];
 
   if (strchr(_ifname, ',')) {
     /* These are interfaces with , (e.g. eth0,eth1) */
