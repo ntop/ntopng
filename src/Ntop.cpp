@@ -1589,13 +1589,12 @@ void Ntop::getAllowedInterface(lua_State* vm) {
 /* ******************************************* */
 
 void Ntop::getAllowedNetworks(lua_State* vm) {
-  char key[CONST_MAX_LEN_REDIS_KEY], val[MAX_USER_NETS_VAL_LEN];
-  const char* username = getLuaVMUservalue(vm, user);
+  /* The networks read when the request has been received (see
+     LuaEngine::handle_script_request), as for the allowed interface */
+  const char* allowed_nets = getLuaVMUserdata(vm, allowed_nets);
 
-  snprintf(key, sizeof(key), CONST_STR_USER_NETS, username ? username : "");
-  lua_pushstring(vm, (ntop->getRedis()->get(key, val, sizeof(val)) >= 0)
-                         ? val
-                         : CONST_DEFAULT_ALL_NETS);
+  lua_pushstring(vm,
+                 allowed_nets != NULL ? allowed_nets : CONST_DEFAULT_ALL_NETS);
 }
 
 /* ******************************************* */
@@ -1689,8 +1688,9 @@ bool Ntop::isPcapDownloadAllowed(lua_State* vm, const char* ifname) {
 char* Ntop::preparePcapDownloadFilter(lua_State* vm, char* filter,
                                       int datalink) {
   char* username;
+  const char* allowed_nets;
   char* restricted_filter = NULL;
-  char key[CONST_MAX_LEN_REDIS_KEY], nets[MAX_USER_NETS_VAL_LEN], nets_cpy[MAX_USER_NETS_VAL_LEN];
+  char nets[MAX_USER_NETS_VAL_LEN], nets_cpy[MAX_USER_NETS_VAL_LEN];
   char *tmp, *net;
   int filter_len = 0, len = 0, off = 0, num_nets = 0;
 
@@ -1712,10 +1712,20 @@ char* Ntop::preparePcapDownloadFilter(lua_State* vm, char* filter,
   username = getLuaVMUserdata(vm, user);
   if (username == NULL || username[0] == '\0') return (NULL);
 
-  /* read networks */
+  /*
+    read networks
 
-  snprintf(key, sizeof(key), CONST_STR_USER_NETS, username);
-  if (ntop->getRedis()->get(key, nets, sizeof(nets)) < 0 || strlen(nets) == 0)
+    Use the networks read when the request has been received (see
+    LuaEngine::handle_script_request) and not those currently in redis: the
+    interface of the capture has been selected and checked with the
+    restrictions of that time, and the user can have been modified since
+    (e.g. all the networks, but of another interface).
+  */
+  allowed_nets = getLuaVMUserdata(vm, allowed_nets);
+  if (allowed_nets == NULL) return (NULL);
+
+  snprintf(nets, sizeof(nets), "%s", allowed_nets);
+  if (strlen(nets) == 0)
     goto no_restriction; /* no subnet configured for this user */
 
   if (filter != NULL) filter_len = strlen(filter);

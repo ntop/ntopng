@@ -31,6 +31,7 @@ NtopngLuaContext::NtopngLuaContext() {
   can_https_be_insecure = ntop->getPrefs()->do_insecure_tls();
   conn = NULL;
   allowedNets = NULL;
+  allowed_nets = NULL;
   allowed_pools = NULL;
   iface = ref_iface = NULL;
   addr_tree = NULL;

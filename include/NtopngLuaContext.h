@@ -35,6 +35,7 @@ class NtopngLuaContext {
   void *zmq_context, *zmq_subscriber;
   struct mg_connection* conn;
   AddressTree* allowedNets;
+  const char* allowed_nets; /* The networks allowedNets is built from */
   Bitmap4096* allowed_pools;
   NetworkInterface* iface;
   NetworkInterface* ref_iface; /* Interface kept alive by this VM (see setInterface) */

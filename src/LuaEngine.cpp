@@ -1815,6 +1815,7 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
     ptree.addAddresses(allowed_nets);
 
     getLuaVMUservalue(L, allowedNets) = &ptree;
+    getLuaVMUservalue(L, allowed_nets) = allowed_nets;
 
     snprintf(key, sizeof(key), CONST_STR_USER_LANGUAGE, user);
 
