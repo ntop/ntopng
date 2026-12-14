@@ -2611,7 +2611,9 @@ pre_get_flow:
 #endif
 
             if ((i + 2 + len) < trusted_payload_len) {
-              if (id == 12 /* Host Name */) {
+              /* The option is expected once per message: handle only the
+                 first one as each costs a (blocking) Redis write */
+              if ((id == 12 /* Host Name */) && (name[0] == '\0')) {
                 char buf[24], *client_mac, key[64];
                 int j;
 
