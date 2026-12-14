@@ -37,8 +37,7 @@ end
 
 -- Validate that host is a plain IP address or CIDR before passing to nmap,
 -- preventing OS command injection via shell metacharacters in the host parameter.
-local ip_part = host:match("^([^/]+)") or host
-if not isIPv4(ip_part) and not isIPv6(ip_part) then
+if not ascan_utils.is_valid_nmap_target(host) then
     rest_utils.answer(rest_utils.consts.err.bad_content)
     return
 end

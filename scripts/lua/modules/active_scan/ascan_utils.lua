@@ -2414,10 +2414,21 @@ end
 -- **********************************************************
 -- Validates that a nmap target is a plain IP address or CIDR (IPv4 or IPv6).
 -- Rejects anything containing shell metacharacters to prevent command injection.
-local function is_valid_nmap_target(target)
-   if isEmptyString(target) then return false end
-   local ip = target:match("^([^/]+)") or target
-   return isIPv4(ip) or isIPv6(ip)
+-- NOTE: the target is appended as-is to the nmap command line, so the whole
+-- string is validated: nothing but a numeric prefix length can follow the address
+function ascan_utils.is_valid_nmap_target(target)
+   if (type(target) ~= "string") or isEmptyString(target) then return false end
+
+   local ip, prefix = target:match("^([^/]+)/(%d+)$")
+
+   if not ip then
+      -- No (valid) prefix length: it must be a plain address
+      return isIPv4(target) or isIPv6(target)
+   end
+
+   prefix = tonumber(prefix)
+
+   return (isIPv4(ip) and prefix <= 32) or (isIPv6(ip) and prefix <= 128)
 end
 
 -- **********************************************************
@@ -2455,7 +2466,7 @@ function ascan_utils.nmap_scan_host(command, host_ip, ports, use_coroutines)
       return nil
    end
 
-   if not is_valid_nmap_target(host_ip) then
+   if not ascan_utils.is_valid_nmap_target(host_ip) then
       traceError(TRACE_WARNING, TRACE_CONSOLE, "nmap_scan_host: invalid target rejected: " .. tostring(host_ip))
       return nil
    end
@@ -2489,7 +2500,7 @@ end
 -- **********************************************************
 -- Function to check if a host is available
 function ascan_utils.nmap_check_host(host_ip, use_coroutines)
-   if not is_valid_nmap_target(host_ip) then
+   if not ascan_utils.is_valid_nmap_target(host_ip) then
       traceError(TRACE_WARNING, TRACE_CONSOLE, "nmap_check_host: invalid target rejected: " .. tostring(host_ip))
       return nil, 0
    end
