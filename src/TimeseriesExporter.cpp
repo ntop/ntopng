@@ -49,7 +49,10 @@ bool TimeseriesExporter::is_table_empty(lua_State* L, int index) {
 /* ******************************************************* */
 
 /* NOTE: outbuf and unescaped buffers must not overlap.
-   Need to escape spaces at least.
+   Spaces, commas and equal signs are the separators of the line protocol
+   and need to be escaped. Control characters (a newline terminates the
+   point) and backslashes (they would escape the separator written after
+   the value) cannot be escaped and are replaced.
 
    See
    https://docs.influxdata.com/influxdb/v1.7/write_protocols/line_protocol_tutorial/#special-characters
@@ -63,11 +66,18 @@ int TimeseriesExporter::escape_spaces(char* buf, int buf_len,
 
     switch (*unescaped) {
       case ' ':
+      case ',':
+      case '=':
         *buf++ = '\\';
         cur_len++;
         /* No break */
       default:
-        *buf++ = *unescaped++;
+        if ((*unescaped == '\\') || iscntrl((u_char)*unescaped))
+          *buf++ = '_';
+        else
+          *buf++ = *unescaped;
+
+        unescaped++;
         cur_len++;
         break;
     }
