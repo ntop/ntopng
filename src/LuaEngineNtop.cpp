@@ -932,7 +932,7 @@ static int ntop_loadMaliciousSHA1File(lua_State* vm) {
 
 /* ****************************************** */
 
-/* @brief Loads IP/hostname entries from a file into a custom nDPI category.  Lua: ntop.loadCustomCategoryFile(cat_id, path) → integer */
+/* @brief Loads IP/hostname entries from a file into a custom nDPI category, up to max_num_rules (optional) entries.  Lua: ntop.loadCustomCategoryFile(path, list_type, cat_id, list_name[, ignore_private_ips[, max_num_rules]]) → integer */
 static int ntop_loadCustomCategoryFile(lua_State* vm) {
   char *path, *listname;
   const char* format;
@@ -941,6 +941,7 @@ static int ntop_loadCustomCategoryFile(lua_State* vm) {
   FILE* fd;
   u_int32_t num_lines_loaded = 0;
   u_int32_t num_bad_lines = 0;
+  u_int32_t max_num_rules = (u_int32_t)-1; /* No limit */
   bool ignorePrivateIPs = false;
   bool warn_once = true;
 
@@ -973,6 +974,16 @@ static int ntop_loadCustomCategoryFile(lua_State* vm) {
   if (ntop_lua_check(vm, __FUNCTION__, 5, LUA_TBOOLEAN) == CONST_LUA_OK)
     ignorePrivateIPs = (bool)lua_toboolean(vm, 5);
 
+  if (lua_type(vm, 6) == LUA_TNUMBER) {
+    /* Optional: stop after having loaded this number of entries */
+    lua_Integer max_rules = lua_tointeger(vm, 6);
+
+    if (max_rules <= 0)
+      max_num_rules = 0;
+    else if (max_rules < (lua_Integer)max_num_rules)
+      max_num_rules = (u_int32_t)max_rules;
+  }
+
   if ((fd = fopen(path, "r")) == NULL) {
     ntop->getTrace()->traceEvent(TRACE_NORMAL,
                                  "Unable to open category list in %s", path);
@@ -1002,7 +1013,7 @@ static int ntop_loadCustomCategoryFile(lua_State* vm) {
       break;
   }
 
-  while (1) {
+  while (num_lines_loaded < max_num_rules) {
     char buffer[256];
     char* line = fgets(buffer, sizeof(buffer), fd);
     int len;

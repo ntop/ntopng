@@ -579,29 +579,41 @@ local function loadFromListFile(list_name, list, user_custom_categories, stats)
     local num_rules = 0
     local limit_exceeded = false
     local ignore_private_ips = true -- Ignore IPs that belong to local networks (eg. 10.0.0.0/8)
+    -- Rules that can still be loaded before reaching the total limits
+    local max_hosts = math.max(MAX_TOTAL_DOMAIN_RULES - stats.num_hosts, 0)
+    local max_ips = math.max(MAX_TOTAL_IP_RULES - stats.num_ips, 0)
     
     traceError(trace_level, TRACE_CONSOLE, string.format("Loading '%s' [%s]...", list_name, list.format))
 
     if list.format == "hosts" then
         -- MAX_TOTAL_DOMAIN_RULES
-        num_rules = ntop.loadCustomCategoryFile(list_fname, 0, list.category, list.name, ignore_private_ips) or 0
+        num_rules = ntop.loadCustomCategoryFile(list_fname, 0, list.category, list.name, ignore_private_ips,
+            max_hosts) or 0
         stats.num_hosts = stats.num_hosts + num_rules
     elseif list.format == "ip_csv" then
         -- MAX_TOTAL_IP_RULES
-        num_rules = ntop.loadCustomCategoryFile(list_fname, 1, list.category, list.name, ignore_private_ips) or 0
+        num_rules = ntop.loadCustomCategoryFile(list_fname, 1, list.category, list.name, ignore_private_ips,
+            max_ips) or 0
         stats.num_ips = stats.num_ips + num_rules
     elseif list.format == "ip_occurencies" then
         -- MAX_TOTAL_IP_RULES
-        num_rules = ntop.loadCustomCategoryFile(list_fname, 2, list.category, list.name, ignore_private_ips) or 0
+        num_rules = ntop.loadCustomCategoryFile(list_fname, 2, list.category, list.name, ignore_private_ips,
+            max_ips) or 0
         stats.num_ips = stats.num_ips + num_rules
     elseif list.format == "ip" then
         -- MAX_TOTAL_IP_RULES
-        num_rules = ntop.loadCustomCategoryFile(list_fname, 3, list.category, list.name, ignore_private_ips) or 0
+        num_rules = ntop.loadCustomCategoryFile(list_fname, 3, list.category, list.name, ignore_private_ips,
+            max_ips) or 0
         stats.num_ips = stats.num_ips + num_rules
     elseif list.format == "sha1" then
         num_rules = math.max(ntop.loadMaliciousSHA1File(list_fname) or 0, 0)
     else
         traceError(TRACE_WARNING, TRACE_CONSOLE, "Unknown list format " .. list.format)
+    end
+
+    if ((stats.num_ips >= MAX_TOTAL_IP_RULES) or (stats.num_hosts >= MAX_TOTAL_DOMAIN_RULES)) then
+        -- The load stopped at the limit: the caller sets the error and skips the next lists
+        limit_exceeded = true
     end
 
     list.status.num_hosts = num_rules
@@ -676,6 +688,8 @@ local function reloadListsNow()
         if list.enabled then
             if ((not limit_reached_error) and loadFromListFile(list_name, list, user_custom_categories, stats)) then
                 -- A limit was exceeded
+                require "locales_utils" -- i18n(): not loaded yet when called by housekeeping.lua
+
                 if (stats.num_ips >= MAX_TOTAL_IP_RULES) then
                     limit_reached_error = i18n("category_lists.too_many_ips_loaded", {
                         limit = MAX_TOTAL_IP_RULES
