@@ -5721,11 +5721,21 @@ struct flowHostRetrieveList {
 #define FLOWHOSTRETRIEVER_BLOCK_SIZE \
   4096 /* Aloocate in blocks of 4096 entries */
 
+/* VLANs and countries of the hosts the requesting user is allowed to see */
+struct visible_hosts_info {
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools;
+  std::set<u_int16_t> vlans;
+  std::set<std::string> countries;
+};
+
 struct flowHostRetriever {
   /* Search criteria */
   AddressTree* allowed_nets;
   Bitmap4096*
       allowed_pools; /* NULL = unrestricted; non-NULL = user pool restriction */
+  struct visible_hosts_info*
+      visible_hosts; /* NULL = unrestricted; VLANs and countries only */
   Host *host, *talking_with_host, *server, *client;
   u_int16_t observationPointId;
   u_int8_t *mac, bridge_iface_idx;
@@ -6948,6 +6958,28 @@ static bool allowed_macs_walker(GenericHashEntry* he, void* user_data,
 
 /* **************************************************** */
 
+static bool visible_hosts_walker(GenericHashEntry* he, void* user_data,
+                                 bool* matched) {
+  struct visible_hosts_info* info = (struct visible_hosts_info*)user_data;
+  Host* h = (Host*)he;
+
+  /* Same user restrictions as in host_search_walker() */
+  if (!h || h->idle() || !h->match(info->allowed_nets) ||
+      (info->allowed_pools &&
+       !info->allowed_pools->isSetBit(h->get_host_pool())))
+    return (false); /* false = keep on walking */
+
+  info->vlans.insert(h->get_vlan_id());
+
+  if (h->getCountryStats())
+    info->countries.insert(h->getCountryStats()->get_country_name());
+
+  *matched = true;
+  return (false); /* false = keep on walking */
+}
+
+/* **************************************************** */
+
 /*
   User restrictions (allowed networks and host pools) apply to hosts: a MAC is
   visible to a restricted user only if a host the user can see is behind it.
@@ -6984,6 +7016,32 @@ static bool is_mac_allowed(NetworkInterface* iface, lua_State* vm, Mac* mac) {
 
   return (!get_allowed_macs(iface, vm, &allowed_macs, mac) ||
           !allowed_macs.empty());
+}
+
+/* **************************************************** */
+
+/*
+  VLANs and countries have no address to be matched against the allowed
+  networks and host pools of the requesting user: they are returned only
+  when the user can see at least one of their hosts.
+
+  Returns false, leaving info untouched, when there is nothing to restrict.
+*/
+static bool get_visible_hosts_info(NetworkInterface* iface, lua_State* vm,
+                                   struct visible_hosts_info* info) {
+  u_int32_t begin_slot = 0;
+  bool walk_all = true;
+
+  /* Administrators (and scripts not run on behalf of a user) see everything */
+  if (ntop->isUserAdministrator(vm)) return (false);
+
+  info->allowed_nets = get_allowed_nets(vm);
+  info->allowed_pools = getLuaVMUservalue(vm, allowed_pools);
+
+  iface->walker(&begin_slot, walk_all, walker_hosts, visible_hosts_walker,
+                (void*)info);
+
+  return (true);
 }
 
 /* **************************************************** */
@@ -7240,6 +7298,11 @@ static bool country_search_walker(GenericHashEntry* he, void* user_data,
 
   if (!country || country->idle()) return (false); /* false = keep on walking */
 
+  /* No host of this country is visible to the user */
+  if (r->visible_hosts &&
+      !r->visible_hosts->countries.count(country->get_country_name()))
+    return (false);
+
   r->elems[r->actNumEntries].countryVal = country;
 
   /* Note: we don't have throughput information into the countries */
@@ -7295,6 +7358,10 @@ static bool vlan_search_walker(GenericHashEntry* he, void* user_data,
   if (r->actNumEntries >= r->maxNumEntries) return (true); /* Limit reached */
 
   if (!vl || vl->idle()) return (false); /* false = keep on walking */
+
+  /* No host of this VLAN is visible to the user */
+  if (r->visible_hosts && !r->visible_hosts->vlans.count(vl->get_vlan_id()))
+    return (false);
 
   r->elems[r->actNumEntries].vlanValue = vl;
 
@@ -10826,9 +10893,13 @@ int NetworkInterface::getActiveObsPointsList(lua_State* vm,
 int NetworkInterface::getActiveCountriesList(lua_State* vm,
                                              const Paginator* p) {
   struct flowHostRetriever retriever;
+  struct visible_hosts_info visible_hosts;
   DetailsLevel details_level;
 
   if (!p) return (-1);
+
+  retriever.visible_hosts =
+      get_visible_hosts_info(this, vm, &visible_hosts) ? &visible_hosts : NULL;
 
   if (sortCountries(&retriever, p->sortColumn()) < 0) {
     return (-1);
@@ -10885,6 +10956,7 @@ int NetworkInterface::getActiveVLANList(lua_State* vm, char* sortColumn,
                                         bool a2zSortOrder,
                                         DetailsLevel details_level) {
   struct flowHostRetriever retriever;
+  struct visible_hosts_info visible_hosts;
 
   if (!hasSeenVLANTaggedPackets()) {
     /* VLAN statistics are calculated only if VLAN tagged traffic has been seen
@@ -10892,6 +10964,9 @@ int NetworkInterface::getActiveVLANList(lua_State* vm, char* sortColumn,
     lua_pushnil(vm);
     return 0;
   }
+
+  retriever.visible_hosts =
+      get_visible_hosts_info(this, vm, &visible_hosts) ? &visible_hosts : NULL;
 
   if (sortVLANs(&retriever, sortColumn) < 0) {
     return (-1);
@@ -11216,6 +11291,7 @@ bool NetworkInterface::getObsPointInfo(lua_State* vm, u_int16_t obs_point) {
 
 bool NetworkInterface::getCountryInfo(lua_State* vm, const char* country) {
   struct country_find_info info;
+  struct visible_hosts_info visible_hosts;
   bool ret;
   u_int32_t begin_slot = 0;
   bool walk_all = true;
@@ -11224,6 +11300,11 @@ bool NetworkInterface::getCountryInfo(lua_State* vm, const char* country) {
   info.country_id = country;
 
   walker(&begin_slot, walk_all, walker_countries, find_country, (void*)&info);
+
+  /* As in getActiveCountriesList() */
+  if (info.country && get_visible_hosts_info(this, vm, &visible_hosts) &&
+      !visible_hosts.countries.count(country))
+    info.country = NULL;
 
   if (info.country) {
     info.country->lua(vm, details_higher, false);
@@ -11239,6 +11320,7 @@ bool NetworkInterface::getCountryInfo(lua_State* vm, const char* country) {
 
 bool NetworkInterface::getVLANInfo(lua_State* vm, u_int16_t vlan_id) {
   struct vlan_find_info info;
+  struct visible_hosts_info visible_hosts;
   bool ret;
   u_int32_t begin_slot = 0;
   bool walk_all = true;
@@ -11248,6 +11330,11 @@ bool NetworkInterface::getVLANInfo(lua_State* vm, u_int16_t vlan_id) {
 
   walker(&begin_slot, walk_all, walker_vlans, find_vlan_by_vlan_id,
          (void*)&info);
+
+  /* As in getActiveVLANList() */
+  if (info.vl && get_visible_hosts_info(this, vm, &visible_hosts) &&
+      !visible_hosts.vlans.count(vlan_id))
+    info.vl = NULL;
 
   if (info.vl) {
     info.vl->lua(vm, details_higher, false);
@@ -15418,13 +15505,28 @@ struct AggregatedASNFlowKeyCompare {
 
 /* **************************************************** */
 
+struct asn_flows_aggregation {
+  /* Restrictions of the requesting user (NULL = unrestricted) */
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools;
+  std::map<AggregatedASNFlowKey, AggregatedASNFlowValue,
+           AggregatedASNFlowKeyCompare>* flows;
+};
+
+/* **************************************************** */
+
 static bool aggregate_asn_flows(GenericHashEntry* node, void* user_data,
                                 bool* matched) {
   Flow* f = (Flow*)node;
+  struct asn_flows_aggregation* aggregation =
+      (struct asn_flows_aggregation*)user_data;
   std::map<AggregatedASNFlowKey, AggregatedASNFlowValue,
-           AggregatedASNFlowKeyCompare>* flows =
-      static_cast<std::map<AggregatedASNFlowKey, AggregatedASNFlowValue,
-                           AggregatedASNFlowKeyCompare>*>(user_data);
+           AggregatedASNFlowKeyCompare>* flows = aggregation->flows;
+
+  if (!flowMatchesUser(f, aggregation->allowed_nets,
+                       aggregation->allowed_pools))
+    return (false); /* false = keep on walking */
+
   AggregatedASNFlowKey ak(f);
   std::map<AggregatedASNFlowKey, AggregatedASNFlowValue,
            AggregatedASNFlowKeyCompare>::iterator it = flows->find(ak);
@@ -15451,6 +15553,7 @@ bool NetworkInterface::aggregateASNModeFlows(lua_State* vm) {
       agg_flows;
   std::map<AggregatedASNFlowKey, AggregatedASNFlowValue,
            AggregatedASNFlowKeyCompare>::iterator it;
+  struct asn_flows_aggregation aggregation;
 
   if (inmem_db == NULL) {
     inmem_db = new (std::nothrow) InMemorySQLiteDB(getLuaVMUserdata(vm, iface));
@@ -15465,8 +15568,13 @@ bool NetworkInterface::aggregateASNModeFlows(lua_State* vm) {
     }
   }
 
+  /* Restrict the walk to what the requesting user is allowed to see */
+  aggregation.allowed_nets = get_allowed_nets(vm);
+  aggregation.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
+  aggregation.flows = &agg_flows;
+
   walker(&begin_slot, true /* walk_all */, walker_flows, aggregate_asn_flows,
-         &agg_flows);
+         &aggregation);
 
   /* ntop->getTrace()->traceEvent(TRACE_NORMAL, "Aggregated %u flows",
    * agg_flows.size()); */

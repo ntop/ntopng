@@ -498,6 +498,9 @@ function as_utils.retrieveASLiveTraffic(options)
 
     local live_src_asn = live_asn_info["src_asn"]
     local live_dst_asn = live_asn_info["dst_asn"]
+    -- The AS info covers all the hosts of the interface, hence users restricted to some
+    -- networks or host pools do not get it: for them use the traffic of their flows only
+    local live_asn_names = live_asn_info["asn_names"] or {}
     local asn_stats = {}
 
     -- Process source ASN statistics
@@ -511,7 +514,8 @@ function as_utils.retrieveASLiveTraffic(options)
         
         if not asn_stats[asn] then
             -- New ASN: get info and initialize
-            local as_info = interface.getASInfo(tonumber(asn), true)
+            local as_info = interface.getASInfo(tonumber(asn), true) or
+                { asn = tonumber(asn), asname = live_asn_names[asn] }
             if (as_info) then
                 as_info["bytes.sent"] = bytes_stats.bytes_sent
                 as_info["bytes.rcvd"] = bytes_stats.bytes_rcvd
@@ -545,7 +549,8 @@ function as_utils.retrieveASLiveTraffic(options)
         
         if not asn_stats[asn] then
             -- New ASN: get info and initialize
-            local as_info = interface.getASInfo(tonumber(asn))
+            local as_info = interface.getASInfo(tonumber(asn)) or
+                { asn = tonumber(asn), asname = live_asn_names[asn] }
             if (as_info) then
                 as_info["bytes.sent"] = bytes_stats.bytes_sent
                 as_info["bytes.rcvd"] = bytes_stats.bytes_rcvd                

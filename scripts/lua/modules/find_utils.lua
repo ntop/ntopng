@@ -295,8 +295,19 @@ end
 local function find_as(query, tot_results, ifid, add_interface_name)
    local results = {}
 
-   local as_info = interface.getASesInfo() or {}
+   local as_info = interface.getASesInfo()
    local interface_name = getInterfaceName(ifid)
+
+   if not as_info then
+      -- Users restricted to some networks or host pools do not get the ASes of the
+      -- whole interface: search among the ASes of the flows they can see
+      local live_asn_names = (interface.getLiveASNStats() or {})["asn_names"] or {}
+
+      as_info = { ASes = {} }
+      for asn, as_name in pairs(live_asn_names) do
+         as_info.ASes[#as_info.ASes + 1] = { asn = tonumber(asn), asname = as_name }
+      end
+   end
 
    for _, as in pairs(as_info.ASes or {}) do
       if #results >= max_group_items or (#results + tot_results) >= max_total_items then

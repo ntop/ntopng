@@ -650,6 +650,22 @@ AddressTree* get_allowed_nets(lua_State* vm) {
 
 /* ****************************************** */
 
+/* Returns true when the user is restricted to some networks or host pools.
+   Statistics aggregated on all the hosts of the interface (e.g. those of the
+   autonomous systems) cannot be split by network or pool afterwards, hence
+   they must not be returned to such a user */
+static bool is_user_restricted(lua_State* vm) {
+  AddressTree* allowed_nets = get_allowed_nets(vm);
+
+  if (getLuaVMUservalue(vm, allowed_pools)) return (true);
+
+  /* NULL = no user (e.g. periodic scripts) */
+  return (allowed_nets && !(allowed_nets->match((char*)"0.0.0.0/0") &&
+                            allowed_nets->match((char*)"::/0")));
+}
+
+/* ****************************************** */
+
 /* @brief Adds asset attributes to a local host's discovery record.  Lua: interface.addDataToLocalHostAssets(ip, data_table) → nil */
 static int ntop_add_data_to_assets(lua_State* vm) {
   NetworkInterface* iface = getCurrentInterface(vm);
@@ -2443,7 +2459,8 @@ static int ntop_get_interface_ases_info(lua_State* vm) {
   ASType as_type = all;
   Paginator* p = NULL;
 
-  if (!curr_iface)
+  /* Restricted users can only use getLiveASNStats() */
+  if (!curr_iface || is_user_restricted(vm))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   if ((p = new (std::nothrow) Paginator()) == NULL)
@@ -2474,7 +2491,7 @@ static int ntop_get_interface_ases_info(lua_State* vm) {
 static int ntop_get_interface_as_list(lua_State* vm) {
   NetworkInterface* curr_iface = getCurrentInterface(vm);
 
-  if (!curr_iface)
+  if (!curr_iface || is_user_restricted(vm))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   curr_iface->getASList(vm);
@@ -3132,7 +3149,8 @@ static int ntop_get_interface_as_info(lua_State* vm) {
     details_level = lua_toboolean(vm, 2) ? details_normal : details_higher;
   }
 
-  if ((!curr_iface) || (!curr_iface->getASInfo(vm, asn, details_level)))
+  if ((!curr_iface) || is_user_restricted(vm) ||
+      (!curr_iface->getASInfo(vm, asn, details_level)))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
