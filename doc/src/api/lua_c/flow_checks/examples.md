@@ -410,7 +410,8 @@ return {
 }
 ```
 
-The installed examples `proprietary_protocol_range.lua` and `modbus_function_code_rate.lua` (Modbus function
+The installed examples `proprietary_protocol_range.lua`, `proprietary_protocol_rate.lua` (requests per minute
+to a device, counted by the nProbe plugin) and `modbus_function_code_rate.lua` (Modbus function
 codes per minute, over all the flows of a PLC) are in `scripts/callbacks/checks/flows/examples/` under the ntopng
 installation directory.
 

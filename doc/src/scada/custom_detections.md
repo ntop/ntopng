@@ -31,8 +31,8 @@ ntopng: scripts are added and removed as files.
 ## How to use it {#how-to-use-it}
 
 1. Enable *Flow User Check Script* in *Settings* > *Behavioural Checks* > *Flows*.
-2. Copy your scripts to `/etc/ntopng/custom_checks/flows/`. Two examples, one for Modbus custom function
-   codes and one for a proprietary protocol, are installed in `scripts/callbacks/checks/flows/examples/`
+2. Copy your scripts to `/etc/ntopng/custom_checks/flows/`. Three examples, one for Modbus custom function
+   codes and two for a proprietary protocol (values out of range, requests too frequent), are installed in `scripts/callbacks/checks/flows/examples/`
    under the ntopng installation directory: copy them there and adapt them.
 3. Restart ntopng (or disable and enable again *Flow User Check Script*).
 
