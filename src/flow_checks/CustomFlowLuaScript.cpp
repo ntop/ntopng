@@ -564,7 +564,7 @@ bool CustomFlowScript::run(Flow* f) {
 
       ntop->getTrace()->traceEvent(TRACE_ERROR, "Custom flow script %s: %s", name.c_str(),
                                    msg ? msg : "");
-      if (msg) ntop->getRedis()->lpush(ALERT_TRACE_ERRORS, msg, 50 /* No Trim */);
+      LuaEngine::queueScriptError(msg);
       error_reported = true;
     }
     lua_pop(L, 1);

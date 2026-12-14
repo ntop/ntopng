@@ -616,10 +616,8 @@ static int ntop_lua_xfile(lua_State* L, bool ex) {
   if (ret && (!lua_isnil(L, -1))) {
     const char* msg = lua_tostring(L, -1);
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Script failure %s", msg);
-    if (ntop->getRedis()) {
-      /* Push the alert into this queue, used by the alert */
-      ntop->getRedis()->lpush(ALERT_TRACE_ERRORS, msg, 50 /* No Trim */);
-    }
+    /* Push the alert into this queue, used by the alert */
+    LuaEngine::queueScriptError(msg);
   }
 
   return !ret;
@@ -784,6 +782,25 @@ int LuaEngine::load_script(char* script_path, LuaEngineMode mode,
 /* ****************************************** */
 
 /*
+  Queue a script error for the system_error check, that stores it as an alert.
+
+  The error text is whatever the script passed to error(), so it can embed
+  data received from the network of any length: the log line is truncated by
+  traceEvent(), and the same is done here for what is queued in redis (and
+  then written into the alerts database).
+*/
+void LuaEngine::queueScriptError(const char* err) {
+  char msg[MAX_ALERT_TRACE_ERROR_LEN];
+
+  if ((err == NULL) || (ntop->getRedis() == NULL)) return;
+
+  snprintf(msg, sizeof(msg), "%s", err);
+  ntop->getRedis()->lpush(ALERT_TRACE_ERRORS, msg, MAX_NUM_ALERT_TRACE_ERRORS);
+}
+
+/* ****************************************** */
+
+/*
   Run a loaded Lua script (via LuaEngine::load_script) from within ntopng (no
   HTTP GUI). The script is invoked without any additional parameters.
   run_loaded_script can be called multiple times to run the same script again.
@@ -813,7 +830,7 @@ int LuaEngine::run_loaded_script() {
       if (err) {
         ntop->getTrace()->traceEvent(TRACE_WARNING, "%s [%s]", err,
                                      loaded_script_path);
-        ntop->getRedis()->lpush(ALERT_TRACE_ERRORS, err, 50 /* No Trim */);
+        LuaEngine::queueScriptError(err);
       }
     }
 

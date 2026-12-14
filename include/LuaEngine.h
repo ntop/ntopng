@@ -83,6 +83,7 @@ class LuaEngine {
   int load_script(char* script_path, LuaEngineMode mode,
                   NetworkInterface* iface);
   int run_loaded_script();
+  static void queueScriptError(const char* err);
 
   /**
    * @brief Handling of request info of script.

@@ -281,6 +281,8 @@
 #define DHCP_STORM_PPS_THSHOLD 2048
 #define NTOPNG_TRACE "ntopng.trace"
 #define ALERT_TRACE_ERRORS "ntopng.trace_error.alert_queue"
+#define MAX_NUM_ALERT_TRACE_ERRORS 50 /* Queue length */
+#define MAX_ALERT_TRACE_ERROR_LEN 1024 /* Length of a queued error */
 #define TRACES_PER_LOG_FILE_HIGH_WATERMARK 10000
 #define MAX_NUM_NTOPNG_LOG_FILES 5
 #define MAX_NUM_NTOPNG_TRACES 32
