@@ -51,11 +51,24 @@ if not flows_to_update then
 else
     flows_stats = {}
 
+    -- The table refreshes the rows of the page it shows: each flow once, and a page
+    -- has at most 100 rows. Do not look up (and keep in memory) more than that
+    local max_flows_to_update = 100
+    local num_flows_to_update = 0
+    local requested_flows = {}
+
     -- Only update the requested rows
-    for _, k in pairs(split(flows_to_update, ",")) do
+    for _, k in ipairs(split(flows_to_update, ",")) do
+        if (num_flows_to_update >= max_flows_to_update) then
+            break
+        end
+
         local flow_key_and_hash = string.split(k, "@") or {}
 
-        if (#flow_key_and_hash == 2) then
+        if (#flow_key_and_hash == 2) and (not requested_flows[k]) then
+            requested_flows[k] = true
+            num_flows_to_update = num_flows_to_update + 1
+
             local flow =
                 interface.findFlowByKeyAndHashId(tonumber(flow_key_and_hash[1]), tonumber(flow_key_and_hash[2]))
 
