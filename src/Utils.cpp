@@ -5794,6 +5794,7 @@ void Utils::tlv2serializer(ndpi_serializer* tvl_serializer,
     ndpi_string ks, vs;
     u_int32_t v32;
     int32_t i32;
+    float f = 0;
     u_int64_t v64;
     int64_t i64;
 
@@ -5841,6 +5842,13 @@ void Utils::tlv2serializer(ndpi_serializer* tvl_serializer,
         ndpi_serialize_string_int64(serializer, key, i64);
         break;
 
+      case ndpi_serialization_float:
+        ndpi_deserialize_value_float(&deserializer, &f);
+        /* NaN and infinity cannot be represented in JSON */
+        if (isfinite(f))
+          ndpi_serialize_string_float(serializer, key, f, "%.3f");
+        break;
+
       case ndpi_serialization_string:
         ndpi_deserialize_value_string(&deserializer, &vs);
         /* vs.str is not NUL-terminated and, for the last item of a full
@@ -5851,9 +5859,10 @@ void Utils::tlv2serializer(ndpi_serializer* tvl_serializer,
         break;
 
       default:
-        ntop->getTrace()->traceEvent(TRACE_WARNING,
+        /* Unexpected type. The items are set by the exporter (untrusted
+           input, thousands per flow): do not log a line for each of them */
+        ntop->getTrace()->traceEvent(TRACE_DEBUG,
                                      "Unrecognized json value type : %d", et);
-        /* Unexpected type */
         break;
     }
 
