@@ -344,7 +344,7 @@ void NetworkInterface::init(const char* interface_name) {
   tot_num_anomalies.local_hosts = tot_num_anomalies.remote_hosts = 0;
   num_active_alerted_flows_notice = 0, num_active_alerted_flows_warning = 0,
   num_active_alerted_flows_error = 0;
-  num_active_probes = 0;
+  num_active_probes = 0, num_one_way_flows = 0;
   num_users = 0;
 
   is_view = false;
@@ -8912,6 +8912,7 @@ void NetworkInterface::lua(lua_State* vm, bool fullStats) {
   lua_push_uint64_table_entry(vm, "packets", getNumPackets());
   lua_push_uint64_table_entry(vm, "bytes", getNumBytes());
   lua_push_uint64_table_entry(vm, "flows", getNumFlows());
+  lua_push_uint64_table_entry(vm, "one_way_flows", getNumOneWayFlows());
   lua_push_uint64_table_entry(vm, "hosts", getNumHosts());
   lua_push_uint64_table_entry(vm, "hosts_rcvd_only", getNumRxOnlyHosts());
   lua_push_uint64_table_entry(vm, "local_hosts", getNumLocalHosts());

@@ -208,7 +208,7 @@ class Flow : public GenericHashEntry {
       direction_reversed : 1 /* See applyDirection() */,
       direction_collected : 1 /* See setCollectedDirection() */,
       direction_by_lower_port : 1 /* See setCollectedDirection() */,
-      _notused : 1;
+      one_way_accounted : 1 /* Counted in the interface one-way flows */;
   u_int8_t cli_mac[6], srv_mac[6];
   /* Viewed flows have no hosts: the OS of the client learnt from this flow is
    * parked here, and it is set on the host of the view by the view itself (see

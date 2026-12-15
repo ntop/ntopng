@@ -95,7 +95,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   has_malicious_cli_signature = has_malicious_srv_signature = 0,
   iface_flow_accounted = 0, direction_decided = 0, direction_reversed = 0,
   direction_collected = 0, direction_by_lower_port = 0,
-  periodicity = 0;
+  one_way_accounted = 0, periodicity = 0;
   memset(&ndpiDetectedProtocol, 0, sizeof(ndpiDetectedProtocol));
   cli2srv_tos = srv2cli_tos = 0;
   src2dst_tcp_zero_window = dst2src_tcp_zero_window = 0;
@@ -592,6 +592,8 @@ Flow::~Flow() {
 
   /* No swap while the flow is deleted */
   accountFlowTraffic(true, false /* Do not apply the direction */);
+
+  if (one_way_accounted) iface->decNumOneWayFlows();
 
 #ifdef ALERTED_FLOWS_DEBUG
   if (iface_alert_inc && !iface_alert_dec) {
@@ -3262,6 +3264,16 @@ void Flow::periodic_stats_update(const struct timeval* tv, bool force_update) {
   }
 
   get_partial_traffic_stats(&periodic_stats_base, &partial, &first_partial);
+
+  /* Keep the interface one-way flows counter in sync with the flow direction */
+  if (!one_way_accounted && isOneWay()) {
+    one_way_accounted = 1;
+    iface->incNumOneWayFlows();
+  } else if (one_way_accounted && !isOneWay()) {
+    /* A reply arrived: the flow is no longer one-way */
+    one_way_accounted = 0;
+    iface->decNumOneWayFlows();
+  }
 
   /* Do the stats update on the actual peers, i.e., peers possibly swapped due
    * to the heuristic */
