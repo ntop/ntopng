@@ -4533,6 +4533,7 @@ static int ntop_is_iot_bridge(lua_State* vm) {
 
 /* @brief Starts a PCAP extraction job from recorded traffic (admin only).  Lua: ntop.runExtraction(id, ifid, from, to, filter[,max_bytes,timeline]) → nil */
 static int ntop_run_extraction(lua_State* vm) {
+  NetworkInterface* iface;
   int id, ifid;
   time_t time_from, time_to;
   char* filter;
@@ -4568,7 +4569,10 @@ static int ntop_run_extraction(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   max_bytes = lua_tonumber(vm, 6);
 
-  ntop->getTimelineExtract()->runExtractionJob(id, ntop->getInterfaceById(ifid),
+  if ((iface = ntop->getInterfaceById(ifid)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  ntop->getTimelineExtract()->runExtractionJob(id, iface,
                                                time_from, time_to, filter,
                                                max_bytes, timeline_path);
 

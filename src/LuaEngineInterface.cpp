@@ -6317,7 +6317,8 @@ static int ntop_interface_update_ip_reassignment(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   ifid = (int)lua_tointeger(vm, 1);
-  iface = ntop->getInterfaceById(ifid);
+  if ((iface = ntop->getInterfaceById(ifid)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   ip_reassignment_enabled = (bool)lua_toboolean(vm, 2);
   iface->enable_ip_reassignment_alerts(ip_reassignment_enabled);
