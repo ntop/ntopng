@@ -3905,6 +3905,9 @@ static int ntop_create_user_session(lua_State* vm) {
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
 
+  if (!ntop->get_HTTPserver())
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
   ntop->get_HTTPserver()->authorize_noconn(
       username, session_id, sizeof(session_id), session_duration);
 
@@ -3933,7 +3936,8 @@ static int ntop_create_user_api_token(lua_State* vm) {
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
 
-  if (ntop->get_HTTPserver()->create_api_token(username, api_token,
+  if (ntop->get_HTTPserver() &&
+      ntop->get_HTTPserver()->create_api_token(username, api_token,
                                                sizeof(api_token)))
     lua_pushstring(vm, api_token);
   else
@@ -7409,7 +7413,10 @@ static int ntop_is_login_blacklisted(lua_State* vm) {
 static int ntop_is_gui_access_restricted(lua_State* vm) {
   ntop->getTrace()->traceEvent(TRACE_INFO, "%s() called", __FUNCTION__);
 
-  lua_pushboolean(vm, ntop->get_HTTPserver()->is_gui_access_restricted());
+  HTTPserver* http_server = ntop->get_HTTPserver();
+
+  /* No HTTP server (e.g. fuzzing): no GUI to restrict */
+  lua_pushboolean(vm, http_server ? http_server->is_gui_access_restricted() : false);
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
