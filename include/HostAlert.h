@@ -88,6 +88,8 @@ class HostAlert {
 
   virtual HostAlertType getAlertType() const = 0;
   virtual u_int8_t getAlertScore() const { return SCORE_LEVEL_NOTICE; };
+  /* Tags of this alert, added to the ones of the host and of the check */
+  virtual u_int64_t getAlertTags() const { return 0; };
 
   /* Alert automatically released when the condition is no longer satisfied. */
   virtual bool hasAutoRelease() { return true; }

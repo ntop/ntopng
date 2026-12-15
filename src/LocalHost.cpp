@@ -67,6 +67,9 @@ LocalHost::~LocalHost() {
 #endif
 
   if (initial_ts_point) delete (initial_ts_point);
+  /* Save the top sites of the current hour/day before the stats go away */
+  if (stats && ntop->getPrefs()->are_top_talkers_enabled())
+    ((LocalHostStats*)stats)->flushTopSites();
   freeLocalHostData();
   if (usedPorts) delete usedPorts;
   if (fingerprints) delete fingerprints;
@@ -321,7 +324,7 @@ char* LocalHost::getSerializationKey(char* redis_key, u_int bufsize,
                                      bool short_format) {
   Mac* mac = getMac();
 
-  if (mac && (is_in_broadcast_domain || serializeByMac())) {
+  if (isKeyedByMac(mac)) {
     char mac_buf[128];
 
     get_mac_based_tskey(mac, mac_buf, sizeof(mac_buf));
@@ -338,7 +341,7 @@ char* LocalHost::getSerializationKey(char* redis_key, u_int bufsize,
 char* LocalHost::getRedisKey(char* buf, uint buf_len, bool skip_prefix) {
   Mac* mac = getMac();
 
-  if (mac && (is_in_broadcast_domain || serializeByMac())) {
+  if (isKeyedByMac(mac)) {
     get_mac_based_tskey(mac, buf, buf_len, skip_prefix);
 
     return (buf);
@@ -765,21 +768,14 @@ void LocalHost::lua_get_fingerprints(lua_State* vm) {
 
 /* *************************************** */
 
+/* A new service sets the tag of the service: dump the asset info, as tags
+ * without TTL do not cause a dump when refreshed (see periodic_stats_update) */
 bool LocalHost::setService(HostService service_enum, Flow* f) {
-  const char* service_name;
-  
-  if(Host::setService(service_enum, f) == false)
-    return(false);
+  if (Host::setService(service_enum, f) == false) return (false);
 
-  service_name = Utils::hostService2str(service_enum);
+  setAssetUpdated();
 
-  if (service_name) {
-    char key[64];
-    snprintf(key, sizeof(key), "%s_server", service_name);
-    addDataToAssets(key, (char*)"true");
-  }
-  
-  return(true);
+  return (true);
 }
 
 /* *************************************** */
@@ -902,8 +898,8 @@ void LocalHost::offlineSetHTTPName(const char* http_n, time_t when) {
 /*
   Kerberos client of a flow (the host that is not the KDC), from reliable data
   only (see Flow::hosts_periodic_stats_update): a machine account (machine
-  set) sets the machine name (the most recent one), a user is one of the
-  usernames of the host.
+  set) sets the machine name (the most recent one, kept by the host only:
+  not in the asset), a user is one of the usernames of the host.
   Called at every periodic update of the flow, in no particular order: the
   times decide, so that the result does not depend on the order and does not
   flap when more flows are active.
@@ -911,7 +907,6 @@ void LocalHost::offlineSetHTTPName(const char* http_n, time_t when) {
 void LocalHost::setKerberosClient(const char* principal, const char* machine,
                                   Flow* f) {
   time_t last_seen = f ? f->get_last_seen() : time(NULL);
-  bool changed = false;
 
   if ((principal == NULL) || (principal[0] == '\0')) return;
 
@@ -935,18 +930,12 @@ void LocalHost::setKerberosClient(const char* principal, const char* machine,
                principal);
       snprintf(kerberos_machine->machine, sizeof(kerberos_machine->machine), "%s", machine);
       kerberos_machine->last_seen = last_seen;
-      changed = true;
     }
   }
 
   m.unlock(__FILE__, __LINE__);
 
-  /* NOTE: after unlocking m (see addDataToAssets) */
-  if (changed && addDataToAssets((char*)"kerberos_name", (char*)principal)) {
-#ifdef NTOPNG_PRO
-    addJournalCause(asset_journal_kerberos_name, 0, f);
-#endif
-  }
+  /* No kerberos names in the assets */
 }
 
 /* *************************************** */

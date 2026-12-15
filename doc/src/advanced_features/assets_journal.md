@@ -19,7 +19,7 @@ This feature is available only from Enterprise L license, with the assets
 inventory enabled.
 :::
 
-The journal is disabled by default. It can be enabled from *Settings >
+The journal is enabled by default. It can be disabled from *Settings >
 Preferences > Behaviour Analysis* (section *Assets*), with the *Enable Assets Journal*
 preference. When it is enabled a *Baseline* entry is written for every asset
 already in the inventory; while it is disabled nothing is recorded, and when it
@@ -30,7 +30,7 @@ is enabled again a new *Baseline* is written.
 The journal is shown in two places:
 
 - The *Journal* tab of the *Assets Inventory* page (*Network* menu, see
-  [Assets Inventory](/user_interface/network_interface/interface/assets.md#assets)): the events of all the assets of the selected interface.
+  [Assets Inventory](/ui_guide/if_stats/assets.md)): the events of all the assets of the selected interface.
 - The *Journal* tab of the details page of an asset: the events of that asset
   only.
 
@@ -76,8 +76,9 @@ Every entry has:
 - **Subaction** (*About* in the GUI): what the entry is about: `os` (the
   Operating System tags), `tag` (the other tags), `vlan` (a VLAN added
   to the asset, see below), the name of the field (`ip`, `mac`,
-  `dhcp_fingerprint`, `dns_name`, `kerberos_name`,
-  `dhcp_name`, `mdns_name`, `mdns_txt_name`, `netbios_name`),
+  `dhcp_fingerprint`, `dns_name`,
+  `dhcp_name`, `mdns_name`, `mdns_txt_name`, `netbios_name`; `kerberos_name`
+  only in the entries written by older versions),
   `tcp_fingerprint` (the TCP fingerprints of the host),
   `usernames` (the usernames of the host), empty for the asset as a whole
   (Baseline, New, Delete, Manual).
@@ -100,10 +101,15 @@ Actions:
 - **Manual** (*Note* in the GUI): a free text note, written by a user or by an integration.
 
 The fields of the host assets currently recorded are: IP address, MAC
-address, DHCP fingerprint, DNS name, Kerberos machine account,
+address, DHCP fingerprint, DNS name,
 DHCP name, mDNS name, mDNS TXT name, NetBIOS name, the TCP fingerprints, the usernames and the tags. The name of the
 host is not recorded, as it is derived from the other names of the host (DNS,
 DHCP, mDNS, ...).
+
+The Kerberos machine account of a host (e.g. `ws1$@corp.local`) is shown in
+the host details only: it is not stored in the asset, and is never the name
+of the asset. The value stored by older versions is kept (and shown in the
+asset details), but it is no longer updated.
 
 The names of a host, as recorded by its asset:
 
@@ -141,7 +147,7 @@ The VLAN is not a field: an asset is one IP address, with all the VLANs where
 it has been seen. When the IP address is seen on a new VLAN, an *Update* entry
 (`vlan`) tells it, e.g. `Add VLAN 188: <flow>`. When its VLANs report
 different MAC addresses, the MAC address of the asset is cleared
-(`Clear MAC address (was ...)`), see [Assets Inventory](/user_interface/network_interface/interface/assets.md#assets).
+(`Clear MAC address (was ...)`), see [Assets Inventory](/ui_guide/if_stats/assets.md).
 
 ## Causes {#causes}
 
@@ -198,7 +204,7 @@ available, otherwise in the SQLite database of the interface.
 With ClickHouse the entries are kept for the number of days of the *Assets
 Journal Retention* preference (*Settings > Preferences > ClickHouse*, default
 365 days): the check runs daily and deletes the entries, notes included,
-written before then (see [Flows/Alerts Data Retention](/user_interface/shared/settings/preferences.md#days-data-retention)). The journal of an asset
+written before then (see [Flows/Alerts Data Retention](/ui_guide/admin/preferences.md#data-retention)). The journal of an asset
 older than that starts with its oldest entry still kept, without its
 *Baseline* or *New* entry. The ClickHouse database size limit never deletes
 entries of the journal. The instances of ntopng sharing a ClickHouse database
@@ -217,7 +223,7 @@ only the entry reporting the deletion (with the user who did it) is kept:
 The confirmation dialog of each deletion tells it. A duplicated asset deleted
 by ntopng keeps its entries, as its history is the one of the asset kept.
 When the assets recorded
-per VLAN by an older version are converted (see [Assets Inventory](/user_interface/network_interface/interface/assets.md#assets)), their entries
+per VLAN by an older version are converted (see [Assets Inventory](/ui_guide/if_stats/assets.md)), their entries
 move to the asset of their IP address.
 
 Besides the *Journal* tabs (see [Viewing the Journal]), the entries of an

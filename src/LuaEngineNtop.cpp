@@ -896,6 +896,19 @@ static bool is_valid_host(char* _host, enum list_file_type t,
 
 /* ****************************************** */
 
+/* @brief Loads the SHA1 fingerprints of malicious TLS certificates (abuse.ch SSLBL CSV) into nDPI.  Lua: ntop.loadMaliciousSHA1File(path) → integer (fingerprints loaded, -1 on error) */
+static int ntop_loadMaliciousSHA1File(lua_State* vm) {
+  ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
+
+  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_PARAM_ERROR));
+
+  lua_pushinteger(vm, ntop->nDPILoadMaliciousSHA1File(lua_tostring(vm, 1)));
+  return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
+}
+
+/* ****************************************** */
+
 /* @brief Loads IP/hostname entries from a file into a custom nDPI category.  Lua: ntop.loadCustomCategoryFile(cat_id, path) → integer */
 static int ntop_loadCustomCategoryFile(lua_State* vm) {
   char *path, *listname;
@@ -1377,17 +1390,14 @@ bool check_network_entry(char* ip_addr, char* rsp, void* user_data) {
   This function is called whenever a new network configuration is is
   modified/defined.
  */
-/* @brief Evaluates and returns the network policy applicable to an IP address.  Lua: ntop.checkNetworkPolicy(ip) → table */
+/* @brief Checks that the lists of the network policy are well defined and do not overlap.  Lua: ntop.checkNetworkPolicy(local_devices, corporate_devices, whitelisted_networks, dynamic_networks) → {error, error_msg} */
 static int ntop_check_network_policy(lua_State* vm) {
-  char *local_devices, *corporate_devices, *whitelisted_networks;
+  char *local_devices, *corporate_devices, *whitelisted_networks,
+      *dynamic_networks;
   char* rsp = NULL;
   AddressTree at;
 
   lua_newtable(vm);
-
-  if ((rsp = (char*)malloc(MAX_RSP_LEN)) == NULL) {
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  }
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
@@ -1405,6 +1415,16 @@ static int ntop_check_network_policy(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   if ((whitelisted_networks = (char*)lua_tostring(vm, 3)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  if (ntop_lua_check(vm, __FUNCTION__, 4, LUA_TSTRING) != CONST_LUA_OK)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  if ((dynamic_networks = (char*)lua_tostring(vm, 4)) == NULL)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  /* After the checks of the arguments: not leaked when they fail */
+  if ((rsp = (char*)malloc(MAX_RSP_LEN)) == NULL) {
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  }
 
   /*
     We need to check if the networks are well defined and if there are no
@@ -1425,6 +1445,13 @@ static int ntop_check_network_policy(lua_State* vm) {
   }
 
   if (!Utils::checkNetworkList(whitelisted_networks, rsp, check_network_entry,
+                               (void*)&at)) {
+    lua_push_bool_table_entry(vm, "error", true);
+    lua_push_str_table_entry(vm, "error_msg", rsp);
+    goto free;
+  }
+
+  if (!Utils::checkNetworkList(dynamic_networks, rsp, check_network_entry,
                                (void*)&at)) {
     lua_push_bool_table_entry(vm, "error", true);
     lua_push_str_table_entry(vm, "error_msg", rsp);
@@ -1641,14 +1668,7 @@ static int ntop_msleep(lua_State* vm) {
  */
 static int non_blocking_connect(int sock, struct sockaddr_in* sa, int timeout) {
   int flags = 0, error = 0, ret = 0;
-  fd_set rset, wset;
   socklen_t len = sizeof(error);
-
-  // clear out descriptor sets for select
-  // add socket to the descriptor sets
-  FD_ZERO(&rset);
-  FD_SET(sock, &rset);
-  wset = rset;  // structure assignment ok
 
 #ifdef WIN32
   // Windows sockets are created in blocking mode by default
@@ -1682,17 +1702,13 @@ static int non_blocking_connect(int sock, struct sockaddr_in* sa, int timeout) {
     return -1;
   }
 
-  // we had a positivite return so a descriptor is ready
-  if (FD_ISSET(sock, &rset) || FD_ISSET(sock, &wset)) {
-    if (getsockopt(sock, SOL_SOCKET, SO_ERROR,
+  // we had a positivite return so the descriptor is ready
+  if (getsockopt(sock, SOL_SOCKET, SO_ERROR,
 #ifdef WIN32
-                   (char*)
+                 (char*)
 #endif
-                   &error,
-                   &len) < 0) {
-      return -1;
-    }
-  } else {
+                 &error,
+                 &len) < 0) {
     return -1;
   }
 
@@ -2340,7 +2356,8 @@ static int ntop_zmq_receive(lua_State* vm) {
 
   payload_len = h.size + 1;
   if ((payload = (char*)malloc(payload_len)) != NULL) {
-    size = zmq_recv(subscriber, payload, payload_len, 0);
+    /* The payload frame (if any) is delivered along with the header: never wait for it */
+    size = zmq_recv(subscriber, payload, payload_len, ZMQ_DONTWAIT);
     payload[h.size] = '\0';
 
     if (size > 0) {
@@ -2609,7 +2626,7 @@ static int ntop_http_redirect(lua_State* vm) {
 /* ****************************************** */
 
 // *** API ***
-/* @brief Performs an outbound HTTP GET request and optionally returns the response body.  Lua: ntop.httpGet(url[,user,pass,timeout,return_content,use_cookie,follow_redirects,ip_version,bearer,x_api_key]) → string */
+/* @brief Performs an outbound HTTP GET request and optionally returns the response body.  Lua: ntop.httpGet(url[,user,pass,connect_timeout,return_content,use_cookie,follow_redirects,ip_version,bearer,x_api_key,max_duration_timeout]) → string */
 static int ntop_http_get(lua_State* vm) {
   char *url, *username = NULL, *pwd = NULL, *bearer = NULL, *x_api_key = NULL;
   int connection_timeout = 30, lifetime_timeout = 0;
@@ -2665,6 +2682,14 @@ static int ntop_http_get(lua_State* vm) {
   if (lua_type(vm, 10) == LUA_TSTRING)
     x_api_key = (char*)lua_tostring(vm, 10);
 
+  /*
+    Optional limit on the whole request (0 = no limit). The connect timeout
+    above only bounds the TCP connect: a server that accepts the connection
+    and never answers would otherwise block the caller indefinitely
+  */
+  if (lua_type(vm, 11) == LUA_TNUMBER)
+    lifetime_timeout = lua_tointeger(vm, 11);
+
   HttpGetPostOptions opts;
   memset(&opts, 0, sizeof(opts));
   opts.username          = username;
@@ -2688,7 +2713,7 @@ static int ntop_http_get(lua_State* vm) {
 /* ****************************************** */
 
 // *** API ***
-/* @brief Performs an HTTP GET with a Bearer authorization token header.  Lua: ntop.httpGetAuthToken(url, token[,timeout,return_content,no_verify]) → string */
+/* @brief Performs an HTTP GET with a Bearer authorization token header.  Lua: ntop.httpGetAuthToken(url, token[,connect_timeout,return_content,use_cookie,follow_redirects,ip_version,max_duration_timeout]) → string */
 static int ntop_http_get_auth_token(lua_State* vm) {
   char *url, *auth_token = NULL;
   int connection_timeout = 30, lifetime_timeout = 0;
@@ -2731,6 +2756,10 @@ static int ntop_http_get_auth_token(lua_State* vm) {
     follow_redirects = lua_toboolean(vm, 6) ? true : false;
 
   if (lua_type(vm, 7) == LUA_TNUMBER) ip_version = lua_tointeger(vm, 7);
+
+  /* Optional limit on the whole request (0 = no limit), see ntop_http_get() */
+  if (lua_type(vm, 8) == LUA_TNUMBER)
+    lifetime_timeout = lua_tointeger(vm, 8);
 
   memset(&opts, 0, sizeof(opts));
   opts.user_header_token    = auth_token;
@@ -3033,11 +3062,15 @@ static bool allowLocalUserManagement(lua_State* vm) {
   return (true);
 }
 
-/* Returns true if the caller is admin OR is managing their own account */
+/* Returns true if the caller is admin OR is managing their own account.
+   An external user (HTTP, RADIUS, LDAP) is not the local user with the same
+   name: with local_only it can't manage it (e.g. its second factor) */
 static bool allowSelfOrAdminUserManagement(lua_State* vm,
-                                           const char* target_username) {
+                                           const char* target_username,
+                                           bool local_only = true) {
   if (!ntop->isLocalUser(vm) && !ntop->isLocalAuthEnabled()) return (false);
   if (ntop->isUserAdministrator(vm)) return (true);
+  if (local_only && !ntop->isLocalUser(vm)) return (false);
   char* session_user = getLuaVMUserdata(vm, user);
   return (session_user && target_username &&
           strcmp(session_user, target_username) == 0);
@@ -3279,7 +3312,7 @@ static int ntop_change_user_language(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   /* Users are allowed to change this on themselves */
-  if (!allowSelfOrAdminUserManagement(vm, username))
+  if (!allowSelfOrAdminUserManagement(vm, username, false /* also external */))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TSTRING) != CONST_LUA_OK)
@@ -3506,10 +3539,19 @@ static int ntop_http_post(lua_State* vm) {
 
     opts.extra_headers     = extra_headers;
     opts.num_extra_headers = num_extra_headers;
+
+    /* function(chunk) -> false to abort: lets Lua consume the body while it is received (streaming) */
+    lua_getfield(vm, 3, "stream_callback");
+    if (lua_type(vm, -1) == LUA_TFUNCTION)
+      opts.stream_callback_ref = luaL_ref(vm, LUA_REGISTRYINDEX); /* pops the function */
+    else
+      lua_pop(vm, 1);
   }
 
   Utils::httpGetPostPutPatch(vm, url, method_post,
 			     getLuaVMUservalue(vm, can_https_be_insecure), opts);
+
+  if (opts.stream_callback_ref) luaL_unref(vm, LUA_REGISTRYINDEX, opts.stream_callback_ref);
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
@@ -3820,8 +3862,15 @@ static int ntop_create_user_session(lua_State* vm) {
   if (strlen(username) == 0)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (lua_type(vm, 2) == LUA_TNUMBER) /* Optional */
-    session_duration = lua_tonumber(vm, 2);
+  if (lua_type(vm, 2) == LUA_TNUMBER) { /* Optional */
+    lua_Number duration = lua_tonumber(vm, 2);
+
+    /* 0 = no expiration. Refuse what does not fit the (unsigned) expire time */
+    if (!((duration >= 0) && (duration <= UINT_MAX)))
+      return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+    session_duration = (u_int)duration;
+  }
 
   /* Admin or the same local user is allowed to get a session: the session has
      the group of the local user, not the one of an external user (HTTP,
@@ -3884,9 +3933,11 @@ static int ntop_get_user_api_token(lua_State* vm) {
   if ((username = (char*)lua_tostring(vm, 1)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
+  /* As in ntop_create_user_session(): the token is the one of the local user */
   char* curr_user = getLuaVMUserdata(vm, user);
   if (ntop->isUserAdministrator(vm) ||
-      strncmp(curr_user, username, strlen(username)) == 0) {
+      (curr_user && (strcmp(curr_user, username) == 0) &&
+       ntop->isLocalUser(vm))) {
     if (ntop->getUserAPIToken(username, api_token, NTOP_SESSION_ID_LENGTH)) {
       lua_pushstring(vm, api_token);
     } else {
@@ -5109,7 +5160,13 @@ static int ntop_is_allowed_network(lua_State* vm) {
                        network to enforce */
       /* The caller goes on with the whole Lua string: one with an embedded
          NUL would only be checked up to it, so it is never allowed */
-      || ((strlen(network) == network_len) && allowed_nets->match(host)))
+      || ((strlen(network) == network_len) &&
+          (allowed_nets->match(host)
+           /* Not an IP address (e.g. the MAC address of a broadcast domain
+              host or an active monitoring host): only users without network
+              restrictions can see it */
+           || (allowed_nets->match((char*)"0.0.0.0/0") &&
+               allowed_nets->match((char*)"::/0")))))
     rv = true;
 
   lua_pushboolean(vm, rv);
@@ -7908,6 +7965,7 @@ static int __ntop_rrd_args(lua_State* vm, char** filename, char** cf,
                            time_t* start, time_t* end) {
   char *start_s, *end_s, *err;
   rrd_time_value_t start_tv, end_tv;
+  time_t now;
 
   if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
@@ -7945,6 +8003,16 @@ static int __ntop_rrd_args(lua_State* vm, char** filename, char** cf,
     if (rrd_proc_start_end(&start_tv, &end_tv, start, end) == -1)
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
+
+  /* rrd_fetch_r() does not validate the range (that usually comes straight from
+   * a request) and returns one row per step up to end, even past the last update:
+   * as there is no data in the future, stop at the current time so that the
+   * number of rows is bound by the RRD archives and cannot overflow */
+  now = time(NULL);
+  if (*end > now) *end = now;
+
+  if ((*start < 0) || (*start > *end))
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
@@ -9601,6 +9669,7 @@ static luaL_Reg _ntop_reg[] = {
     {"loadCustomCategoryIp", ntop_loadCustomCategoryIp},
     {"loadCustomCategoryHost", ntop_loadCustomCategoryHost},
     {"loadCustomCategoryFile", ntop_loadCustomCategoryFile},
+    {"loadMaliciousSHA1File", ntop_loadMaliciousSHA1File},
     {"setDomainMask", ntop_setDomainMask},
     {"addTrustedIssuerDN", ntop_addTrustedIssuerDN},
 

@@ -25,14 +25,14 @@ traffic to users. ntopng Enterprise L includes plugin for collecting VPN logs an
 correlate network traffic to VPN users supporting multiple devices from the vendors
 below:
 
-- [Fortinet](/user_interface/shared/alerts/others/syslog_checks.md#fortinet)
-- [Kerberos/NXLog (Windows Active Directory)](/user_interface/shared/alerts/others/syslog_checks.md#kerberos-nxlog)
-- [OpenVPN](/user_interface/shared/alerts/others/syslog_checks.md#openvpn)
-- [OPNsense](/user_interface/shared/alerts/others/syslog_checks.md#opnsense)
-- [SonicWall](/user_interface/shared/alerts/others/syslog_checks.md#sonicwall)
-- [Sophos](/user_interface/shared/alerts/others/syslog_checks.md#sophos)
+- [Fortinet](/checks_guide/syslog.md#fortinet)
+- [Kerberos/NXLog (Windows Active Directory)](/checks_guide/syslog.md#kerberos)
+- [OpenVPN](/checks_guide/syslog.md#openvpn)
+- [OPNsense](/checks_guide/syslog.md#opnsense)
+- [SonicWall](/checks_guide/syslog.md#sonicwall)
+- [Sophos](/checks_guide/syslog.md#sophos)
 
-For further information about all the VPN plugins please also visit [Syslog Behavioural Checks](/user_interface/shared/alerts/others/syslog_checks.md#syslogchecks-target).
+For further information about all the VPN plugins please also visit [Syslog Behavioural Checks](/checks_guide/syslog.md).
 
 ## ntopng Configuration {#ntopng-configuration}
 

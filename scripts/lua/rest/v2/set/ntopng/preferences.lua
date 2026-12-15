@@ -245,6 +245,20 @@ if entry_key == "toggle_logging_level" then
    ntop.setLoggingLevel(new_value)
 end
 
+-- Preferences the menu reads from memory: apply at once, the GUI requests the menu
+-- right after the save (the periodic reload can take some seconds)
+local menu_pref_keys = {
+   asn_mode_enabled          = true,
+   toggle_active_monitoring  = true,
+   disable_alerts_generation = true,
+   toggle_assets_inventory   = true,
+   toggle_assets_journal     = true,
+}
+
+if menu_pref_keys[entry_key] then
+   ntop.reloadPreferences()
+end
+
 -- Issues: apply at once (the in-memory preferences are otherwise reloaded within a few
 -- seconds) and register the recipients again, as those delivering issues receive the
 -- alerts while the issues are disabled

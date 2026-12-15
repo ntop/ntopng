@@ -107,7 +107,7 @@ local checks_flags_ok, checks_flags = pcall(function()
 
    local network_config_enabled = flow_check_enabled("unexpected_dns") or flow_check_enabled("unexpected_ntp") or
       flow_check_enabled("unexpected_smtp") or flow_check_enabled("unexpected_gateway") or
-      flow_check_enabled("unexpected_dhcp")
+      flow_check_enabled("unexpected_dhcp") or flow_check_enabled("unexpected_ot")
 
    local acl_violation_enabled = flow_check_enabled("access_control_list") or
       (interface_config and interface_config["acl_violation_arp"] and

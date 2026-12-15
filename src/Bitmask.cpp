@@ -34,7 +34,9 @@ Bitmask::Bitmask(u_int32_t num_tot_elems) {
   tot_elems = num_tot_elems;
   num_elems = tot_elems / 8;
 
-  if (num_elems == 0 || tot_elems != num_elems * 8) {
+  /* Bits are accessed as 32-bit words: the size must be a multiple of 32 */
+  if (num_elems == 0 || tot_elems != num_elems * 8 ||
+      (num_elems % sizeof(u_int32_t)) != 0) {
     ntop->getTrace()->traceEvent(TRACE_ERROR,
                                  "Unexpected bitmask length. Leaving...");
     exit(-1);
@@ -82,11 +84,11 @@ void Bitmask::print() {
 void Bitmask::bitmask_set(u_int32_t n) {
   u_int32_t idx = (n >> 5);
 
-  if (idx >= num_elems) {
+  if (n >= tot_elems) {
     ntop->getTrace()->traceEvent(
         TRACE_WARNING,
         "INTERNAL ERROR: Bitmask::bitmask_set(%u) out of range (%u >= %u)", n,
-        idx, num_elems);
+        n, tot_elems);
     return;
   }
 
@@ -98,11 +100,11 @@ void Bitmask::bitmask_set(u_int32_t n) {
 void Bitmask::bitmask_clr(u_int32_t n) {
   u_int32_t idx = (n >> 5);
 
-  if (idx >= num_elems) {
+  if (n >= tot_elems) {
     ntop->getTrace()->traceEvent(
         TRACE_WARNING,
         "INTERNAL ERROR: Bitmask::bitmask_clr(%u) out of range (%u >= %u)", n,
-        idx, num_elems);
+        n, tot_elems);
     return;
   }
 
@@ -114,11 +116,11 @@ void Bitmask::bitmask_clr(u_int32_t n) {
 bool Bitmask::bitmask_isset(u_int32_t n) {
   u_int32_t idx = (n >> 5);
 
-  if (idx >= num_elems) {
+  if (n >= tot_elems) {
     ntop->getTrace()->traceEvent(
         TRACE_WARNING,
         "INTERNAL ERROR: Bitmask::bitmask_isset(%u) out of range (%u >= %u)", n,
-        idx, num_elems);
+        n, tot_elems);
     return (false);
   }
 

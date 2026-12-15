@@ -22,9 +22,8 @@ tag_badge_utils.builtin_tags = {
     [7]  = { i18n = "asset_details.http_server"     }, -- HOST_TAG_HTTP_SERVER
     [8]  = { i18n = "asset_details.ssh_server"      }, -- HOST_TAG_SSH_SERVER
     [9]  = { i18n = "asset_details.rdp_server"      }, -- HOST_TAG_RDP_SERVER
-    [10] = { i18n = "asset_details.modbus_server"   }, -- HOST_TAG_MODBUS_SERVER
-    [11] = { i18n = "asset_details.s7comm_server"   }, -- HOST_TAG_S7COMM_SERVER
-    [12] = { i18n = "asset_details.profinet_server"    }, -- HOST_TAG_PROFINET_SERVER
+    [10] = { i18n = "asset_details.ot_server"       }, -- HOST_TAG_OT_SERVER
+    -- 11, 12: retired (S7Comm and Profinet servers, now OT server), do not reuse
     [13] = { i18n = "asset_details.non_pqc_compliant"  }, -- HOST_TAG_NON_PQC_COMPLIANT
     [14] = { i18n = "asset_details.powershell_server"  }, -- HOST_TAG_POWERSHELL_SERVER
     [15] = { i18n = "asset_details.ftp_server"         }, -- HOST_TAG_FTP_SERVER
@@ -35,6 +34,15 @@ tag_badge_utils.builtin_tags = {
     [29] = { i18n = "asset_details.os_android"         }, -- HOST_TAG_OS_ANDROID
     [30] = { i18n = "asset_details.os_apple"           }, -- HOST_TAG_OS_APPLE
     [31] = { i18n = "asset_details.os_windows"         }, -- HOST_TAG_OS_WINDOWS
+}
+
+-- Predefined user-defined tags (bits 32-63): created once (see
+-- createPredefinedTags), then owned by the user as any other user-defined tag
+-- (rename, TTL, delete)
+tag_badge_utils.PQC_ACKNOWLEDGED_TAG = 60 -- Set by the user on the assets whose PQC posture is acknowledged
+
+tag_badge_utils.predefined_tags = {
+    [tag_badge_utils.PQC_ACKNOWLEDGED_TAG] = { i18n = "asset_details.pqc_acknowledged", color = "#d2a106" },
 }
 
 -- Maximum Time To Live (in days) of a tag, 0 means the tag never expires
@@ -134,7 +142,8 @@ local function get_tags(no_i18n)
     local existing_tags = get_tags_from_cache()
     for _, tag_json in pairs(existing_tags) do
         local tag = json.decode(tag_json)
-        if tag then
+        -- Skip the tags no longer defined (e.g. a retired built-in tag edited by the user)
+        if tag and tags[tonumber(tag.id)] then
             tag.protocols = normalize_ids(tag.protocols)
             tag.risks = normalize_ids(tag.risks)
             tag.ttl = normalize_ttl(tag.ttl)
@@ -269,6 +278,27 @@ end
 
 -- ##############################################
 
+-- Create the predefined user-defined tags (tag_badge_utils.predefined_tags),
+-- once: a tag deleted by the user is not created again. An id already
+-- configured by the user is left untouched
+function tag_badge_utils.createPredefinedTags()
+    local configured = get_tags_from_cache()
+
+    for id, entry in pairs(tag_badge_utils.predefined_tags) do
+        local created_key = string.format("ntopng.prefs.tags.predefined_created.%d", id)
+
+        if ntop.getPref(created_key) ~= "1" then
+            if configured[tostring(id)] == nil then
+                tag_badge_utils.editTag(id, i18n(entry.i18n), entry.color, nil, "false")
+            end
+
+            ntop.setPref(created_key, "1")
+        end
+    end
+end
+
+-- ##############################################
+
 -- Returns true if another tag (not the one with id except_id) already has this name (case insensitive)
 function tag_badge_utils.isTagNameUsed(name, except_id)
     name = string.lower(name)
@@ -371,8 +401,8 @@ function tag_badge_utils.deleteTag(id, who)
         end
 
         -- Remove the tag from the checks, the active monitoring measurements, the notification
-        -- policies, the AI policies and the SNMP device rules, otherwise a new tag reusing the id
-        -- would inherit them
+        -- policies, the AI policies, the SNMP device rules and the traffic rules, otherwise a new tag
+        -- reusing the id would inherit them
         if not tag_badge_utils.isReservedTag(id) then
             require("checks").removeTagFromChecks(tonumber(id))
             require("am_utils").removeTag(tonumber(id))
@@ -387,6 +417,7 @@ function tag_badge_utils.deleteTag(id, who)
             if ntop.isEnterprise() then
                 package.path = ntop.getDirs().installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
                 require("rules_utils").remove_snmp_device_rules_tag(tonumber(id))
+                require("traffic_rules_utils").remove_tag(tonumber(id))
             end
         end
     else

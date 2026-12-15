@@ -363,6 +363,10 @@ void Redis::addToCache(const char* key, const char* value, u_int expire_secs) {
   } else {
     StringCache item;
 
+    /* Bound the cache size: it only mirrors what is in redis, so all the
+       entries can be dropped and the next lookups repopulate it */
+    if (stringCache.size() >= MAX_NUM_CACHED_STRINGS) stringCache.clear();
+
     item.value = value;
     item.expire = expire_secs ? time(NULL) + expire_secs : 0;
 
@@ -512,23 +516,37 @@ int Redis::get(char* key, char* rsp, u_int rsp_len, bool cache_it) {
   }
 
   if (cache_it || cacheable) {
-    u_int expire_sec = 0;
+    long long ttl_msec = -2;
 
     if (reply) freeReplyObject(reply);
     stats.num_ttl++;
-    reply = (redisReply*)redisCommand(redis, "TTL %s", key);
+    /* TTL rounds to the nearest second (0 for a key with less than 500 ms
+       left): use PTTL and round down, so that the cached value never outlives
+       the redis key */
+    reply = (redisReply*)redisCommand(redis, "PTTL %s", key);
     if (!reply) reconnectRedis(true);
     if (reply && (reply->type != REDIS_REPLY_INTEGER))
       ntop->getTrace()->traceEvent(TRACE_ERROR, "%s",
                                    reply->str ? reply->str : "???");
-
-    if (reply && (((int32_t)reply->integer)) >= 0) expire_sec = reply->integer;
+    else if (reply)
+      ttl_msec = reply->integer;
 
 #ifdef CACHE_DEBUG
-    printf("**** ADD TO CACHE %s=%s [expire_sec=%u]\n", key, rsp, expire_sec);
+    printf("**** ADD TO CACHE %s=%s [ttl_msec=%lld]\n", key, rsp, ttl_msec);
 #endif
 
-    addToCache(key, rsp, expire_sec);
+    /* PTTL is -1 with no expire and -2 when the key does not exist (e.g. just
+       expired). In addToCache() 0 means no expire: a value with less than one
+       second left is not cached, or it would be served forever */
+    if (rc == -1)
+      /* Do not remember a miss forever: keys that are not in redis (e.g.
+         unknown sessions or users looked up by the web server) might never be
+         set */
+      addToCache(key, rsp, 10 /* sec (short cache) */);
+    else if (ttl_msec == -1)
+      addToCache(key, rsp, 0);
+    else if (ttl_msec >= 1000)
+      addToCache(key, rsp, (u_int)(ttl_msec / 1000));
   }
 
   if (reply) freeReplyObject(reply);
@@ -703,7 +721,7 @@ int Redis::_set(bool use_nx, const char* key, const char* value,
 
   if (isCacheable(key)) addToCache(key, value, expire_secs);
 #ifdef DEBUG_REDIS_SET
-  ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s %s %s %sEX %d", cmd, key,
+  ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s %s %s %sEX %u", cmd, key,
                                value, use_nx ? "NX " : "", expire_secs);
 #endif
   stats.num_set++;
@@ -712,11 +730,11 @@ int Redis::_set(bool use_nx, const char* key, const char* value,
   reply = (redisReply*)redisCommand(redis, "%s %s %s", cmd, key, value);
 #else
   if (use_nx) {
-    reply = (redisReply*)redisCommand(redis, "%s %s %s NX EX %d", cmd, key,
+    reply = (redisReply*)redisCommand(redis, "%s %s %s NX EX %u", cmd, key,
                                       value, expire_secs);
   } else {
     if (expire_secs) {
-      reply = (redisReply*)redisCommand(redis, "%s %s %s EX %d", cmd, key,
+      reply = (redisReply*)redisCommand(redis, "%s %s %s EX %u", cmd, key,
                                         value, expire_secs);
     } else {
       reply = (redisReply*)redisCommand(redis, "%s %s %s", cmd, key, value);
@@ -725,10 +743,13 @@ int Redis::_set(bool use_nx, const char* key, const char* value,
 #endif
 
   if (!reply) reconnectRedis(true);
-  if (reply && (reply->type == REDIS_REPLY_ERROR))
+  if (reply && (reply->type == REDIS_REPLY_ERROR)) {
     ntop->getTrace()->traceEvent(TRACE_ERROR, "%s",
                                  reply->str ? reply->str : "???");
-  if (reply) {
+    /* SET refused: do not serve from the cache a value redis does not have */
+    if (isCacheable(key)) stringCache.erase(key);
+    freeReplyObject(reply), reply = NULL, rc = -1;
+  } else if (reply) {
     freeReplyObject(reply), rc = 0;
   } else {
     rc = -1;

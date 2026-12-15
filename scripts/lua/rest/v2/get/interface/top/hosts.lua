@@ -38,14 +38,9 @@ local top_key = nil
 local top_value = 0
 local num = 0
 for key, value in pairs(hosts_stats) do
-   local host_info = hostkey2hostinfo(key);
-
    local value = hosts_stats[key]["bytes.sent"]+hosts_stats[key]["bytes.rcvd"]
 
    if(value ~= nil) then
-      if(host_info["host"] == "255.255.255.255") then
-	 key = "Broadcast"
-      end
       _hosts_stats[value] = key -- ntop.getResolvedName(key)
       if((top_value < value) or (top_key == nil)) then
 	 top_key = key
@@ -69,8 +64,14 @@ for key, value in pairsByKeys(_hosts_stats, rev) do
    if(key < threshold) then
       break
    end
-   local host_info = hosts_stats[value];
-   local host_label = hostinfo2label(host_info, true, false, true)
+   local host_info = hosts_stats[value]
+   local host_label
+
+   if(host_info["ip"] == "255.255.255.255") then
+      host_label = "Broadcast"
+   else
+      host_label = hostinfo2label(host_info, true, false, true)
+   end
 
    res[#res+1] = {
       label = host_label,

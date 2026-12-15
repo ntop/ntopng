@@ -46,7 +46,11 @@ class FrequentStringItems {
   inline u_int32_t getSize() { return q.size(); };
   void add(char* key, u_int32_t value);
   char* json(u_int32_t max_num_items = (u_int32_t)-1);
-  inline void clear() { q.clear(); }
+  inline void clear() {
+    m.lock(__FILE__, __LINE__);
+    q.clear();
+    m.unlock(__FILE__, __LINE__);
+  }
 };
 
 #endif /* _FREQUENT_STRING_ITEMS_H_ */

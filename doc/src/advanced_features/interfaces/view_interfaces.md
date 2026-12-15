@@ -42,6 +42,6 @@ was a physical interface.
 
 ::: info
 To see the combined data of all the interfaces without configuring a view, the
-[Overview](/user_interface/index.md) entry of the Interfaces dropdown
+[Overview](/ui_guide/web_gui_basics.md) entry of the Interfaces dropdown
 can be used. The Overview entry is hidden when a View Interface is configured.
 :::

@@ -296,7 +296,11 @@ function pools:add_pool(name, members, policy)
                 -- All the checks have succeeded
                 -- Now that everything is ok, the id can be assigned and the pool can be persisted with the assigned id
                 pool_id = self:_assign_pool_id()
-                self:_persist(pool_id, name, normalized_members, policy)
+
+                -- No pool id could be assigned (e.g., no free id available)
+                if pool_id then
+                    self:_persist(pool_id, name, normalized_members, policy)
+                end
             end
         end
 

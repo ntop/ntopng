@@ -102,6 +102,7 @@ void FlowChecksLoader::registerChecks() {
   if ((fcb = new FlowRiskMaliciousSHA1Certificate())) registerCheck(fcb);
   if ((fcb = new FlowRiskPeriodicFlow())) registerCheck(fcb);
   if ((fcb = new FlowRiskSlowDoS())) registerCheck(fcb);
+  if ((fcb = new FlowRiskProbingAttempt())) registerCheck(fcb);
   if ((fcb = new FlowRiskSMBInsecureVersion())) registerCheck(fcb);
   if ((fcb = new FlowRiskSSHObsoleteServer())) registerCheck(fcb);
   if ((fcb = new FlowRiskSSHObsoleteClient())) registerCheck(fcb);
@@ -126,7 +127,6 @@ void FlowChecksLoader::registerChecks() {
   if ((fcb = new LowGoodputFlow())) registerCheck(fcb);
   if ((fcb = new NotPurged())) registerCheck(fcb);
   if ((fcb = new RemoteAccess())) registerCheck(fcb);
-  if ((fcb = new RareDestination())) registerCheck(fcb);
   if ((fcb = new RemoteToLocalInsecureFlow())) registerCheck(fcb);
   if ((fcb = new RemoteToRemote())) registerCheck(fcb);
   if ((fcb = new TCPZeroWindow())) registerCheck(fcb);
@@ -144,7 +144,6 @@ void FlowChecksLoader::registerChecks() {
 
 #ifdef NTOPNG_PRO
   if ((fcb = new DataExfiltration())) registerCheck(fcb);
-  if ((fcb = new DNSDataExfiltration())) registerCheck(fcb);
   if ((fcb = new ElephantFlow())) registerCheck(fcb);
   if ((fcb = new ExternalAlertCheckPro())) registerCheck(fcb);
   if ((fcb = new InvalidDNSQuery())) registerCheck(fcb);
@@ -172,6 +171,7 @@ void FlowChecksLoader::registerChecks() {
   if ((fcb = new S7CommTooManyErrors())) registerCheck(fcb);
   if ((fcb = new S7CommInvalidTransition())) registerCheck(fcb);
   if ((fcb = new ProfinetTooManyErrors())) registerCheck(fcb);
+  if ((fcb = new UnexpectedOTServer())) registerCheck(fcb);
   if ((fcb = new QoEDegraded())) registerCheck(fcb);
 #ifdef HAVE_NEDGE
   if ((fcb = new NedgeBlockedFlow())) registerCheck(fcb);

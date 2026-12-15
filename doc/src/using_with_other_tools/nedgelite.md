@@ -28,7 +28,7 @@ ntopng -i tcp://127.0.0.1:1234 --zmq-publish-events tcp://*:5557
 Please refer to the [nEdgeLite documentation](https://www.ntop.org/guides/nEdgeLite/ntopng_integration.html) for more
 details about the nEdgeLite configuration and ntopng integration.
 
-A different traffic policy can be configured for each pool of hosts (see [Host Pools](/user_interface/network_interface/interface/host_pools.md#hostpools)) by selecting the pool to edit, in the dropdown icon ('Actions column'), click 'Manage Pool'
+A different traffic policy can be configured for each pool of hosts (see [Host Pools](/ui_guide/if_stats/host_pools.md)) by selecting the pool to edit, in the dropdown icon ('Actions column'), click 'Manage Pool'
 
 ![Manage Host Pool](../img/web_gui_interfaces_manage_pool.png "The Host Pool Page")
 

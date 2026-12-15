@@ -36,7 +36,7 @@
 		},
         {
             "id": "transit_as",
-            "title_i18n": "transit_as",
+            "title_i18n": "peer_as",
             "data_field": "transit_as",
             "sortable": true,
             "class": [

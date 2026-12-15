@@ -34,6 +34,8 @@
 #define THREAD_NUM_MAX           3
 #define UPLOAD_EXT_LENGTH_MAX    5
 #define SPEEDTEST_TIME_MAX      10
+#define CONNECT_TIMEOUT_SEC      5
+#define TRANSFER_TIMEOUT_SEC    (3 * SPEEDTEST_TIME_MAX)
 #define CUNTRY_NAME_MAX         64
 
 #define UPLOAD_EXTENSION_TAG "upload_extension"
@@ -342,6 +344,8 @@ static void* do_download(void* data)
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_data);
   curl_easy_setopt(curl, CURLOPT_WRITEDATA, p_para);
   curl_easy_setopt(curl, CURLOPT_USERAGENT, useragent);
+  curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, (long)CONNECT_TIMEOUT_SEC);
+  curl_easy_setopt(curl, CURLOPT_TIMEOUT, (long)TRANSFER_TIMEOUT_SEC);
   
 #ifdef DEBUG_SPEEDTEST
   curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
@@ -366,9 +370,11 @@ static void* do_download(void* data)
     printf("Completed: [Size: %lu][TotalTime: %lf][ConnectTime: %lf][TransferTime: %lf]\n", size, time, time1, time2);
 #endif
     p_para->result = size;
-    p_para->finish = 1;
   }
-  
+
+  /* Always set, also on failure, otherwise loop_threads() never returns */
+  p_para->finish = 1;
+
   curl_easy_cleanup(curl);
   return NULL;
 }
@@ -391,12 +397,12 @@ static void loop_threads(struct thread_para *p_thread,
       if (p_thread[i].finish == 0)
         alive = 1;
 #if THREAD_NUM_MAX > 1
-      pthread_mutex_lock(&p_thread->lock);
+      pthread_mutex_lock(&p_thread[i].lock);
 #endif
       sum += p_thread[i].now;
       p_thread[i].now = 0;
 #if THREAD_NUM_MAX > 1
-      pthread_mutex_unlock(&p_thread->lock);
+      pthread_mutex_unlock(&p_thread[i].lock);
 #endif
       //printf("p_thread[i].now = %lf\n", p_thread[i].now);
     }
@@ -611,13 +617,19 @@ static void* do_upload(void *p) {
   curl_easy_setopt(curl, CURLOPT_WRITEDATA, NULL);
   curl_easy_setopt(curl, CURLOPT_POSTFIELDS, NULL);
   curl_easy_setopt(curl, CURLOPT_USERAGENT, useragent);
+  curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, (long)CONNECT_TIMEOUT_SEC);
+  curl_easy_setopt(curl, CURLOPT_TIMEOUT, (long)TRANSFER_TIMEOUT_SEC);
 
 #ifdef DEBUG_SPEEDTEST
   curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
 #endif
 
   while (loop) {
-    double size_upload;
+#if LIBCURL_VERSION_NUM >= 0x073700
+    curl_off_t size_upload = 0;
+#else
+    double size_upload = 0;
+#endif
 
     para->chunk_size = size - para->result> UPLOAD_CHRUNK_SIZE_MAX ?
       UPLOAD_CHRUNK_SIZE_MAX : size - para->result;
@@ -763,6 +775,8 @@ static int get_upload_extension(char *server, char *p_ext)
   curl_easy_setopt(curl, CURLOPT_URL, server);
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_web_buf);
   curl_easy_setopt(curl, CURLOPT_WRITEDATA, &web);
+  curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, (long)CONNECT_TIMEOUT_SEC);
+  curl_easy_setopt(curl, CURLOPT_TIMEOUT, (long)SPEEDTEST_TIME_MAX);
   //curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
   res = curl_easy_perform(curl);
   curl_easy_cleanup(curl);
@@ -804,6 +818,8 @@ static int get_client_info(struct client_info *p_client)
   curl_easy_setopt(curl, CURLOPT_WRITEDATA, &web);
   curl_easy_setopt(curl, CURLOPT_USERAGENT, "haibbo speedtest-cli");
   curl_easy_setopt(curl, CURLOPT_FOLLOWLOCATION, 1L);
+  curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, (long)CONNECT_TIMEOUT_SEC);
+  curl_easy_setopt(curl, CURLOPT_TIMEOUT, (long)SPEEDTEST_TIME_MAX);
 
 #ifdef DEBUG_SPEEDTEST
   curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
@@ -865,6 +881,8 @@ static int get_closest_server()
   curl_easy_setopt(curl, CURLOPT_WRITEFUNCTION, write_web_buf);
   curl_easy_setopt(curl, CURLOPT_WRITEDATA, &web);
   curl_easy_setopt(curl, CURLOPT_USERAGENT, useragent);
+  curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, (long)CONNECT_TIMEOUT_SEC);
+  curl_easy_setopt(curl, CURLOPT_TIMEOUT, (long)SPEEDTEST_TIME_MAX);
 
 #ifdef DEBUG_SPEEDTEST
   curl_easy_setopt(curl, CURLOPT_VERBOSE, 1L);
@@ -879,6 +897,7 @@ static int get_closest_server()
 #endif
     goto cleanup;
   }
+  memset(&server, 0, sizeof(server));
   XML_SetUserData(xml, &server);
   depth = 0;
   XML_SetElementHandler(xml, start_element, end_element);
@@ -978,6 +997,12 @@ json_object* speedtest() {
   dsize       = INIT_DOWNLOAD_FILE_RESOLUTION;
   memset(server_url, 0, sizeof(server_url));
   memset(ext, 0, sizeof(ext));
+
+  /* Refresh client info and servers list at every run (stale servers are never replaced otherwise) */
+  memset(&client, 0, sizeof(client));
+  memset(servers, 0, sizeof(servers));
+  num_servers = 0;
+  depth = 0;
 
 #ifdef DEBUG_SPEEDTEST
   printf("Retrieving speedtest.net configuration...\n");

@@ -944,6 +944,7 @@ local REPORTED_INTERFACE_ROLES = {
    ["customer_interface"] = "prefs.snmp_interface_role_list.customer_interface",
    ["internet_connectivity"] = "prefs.snmp_interface_role_list.internet_connectivity",
    ["internal_interface"] = "prefs.snmp_interface_role_list.internal_interface",
+   ["wholesale"] = "prefs.snmp_interface_role_list.wholesale",
 }
 
 -- Loaded on demand, to avoid concatenating the pro path at each call

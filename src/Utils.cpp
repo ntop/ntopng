@@ -25,7 +25,11 @@
 #include <net/if_dl.h>
 #endif
 
+#ifdef __APPLE__
+#include <libproc.h>
+#endif
 #ifndef WIN32
+#include <pwd.h>
 #include <ifaddrs.h>
 #include <sys/resource.h>
 #else
@@ -125,6 +129,7 @@ typedef struct {
   u_int num_bytes, outbuf_len;
   lua_State* vm;
   bool return_content;
+  int stream_callback_ref; /* Lua registry ref of a function(chunk) called on every body chunk, 0 = none */
 } DownloadState;
 
 #ifdef HAVE_LIBCAP
@@ -2387,6 +2392,24 @@ static size_t curl_writefunc_to_lua(char* buffer, size_t size, size_t nitems,
     state->num_bytes = 0, state->header_over = 1;
   }
 
+  if (state->stream_callback_ref) {
+    /* Hand the chunk to Lua as it arrives; returning false aborts the transfer */
+    bool keep_going = true;
+
+    lua_rawgeti(state->vm, LUA_REGISTRYINDEX, state->stream_callback_ref);
+    lua_pushlstring(state->vm, buffer, len);
+
+    if (lua_pcall(state->vm, 1, 1, 0) != LUA_OK) {
+      ntop->getTrace()->traceEvent(TRACE_WARNING, "Stream callback error: %s",
+                                   lua_tostring(state->vm, -1));
+      keep_going = false;
+    } else if (lua_type(state->vm, -1) == LUA_TBOOLEAN && !lua_toboolean(state->vm, -1))
+      keep_going = false;
+
+    lua_pop(state->vm, 1);
+    if (!keep_going) return (0);
+  }
+
   if (state->return_content) {
     avail_space = state->outbuf_len - state->num_bytes - 1;
 
@@ -2395,6 +2418,18 @@ static size_t curl_writefunc_to_lua(char* buffer, size_t size, size_t nitems,
       u_int new_len;
 
       new_len = state->outbuf_len + ndpi_max(len, 1024);
+
+      /* Bound the memory used by the response: lengths are 32 bit wide and
+         would otherwise wrap past 4 GB, shrinking the buffer under the next
+         strncpy() below. Returning a value != len aborts the transfer with
+         CURLE_WRITE_ERROR, which is reported to Lua as ERROR / IS_PARTIAL */
+      if (new_len > HTTP_MAX_DOWNLOAD_DATA_LEN) {
+        ntop->getTrace()->traceEvent(
+            TRACE_WARNING,
+            "HTTP response too big, aborting transfer [len: %u][max len: %u]",
+            state->num_bytes, HTTP_MAX_DOWNLOAD_DATA_LEN);
+        return (0);
+      }
 
       ptr = (char*)realloc(state->outbuf, new_len);
 
@@ -2439,6 +2474,16 @@ static size_t curl_hdf(char* buffer, size_t size, size_t nitems, void* userp) {
     u_int new_len;
 
     new_len = state->outbuf_len + ndpi_max(len, 1024);
+
+    /* Same bound as in curl_writefunc_to_lua() (see there) */
+    if (new_len > HTTP_MAX_DOWNLOAD_DATA_LEN) {
+      ntop->getTrace()->traceEvent(
+          TRACE_WARNING,
+          "HTTP response header too big, aborting transfer "
+          "[len: %u][max len: %u]",
+          state->num_bytes, HTTP_MAX_DOWNLOAD_DATA_LEN);
+      return (0);
+    }
 
     ptr = (char*)realloc(state->outbuf, new_len);
 
@@ -2681,7 +2726,8 @@ bool Utils::httpGetPostPutPatch(lua_State* vm, char* url, HttpMethod method,
         curl_easy_setopt(curl, CURLOPT_HEADERFUNCTION, curl_hdf);
 
         state->vm = vm, state->header_over = 0,
-        state->return_content = opts.return_content;
+        state->return_content = opts.return_content,
+        state->stream_callback_ref = opts.stream_callback_ref;
       } else {
         ntop->getTrace()->traceEvent(TRACE_WARNING, "Out of memory");
         curl_easy_cleanup(curl);
@@ -3949,6 +3995,44 @@ ndpi_patricia_node_t* Utils::ptree_match(ndpi_patricia_tree_t* tree, int family,
   }
 
   return (ndpi_patricia_search_best(tree, &prefix));
+}
+
+/* ******************************************* */
+
+/* Host range: a.b.c.[x-y] (e.g. 192.168.2.[25-30]) is converted into the list
+ * of its hosts (192.168.2.25, 192.168.2.26, ..., 192.168.2.30).
+ * Return 0 if this is not a range, 1 if it has been converted, -1 if the
+ * range is invalid */
+int Utils::ipv4RangeToHosts(const char* range,
+                            std::vector<std::string>* hosts) {
+  char n[5][4], buf[32];
+  u_int a, b, c, first, last;
+  int len = 0;
+
+  if ((range == NULL) || (range[0] == '[') /* [address] */ ||
+      (strchr(range, '[') == NULL) || (strchr(range, ':') != NULL) /* IPv6 */)
+    return (0);
+
+  /* Digits only (%u would also accept spaces and signs) */
+  if ((sscanf(range, "%3[0-9].%3[0-9].%3[0-9].[%3[0-9]-%3[0-9]]%n", n[0], n[1],
+              n[2], n[3], n[4], &len) != 5) ||
+      (range[len] != '\0'))
+    return (-1);
+
+  a = atoi(n[0]), b = atoi(n[1]), c = atoi(n[2]), first = atoi(n[3]),
+  last = atoi(n[4]);
+
+  if ((a > 255) || (b > 255) || (c > 255) || (first > last) || (last > 255))
+    return (-1);
+
+  hosts->clear();
+
+  for (u_int d = first; d <= last; d++) {
+    snprintf(buf, sizeof(buf), "%u.%u.%u.%u", a, b, c, d);
+    hosts->push_back(std::string(buf));
+  }
+
+  return (1);
 }
 
 /* ******************************************* */
@@ -6629,7 +6713,18 @@ IpAddress* Utils::parseHostString(char* host_ip, u_int16_t* vlan_id /* out */) {
   } else
     ip_addr = NULL;
 
-  *vlan_id = vlan ? stoi(vlan) : 0;
+  /* Do not use stoi() here: it throws on malformed or out-of-range input
+     (e.g. host=1.2.3.4@99999999999 coming from the REST API) and, with no
+     handler along the Lua binding path, this aborts ntopng */
+  *vlan_id = 0;
+
+  if (vlan != NULL) {
+    char* endptr = NULL;
+    long v = strtol(vlan, &endptr, 10);
+
+    if ((endptr != vlan) && (*endptr == '\0') && (v >= 0) && (v < MAX_NUM_VLAN))
+      *vlan_id = (u_int16_t)v;
+  }
 
   return (ip_addr);
 }
@@ -8321,9 +8416,9 @@ static const char* host_service_names[NUM_HOST_SERVICES + 1] = {
   "http",     /* HOST_SERVICE_HTTP     */
   "ssh",      /* HOST_SERVICE_SSH      */
   "rdp",      /* HOST_SERVICE_RDP      */
-  "modbus",   /* HOST_SERVICE_MODBUS   */
-  "s7comm",   /* HOST_SERVICE_S7COMM   */
-  "profinet", /* HOST_SERVICE_PROFINET */
+  "ot",       /* HOST_SERVICE_OT       */
+  NULL,       /* 11 (retired)          */
+  NULL,       /* 12 (retired)          */
   "gateway",    /* HOST_SERVICE_GATEWAY    */
   "powershell", /* HOST_SERVICE_POWERSHELL */
   "ftp",        /* HOST_SERVICE_FTP        */
@@ -8616,10 +8711,10 @@ u_int16_t Utils::getHostSiteId(NetworkInterface *iface, struct ndpi_in6_addr *ho
 
 /* ******************************************* */
 
-/* The custom lists of ntopng are loaded into nDPI with the list id and the
- * category packed in the category, (list_id << 8) + category, so that the
- * list that matched is known (see Ntop::nDPILoadHostnameCategory and
- * Ntop::nDPILoadIPCategory). The packed value is not a valid
+/* The host names of the custom lists of ntopng are loaded into nDPI with the
+ * list id and the category packed in the category, (list_id << 8) + category,
+ * so that the list that matched is known (see Ntop::nDPILoadHostnameCategory;
+ * the IPs are not packed, see Ntop::nDPILoadIPCategory). The packed value is not a valid
  * ndpi_protocol_category_t: loading it as a ndpi_protocol_category_t is
  * undefined behavior (e.g. reading a variable of that type), so it is kept as
  * an integer until it is passed to nDPI (packCustomCategory()), and read as
@@ -8654,3 +8749,168 @@ ndpi_protocol_category_t Utils::unpackCustomCategory(
               ? static_cast<ndpi_protocol_category_t>(value)
               : NDPI_PROTOCOL_CATEGORY_UNSPECIFIED);
 }
+
+/* *************************************** */
+
+void Utils::setFlowProcess(Flow* flow, bool client_side, u_int32_t pid,
+                           const char* name) {
+  ParsedeBPF info;
+  ProcessInfo* proc = client_side ? &info.src_process_info : &info.dst_process_info;
+
+  /* ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s (%u)", name, pid); */
+
+  struct passwd pw, *res = NULL;
+  char buf[1024];
+  bool uid_found = false;
+  u_int32_t uid = 0;
+
+#ifdef __APPLE__
+  struct proc_bsdinfo bsd;
+
+  if (proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &bsd, sizeof(bsd)) ==
+      sizeof(bsd))
+    uid = bsd.pbi_uid, uid_found = true;
+#else
+  struct stat st;
+  char path[32];
+
+  snprintf(path, sizeof(path), "/proc/%u", pid);
+  if (stat(path, &st) == 0) uid = st.st_uid, uid_found = true;
+#endif
+
+  proc->pid = pid, proc->process_name = strdup(name);
+
+  if (uid_found) {
+    proc->uid = uid;
+    if (getpwuid_r(uid, &pw, buf, sizeof(buf), &res) == 0 && res)
+      proc->uid_name = strdup(pw.pw_name);
+  }
+
+  info.process_info_set = true;
+  flow->setParsedeBPFInfo(&info, false);
+}
+
+/* **************************************************** */
+
+#ifdef __linux__
+/* Returns the inode of the socket with the given local/remote endpoints */
+static u_int64_t findSocketInode(const char* proc_file, bool is_v6,
+                                 const IpAddress* local, u_int16_t lport,
+                                 const IpAddress* remote, u_int16_t rport) {
+  FILE* f = fopen(proc_file, "r");
+  char line[512];
+  u_int64_t inode = 0;
+
+  if (!f) return (0);
+
+  fgets(line, sizeof(line), f); /* Header */
+
+  while (fgets(line, sizeof(line), f)) {
+    u_int32_t l[4] = {0}, r[4] = {0};
+    u_int32_t lp, rp;
+    u_int64_t ino;
+    int n;
+
+    if (is_v6)
+      n = sscanf(line,
+                 " %*d: %8x%8x%8x%8x:%x %8x%8x%8x%8x:%x %*x %*x:%*x %*x:%*x "
+                 "%*x %*d %*d %" SCNu64,
+                 &l[0], &l[1], &l[2], &l[3], &lp, &r[0], &r[1], &r[2], &r[3],
+                 &rp, &ino);
+    else
+      n = sscanf(line,
+                 " %*d: %8x:%x %8x:%x %*x %*x:%*x %*x:%*x %*x %*d %*d "
+                 "%" SCNu64,
+                 &l[0], &lp, &r[0], &rp, &ino);
+
+    if ((is_v6 ? n != 11 : n != 5) || ino == 0 || lp != lport) continue;
+
+    /* rport == 0: unconnected UDP socket */
+    if (rp != rport && rp != 0) continue;
+
+    if (is_v6 ? (memcmp(l, local->get_ipv6(), 16) != 0 ||
+                 (rp && memcmp(r, remote->get_ipv6(), 16) != 0))
+              : (l[0] != local->get_ipv4() ||
+                 (rp && r[0] != remote->get_ipv4())))
+      continue;
+
+    inode = ino;
+    break;
+  }
+
+  fclose(f);
+  return (inode);
+}
+
+/* **************************************************** */
+
+static bool findInodeOwner(u_int64_t inode, u_int32_t* pid, char* name,
+                           size_t name_len) {
+  char target[64], path[PATH_MAX], link[64];
+  DIR *proc_dir = opendir("/proc"), *fd_dir;
+  struct dirent *p, *fd;
+  bool found = false;
+
+  if (!proc_dir) return (false);
+
+  snprintf(target, sizeof(target), "socket:[%" PRIu64 "]", inode);
+
+  while (!found && (p = readdir(proc_dir))) {
+    if (!isdigit(p->d_name[0])) continue;
+
+    snprintf(path, sizeof(path), "/proc/%s/fd", p->d_name);
+    if (!(fd_dir = opendir(path))) continue;
+
+    while ((fd = readdir(fd_dir))) {
+      char fd_path[PATH_MAX];
+      ssize_t len;
+
+      snprintf(fd_path, sizeof(fd_path), "%s/%s", path, fd->d_name);
+      len = readlink(fd_path, link, sizeof(link) - 1);
+
+      if (len > 0 && (link[len] = '\0', strcmp(link, target) == 0)) {
+        FILE* f;
+
+        *pid = atoi(p->d_name), found = true;
+        snprintf(path, sizeof(path), "/proc/%s/comm", p->d_name);
+
+        if ((f = fopen(path, "r"))) {
+          if (fgets(name, name_len, f)) name[strcspn(name, "\n")] = '\0';
+          fclose(f);
+        }
+        break;
+      }
+    }
+
+    closedir(fd_dir);
+  }
+
+  closedir(proc_dir);
+  return (found);
+}
+
+/* **************************************************** */
+
+/* Linux does not tag packets with the process: find the owner of the flow
+   socket via /proc, as the flow client or as the flow server */
+void Utils::setFlowProcessFromProc(Flow* flow) {
+  const IpAddress *cli = flow->get_cli_ip_addr(), *srv = flow->get_srv_ip_addr();
+  u_int16_t cp = flow->get_cli_port(), sp = flow->get_srv_port();
+  bool is_v6 = cli->isIPv6(), is_tcp = flow->get_protocol() == IPPROTO_TCP;
+  const char* file = is_tcp ? (is_v6 ? "/proc/net/tcp6" : "/proc/net/tcp")
+                            : (is_v6 ? "/proc/net/udp6" : "/proc/net/udp");
+  char name[64] = {0};
+  u_int32_t pid;
+
+  for (int client_side = 1; client_side >= 0; client_side--) {
+    u_int64_t inode =
+        client_side ? findSocketInode(file, is_v6, cli, cp, srv, sp)
+                    : findSocketInode(file, is_v6, srv, sp, cli, cp);
+
+    if (inode && findInodeOwner(inode, &pid, name, sizeof(name))) {
+      setFlowProcess(flow, client_side, pid, name);
+      return;
+    }
+  }
+}
+#endif /* __linux__ */

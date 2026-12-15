@@ -59,7 +59,7 @@ Paginator::Paginator() {
   client_mode = location_all;
   server_mode = location_all;
   tcp_flow_state_filter = tcp_flow_state_filter_all;
-  transit_as = all_flow;
+  peer_as_type = all_flow;
   interface_role = role_max_value;
   unicast_traffic = -1;
   unidirectional_traffic = -1;
@@ -77,6 +77,7 @@ Paginator::Paginator() {
   asn_filter = (u_int32_t)-1;
   asn_src_filter = (u_int32_t)-1;
   asn_dst_filter = (u_int32_t)-1;
+  asn_peer_filter = (u_int32_t)-1;
 
   icmp_type = u_int8_t(-1);
   icmp_code = u_int8_t(-1);
@@ -183,11 +184,11 @@ void Paginator::readOptions(lua_State* L, int index) {
         } else if (!strcmp(key, "transitAS")) {
           const char* value = lua_tostring(L, -1);
           if (!strcmp(value, "direct"))
-            transit_as = direct_flow;
+            peer_as_type = direct_flow;
           else if (!strcmp(value, "transit"))
-            transit_as = transit_flow;
+            peer_as_type = peer_flow;
           else
-            transit_as = all_flow;
+            peer_as_type = all_flow;
         } else if (!strcmp(key, "detailsLevel")) {
           const char* value = lua_tostring(L, -1);
           details_level_set = Utils::str2DetailsLevel(value, &details_level);
@@ -253,6 +254,8 @@ void Paginator::readOptions(lua_State* L, int index) {
           asn_src_filter = lua_tointeger(L, -1);
         else if (!strcmp(key, "asnDstFilter"))
           asn_dst_filter = lua_tointeger(L, -1);
+        else if (!strcmp(key, "asnPeerFilter"))
+          asn_peer_filter = lua_tointeger(L, -1);
         else if (!strcmp(key, "icmp_type"))
           icmp_type = lua_tointeger(L, -1);
         else if (!strcmp(key, "icmp_code"))

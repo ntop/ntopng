@@ -517,6 +517,13 @@
             "default": 5
           },
           {
+            "name": "tag_ids",
+            "in": "formData",
+            "description": "Comma separated ids of the tags added to the alerts of the rule (in addition to the ones of the Traffic Rules check), empty for none",
+            "required": false,
+            "type": "string"
+          },
+          {
             "name": "row_id",
             "in": "formData",
             "description": "Id of the rule to edit (empty: a new rule is added)",
@@ -570,7 +577,7 @@
           "Traffic Rules"
         ],
         "summary": "Get the traffic rules",
-        "description": "Traffic rules of an interface. Each rule: row_id, rule_type, target, metric, extra_metric, metric_label, metric_type, threshold, threshold_sign, frequency, severity_id (missing = 5, Error), the per type fields (selected_iface, host_pool_label, vlan_label, network_id, name, flow_exp_ifid, ifid) and last_measurement (the last measured value, missing for the rules on all the hosts or exporters). Enterprise M and administrators only.",
+        "description": "Traffic rules of an interface. Each rule: row_id, rule_type, target, metric, extra_metric, metric_label, metric_type, threshold, threshold_sign, frequency, severity_id (missing = 5, Error), tag_ids (ids of the tags added to the alerts), tags ([{ id, name, color }] of tag_ids), the per type fields (selected_iface, host_pool_label, vlan_label, network_id, name, flow_exp_ifid, ifid) and last_measurement (the last measured value, missing for the rules on all the hosts or exporters). Enterprise M and administrators only.",
         "operationId": "get_interface_traffic_rules",
         "produces": [
           "application/json"
@@ -1980,7 +1987,7 @@
           {
             "name": "tag_ids",
             "in": "formData",
-            "description": "check, am: comma separated tag ids of the dialog, the saved ones when missing; snmp_rule: tag ids of the rule (added to the ones of the check)",
+            "description": "check, am: comma separated tag ids of the dialog, the saved ones when missing; traffic_rule, snmp_rule: tag ids of the rule (added to the ones of the check)",
             "required": false,
             "type": "string"
           },
@@ -2656,7 +2663,7 @@
           "SNMP"
         ],
         "summary": "Import SNMP devices",
-        "description": "Adds the devices of a configuration export (devices, JSON as produced by export/snmp/config.lua) or of a CSV (devices_csv, one device per line: ip, read_community, write_community, version, level, username, auth_protocol, auth_passphrase, privacy_protocol, privacy_passphrase, context). POST (form data, CSRF checked). Administrators only.",
+        "description": "Adds the devices of a configuration export (devices, JSON as produced by export/snmp/config.lua) or of a CSV (devices_csv, one device per line: ip, read_community, write_community, version, level, username, auth_protocol, auth_passphrase, privacy_protocol, privacy_passphrase, context). Devices already configured are skipped. rsp.feedback is the message for the user (the number of new devices on success); rsp.err is -1 when the import failed. POST (form data, CSRF checked). Administrators only.",
         "operationId": "import_snmp_devices",
         "produces": [
           "application/json"
@@ -2871,7 +2878,7 @@
           "SNMP"
         ],
         "summary": "List the SNMP devices",
-        "description": "The configured SNMP devices with their polling status (name, description, version, last poll, interfaces with errors, unreachable). Requires the SNMP capability.",
+        "description": "The configured SNMP devices with their polling status (name, description, version, last poll, interfaces with errors, unreachable). has_unresponsive_devices (next to rsp) is true when at least one configured device is unreachable, whatever the device_responsiveness filter. Requires the SNMP capability.",
         "operationId": "get_snmp_devices",
         "produces": [
           "application/json"
@@ -4568,6 +4575,72 @@
           },
           "-5": {
             "description": "INVALID_ARGUMENTS (no serial_key)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/get/pqc/asset.lua": {
+      "get": {
+        "tags": [
+          "Hosts"
+        ],
+        "summary": "Get the post-quantum posture of an asset",
+        "description": "TLS, QUIC, SSH and IPSec flows of an asset (its IP) as client and as server in a time range, read from the hourly aggregation (hourly_pqc_assets), one entry per role, protocol, version, negotiated group, post-quantum state, server port and process: role (0 client, 1 server), l7_proto, l7_proto_name, version, group, pqc_state (flow_consts.pqc_states; cleartext and unknown are not aggregated), server_port (0 for the client role), process, flows, bytes_sent, bytes_rcvd (from the asset side), peers, first_seen, last_seen (epochs). Enterprise XXL and ClickHouse; needs the historical flows capability; assets of hosts outside the allowed networks are not shown.",
+        "operationId": "get_pqc_asset",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "Interface identifier",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "serial_key",
+            "in": "query",
+            "description": "Asset key (key field of rest/v2/get/host/assets.lua)",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "Start of the time range (epoch)",
+            "required": true,
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (epoch)",
+            "required": true,
+            "type": "integer",
+            "format": "int64"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no asset with this key)"
+          },
+          "-2": {
+            "description": "INVALID_INTERFACE, or NOT_ENABLED (no ClickHouse)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS (no serial_key or time range)"
+          },
+          "-6": {
+            "description": "INTERNAL_ERROR (query failed)"
           }
         }
       }
@@ -6803,7 +6876,7 @@
           {
             "name": "interface_role",
             "in": "query",
-            "description": "Only the interfaces with this SNMP role (other, transit, ix, peering, customer_interface, internet_connectivity, internal_interface)",
+            "description": "Only the interfaces with this SNMP role (other, transit, ix, peering, customer_interface, internet_connectivity, internal_interface, wholesale)",
             "required": false,
             "type": "string"
           },
@@ -6851,7 +6924,7 @@
           {
             "name": "interface_role",
             "in": "query",
-            "description": "Only the interfaces with this SNMP role (other, transit, ix, peering, customer_interface, internet_connectivity, internal_interface)",
+            "description": "Only the interfaces with this SNMP role (other, transit, ix, peering, customer_interface, internet_connectivity, internal_interface, wholesale)",
             "required": false,
             "type": "string"
           },
@@ -11646,7 +11719,7 @@
           "Assets"
         ],
         "summary": "Import assets",
-        "description": "Import the assets of a CSV file (as exported by export/assets/assets.lua). Enterprise M, administrators only",
+        "description": "Import the assets of a CSV file (as exported by export/assets/assets.lua). The host assets keyed by IP address whose IP is in the Dynamic IP Networks of the network policy are not imported: their number is in rsp.num_skipped, only when there are some. Enterprise M, administrators only",
         "operationId": "import_assets",
         "produces": [
           "application/json"
@@ -11776,6 +11849,73 @@
         }
       }
     },
+    "/lua/pro/rest/v2/add/host/asset_tag.lua": {
+      "post": {
+        "tags": [
+          "Assets"
+        ],
+        "summary": "Add a tag to an asset",
+        "description": "Add a user-defined tag (32-63) to an asset and to all its hosts (the hosts of its IP on every VLAN of the asset, also the inactive ones), as set manually: the tag is never refreshed, and it expires after the TTL of the tag (if any). The journal of the assets records the addition. Adding a tag the asset already has changes nothing. The built-in tags (0-31) are set by the hosts and cannot be added. The tag PQC_Acknowledged (60) is created at startup for this purpose. Enterprise M, administrators only",
+        "operationId": "add_host_asset_tag",
+        "produces": [
+          "application/json"
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "csrf",
+                "ifid",
+                "serial_key",
+                "tag_id"
+              ],
+              "properties": {
+                "csrf": {
+                  "type": "string",
+                  "description": "CSRF token"
+                },
+                "ifid": {
+                  "type": "integer",
+                  "description": "Interface identifier"
+                },
+                "serial_key": {
+                  "type": "string",
+                  "description": "Asset key (key field of rest/v2/get/host/assets.lua)"
+                },
+                "tag_id": {
+                  "type": "integer",
+                  "description": "Tag identifier (32-63)"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no such asset)"
+          },
+          "-2": {
+            "description": "INVALID_INTERFACE"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS"
+          }
+        }
+      }
+    },
     "/lua/pro/rest/v2/delete/host/asset_tag.lua": {
       "post": {
         "tags": [
@@ -11839,82 +11979,6 @@
           },
           "-5": {
             "description": "INVALID_ARGUMENTS"
-          }
-        }
-      }
-    },
-    "/lua/pro/rest/v2/delete/host/asset_vlan.lua": {
-      "post": {
-        "tags": [
-          "Assets"
-        ],
-        "summary": "Remove a VLAN from an asset",
-        "description": "Remove a VLAN from a host asset: the data of the host of the asset on that VLAN, a host no longer there (e.g. the device moved to another VLAN). Only the data kept per VLAN are removed (last seen, MAC address, router, usernames, TCP fingerprints, and the tags with Enterprise M), with what derives from them (the VLANs and the MAC address of the asset); the rest of the asset (e.g. names, server ports) is kept. The host itself is not touched: if it comes back, it adds the VLAN again; so does its last snapshot, sent when it went away, if still waiting to be processed (about a minute): the VLAN can then be removed again. Refused while the host is active (the VLAN is shown as online), and for the only VLAN of the asset (delete the asset instead). The journal of the assets records the removal. Enterprise M, administrators only",
-        "operationId": "delete_host_asset_vlan",
-        "produces": [
-          "application/json"
-        ],
-        "consumes": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "body",
-            "in": "body",
-            "required": true,
-            "schema": {
-              "type": "object",
-              "required": [
-                "csrf",
-                "ifid",
-                "serial_key",
-                "vlan"
-              ],
-              "properties": {
-                "csrf": {
-                  "type": "string",
-                  "description": "CSRF token"
-                },
-                "ifid": {
-                  "type": "integer",
-                  "description": "Interface identifier"
-                },
-                "serial_key": {
-                  "type": "string",
-                  "description": "Asset key (key field of rest/v2/get/host/assets.lua)"
-                },
-                "vlan": {
-                  "type": "integer",
-                  "description": "VLAN to remove (one of the VLANs of the asset)"
-                }
-              }
-            }
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-1": {
-            "description": "NOT_FOUND (no such asset, or the VLAN is not one of the asset)"
-          },
-          "-2": {
-            "description": "INVALID_INTERFACE"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS"
-          },
-          "-6": {
-            "description": "INTERNAL_ERROR (the asset could not be written)"
-          },
-          "-68": {
-            "description": "ASSET_HOST_ACTIVE (the host of the asset on that VLAN is active)"
-          },
-          "-69": {
-            "description": "ASSET_LAST_VLAN (the only VLAN of the asset: delete the asset instead)"
           }
         }
       }
@@ -13993,7 +14057,7 @@
           "Interfaces"
         ],
         "summary": "Get the traffic carried by the transit autonomous systems, per destination AS",
-        "description": "A transit AS is the BGP peer ASN of a flow endpoint (SRC_PEER_ASN, DST_PEER_ASN) other than the ASN of that endpoint; a flow counts once for each of its transit ASes, towards its destination AS. Live: the active flows of the interface. Historical (is_live=false, needs ClickHouse): the flows in [epoch_begin, epoch_end]. rsp is an array of records, one per transit AS and destination AS: transit_asn and dst_asn (ASN), transit_as and dst_as ({asn, asname (none for ASN 0, the private hosts, or an unknown ASN), is_customer_asn / is_sub_customer_asn / is_remote_asn, asn_category (ASN configuration)}), traffic (bytes from the transit AS to the destination AS), transit_traffic (bytes of the transit AS to all the destinations), transit_share (traffic as a percentage of transit_traffic).",
+        "description": "A transit AS is the BGP peer ASN of a flow endpoint (SRC_PEER_ASN, DST_PEER_ASN) other than the ASN of that endpoint; a flow counts once for each of its transit ASes, towards its destination AS. Live: the active flows of the interface. Historical (is_live=false, needs ClickHouse): the flows in [epoch_begin, epoch_end]. rsp is an array of records, one per transit AS and destination AS: transit_asn and dst_asn (ASN), transit_as and dst_as ({asn, asname (none for ASN 0, the private hosts, or an unknown ASN), is_customer_asn / is_sub_customer_asn / is_remote_asn, asn_category (ASN configuration)}), traffic (bytes from the transit AS to the destination AS), transit_traffic (bytes of the transit AS to all the destinations), transit_share (traffic as a percentage of transit_traffic). Optional paging (start, length, sort, order, map_search): only the records of the page, recordsTotal (top level) = the records matching map_search; without length every record. Always sorted (default: the transit ASes with the most traffic first, each with its biggest destinations first).",
         "operationId": "get_transit_as_data",
         "produces": [
           "application/json"
@@ -14006,6 +14070,13 @@
             "required": false,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "description": "Only the records of this transit AS (default: every transit AS)",
+            "required": false,
+            "type": "integer"
           },
           {
             "name": "is_live",
@@ -14032,6 +14103,41 @@
             "name": "interface_role",
             "in": "query",
             "description": "Enterprise M: all (default), ix, peering or transit (SNMP interface role)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Paging: index of the first record (default 0)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "description": "Paging: number of records (default: every record)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Paging: transit_asn, transit_as (name), dst_asn, dst_as (name), transit_share, transit_traffic (default) or traffic",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "Paging: asc or desc (default)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "map_search",
+            "in": "query",
+            "description": "Paging: text matched (case insensitive) on the ASN numbers and names",
             "required": false,
             "type": "string"
           }
@@ -14368,6 +14474,127 @@
           },
           "-9": {
             "description": "NAME_RESOLUTION_FAILED"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/get/mosaic/analyze.lua": {
+      "get": {
+        "tags": [
+          "ntop Mosaic"
+        ],
+        "summary": "Get what ntop Mosaic knows about a public domain or IP",
+        "description": "Category, network, ASN reputation, certificate, post-quantum posture, DNS, lookalike domains, shared infrastructure, favicon and risk of a public domain or IP address, read from ntop Mosaic (URL and API key are set in the Preferences). Private addresses and internal names are never sent. rsp.status is not_configured, not_public, rate_limited, unavailable or the ntop Mosaic status (classified, ready, queued).",
+        "operationId": "get_mosaic_analyze",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "mosaic_target",
+            "in": "query",
+            "description": "A public domain or IP address",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "mosaic_ip",
+            "in": "query",
+            "description": "IP address of a TLS server: with port, rsp.tls reports its post-quantum support, cipher and certificate. For a domain without it, the main address of the domain on port 443 is used",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "port",
+            "in": "query",
+            "description": "Port of the TLS server (with mosaic_ip)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/get/mosaic/domains.lua": {
+      "get": {
+        "tags": [
+          "ntop Mosaic"
+        ],
+        "summary": "Get the category and favicon of public domains",
+        "description": "Category and favicon (data URI) of up to 50 comma separated public domains, read from ntop Mosaic. The domains ntop Mosaic does not know yet and the non public ones are left out.",
+        "operationId": "get_mosaic_domains",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "mosaic_domains",
+            "in": "query",
+            "description": "Comma separated list of domains (at most 50)",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/get/mosaic/network.lua": {
+      "get": {
+        "tags": [
+          "ntop Mosaic"
+        ],
+        "summary": "Get the public domains of the traffic with their ntop Mosaic intelligence",
+        "description": "The up to 50 busiest public domains of the live flows (or, with epoch_begin and epoch_end and ClickHouse, of the flows of that time range) with flows, bytes and what ntop Mosaic already knows: category, risk level and score, post-quantum posture and certificate expiry. pending is true for the domains ntop Mosaic has not been asked about yet (see analyze.lua).",
+        "operationId": "get_mosaic_network",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "Interface identifier",
+            "required": true,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "Start of the time range (Unix epoch, with epoch_end, needs ClickHouse)",
+            "required": false,
+            "type": "integer",
+            "format": "int64"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (Unix epoch)",
+            "required": false,
+            "type": "integer",
+            "format": "int64"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "INVALID_INTERFACE"
           }
         }
       }
@@ -16793,13 +17020,6 @@
             "description": "Filter on the OS learnt by the host (not the OS tag: see label)",
             "required": false,
             "type": "string"
-          },
-          {
-            "name": "server_type",
-            "in": "query",
-            "description": "Filter",
-            "required": false,
-            "type": "integer"
           },
           {
             "name": "switch_ip",
@@ -21268,7 +21488,7 @@
           {
             "name": "query",
             "in": "query",
-            "description": "Tag used to retrieve the timeseries; currently available: iface, host, mac, subnet, asn, country, os, vlan, host_pool, pod, container, ht, system, profile, redis, influxdb, am, snmp_interface, snmp_device, obs_point, sflowdev_port, flowdev, flowdev_port",
+            "description": "Tag used to retrieve the timeseries; currently available: iface, host, mac, subnet, asn, all_asn, country, os, vlan, host_pool, pod, container, ht, system, profile, redis, influxdb, am, snmp_interface, snmp_device, obs_point, sflowdev_port, flowdev, flowdev_port",
             "required": true,
             "type": "string"
           },
@@ -21282,7 +21502,7 @@
           {
             "name": "asn",
             "in": "query",
-            "description": "ASN identifier, REQUIRED in case of timeseries regarding Autonomous Systems",
+            "description": "ASN identifier, REQUIRED in case of timeseries regarding Autonomous Systems (query=asn). With query=all_asn: the traffic metric of this ASN, without it the one of the top AS by live traffic",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -22198,6 +22418,149 @@
           },
           "-5": {
             "description": "INVALID_ARGUMENTS"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/get/network/policy.lua": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Get the network policy",
+        "description": "The lists of Network Configuration > Policies, as [{key, value_description}]: local_devices (Restricted Hosts), corporate_devices (Core Hosts), whitelisted_networks (Whitelisted Hosts: networks or MAC addresses), dynamic_networks (Dynamic IP Networks: no assets for their hosts keyed by IP address); value_description is a comma separated list of networks (CIDR). Enterprise M, administrators only",
+        "operationId": "get_network_policy",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no Enterprise M license)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/set/network/policy.lua": {
+      "post": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Set the network policy",
+        "description": "Replace the posted lists of Network Configuration > Policies (the others are kept). A network can be in one list only: on overlapping networks nothing is saved and the answer is OK with rsp.error true and rsp.error_msg. Enterprise M, administrators only",
+        "operationId": "set_network_policy",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "local_devices",
+            "in": "formData",
+            "description": "Restricted Hosts: comma separated networks (CIDR)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "corporate_devices",
+            "in": "formData",
+            "description": "Core Hosts: comma separated networks (CIDR)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "whitelisted_networks",
+            "in": "formData",
+            "description": "Whitelisted Hosts: comma separated networks (CIDR) or MAC addresses",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "dynamic_networks",
+            "in": "formData",
+            "description": "Dynamic IP Networks: comma separated networks (CIDR), e.g. DHCP pools",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no Enterprise M license)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-8": {
+            "description": "BAD_CONTENT (the lists could not be applied)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/add/network/policy.lua": {
+      "post": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Import the network policy",
+        "description": "Import the lists exported by export/network/policy.lua (the lists not in the file are kept), with the same overlap check of set/network/policy.lua. Enterprise M, administrators only",
+        "operationId": "import_network_policy",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "devices",
+            "in": "formData",
+            "description": "JSON array of {key, value_description} (see export/network/policy.lua)",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no Enterprise M license)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-7": {
+            "description": "BAD_FORMAT (empty or invalid file, overlapping networks: rsp.feedback)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/export/network/policy.lua": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Export the network policy",
+        "description": "The lists of Network Configuration > Policies as a JSON array of {key, value_description}: local_devices (Restricted Hosts), corporate_devices (Core Hosts), whitelisted_networks (Whitelisted Hosts: networks or MAC addresses), dynamic_networks (Dynamic IP Networks: no assets for their hosts keyed by IP address). Enterprise M, administrators only",
+        "operationId": "export_network_policy",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-1": {
+            "description": "NOT_FOUND (no Enterprise M license)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
           }
         }
       }
@@ -25508,7 +25871,7 @@
           {
             "name": "site_id",
             "in": "query",
-            "description": "With aggregation_criteria=host or client_server: site id",
+            "description": "With aggregation_criteria=host: site id",
             "required": false,
             "type": "integer"
           }
@@ -25529,7 +25892,7 @@
           "Flows"
         ],
         "summary": "Get the active flows",
-        "description": "The flows currently active on the interface, with paging, sorting and the same filters of the Live Flows page. Each flow carries client and server (ip, name, port, vlan, asn, country...), application, l4_proto, bytes, throughput, score, alerts, first_seen/last_seen, flow_swapped (true when the ntopng direction heuristics swapped client and server) and, on flow-based interfaces, the exporter (the router/switch that exported the flow) and its input/output interfaces; on view interfaces seen_on_interface { id, name } is the interface of the view where ntopng saw the flow. recordsTotal is the number of flows matching the filters.",
+        "description": "The flows currently active on the interface, with paging, sorting and the same filters of the Live Flows page. Each flow carries client and server (ip, name, port, vlan, asn, country...), application, l4_proto, bytes, throughput, score, alerts, first_seen/last_seen, flow_swapped (true when the ntopng direction heuristics swapped client and server) and, on flow-based interfaces, the exporter (the router/switch that exported the flow) and its input/output interfaces and peer_asn { cli, srv } (each { asn, name }, only the peer ASNs reported for the flow that differ from the client/server ASN); on view interfaces seen_on_interface { id, name } is the interface of the view where ntopng saw the flow. recordsTotal is the number of flows matching the filters.",
         "operationId": "get_active_flows_list",
         "produces": [
           "application/json"
@@ -25672,6 +26035,13 @@
             "name": "dst_asn",
             "in": "query",
             "description": "Destination AS number",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "peer_asn",
+            "in": "query",
+            "description": "Peer AS number of either the client or the server",
             "required": false,
             "type": "integer"
           },
@@ -25988,7 +26358,7 @@
           "Flows"
         ],
         "summary": "Get the BGP routes of an IP address",
-        "description": "The routes of the BGP RIB entry of an IP address (BGP feed), one row per prefix and peer: prefix, asn (of the IP), peer, peer_name and peer_site (when known), is_best_path, peer_asn { asn, name }, origin, as_path [{ asn, name }], next_hop, med, local_pref and communities. An empty list when the IP is missing, invalid or has no route.",
+        "description": "The routes of the BGP RIB entry of an IP address (BGP feed), one row per prefix and peer: prefix, asn (of the IP), peer, peer_name and peer_site (when known), is_best_path, peer_asn { asn, name }, origin, as_path [{ asn, name }], next_hop and next_hop_name (when known, from the SNMP devices), med, local_pref and communities. An empty list when the IP is missing, invalid or has no route.",
         "operationId": "get_bgp_looking_glass",
         "produces": [
           "application/json"

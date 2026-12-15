@@ -52,7 +52,8 @@ Vue.js frontend.
 
 The built-in tag IDs for bits 0–31 are defined by the `HostTagId` enum in
 `include/ntop_defines.h` (e.g. `HOST_TAG_DNS_SERVER = 0`,
-`HOST_TAG_PROFINET_SERVER = 12`).
+`HOST_TAG_OT_SERVER = 10`). Retired ids (e.g. 11 and 12) are never reused:
+they are stored in the historical flows, alerts and issues.
 
 The default tag table (`tag_badge_utils.lua`) initialises slots 32–63 with
 placeholder entries (`Customizable_Tag_<N>`).  Operators customise names and

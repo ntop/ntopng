@@ -13,6 +13,7 @@ local tracker = require "tracker"
 local locales_utils = require "locales_utils"
 local validation_utils = require "validation_utils"
 require "ntop_utils"
+require "string_utils"
 require "label_utils"
 
 -- #################################################################
@@ -446,11 +447,11 @@ local function validateUsername(p)
 end
 
 local function licenseCleanup(p)
-   return p -- don't touch passwords (checks against valid fs paths already performed)
+   return p -- don't touch passwords
 end
 
 local function passwordCleanup(p)
-   return p -- don't touch passwords (checks against valid fs paths already performed)
+   return p -- don't touch passwords
 end
 
 local function webhookCleanup(p)
@@ -516,9 +517,11 @@ local function validatePoolCSV(v)
    local ip_pat_bare = "^%d+%.%d+%.%d+%.%d+/%d+$"
    local mac_pat = "^%x%x[:%-%.]%x%x[:%-%.]%x%x[:%-%.]%x%x[:%-%.]%x%x[:%-%.]%x%x$"
    for line in v:gmatch("[^\r\n]+") do
-      line = line:match("^%s*(.-)%s*$")
+      -- Trim and split with no backtracking: "^%s*(.-)%s*$" and "%S+[%s,;]+%S+" take a time more than linear
+      -- in the length of the line, and the parameters are checked before the login
+      line = trimString(line)
       if line ~= "" and not line:match("^#") then
-         local member, _ = line:match("^(%S+)[%s,;]+(%S+)%s*$")
+         local member, _ = line:match("^([^%s,;]+)[%s,;]+([^%s,;]%S*)%s*$")
          if member then
             if member:match(ip_pat_vlan) or member:match(ip_pat_bare) or member:match(mac_pat) then
                return true
@@ -914,11 +917,22 @@ local function validateIpAddress(p)
 end
 http_lint.validateIpAddress = validateIpAddress
 
+-- Host range, e.g. 192.168.2.[25-30] (see Utils::ipv4RangeToHosts)
+local function isIPv4Range(p)
+   local d = "%d%d?%d?"
+   local net, first, last = p:match("^(" .. d .. "%." .. d .. "%." .. d .. ")%.%[(" .. d .. ")%-(" .. d .. ")%]$")
+   if not net then return false end
+   first, last = tonumber(first), tonumber(last)
+   return isIPv4(net .. ".0") and (first <= last) and (last <= 255)
+end
+
 local function validateIpAddressWithOptionalVlan(p)
-   local ip_part, vlan_part = p:match("^([^@]+)@?(%d*)$")
+   -- An optional "@?" would make the match quadratic in the length
+   local ip_part, vlan_part = p:match("^([^@]+)@(%d*)$")
+   if not ip_part then ip_part = p:match("^[^@]+$") end
    if not ip_part then return false end
    local ip = ip_part:gsub("%s+", "")
-   if not (isIPv4(ip) or isIPv6(ip)) then return false end
+   if not (isIPv4(ip) or isIPv6(ip) or isIPv4Range(ip)) then return false end
    if vlan_part and vlan_part ~= "" then
       local vlan = tonumber(vlan_part)
       if not vlan or vlan < 1 or vlan > 4095 then return false end
@@ -1054,6 +1068,12 @@ local function validateColumnsIds(v)
    -- end
 
    -- return true
+end
+
+-- The table id is part of a per-user redis key (<prefix>.<table_id>.<user>, see user_columns_config.lua):
+-- with the separator or a NUL byte it could address the key of another user
+local function validateTableId(p)
+   return (string.match(p, "^[%w_%-]+$") ~= nil)
 end
 
 local function validateDate(p)
@@ -1437,7 +1457,8 @@ http_lint.validateDeviceOrAll = validateDeviceOrAll
 -- ##############################################
 
 local function validateZoom(zoom)
-   if string.match(zoom, "%d+%a") == zoom then
+   -- Anchored: otherwise it is quadratic with a string of digits
+   if string.match(zoom, "^%d+%a$") then
       return true
    else
       return false
@@ -1625,7 +1646,7 @@ end
 local function validatePolicyUUID(uuid)
    tprint(uuid)
    tprint(string.format("[DEBUG] uuid bytes: %d [%s]", #uuid, uuid))
-   local trimmed = uuid:match("^%s*(.-)%s*$")  -- strip leading/trailing whitespace
+   local trimmed = trimString(uuid)  -- strip leading/trailing whitespace
    local is_uuid = string.match(trimmed,
       "^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$"
    ) ~= nil
@@ -2027,6 +2048,18 @@ local known_parameters = {
    ["cli_name"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateHostName))), -- An IPv4 or IPv6 address or an Hostname
    ["srv_name"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateHostName))), -- An IPv4 or IPv6 address or an Hostname
    ["domain_name"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateUnquoted))),
+   ["negotiated_group"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateUnquoted))),
+   ["l7_transport_version"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateUnquoted))),
+   ["pqc_state"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateNumber))),
+   ["pqc_distribution"] = validateChoiceInline({"version", "key_exchange", "group"}), -- pro/rest/v2/get/pqc/distribution.lua
+   ["pqc_asset_distribution"] = validateChoiceInline({"role", "process", "group", "filters"}), -- pro/rest/v2/get/pqc/asset.lua
+   ["pqc_asset_state"] = validateEmptyOr(validateNumber), -- pro/rest/v2/get/pqc/asset.lua
+   ["pqc_asset_process"] = validateEmptyOr(validateUnquoted), -- pro/rest/v2/get/pqc/asset.lua
+   ["pqc_dimension"] = validateChoiceInline({"version", "key_exchange", "group", "cipher", "compliance"}), -- pro/rest/v2/get/pqc/{trend,drilldown,export}.lua
+   ["pqc_bucket"] = validateChoiceInline({"15min", "hour", "day", "week", "month"}),
+   ["pqc_compliant"] = http_lint.validateBool,
+   ["pqc_kind"] = validateChoiceInline({"raw", "trend"}),
+   ["pqc_format"] = validateChoiceInline({"csv", "json"}),
    ["requested_server_name"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateUnquoted))),
    ["wlan_ssid"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateUnquoted))),
    ["cli_port"] = validateListOfTypeInline(validateFilters(validatePort)), -- Client port
@@ -2073,6 +2106,7 @@ local known_parameters = {
    ["ip_version"] = validateListOfTypeInline(validateFilters(validateIpVersion)), -- To specify an IPv4 or IPv6
    ["vlan"] = validateEmptyOr(validateNumber), -- A VLAN id
    ["vlan_id"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateNumber))), -- A VLAN id
+   ["vrf_id"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateNumber))), -- A VRF id
    ["vlan_label"] = validateEmptyOr(validateUnquoted),
    ["target_label"] = validateEmptyOr(validateUnquoted), -- Traffic rules: the name shown for the target
    ["rule_target"] = validateSingleWord, -- Traffic rules: host, interface id, pool id, VLAN, ASN or "*" (the "target" key is host only)
@@ -2429,6 +2463,8 @@ local known_parameters = {
    ["asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
    ["src_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
    ["dst_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
+   ["peer_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- A peer ASN number
+   ["asn_filter"] = validateChoiceInline({"src_asn", "dst_asn", "peer_asn"}), -- rest/v2/get/flow/asn_filter_options.lua
    ["country_id"] = validateNumber, -- A Country Code
    ["module"] = validateTopModule, -- A top script module
    ["step"] = validateNumber, -- A step value
@@ -2623,6 +2659,9 @@ local known_parameters = {
    -- MOSAIC
    ["mosaic_url"] = validateUnquoted,
    ["mosaic_api_key"] = {passwordCleanup, validatePassword},
+   ["mosaic_target"] = function(p) return validateDomain(p) or validateIpAddress(p) end,
+   ["mosaic_ip"] = validateIpAddress,
+   ["mosaic_domains"] = validateListOfTypeInline(validateDomain),
 
    -- Syslog rules
    ["syslog_rule_id"] = validateSingleWord,
@@ -2940,6 +2979,7 @@ local known_parameters = {
    ["aggregated_asn_data_retention_days"] = validateNumber,
    ["vs_reports_retention_days"] = validateNumber,
    ["traffic_model_retention_days"] = validateNumber,
+   ["traffic_model_baseline_days"] = validateNumber,
    ["reports_data_retention_days"] = validateNumber,
    ["ts_and_stats_data_retention_days"] = validateNumber,
    ["wazuh_alerts_data_retention_days"] = validateNumber,
@@ -2962,6 +3002,9 @@ local known_parameters = {
    ["radius_acct_server_address"] = validateSingleWord,
    ["os_type"] = validateSingleWord,
    ["server_type"] = validateNumber,
+   ["min_severity"] = validateNumber, -- traffic model anomalies: lowest severity listed
+   ["servers_only"] = validateBool, -- traffic model anomalies: only the hosts of the server model
+   ["issue"] = validateNumber, -- traffic model anomalies: position of an issue of a host (its flows are listed)
    ["rule_client"] = validateHostRule,
    ["rule_server"] = validateHostRule,
    ["rule_action"] = validateChoiceInline({ "pass", "drop" }),
@@ -3113,7 +3156,7 @@ local known_parameters = {
 
    -- Save columns config new tables
    ["visible_columns_ids"] = validateColumnsIds,
-   ["table_id"] = validateSingleWord,
+   ["table_id"] = validateTableId,
 
    -- Error report
    ["message"] = validateSingleWord,
@@ -3218,6 +3261,8 @@ local known_parameters = {
    ["edit_members"] = validateEmpty, -- set if we are editing pool members
    ["trigger_alerts"] = validateBool, -- true if alerts should be active for this entity
    ["show_advanced_prefs"] = validateBool, -- true if advanced preferences should be shown
+   ["wizard_action"] = validateSingleWord, -- action of POST /set/ntopng/setup_wizard
+   ["wizard_values"] = {jsonCleanup, validateUnchecked}, -- JSON string with the values, validated by the REST
    ["pref_section"] = validateSingleWord,  -- section id for POST /set/ntopng/preferences
    ["pref_key"]     = validateSingleWord,  -- entry key for POST /set/ntopng/preferences
    ["pref_value"]   = {jsonCleanup, validatePcap},        -- value for POST /set/ntopng/preferences (free-form, may contain API keys/URLs)
@@ -3484,6 +3529,7 @@ local known_parameters = {
     ["ssh_list"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressWithOptionalVlan)),
     ["powershell_list"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressWithOptionalVlan)),
     ["http_list"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressWithOptionalVlan)),
+    ["ot_list"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressWithOptionalVlan)),
     ["scope_filters"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressOrNetwork)),
     ["customer_asn"] = validateEmptyOr(validateListOfTypeInline(validateNumber)),
     ["sub_customer_asn"] = validateEmptyOr(validateListOfTypeInline(validateNumber)),
@@ -3494,7 +3540,8 @@ local known_parameters = {
     ["isp_asn"] = validateEmptyOr(validateListOfTypeInline(validateNumber)),
     ["whitelisted_networks"] = validateSingleWord,
     ["corporate_devices"] = validateSingleWord,
-    ["local_devices"] = validateSingleWord
+    ["local_devices"] = validateSingleWord,
+    ["dynamic_networks"] = validateEmptyOr(validateNetworksList) -- Networks (CIDR) of dynamic IP addresses (network policy)
 
 }
 

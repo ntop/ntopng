@@ -46,12 +46,13 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   vlanId = _vlanId, protocol = _protocol, cli_port = _cli_port,
   srv_port = _srv_port, privateFlowId = _private_flow_id;
   flow_dropped_counts_increased = 0, protocolErrorCode = 0;
-  srcAS = dstAS = srcPeerAS = dstPeerAS = transitAS = 0, rttSec = 0;
+  srcAS = dstAS = srcPeerAS = dstPeerAS = 0, rttSec = 0;
   srcASName = dstASName = NULL, _srcASNameBuf = _dstASNameBuf = NULL;
   src2dst_tcp_flags = dst2src_tcp_flags = 0;
   collected_qoe.src_to_dst = collected_qoe.dst_to_src = NTOP_QOE_UNKNOWN,
   has_collected_qoe = 0;
   tcp = NULL;
+  asn_already_computed = false;
   flow_category = NDPI_PROTOCOL_CATEGORY_UNSPECIFIED,
   flow_breed = NDPI_PROTOCOL_UNRATED;
   c_mac_updated = s_mac_updated = false;
@@ -72,7 +73,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   }
 
   collection = NULL;
-  primary_exporter = NULL;
+  primary_forward_exporter = primary_reverse_exporter = NULL;
   tcp_fingerprint = NULL, ndpi_fingerprint = NULL, tls_blocks = NULL;
   view_cli_os_hint = view_cli_fingerprint_os = ndpi_os_unknown;
   view_cli_os_applied = 0;
@@ -127,8 +128,15 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   user_tags_bitmap = alert_tags_bitmap = 0;
 
   riskInfo = NULL, json_protocol_info = NULL;
+#ifdef NTOPNG_PRO
+  negotiated_group = l7_transport_version = NULL;
+  pqc_state = 0;
+  tls_negotiation = NULL;
+  ssh_ciphers = NULL;
+#endif
   alerts_json = NULL, alerts_json_shadow = NULL;
-  end_reason = NULL;
+  end_reason = NULL, end_reason_shadow = NULL, end_reason_update_time = 0;
+  l7_json = NULL, l7_json_shadow = NULL, l7_json_update_time = 0;
   ndpiFlowRiskName = NULL;
   searched_field[0] = '\0';
 #ifdef NTOPNG_PRO
@@ -384,6 +392,9 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   if (cli_host) cli_host->setJournalCreatedBy(this);
   if (srv_host) srv_host->setJournalCreatedBy(this);
 #endif
+
+  if (iface->getIfType() != interface_type_ZMQ)
+    computeASN(); /* For ZMQ will be called in ParserInterface::processFlow() */
 }
 
 /* *************************************** */
@@ -504,7 +515,7 @@ void Flow::freeDPIMemory() {
     setRisk(ndpi_flow_risk_bitmap | ndpiFlow->core.risk);
     ndpi_confidence = ndpiFlow->core.confidence;
 
-    if ((tcp_fingerprint == NULL) && ndpiFlow->metadata.l4.tcp.fingerprint)
+    if ((protocol == IPPROTO_TCP) && (tcp_fingerprint == NULL) && ndpiFlow->metadata.l4.tcp.fingerprint)
       setHostTCPFingerprint(ndpiFlow->metadata.l4.tcp.fingerprint, ndpiFlow->metadata.l4.tcp.os_hint);
 
     if ((ndpi_fingerprint == NULL) && ndpiFlow->metadata.ndpi.client_fingerprint)
@@ -723,11 +734,17 @@ Flow::~Flow() {
   if (tls_blocks) free(tls_blocks);
   if (riskInfo) free(riskInfo);
   if (end_reason) free(end_reason);
+  if (end_reason_shadow) free(end_reason_shadow);
+  if (l7_json) free(l7_json);
+  if (l7_json_shadow) free(l7_json_shadow);
 
   if (collection) {
     if(collection->wifi.wlan_ssid) free(collection->wifi.wlan_ssid);
     if(collection->bgp.src)        free(collection->bgp.src);
     if(collection->bgp.dst)        free(collection->bgp.dst);
+    if(collection->wifi.wlan_ssid_shadow) free(collection->wifi.wlan_ssid_shadow);
+    if(collection->bgp.src_shadow) free(collection->bgp.src_shadow);
+    if(collection->bgp.dst_shadow) free(collection->bgp.dst_shadow);
     free(collection);
   }
 
@@ -820,6 +837,12 @@ Flow::~Flow() {
 
   if (icmp_info) delete (icmp_info);
   if (json_protocol_info) free(json_protocol_info);
+#ifdef NTOPNG_PRO
+  if (negotiated_group) free(negotiated_group);
+  if (l7_transport_version) free(l7_transport_version);
+  if (tls_negotiation) delete tls_negotiation;
+  if (ssh_ciphers) delete ssh_ciphers;
+#endif
   if (alerts_json) free(alerts_json);
   if (alerts_json_shadow) free(alerts_json_shadow);
   if (external_alert.json) json_object_put(external_alert.json);
@@ -882,7 +905,8 @@ void Flow::processDetectedProtocol(u_int8_t* payload, u_int16_t payload_len) {
   if (cli_h && domain_name && domain_name[0] != '\0')
     cli_h->addContactedDomainName(domain_name);
 
-  if (ndpiFlow && (ndpiFlow->metadata.l4.tcp.os_hint != ndpi_os_unknown))
+  if (ndpiFlow && (protocol == IPPROTO_TCP) &&
+      (ndpiFlow->metadata.l4.tcp.os_hint != ndpi_os_unknown))
     setClientOSHint(ndpiFlow->metadata.l4.tcp.os_hint);
 }
 
@@ -1040,6 +1064,10 @@ void Flow::processExtraDissectedInformation() {
             strdup(ndpiFlow->metadata.protos.ssh.hassh_server);
         updateHASSH(false /* As server */);
       }
+
+#ifdef NTOPNG_PRO
+      if (ntop->getPro()->is_enterprise_xxl_edition()) setSSHCiphers();
+#endif
     } else if (isTLS()) {
       protos.tls.tls_version = ndpiFlow->metadata.protos.tls_quic.ssl_version;
 
@@ -1139,9 +1167,13 @@ void Flow::processExtraDissectedInformation() {
                */
               int a, b;
               int i = 15;
-              char *tmp,
-                  *item = strtok_r(ndpiFlow->core.host_server_name, ".", &tmp);
+              char *tmp, *item;
               struct ndpi_in6_addr ipv6_addr;
+
+              /* Drop the ".ip6.arpa" suffix so that only the nibbles are parsed */
+              ndpiFlow->core.host_server_name[len - 9] = '\0';
+              item = strtok_r(ndpiFlow->core.host_server_name, ".", &tmp);
+              memset(&ipv6_addr, 0, sizeof(ipv6_addr));
 
               while (item != NULL) {
                 a = strtol(item, NULL, 16);
@@ -1158,17 +1190,19 @@ void Flow::processExtraDissectedInformation() {
                 }
               } /* while */
 
-              if (addr->equal(&ipv6_addr))
-                srv_host->setResolvedName(
-                    (char*)ndpiFlow->metadata.protos.dns.ptr_domain_name, this);
-              else {
-                char buf[64];
+              if (i < 0) { /* All the 32 nibbles have been found */
+                if (addr->equal(&ipv6_addr))
+                  srv_host->setResolvedName(
+                      (char*)ndpiFlow->metadata.protos.dns.ptr_domain_name, this);
+                else {
+                  char buf[64];
 
-                /* This is not the right IPv6 host: let's cache it for later
-                 */
-                ntop->getRedis()->setResolvedAddress(
-                    Utils::intoaV6(ipv6_addr, buf, sizeof(buf)),
-                    (char*)ndpiFlow->metadata.protos.dns.ptr_domain_name);
+                  /* This is not the right IPv6 host: let's cache it for later
+                   */
+                  ntop->getRedis()->setResolvedAddress(
+                      Utils::intoaV6(ipv6_addr, buf, sizeof(buf)),
+                      (char*)ndpiFlow->metadata.protos.dns.ptr_domain_name);
+                }
               }
             }
           }
@@ -1600,7 +1634,7 @@ void Flow::checkSMBFileName() {
 
      TODO TODO TODO TODO TODO
   */
-     
+
 }
 
 /* *************************************** */
@@ -1734,9 +1768,10 @@ void Flow::setDetectedProtocol(ndpi_protocol proto_id, bool src2dst_direction) {
   /*
     The member of the protos union in use is selected with isProto(), that
     matches both the master and the application protocol. nDPI never combines
-    protocols that use different members (e.g. DNS.TLS) but here the pair can
-    come from a remote exporter: make sure it selects one member at most,
-    otherwise the same bytes would be read and written with different types.
+    protocols that use different members (e.g. DNS.TLS) but NetBIOS.SMBv23,
+    that uses protos.smb only (see isNetBIOS()), and here the pair can come
+    from a remote exporter: make sure it selects one member at most, otherwise
+    the same bytes would be read and written with different types.
   */
 
   u_int16_t master = getProtosUnionMember(proto_id.proto.master_protocol);
@@ -1750,7 +1785,8 @@ void Flow::setDetectedProtocol(ndpi_protocol proto_id, bool src2dst_direction) {
     if ((app != NDPI_PROTOCOL_UNKNOWN) && (app != NDPI_PROTOCOL_IP_ICMP))
       proto_id.proto.app_protocol = NDPI_PROTOCOL_UNKNOWN;
   } else if ((master != NDPI_PROTOCOL_UNKNOWN) &&
-             (app != NDPI_PROTOCOL_UNKNOWN) && (master != app)) {
+             (app != NDPI_PROTOCOL_UNKNOWN) && (master != app) &&
+             !((master == NDPI_PROTOCOL_NETBIOS) && (app == NDPI_PROTOCOL_SMBV23))) {
     proto_id.proto.app_protocol = NDPI_PROTOCOL_UNKNOWN;
   }
 
@@ -1791,7 +1827,8 @@ void Flow::setExtraDissectionCompleted(bool src2dst_direction) {
         ndpi_fill_ip_protocol_category(
             iface->get_ndpi_struct(), ndpiFlow, get_cli_ip_addr()->get_ipv4(),
             get_srv_ip_addr()->get_ipv4(), &ndpiDetectedProtocol);
-      else if (get_cli_ip_addr()->get_ipv6()) /* IPv6 */
+      else if (get_cli_ip_addr()->get_ipv6() &&
+               get_srv_ip_addr()->get_ipv6()) /* IPv6 (NULL for IPv4) */
         ndpi_fill_ipv6_protocol_category(
             iface->get_ndpi_struct(), ndpiFlow,
             (struct in6_addr*)get_cli_ip_addr()->get_ipv6(),
@@ -2830,7 +2867,7 @@ void Flow::hosts_periodic_stats_update(NetworkInterface* iface, Host* cli_host,
       break;
 
     case NDPI_PROTOCOL_NETBIOS:
-      if (cli_host) {
+      if (cli_host && isNetBIOS()) {
         if (protos.netbios.name)
           cli_host->offlineSetNetbiosName(protos.netbios.name, get_first_seen(),
                                           this);
@@ -2915,6 +2952,12 @@ void Flow::hosts_periodic_stats_update(NetworkInterface* iface, Host* cli_host,
       }
       break;
 
+    default:
+      break;
+  }
+
+  /* Mail over TLS is TLS.SMTPS/IMAPS/POPS: the mail protocol is the upper one */
+  switch (ndpi_get_upper_proto(ndpiDetectedProtocol.proto)) {
     case NDPI_PROTOCOL_MAIL_SMTPS:
     case NDPI_PROTOCOL_MAIL_SMTP:
       if (cli_host && srv_host) {
@@ -3655,16 +3698,18 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
   if (json) lua_push_str_table_entry(vm, "json_alert", json);
 
   getSrcAS(&asn, &asname);
-  lua_push_int32_table_entry(vm, "src_as", asn);
+  lua_push_uint32_table_entry(vm, "src_as", asn);
   lua_push_str_table_entry(vm, "src_as_name", asname ? asname : "");
   if (getSrcPeerAS() && (asn != getSrcPeerAS()))
-    lua_push_int32_table_entry(vm, "src_peer_as", getSrcPeerAS());
+    lua_push_uint32_table_entry(vm, "src_peer_as", getSrcPeerAS());
 
   getDstAS(&asn, &asname);
-  lua_push_int32_table_entry(vm, "dst_as", asn);
+  lua_push_uint32_table_entry(vm, "dst_as", asn);
   lua_push_str_table_entry(vm, "dst_as_name", asname ? asname : "");
   if (getDstPeerAS() && (asn != getDstPeerAS()))
-    lua_push_int32_table_entry(vm, "dst_peer_as", getDstPeerAS());
+    lua_push_uint32_table_entry(vm, "dst_peer_as", getDstPeerAS());
+
+  // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[Peer AS] %u/%u", srcPeerAS, dstPeerAS);
 
   lua_snmp_info(vm);
 
@@ -3693,16 +3738,6 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
     /* See VLANAddressTree.h for details */
     lua_push_uint32_table_entry(vm, "observation_point_id",
                                 getObservationPointId());
-
-    if (collection) {
-      if (collection->prevAdjacentAS)
-        lua_push_int32_table_entry(vm, "prev_adjacent_as",
-                                   collection->prevAdjacentAS);
-
-      if (collection->nextAdjacentAS)
-        lua_push_int32_table_entry(vm, "next_adjacent_as",
-                                   collection->nextAdjacentAS);
-    }
 
     lua_tos(vm);
     lua_get_protocols(vm);
@@ -3808,8 +3843,8 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
                                   protos.dns.last_return_code);
     }
 
-    if (l7_json.length() > 0)
-      lua_push_str_table_entry(vm, "l7_json", l7_json.c_str());
+    if (l7_json && l7_json[0])
+      lua_push_str_table_entry(vm, "l7_json", l7_json);
 
 #ifdef HAVE_NEDGE
     lua_push_uint64_table_entry(vm, "marker", marker);
@@ -3841,6 +3876,14 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
       if (isSIP())  lua_get_sip_info(vm);
       if (isSMB())  lua_push_str_table_entry(vm, "protos.smb.filename", protos.smb.filename);
       if (isKerberos()) lua_get_kerberos_info(vm);
+
+#ifdef NTOPNG_PRO
+      /* Key exchange negotiated by the peers (TLS, QUIC, SSH, IKE) */
+      if (negotiated_group) lua_push_str_table_entry(vm, "negotiated_group", negotiated_group);
+      if (l7_transport_version) lua_push_str_table_entry(vm, "l7_transport_version", l7_transport_version);
+      if (getPQCState()) lua_push_uint64_table_entry(vm, "pqc_state", getPQCState());
+      if (tls_negotiation) luaTLSCiphers(vm);
+#endif
     }
 
     if (!getInterface()->isPacketInterface()) lua_snmp_info(vm);
@@ -5381,7 +5424,12 @@ u_char* Flow::getCommunityId(u_char* community_id, u_int community_id_len) {
     IpAddress *c = cli_host->get_ip(), *s = srv_host->get_ip();
     u_int8_t icmp_type = 0, icmp_code = 0;
 
-    if (c->isIPv4()) {
+    /*
+      Collected flows may have client and server with different IP versions:
+      get_ipv6() returns NULL for an IPv4 address, so make sure both peers
+      share the same version before hashing them
+    */
+    if (c->isIPv4() && s->isIPv4()) {
       if (get_protocol() == IPPROTO_ICMP)
         icmp_type = protos.icmp.cli2srv.icmp_type,
         icmp_code = protos.icmp.cli2srv.icmp_code;
@@ -5391,19 +5439,17 @@ u_char* Flow::getCommunityId(u_char* community_id, u_int community_id_len) {
                                 get_srv_port(), icmp_type, icmp_code,
                                 community_id, community_id_len) == 0)
         return (community_id);
-    } else {
+    } else if (c->isIPv6() && s->isIPv6()) {
       if (get_protocol() == IPPROTO_ICMPV6)
         icmp_type = protos.icmp.cli2srv.icmp_type,
         icmp_code = protos.icmp.cli2srv.icmp_code;
 
-      if (c->isIPv6()) {
-        if (ndpi_flowv6_flow_hash(
-                protocol, (struct ndpi_in6_addr*)c->get_ipv6(),
-                (struct ndpi_in6_addr*)s->get_ipv6(), get_cli_port(),
-                get_srv_port(), icmp_type, icmp_code, community_id,
-                community_id_len) == 0)
-          return (community_id);
-      }
+      if (ndpi_flowv6_flow_hash(protocol, (struct ndpi_in6_addr*)c->get_ipv6(),
+                                (struct ndpi_in6_addr*)s->get_ipv6(),
+                                get_cli_port(), get_srv_port(), icmp_type,
+                                icmp_code, community_id,
+                                community_id_len) == 0)
+        return (community_id);
     }
   }
 
@@ -7010,6 +7056,36 @@ bool Flow::match(AddressTree* ptree) {
 
 /* *************************************** */
 
+/* Returns true if at least one of the flow endpoints belongs to a host pool
+   the user is allowed to see (allowed_pools == NULL means unrestricted).
+   Same logic as the user allowed host pools check of flow_matches() */
+bool Flow::matchAllowedPools(Bitmap4096* allowed_pools) {
+  u_int16_t cli_pool, srv_pool;
+  ndpi_patricia_node_t *cli_target_node = NULL, *srv_target_node = NULL;
+
+  if (!allowed_pools) return (true);
+
+  if (cli_host) {
+    if (allowed_pools->isSetBit(cli_host->get_host_pool())) return (true);
+  } else if (get_cli_ip_addr() &&
+             iface->getHostPools()->findIpPool(get_cli_ip_addr(), get_vlan_id(),
+                                               &cli_pool, &cli_target_node) &&
+             allowed_pools->isSetBit(cli_pool))
+    return (true);
+
+  if (srv_host) {
+    if (allowed_pools->isSetBit(srv_host->get_host_pool())) return (true);
+  } else if (get_srv_ip_addr() &&
+             iface->getHostPools()->findIpPool(get_srv_ip_addr(), get_vlan_id(),
+                                               &srv_pool, &srv_target_node) &&
+             allowed_pools->isSetBit(srv_pool))
+    return (true);
+
+  return (false);
+}
+
+/* *************************************** */
+
 void Flow::setBittorrentHash(char* hash, u_int len) {
   int i, j, n = 0;
   char bittorrent_hash[41];
@@ -7174,6 +7250,40 @@ void Flow::setICMPTypeCode(u_int16_t icmp_type_code) {
     icmp_info->setCode(icmp_code), protos.icmp.cli2srv.icmp_code = icmp_code;
     icmp_info->setType(icmp_type), protos.icmp.cli2srv.icmp_type = icmp_type;
   }
+}
+
+/* *************************************** */
+
+/* Counts how many of the first echo packets sent by the client carry a
+ * payload different from the first one. A ping repeats the same payload in
+ * every packet (after the timestamp some ping tools put at its beginning),
+ * a payload that changes carries data (see DataExfiltration) */
+void Flow::updateICMPPayloadChanges(bool src2dst_direction, const u_int8_t* l4,
+                                    u_int16_t l4_len) {
+  u_int8_t icmp_type = l4[0];
+  u_int32_t payload_hash;
+
+  if ((!src2dst_direction) ||
+      (l4_len <= ICMP_ECHO_HEADER_LEN + ICMP_ECHO_TIMESTAMP_LEN) ||
+      (protos.icmp.client_to_server.num_samples >= MAX_ICMP_PAYLOAD_SAMPLES))
+    return;
+
+  if (protocol == IPPROTO_ICMP) {
+    if ((icmp_type != ICMP_ECHO) && (icmp_type != ICMP_ECHOREPLY)) return;
+  } else if ((icmp_type != ICMP6_ECHO_REQUEST) &&
+             (icmp_type != ICMP6_ECHO_REPLY))
+    return;
+
+  payload_hash = ndpi_quick_hash(
+      &l4[ICMP_ECHO_HEADER_LEN + ICMP_ECHO_TIMESTAMP_LEN],
+      l4_len - ICMP_ECHO_HEADER_LEN - ICMP_ECHO_TIMESTAMP_LEN);
+
+  if (protos.icmp.client_to_server.num_samples == 0)
+    protos.icmp.client_to_server.first_payload_hash = payload_hash;
+  else if (payload_hash != protos.icmp.client_to_server.first_payload_hash)
+    protos.icmp.client_to_server.num_changed_payloads++;
+
+  protos.icmp.client_to_server.num_samples++;
 }
 
 /* *************************************** */
@@ -7695,8 +7805,8 @@ void Flow::dissectSSDP(bool src2dst_direction, char* payload,
 void Flow::dissectNetBIOS(u_int8_t* payload, u_int16_t payload_len) {
   char name[64];
 
-  /* SMB flows (NetBIOS.SMBv23) use protos.smb, that overlaps protos.netbios */
-  if (isSMB()) return;
+  /* Not for SMB flows (see isNetBIOS()) */
+  if (!isNetBIOS()) return;
 
   /* Already dissected ? */
   if (protos.netbios.name) return;
@@ -8360,8 +8470,9 @@ void Flow::lua_duration_info(lua_State* vm) {
 
 void Flow::lua_snmp_info(lua_State* vm) {
   char buf[64];
+  bool found;
 
-  lua_push_str_table_entry(vm, "original_device_ip", Utils::intoaV6(getOriginalExporterIP(), buf, sizeof(buf)));
+  lua_push_str_table_entry(vm, "original_device_ip", Utils::intoaV6(getOriginalExporterIP(&found), buf, sizeof(buf)));
   lua_push_str_table_entry(vm, "device_ip", Utils::intoaV6(getExporterIP(), buf, sizeof(buf)));
   lua_push_int32_table_entry(vm, "exporter_site_id", getExporterSiteId());
 
@@ -8524,6 +8635,10 @@ void Flow::getTLSInfo(ndpi_serializer* serializer) const {
       if (has_malicious_cli_signature)
         ndpi_serialize_string_boolean(serializer, "ja4_client_malicious", true);
     }
+
+#ifdef NTOPNG_PRO
+    if (tls_negotiation) serializeTLSNegotiation(serializer);
+#endif
   }
 }
 
@@ -8600,6 +8715,10 @@ void Flow::lua_get_ssh_info(lua_State* vm) const {
     if (protos.ssh.hassh.server_hash)
       lua_push_str_table_entry(vm, "protos.ssh.hassh.server_hash",
                                protos.ssh.hassh.server_hash);
+
+#ifdef NTOPNG_PRO
+    if (ssh_ciphers) luaSSHCiphers(vm);
+#endif
   }
 }
 
@@ -8649,6 +8768,10 @@ void Flow::getSSHInfo(ndpi_serializer* serializer) const {
     if (protos.ssh.hassh.server_hash)
       ndpi_serialize_string_string(serializer, "server_hash_hassh",
                                    protos.ssh.hassh.server_hash);
+
+#ifdef NTOPNG_PRO
+    if (ssh_ciphers) serializeSSHCiphers(serializer);
+#endif
   }
 }
 
@@ -8768,6 +8891,16 @@ void Flow::getMDNSInfo(ndpi_serializer* serializer) const {
     ndpi_serialize_string_string(serializer, "name", protos.mdns.name);
     ndpi_serialize_string_string(serializer, "name_txt", protos.mdns.name_txt);
     ndpi_serialize_string_string(serializer, "ssid", protos.mdns.ssid);
+  }
+}
+
+/* ***************************************************** */
+
+void Flow::getSMBInfo(ndpi_serializer* serializer) const {
+  if (isSMB() && protos.smb.filename) {
+    ndpi_serialize_start_of_block(serializer, "smb");
+    ndpi_serialize_string_string(serializer, "filename", protos.smb.filename);
+    ndpi_serialize_end_of_block(serializer);
   }
 }
 
@@ -9113,9 +9246,12 @@ void Flow::serializeProtocolJSONInfo(ndpi_serializer* serializer) {
       break;
 
     case NDPI_PROTOCOL_NETBIOS:
-      ndpi_serialize_start_of_block(serializer, "netbios");
-      getNetBiosInfo(serializer);
-      ndpi_serialize_end_of_block(serializer);
+      if (isNetBIOS()) {
+        ndpi_serialize_start_of_block(serializer, "netbios");
+        getNetBiosInfo(serializer);
+        ndpi_serialize_end_of_block(serializer);
+      } else
+        getSMBInfo(serializer); /* NetBIOS.SMBv23 */
       break;
 
     case NDPI_PROTOCOL_SIP:
@@ -9158,12 +9294,7 @@ void Flow::serializeProtocolJSONInfo(ndpi_serializer* serializer) {
       break;
 
     case NDPI_PROTOCOL_SMBV23:
-      if(protos.smb.filename != NULL) {
-	ndpi_serialize_start_of_block(serializer, "smb");
-	ndpi_serialize_string_string(serializer, "filename",
-				     protos.smb.filename);
-	ndpi_serialize_end_of_block(serializer);
-      }
+      getSMBInfo(serializer);
       break;
 
 #ifdef NTOPNG_PRO
@@ -9617,19 +9748,25 @@ void Flow::setExternalAlert(json_object* a) {
 
     /* Manually trigger a periodic update to process the alert */
     trigger_immediate_periodic_update = true;
+  } else {
+    /* An alert is already pending: the caller handed us ownership of
+     * the object, so release it rather than leaking it */
+    json_object_put(a);
   }
 }
 
 /* *************************************** */
 
 void Flow::luaRetrieveExternalAlert(lua_State* vm) {
-  const char* json = external_alert.json
-                         ? json_object_to_json_string(external_alert.json)
-                         : NULL;
+  json_object* json = NULL;
 
-  if (json)
-    lua_pushstring(vm, json);
-  else
+  /* Serializing writes into a buffer of the object, that other threads can be
+     serializing too: use a private copy (see getJSONInfoCopy()) */
+  if (external_alert.json &&
+      (json_object_deep_copy(external_alert.json, &json, NULL) == 0)) {
+    lua_pushstring(vm, json_object_to_json_string(json));
+    json_object_put(json);
+  } else
     lua_pushnil(vm);
 }
 
@@ -10063,11 +10200,40 @@ void Flow::setJSONRiskInfo(char* r) {
 
 /* *************************************** */
 
-void Flow::setEndReason(char* r) {
-  if (!r) return;
+/*
+  Updates a string that the collector thread sets again at every update of a
+  flow (ParserInterface::processFlow()) while other threads can be reading it.
+  As in setDNSQuery() the previous value is moved to a shadow instead of being
+  freed, with at most one swap per second, so it stays valid at least one second
+  after it has been replaced. The wall clock is used, as getTimeLastPktRcvd() is
+  the one of the probe for the collected flows.
+*/
+void Flow::swapCollectedString(char** value, char** shadow, time_t* update_time,
+                               const char* new_value) {
+  time_t now;
+  char* v;
 
-  if (end_reason) free(end_reason);
-  end_reason = strdup(r);
+  if (!new_value) return;
+
+  if (*value && (strcmp(*value, new_value) == 0)) return; /* Nothing changed */
+
+  now = time(NULL);
+
+  if (!*shadow /* First swap */ || (*update_time + 1 < now)) {
+    if ((v = strdup(new_value)) == NULL) return;
+
+    if (*shadow) free(*shadow);
+    *shadow = *value;
+    *value = v;
+    *update_time = now;
+  }
+}
+
+/* *************************************** */
+
+void Flow::setEndReason(char* r) {
+  swapCollectedString(&end_reason, &end_reason_shadow, &end_reason_update_time,
+                      r);
 }
 
 /* *************************************** */
@@ -10087,14 +10253,10 @@ void Flow::setClientBGPInfo(char* bgp_info) {
 
   if(!collection) allocateCollection();
 
-  if(collection) {
-    /* Swap before freeing: the GUI threads read the pointer */
-    char *old_info = collection->bgp.src;
-
-    collection->bgp.src =
-      strdup(json_object_to_json_string_ext(o, JSON_C_TO_STRING_PLAIN));
-    if(old_info != NULL) free(old_info);
-  }
+  if(collection)
+    swapCollectedString(&collection->bgp.src, &collection->bgp.src_shadow,
+                        &collection->bgp.src_update_time,
+                        json_object_to_json_string_ext(o, JSON_C_TO_STRING_PLAIN));
 
   json_object_put(o);
 }
@@ -10112,14 +10274,10 @@ void Flow::setServerBGPInfo(char* bgp_info) {
 
   if(!collection) allocateCollection();
 
-  if(collection) {
-    /* Swap before freeing: the GUI threads read the pointer */
-    char *old_info = collection->bgp.dst;
-
-    collection->bgp.dst =
-      strdup(json_object_to_json_string_ext(o, JSON_C_TO_STRING_PLAIN));
-    if(old_info != NULL) free(old_info);
-  }
+  if(collection)
+    swapCollectedString(&collection->bgp.dst, &collection->bgp.dst_shadow,
+                        &collection->bgp.dst_update_time,
+                        json_object_to_json_string_ext(o, JSON_C_TO_STRING_PLAIN));
 
   json_object_put(o);
 }
@@ -10130,10 +10288,9 @@ void Flow::setWLANInfo(char* _wlan_ssid, u_int8_t* _wtp_mac_address) {
   allocateCollection();
 
   if (collection) {
-    if (_wlan_ssid) {
-      if (collection->wifi.wlan_ssid) free(collection->wifi.wlan_ssid);
-      collection->wifi.wlan_ssid = strdup(_wlan_ssid);
-    }
+    swapCollectedString(&collection->wifi.wlan_ssid,
+                        &collection->wifi.wlan_ssid_shadow,
+                        &collection->wifi.wlan_ssid_update_time, _wlan_ssid);
 
     memcpy(collection->wifi.wtp_mac_address, _wtp_mac_address, 6);
   }
@@ -10353,6 +10510,10 @@ void Flow::swap() {
   u_int8_t f2 = alert_info.is_cli_victim;
   TCPSeqNum ts;
   InterarrivalStats* is = cli2srvPktTime;
+  ExporterFlowInfo *ei = primary_forward_exporter;
+
+  primary_forward_exporter = primary_reverse_exporter;
+  primary_reverse_exporter = ei;
 
   if (!ntop->getPrefs()->isFlowSwapHeuristicEnabled()) return;
 
@@ -10369,6 +10530,17 @@ void Flow::swap() {
         srv_host->swapFlowRole(true /* now client */);
     cli_host = srv_host, cli_ip_addr = srv_ip_addr;
     srv_host = h, srv_ip_addr = i;
+
+    /* Host scores follow the roles: stats (not yet swapped) hold the old orientation,
+     * where srv_host is the old client. Without this decAllFlowScores() subtracts
+     * from hosts that were never incremented (ScoreCounter "Internal error") */
+    for (int c = 0; c < MAX_NUM_SCORE_CATEGORIES; c++) {
+      ScoreCategory sc = (ScoreCategory)c;
+      u_int16_t old_cli = stats.get_cli_score(sc), old_srv = stats.get_srv_score(sc);
+
+      if (old_cli) srv_host->decScoreValue(old_cli, sc, true), srv_host->incScoreValue(old_cli, sc, false);
+      if (old_srv) cli_host->decScoreValue(old_srv, sc, false), cli_host->incScoreValue(old_srv, sc, true);
+    }
   } else {
     /* This is a view interface */
 
@@ -10383,6 +10555,7 @@ void Flow::swap() {
 
   Utils::swap16(&cli_port, &srv_port), Utils::swap32(&srcAS, &dstAS),
       Utils::swap32(&srcPeerAS, &dstPeerAS);
+  std::swap(srcASName, dstASName), std::swap(_srcASNameBuf, _dstASNameBuf);
   Utils::swap8(&src2dst_tcp_flags, &dst2src_tcp_flags);
 
   if (collection) {
@@ -10449,12 +10622,16 @@ void Flow::swap() {
 
   /* Collected flows: the exporters that have seen the other direction */
   for (std::unordered_map<ExporterFlowInfoKey, ExporterFlowInfo,
-                          ExporterFlowInfoKeyHash>::iterator it =
-           exporterStats.begin();
+	 ExporterFlowInfoKeyHash>::iterator it =
+	 exporterStats.begin();
        it != exporterStats.end(); it++)
     it->second.return_path = !it->second.return_path;
 
   c2sFirstGoodputTime.tv_sec = 0;
+
+  for (std::unordered_map<ExporterFlowInfoKey, ExporterFlowInfo, ExporterFlowInfoKeyHash>::iterator it
+	 = exporterStats.begin(); it != exporterStats.end(); it++)
+    it->second.swap();
 
   /*
     We do not swap L7 info as if it direction was wrong they were not computed
@@ -11178,6 +11355,10 @@ void Flow::mergeHRCounters(std::vector<uint64_t>& flow_counters,
   padding = ((update_minute - base_minute) / HR_COUNTERS_SLOT_DURATION_SECS);
   size = padding + update_counters.size();
 
+  /* Both the timestamps and the counters are provided by the exporter: discard
+     updates too far from the base (counters are reset at every dump) */
+  if (size > HR_COUNTERS_MAX_NUM_SLOTS) return;
+
   if (size > flow_counters.size())
     flow_counters.resize(size, 0);
 
@@ -11302,56 +11483,7 @@ void Flow::setClientInfo(char* value /* Allocated by caller */) {
 
 /* *************************************** */
 
-void Flow::getSrcAS(u_int32_t* as, char** as_name) {
-  if (!srcAS) {
-    Host* h = get_cli_host();
-
-    if (h) {
-      srcAS = h->get_asn();
-      srcASName = h->get_asname(); /* Not to free */
-    } else {
-      /* View Interface */
-      u_int32_t asn;
-      char* asname;
-
-      ntop->getGeolocation()->getAS(get_cli_ip_addr(), &asn,
-                                    &asname /* to free */);
-      srcAS = asn;
-      srcASName = _srcASNameBuf = asname;
-    }
-  }
-
-  *as = srcAS;
-  *as_name = srcASName ? srcASName : (char*)"";
-}
-
-/* *************************************** */
-
-void Flow::getDstAS(u_int32_t* as, char** as_name) {
-  if (!dstAS) {
-    Host* h = get_srv_host();
-
-    if (h) {
-      dstAS = h->get_asn();
-      dstASName = h->get_asname(); /* Not to free */
-    } else {
-      /* View Interface */
-      u_int32_t asn;
-      char* asname;
-
-      ntop->getGeolocation()->getAS(get_srv_ip_addr(), &asn,
-                                    &asname /* to free */);
-      dstAS = asn;
-      dstASName = _dstASNameBuf = asname;
-    }
-  }
-
-  *as = dstAS;
-  *as_name = dstASName ? dstASName : (char*)"";
-}
-
-/* *************************************** */
-
+#if 0
 void Flow::getTransitAS(u_int32_t* as, char** as_name) {
   if (transitAS == 0) {
     // There are two possible transits, one from the source
@@ -11375,21 +11507,16 @@ void Flow::getTransitAS(u_int32_t* as, char** as_name) {
 
   *as = transitAS;
 }
+#endif
 
 /* *************************************** */
 
-TransitAS Flow::getTransitASType() {
-  u_int32_t src_asn = 0, dst_asn = 0;
-  char* asname = NULL;
-
-  getSrcAS(&src_asn, &asname);
-  getDstAS(&dst_asn, &asname);
-
+PeerASType Flow::getPeerASType() {
   if (!srcPeerAS && !dstPeerAS) {
     return all_flow;
-  } else if ((src_asn != srcPeerAS) || (dst_asn != dstPeerAS)) {
-    return transit_flow;
-  } else if ((src_asn == srcPeerAS) || (dst_asn == dstPeerAS)) {
+  } else if ((srcAS != srcPeerAS) || (dstAS != dstPeerAS)) {
+    return peer_flow;
+  } else if ((srcAS == srcPeerAS) || (dstAS == dstPeerAS)) {
     return direct_flow;
   }
 
@@ -11510,8 +11637,13 @@ void Flow::addExporterInfo(struct ndpi_in6_addr *exporter_ip,
 
       e = &exporterStats.emplace(key, d).first->second;
 
-      if(!primary_exporter)
-	primary_exporter = e;
+      if(src2dst_direction) {
+	if(!primary_forward_exporter)
+	  primary_forward_exporter = e;
+      } else {
+	if(!primary_reverse_exporter)
+	  primary_reverse_exporter = e;
+      }
 
 #ifdef NTOPNG_PRO
       if(get_cli_ip_addr()->isLocalHost())
@@ -11569,112 +11701,129 @@ u_int16_t Flow::getDstNetworkSiteId() {
 /* *************************************** */
 
 struct ndpi_in6_addr Flow::getExporterIP() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     struct ndpi_in6_addr a;
 
     memset(&a, 0, sizeof(struct ndpi_in6_addr));
     return(a);
   } else {
-    return(primary_exporter->mapped_exporter_ip);
+    return(primary_forward_exporter->mapped_exporter_ip);
   }
 };
 
 /* *************************************** */
 
-struct ndpi_in6_addr Flow::getOriginalExporterIP() {
-  if(!primary_exporter) {
+struct ndpi_in6_addr Flow::getOriginalExporterIP(bool *found) {
+  if(!primary_forward_exporter) {
     struct ndpi_in6_addr a;
 
     memset(&a, 0, sizeof(struct ndpi_in6_addr));
+    *found = false;
     return(a);
   } else {
-    return(primary_exporter->exporter_ip);
+    *found = true;
+    return(primary_forward_exporter->exporter_ip);
+  }
+};
+
+/* *************************************** */
+
+struct ndpi_in6_addr Flow::getOriginalReverseExporterIP(bool *found) {
+  if(!primary_reverse_exporter) {
+    struct ndpi_in6_addr a;
+
+    memset(&a, 0, sizeof(struct ndpi_in6_addr));
+    *found = false;
+    return(a);
+  } else {
+    *found = true;
+    return(primary_reverse_exporter->exporter_ip);
   }
 };
 
 /* *************************************** */
 
 struct ndpi_in6_addr Flow::getNextHopIP() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     struct ndpi_in6_addr a;
 
     memset(&a, 0, sizeof(struct ndpi_in6_addr));
     return(a);
   } else {
-    return(primary_exporter->mapped_next_hop);
+    return(primary_forward_exporter->mapped_next_hop);
   }
 };
 
 /* *************************************** */
 
 struct ndpi_in6_addr Flow::getOriginalNextHopIP() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     struct ndpi_in6_addr a;
 
     memset(&a, 0, sizeof(struct ndpi_in6_addr));
     return(a);
   } else {
-    return(primary_exporter->next_hop);
+    return(primary_forward_exporter->next_hop);
   }
 }
 
 /* *************************************** */
 
 u_int32_t Flow::getInIndex() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(0);
   } else {
-    return(primary_exporter->in_index);
+    return(primary_forward_exporter->in_index);
   }
 }
 
 /* *************************************** */
 
 u_int32_t Flow::getOutIndex() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(0);
   } else {
-    return(primary_exporter->out_index);
+    return(primary_forward_exporter->out_index);
   }
 }
 
 /* *************************************** */
 
 u_int16_t Flow::getExporterSiteId() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(0);
   } else {
-    return(primary_exporter->exporter_site_id);
+    return(primary_forward_exporter->exporter_site_id);
   }
 }
 
 /* *************************************** */
 
 u_int16_t Flow::getNextHopSiteId() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(0);
   } else {
-    return(primary_exporter->next_hop_site_id);
+    return(primary_forward_exporter->next_hop_site_id);
   }
 }
 
 /* *************************************** */
 
 SNMPInterfaceRole Flow::getInRole() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(role_other);
   } else {
-    return(primary_exporter->in_role);
+    return(primary_forward_exporter->in_role);
   }
 }
 
 /* *************************************** */
 
 SNMPInterfaceRole Flow::getOutRole() {
-  if(!primary_exporter) {
+  if(!primary_forward_exporter) {
     return(role_other);
   } else {
-    return(primary_exporter->out_role);
+    return(primary_forward_exporter->out_role);
   }
 }
 
@@ -11688,3 +11837,135 @@ SNMPInterfaceRole Flow::getMainRole() {
   else
     return(getOutRole());
 }
+
+/* *************************************** */
+
+/* Used when collecting flows via ZMQ (usually it contains the peer AS) */
+void Flow::setSrcPeerAS(u_int32_t v) {
+  if((v != srcAS) && (v != dstAS)) srcPeerAS = v;
+}
+
+/* *************************************** */
+
+/* Used when collecting flows via ZMQ (usually it contains the peer AS) */
+void Flow::setDstPeerAS(u_int32_t v) {
+  if((v != dstAS) && (v != srcAS)) dstPeerAS = v;
+}
+
+/* *************************************** */
+
+u_int32_t Flow::getPeerASFromBGP(char *bgpInfo) {
+  enum json_tokener_error jerr;
+  struct json_object *root = json_tokener_parse_verbose(bgpInfo, &jerr);
+  u_int32_t peer_asn = 0;
+
+  if(root != NULL) {
+    json_object_object_foreach(root, prefix, peers) {
+      ntop->getTrace()->traceEvent(TRACE_INFO, "prefix: %s\n", prefix);
+
+      /* Inner level: peer_ip -> entry */
+      json_object_object_foreach(peers, peer_ip, entry) {
+	json_object *as_path;
+	size_t n;
+
+	ntop->getTrace()->traceEvent(TRACE_INFO, "peer: %s", peer_ip);
+
+	json_object_object_get_ex(entry, "as_path", &as_path);
+	n = json_object_array_length(as_path);
+
+	if(n > 0) {
+	  json_object *hop = json_object_array_get_idx(as_path, 0 /* 1st entry */);
+
+	  if(hop != NULL) {
+	    peer_asn = (u_int32_t)json_object_get_int64(hop);
+
+	    if(ntop->getPrefs()->isCustomerASN(peer_asn)) {
+	      /* not the one we like, let's use the second one */
+
+	      peer_asn = 0;
+
+	      if(n > 1) {
+		hop = json_object_array_get_idx(as_path, 1 /* 2nd entry */);
+
+		if(hop != NULL)
+		  peer_asn = (u_int32_t)json_object_get_int64(hop);
+	      }
+	    }
+	  }
+	}
+      }
+    }
+
+    json_object_put(root);
+  }
+
+  ntop->getTrace()->traceEvent(TRACE_INFO, "%s / peer_asn=%u", bgpInfo, peer_asn);
+
+  return(peer_asn);
+}
+
+/* *************************************** */
+
+/* Used when collecting flows via ZMQ (usually it contains the peer AS) */
+/* Called when peerAS have been set */
+void Flow::computeASN() {
+  Host* h;
+
+  if(asn_already_computed) return;
+
+  h = get_cli_host();
+
+  if (h) {
+    srcAS = h->get_asn();
+    srcASName = h->get_asname(); /* Not to free */
+  } else {
+    /* View Interface */
+    u_int32_t asn;
+    char* asname;
+
+    ntop->getGeolocation()->getAS(get_cli_ip_addr(), &asn,
+				  &asname /* to free */);
+    srcAS = asn;
+    srcASName = _srcASNameBuf = asname;
+  }
+
+  if((srcPeerAS == srcAS) || (srcPeerAS == dstAS)) srcPeerAS = 0;
+
+  if(srcPeerAS == 0) {
+    srcPeerAS = getPeerASFromBGP(getClientBGPInfo());
+    if(srcPeerAS == srcAS) srcPeerAS = 0;
+  }
+
+  /* ********* */
+
+  h = get_srv_host();
+
+  if (h) {
+    dstAS = h->get_asn();
+    dstASName = h->get_asname(); /* Not to free */
+  } else {
+    /* View Interface */
+    u_int32_t asn;
+    char* asname;
+
+    ntop->getGeolocation()->getAS(get_srv_ip_addr(), &asn,
+				  &asname /* to free */);
+    dstAS = asn;
+    dstASName = _dstASNameBuf = asname;
+  }
+
+  if((dstPeerAS == dstAS) || (dstPeerAS == srcAS)) dstPeerAS = 0;
+
+  if(dstPeerAS == 0) {
+    dstPeerAS = getPeerASFromBGP(getServerBGPInfo());
+    if(dstPeerAS == dstAS) dstPeerAS = 0;
+  }
+
+  /* ********* */
+
+  // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[Peer AS] %u/%u", srcPeerAS, dstPeerAS);
+
+  asn_already_computed = true;
+}
+
+/* *************************************** */

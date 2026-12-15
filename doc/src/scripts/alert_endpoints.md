@@ -269,7 +269,7 @@ return my_endpoint
 [alert entity]: https://www.ntop.org/guides/ntopng/basic_concepts/alerts.html#entities
 [alert severity]: https://www.ntop.org/guides/ntopng/basic_concepts/alerts.html#severity
 [alert type]: https://www.ntop.org/guides/ntopng/basic_concepts/alerts.html#type
-[configured endpoints]: /user_interface/shared/alerts/others/available_alerts.md
+[configured endpoints]: /checks_guide/index.md
 [email_alert_endpoint]: https://github.com/ntop/ntopng/tree/dev/scripts/scripts/email_alert_endpoint
 [flow flood attackers alerts]: https://github.com/ntop/ntopng/tree/dev/scripts/scripts/flow_flood
 [localization section]: https://www.ntop.org/guides/ntopng/scripts/localization.html

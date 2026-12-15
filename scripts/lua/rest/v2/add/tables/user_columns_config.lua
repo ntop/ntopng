@@ -21,11 +21,12 @@ local function save_column_config()
    local json = require "dkjson"
    local payload = json.decode(_POST.payload)
    local visible_columns = payload.visible_columns_ids
-   local table_id = payload.table_id
+   -- Validated by http_lint, unlike the raw payload
+   local table_id = _POST["table_id"]
    local user_id = _SESSION["user"]
 
   if(isEmptyString(table_id)) then
-    rest_utils.answer(rest_utils.consts.err.invalid_args)
+    return(rest_utils.answer(rest_utils.consts.err.invalid_args))
   end
 
   local redis_key = string.format(redis_base_key, table_id, user_id)

@@ -186,7 +186,7 @@ page_utils.menu_entries = {
         key = "traffic_dashboard",
         i18n_title = "dashboard.traffic_dashboard",
         section = "dashboard",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/network_interface/dashboard/dashboard.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/dashboard/traffic_dashboard.html?utm_source=ntopng"
     },
     traffic_report = {
         key = "traffic_report",
@@ -199,6 +199,11 @@ page_utils.menu_entries = {
         i18n_title = "assets",
         section = "dashboard",
         help_link = "https://www.ntop.org/guides/ntopng/flow_dump/clickhouse/reports.html?utm_source=ntopng"
+    },
+    pqc_posture = {
+        key = "pqc_posture",
+        i18n_title = "pqc_posture.title",
+        section = "dashboard"
     },
     sites_dashboard = {
         key = "sites_dashboard",
@@ -223,7 +228,7 @@ page_utils.menu_entries = {
         key = "detected_alerts",
         i18n_title = "show_alerts.detected_alerts",
         section = "alerts",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/alerts_explorer.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/alerts/alerts_list.html?utm_source=ntopng"
     },
     alerts_dashboard = {
         key = "alerts_dashboard",
@@ -234,6 +239,11 @@ page_utils.menu_entries = {
         key = "flow_alerts_explorer",
         i18n_title = "flow_alerts_explorer.label",
         section = "alerts"
+    },
+    threat_intelligence = {
+        key = "threat_intelligence",
+        i18n_title = "mosaic_card.menu_title",
+        section = "if_stats"
     },
     alerts_list = {
         key = "alerts_list",
@@ -271,7 +281,7 @@ page_utils.menu_entries = {
         key = "flows",
         i18n_title = "flows",
         section = "flows",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/network_interface/flows/flows.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/flows/active_flows.html?utm_source=ntopng"
     },
     active_flows = {
         key = "active_flows",
@@ -311,13 +321,13 @@ page_utils.menu_entries = {
         key = "hosts",
         i18n_title = "hosts",
         section = "if_stats",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/network_interface/hosts/hosts.html?utm_source=ntopng#id1"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/hosts.html?utm_source=ntopng"
     },
     hosts_asn_mode = {
         key = "hosts",
         i18n_title = "hosts",
         section = "views",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/network_interface/hosts/hosts.html?utm_source=ntopng#id1"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/hosts.html?utm_source=ntopng"
     },
     devices = {
         key = "devices",
@@ -377,7 +387,7 @@ page_utils.menu_entries = {
         key = "networks",
         i18n_title = "networks",
         section = "if_stats",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/network_interface/interface/networks.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/networks.html?utm_source=ntopng"
     },
     vlans = {
         key = "vlans",
@@ -393,7 +403,7 @@ page_utils.menu_entries = {
         key = "autonomous_systems",
         i18n_title = "as_stats.autonomous_systems",
         section = "if_stats",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/network_interface/interface/autonomous_systems.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/autonomous_systems.html?utm_source=ntopng"
     },
 
     -- AS Mode
@@ -422,13 +432,13 @@ page_utils.menu_entries = {
         key = "countries",
         i18n_title = "countries",
         section = "if_stats",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/network_interface/interface/countries.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/countries.html?utm_source=ntopng"
     },
     operating_systems = {
         key = "operating_systems",
         i18n_title = "operating_systems",
         section = "if_stats",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/network_interface/interface/operating_systems.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/hosts.html?utm_source=ntopng"
     }, 
     containers = {
         key = "containers",
@@ -539,7 +549,7 @@ page_utils.menu_entries = {
         key = "geo_map",
         i18n_title = "geo_map.geo_map",
         section = "if_stats",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/network_interface/maps/geo_map.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/geo_map.html?utm_source=ntopng"
     },
     network_topology = {
         key = "network_topology",
@@ -563,19 +573,19 @@ page_utils.menu_entries = {
         key = "manage_users",
         i18n_title = ternary(is_nedge, "nedge.system_users", "manage_users.manage_users"),
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/settings/users.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/admin/manage_users.html?utm_source=ntopng"
     },
     preferences = {
         key = "preferences",
         i18n_title = "prefs.preferences",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/settings/preferences.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/admin/preferences.html?utm_source=ntopng"
     },
     categories = {
         key = "categories",
         i18n_title = "custom_categories.apps_and_categories",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/settings/applications_and_categories.html?utm_source=ntopng#custom-applications"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/admin/categories.html?utm_source=ntopng#protos-file"
     },
     category_lists = {
         key = "category_lists",
@@ -603,6 +613,12 @@ page_utils.menu_entries = {
         section = "admin"
     },
 
+    setup_wizard = {
+        key = "setup_wizard",
+        i18n_title = "setup_wizard.setup_wizard",
+        section = "admin"
+    },
+
     -- Policies
     device_protocols = {
         key = "device_protocols",
@@ -623,19 +639,19 @@ page_utils.menu_entries = {
         key = "traffic_rules",
         i18n_title = "if_stats_config.traffic_rules",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/policies/traffic_rules.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/admin/traffic_rules.html?utm_source=ntopng"
     },
     profiles = {
         key = "profiles",
         i18n_title = "traffic_profiles.traffic_profiles",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/policies/traffic_profiles.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/admin/profiles.html?utm_source=ntopng"
     },
     alert_exclusions = {
         key = "alert_exclusions",
         i18n_title = "edit_check.exclusion_list",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/behavioural_checks_exclusion.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/admin/alert_exclusions.html?utm_source=ntopng"
     },
     traffic_model = {
         key = "traffic_model",
@@ -647,97 +663,97 @@ page_utils.menu_entries = {
         subkey = "hosts",
         i18n_title = alert_entities.host.i18n_label,
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     alert_exclusions_flows = {
         key = "alert_exclusions",
         subkey = "flows",
         i18n_title = alert_entities.flow.i18n_label,
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     alert_exclusions_domains = {
         key = "alert_exclusions",
         subkey = "domains",
         i18n_title = "domain",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config = {
         key = "scripts_config",
         i18n_title = "about.checks",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_all = {
         key = "scripts_config",
         subkey = "all",
         i18n_title = "all",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_hosts = {
         key = "scripts_config",
         subkey = "hosts",
         i18n_title = alert_entities.host.i18n_label,
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_interfaces = {
         key = "scripts_config",
         subkey = "interfaces",
         i18n_title = alert_entities.interface.i18n_label,
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_networks = {
         key = "scripts_config",
         subkey = "networks",
         i18n_title = alert_entities.network.i18n_label,
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_snmp_devices = {
         key = "scripts_config",
         subkey = "snmp_devices",
         i18n_title = alert_entities.snmp_device.i18n_label,
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_flows = {
         key = "scripts_config",
         subkey = "flows",
         i18n_title = alert_entities.flow.i18n_label,
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_system = {
         key = "scripts_config",
         subkey = "system",
         i18n_title = alert_entities.system.i18n_label,
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_syslog = {
         key = "scripts_config",
         subkey = "syslog",
         i18n_title = "syslog.syslog",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_active_monitoring = {
         key = "scripts_config",
         subkey = "active_monitoring",
         i18n_title = "active_monitoring",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     scripts_config_as = {
         key = "scripts_config",
         subkey = "as",
         i18n_title = "as",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/others/available_alerts.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/checks_guide/index.html?utm_source=ntopng"
     },
     device_exclusions = {
         key = "device_exclusions",
@@ -750,13 +766,13 @@ page_utils.menu_entries = {
         key = "notifications",
         i18n_title = "endpoint_notifications.endpoint_list",
         section = "alerts",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/available_endpoints.html?utm_source=ntopng#available-endpoints"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/alerts/notification_endpoints.html?utm_source=ntopng"
     },
     endpoint_recipients = {
         key = "notifications",
         i18n_title = "endpoint_notifications.enpoint_recipients_list",
         section = "alerts",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/alerts/available_endpoints.html?utm_source=ntopng#available-endpoints"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/alerts/notification_endpoints.html?utm_source=ntopng"
     },
 
     -- Tools
@@ -780,13 +796,13 @@ page_utils.menu_entries = {
         key = "catalog",
         i18n_title = "about.catalog",
         section = "dev",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/developer/behavioural_checks.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/dev/catalog.html?utm_source=ntopng#tab-checks"
     },
     analyze_pcap = {
         key = "analyze_pcap",
         i18n_title = "about.analyze_pcap",
         section = "dev",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/developer/analyze_pcap_file.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/dev/analyze_pcap.html?utm_source=ntopng"
     },
     api = {
         key = "api",
@@ -807,7 +823,7 @@ page_utils.menu_entries = {
         key = "manage_data",
         i18n_title = "manage_data.manage_data",
         section = "dev",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/developer/manage_data.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/dev/manage_data.html?utm_source=ntopng"
     },
 
     -- Help
@@ -815,7 +831,7 @@ page_utils.menu_entries = {
         key = "about",
         i18n_title = "about.about",
         section = "about",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/help/about.html?utm_source=ntopng"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/about/about.html?utm_source=ntopng"
     },
     license = {
         key = "license",
@@ -923,7 +939,7 @@ page_utils.menu_entries = {
         key = "users",
         i18n_title = "users.users",
         section = "admin",
-        help_link = "https://www.ntop.org/guides/ntopng/user_interface/shared/settings/preferences.html?utm_source=ntopng#user-authentication"
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/admin/preferences.html?utm_source=ntopng#section-user-authentication"
     },
     system_setup = {
         key = "system_setup",
@@ -1052,7 +1068,7 @@ function page_utils.print_header(title, addLoginJS)
     local date_format_pref = ntop.getPref("ntopng.user." .. username .. ".date_format")
 
     local user_lang = ntop.getPref("ntopng.user." .. username .. ".language")
-    local language = ternary(isEmptyString(user_lang), "en", user_lang)
+    local language = ternary(require("locales_utils").isSupportedLocale(user_lang), user_lang, "en")
     local locale_path = dirs.installdir .. "/scripts/locales/" .. language .. ".lua"
     local locale_when = ntop.fileLastChange(locale_path)
 
@@ -1192,7 +1208,7 @@ function page_utils.print_header_minimal(title, addLoginJS)
     end
 
     local admin_lang = ntop.getPref("ntopng.user.admin.language")
-    local language = ternary(isEmptyString(admin_lang), "en", admin_lang)
+    local language = ternary(require("locales_utils").isSupportedLocale(admin_lang), admin_lang, "en")
     local locale_path = dirs.installdir .. "/scripts/locales/" .. language .. ".lua"
     local locale_when = ntop.fileLastChange(locale_path)
     local static_file_epoch = ntop.getStaticFileEpoch() .. ""

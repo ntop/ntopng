@@ -185,6 +185,23 @@ typedef struct {
   const char* ifname;
 } arp_data;
 
+/*
+  ARP replies are not authenticated and their sender address is actively probed
+  (MDNS here, SSH and HTTP in Lua): to avoid SSRF accept only the addresses that
+  belong to the (interface) networks being scanned
+*/
+static bool is_scanned_address(NetworkInterface* iface,
+                               u_int32_t ip_nw_byte_order) {
+  IpAddress ipa;
+
+  ipa.set(ip_nw_byte_order);
+
+  /* NOTE: lock-free match, as the tree is locked while arpScan() walks it */
+  return (ipa.findAddress(iface->getInterfaceNetworks()) != NULL);
+}
+
+/* ******************************* */
+
 /* Scan all hosts in a Network */
 static void arp_scan_hosts(ndpi_patricia_node_t* node, void* data,
                            void* user_data) {
@@ -278,7 +295,7 @@ void NetworkDiscovery::sendArpNetwork(void* data, u_int32_t netp,
       else
         reply = NULL;
 
-      if (reply) {
+      if (reply && is_scanned_address(iface, reply->arph.arp_spa)) {
         m.lock(__FILE__, __LINE__);
         lua_push_str_table_entry(
             vm, Utils::formatMac(reply->arph.arp_sha, macbuf, sizeof(macbuf)),
@@ -468,6 +485,8 @@ void NetworkDiscovery::arpScan(lua_State* vm) {
 
     if (reply == NULL) break;
 
+    if (!is_scanned_address(iface, reply->arph.arp_spa)) continue;
+
     m.lock(__FILE__, __LINE__);
     lua_push_str_table_entry(
         vm, Utils::formatMac(reply->arph.arp_sha, macbuf, sizeof(macbuf)),
@@ -499,7 +518,12 @@ void NetworkDiscovery::arpScan(lua_State* vm) {
                                    "Collect pending MDNS replies");
     }
 
-    while (true) {
+    /* Every reply restarts the poll timeout: bound the overall wait too */
+    time_t mdns_deadline = time(NULL) + 5 /* sec */;
+
+    while ((!ntop->getGlobals()->isShutdownRequested()) &&
+           (!ntop->getGlobals()->isShutdown()) &&
+           (time(NULL) < mdns_deadline)) {
       if (Utils::pollSocket(mdns_sock, 1000) > 0) {
         struct sockaddr_in from;
         socklen_t from_len = sizeof(from);
@@ -855,6 +879,9 @@ void NetworkDiscovery::discover(lua_State* vm, u_int timeout) {
   struct sockaddr_in sin;
   char msg[1024];
   u_int16_t ssdp_port = htons(1900);
+  const u_int max_num_urls = 1024;
+  u_int num_urls = 0;
+  time_t deadline;
 
   const char* ifname = iface->altDiscoverableName();
   if (ifname == NULL) ifname = iface->get_name();
@@ -921,8 +948,18 @@ void NetworkDiscovery::discover(lua_State* vm, u_int timeout) {
   }
 #endif /* MDNS_MULTICAST_DISCOVERY */
 
-  /* Receive replies */
-  while (Utils::pollSocket(udp_sock, timeout * 1000) > 0) {
+  /*
+    Receive replies. As every datagram received restarts the poll timeout,
+    it would be up to the senders to decide when this loop ends: devices
+    have to reply within MX seconds, so do not listen past that (nor collect
+    URLs with no limit) and honour shutdown requests
+  */
+  deadline = time(NULL) + 3 /* MX */ + timeout;
+
+  while ((!ntop->getGlobals()->isShutdownRequested()) &&
+         (!ntop->getGlobals()->isShutdown()) && (time(NULL) < deadline) &&
+         (num_urls < max_num_urls) &&
+         (Utils::pollSocket(udp_sock, timeout * 1000) > 0)) {
     struct sockaddr_in from = {0};
     socklen_t s = sizeof(from);
     char ipbuf[32];
@@ -951,9 +988,17 @@ void NetworkDiscovery::discover(lua_State* vm, u_int timeout) {
         while ((line = strtok_r(NULL, "\r", &tmp)) != NULL) {
           while ((line[0] == '\n') || (line[0] == '\r')) line++;
           if (strncasecmp(line, "Location:", 9) == 0) {
-            // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[%s] %s", host,
-            // &line[10]);
-            lua_push_str_table_entry(vm, &line[10], host);
+            /*
+              Skip the blanks after the colon (if any) instead of blindly
+              using &line[10]: a bare "Location:" header is only 9 chars
+              long and &line[10] would point past its terminator
+            */
+            char* url = &line[9];
+
+            while ((url[0] == ' ') || (url[0] == '\t')) url++;
+
+            if (url[0] != '\0')
+              lua_push_str_table_entry(vm, url, host), num_urls++;
           }
         }
       }

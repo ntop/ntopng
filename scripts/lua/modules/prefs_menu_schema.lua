@@ -7,6 +7,10 @@
 --   ntopng.prefs.<name>                    <- global preference
 --   ntopng.user.__SESSION_USER__.<name>    <- per-user preference (user_pref=true)
 --
+local dirs = ntop.getDirs()
+package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/?.lua;" .. package.path
+package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/drivers/?.lua;" .. package.path
+
 local M = {}
 
 -- Runtime flags
@@ -78,6 +82,11 @@ function M.get_sections(flags)
     local has_cmdl_trace_lvl = prefs.has_cmdl_trace_lvl
     local is_users_login_enabled = prefs.is_users_login_enabled
     local active_ts_driver = ntop.getPref("ntopng.prefs.timeseries_driver") or "rrd"
+    -- The preferences capability alone is not enough for some settings: those
+    -- are shown to (and writable by) administrators only
+    local is_admin = ntop.isAdministrator()
+    -- ClickHouse timeseries table created before the entity column (Redis keys only)
+    local ch_ts_migration = require("clickhousets").getEntityMigrationState()
 
     -- Collects the prerequisites that are actually missing. A preference can
     -- lack more than one at a time (no license AND no ClickHouse): report them
@@ -136,9 +145,7 @@ function M.get_sections(flags)
                 description = i18n("prefs.toggle_active_monitoring_description"),
                 type = "toggle",
                 redis_key = "ntopng.prefs.active_monitoring",
-                default = "0",
-                locked = lock_asn_mode,
-                forced_value = off_in_asn_mode
+                default = "0"
             }}
         },
 
@@ -596,6 +603,13 @@ function M.get_sections(flags)
                 type = "toggle",
                 redis_key = "ntopng.prefs.sites_collection",
                 default = "0"
+            }, {
+                key = "toggle_process_collection",
+                title = i18n("prefs.toggle_process_collection_title"),
+                description = i18n("prefs.toggle_process_collection_description"),
+                type = "toggle",
+                redis_key = "ntopng.prefs.flow_process_lookup",
+                default = "1"
             }}
         },
 
@@ -847,7 +861,9 @@ function M.get_sections(flags)
             id = "auth",
             label = i18n("prefs.user_authentication"),
             pro_only = false,
-            hidden = (not is_users_login_enabled and not have_nedge),
+            -- Administrators only: these settings decide who can log in and who
+            -- is an administrator (authenticators, servers, secrets, admin groups)
+            hidden = (not is_users_login_enabled and not have_nedge) or (not is_admin),
             entries = {
                 -- Authentication Duration
                 {
@@ -1418,7 +1434,7 @@ function M.get_sections(flags)
                 }},
                 to_switch = {"influxdb_url", "influxdb_dbname", "toggle_influx_auth", "influxdb_username",
                              "influxdb_password", "influxdb_query_timeout", "clickhouse_grafana_dashboard",
-                             "clickhouse_ts_queue_size", "clickhouse_ts_batch_size"},
+                             "clickhouse_ts_queue_size", "clickhouse_ts_batch_size", "clickhouse_ts_migration"},
                 show_when = {
                     influxdb_url = {"influxdb"},
                     influxdb_dbname = {"influxdb"},
@@ -1429,7 +1445,8 @@ function M.get_sections(flags)
                     timeseries_resolution_resolution = {"influxdb", "clickhouse"},
                     clickhouse_grafana_dashboard = {"clickhouse"},
                     clickhouse_ts_queue_size = {"clickhouse"},
-                    clickhouse_ts_batch_size = {"clickhouse"}
+                    clickhouse_ts_batch_size = {"clickhouse"},
+                    clickhouse_ts_migration = {"clickhouse"}
                 }
             }, {
                 key = "clickhouse_grafana_dashboard",
@@ -1439,6 +1456,22 @@ function M.get_sections(flags)
                 section = i18n("prefs.timeseries_database"),
                 download_url = ntop.getHttpPrefix() .. "/misc/grafana/ntopng-clickhouse-dashboard.json",
                 download_filename = "ntopng-clickhouse-dashboard.json"
+            }, {
+                -- Optional upgrade of the old table, the same as the action of its toast
+                key = "clickhouse_ts_migration",
+                title = i18n("clickhouse_ts_migration.title"),
+                description = i18n(ch_ts_migration.requested and "clickhouse_ts_migration.requested" or
+                                       "clickhouse_ts_migration.description", { product = product }),
+                type = "action_button",
+                section = i18n("prefs.timeseries_database"),
+                hidden = not (ch_ts_migration.old_table and ntop.isAdministrator()),
+                disabled = ch_ts_migration.requested,
+                button_label = i18n("clickhouse_ts_migration.action"),
+                action_url = ntop.getHttpPrefix() .. "/lua/rest/v2/edit/ntopng/clickhouse_ts_migration.lua",
+                confirm_message = i18n("clickhouse_ts_migration.confirm_title") .. "\n\n" ..
+                                      i18n("clickhouse_ts_migration.confirm_message", { product = product }),
+                ok_message = i18n("clickhouse_ts_migration.requested_ok"),
+                error_message = i18n("clickhouse_ts_migration.request_error")
             }, {
                 key = "clickhouse_ts_queue_size",
                 title = i18n("prefs.clickhouse_ts_queue_size_title");
@@ -2270,22 +2303,16 @@ function M.get_sections(flags)
         }}
     }
 
-    -- External connectors
-    local wazuh_enabled = (isWazuhEnabled and isWazuhEnabled())
-    local experimental_enabled = (ntop.getPref("ntopng.prefs.menu_entries.experimental_features") == "1")
-    sections[#sections + 1] = {
-        id = "connectors",
-        label = i18n("prefs.external_integrations"),
-        pro_only = true,
-        hidden = false,
-        entries = {{
+    -- ntop Mosaic: in every edition. Pro editions list it with the other external integrations,
+    -- the others in a section of its own
+    local mosaic_entries = {{
             key = "mosaic_url",
             title = i18n("prefs.mosaic_url_title"),
             description = i18n("prefs.mosaic_url_description"),
             type = "input",
             input_type = "text",
             redis_key = "ntopng.prefs.mosaic.mosaic_url",
-            default = "https://mosaic.ntop.org/api/",
+            default = "https://api.mosaic.ntop.org/",
             test_endpoint = "/lua/rest/v2/get/ntopng/test_mosaic_connectivity.lua",
             test_params = { mosaic_api_key = "mosaic_api_key" },
             attrs = {
@@ -2295,8 +2322,6 @@ function M.get_sections(flags)
             },
             section = i18n("prefs.mosaic"),
             section_id = "mosaic",
-            hidden = (not experimental_enabled),
-            locked = lock_enterprise_m
         }, {
             key = "mosaic_api_key",
             title = i18n("prefs.mosaic_api_key_title"),
@@ -2311,10 +2336,22 @@ function M.get_sections(flags)
                 maxlength = "255"
             },
             section = i18n("prefs.mosaic"),
-            section_id = "mosaic",
-            hidden = (not experimental_enabled),
-            locked = lock_enterprise_m
-        }, {
+            section_id = "mosaic"
+        }}
+
+    if not flags.is_pro then
+        sections[#sections + 1] = { id = "mosaic", label = i18n("prefs.mosaic"), entries = mosaic_entries }
+    end
+
+    -- External connectors
+    local wazuh_enabled = (isWazuhEnabled and isWazuhEnabled())
+    local experimental_enabled = (ntop.getPref("ntopng.prefs.menu_entries.experimental_features") == "1")
+    sections[#sections + 1] = {
+        id = "connectors",
+        label = i18n("prefs.external_integrations"),
+        pro_only = true,
+        hidden = false,
+        entries = {{
             key = "toggle_wazuh_enabled",
             title = i18n("prefs.toggle_wazuh_enabled_title"),
             description = i18n("prefs.toggle_wazuh_enabled_description"),
@@ -2383,6 +2420,12 @@ function M.get_sections(flags)
     }
 
     -- Traffic Behaviour
+    if flags.is_pro then
+        local connectors = sections[#sections]
+        table.move(connectors.entries, 1, #connectors.entries, #mosaic_entries + 1)
+        table.move(mosaic_entries, 1, #mosaic_entries, 1, connectors.entries)
+    end
+
     sections[#sections + 1] = {
         id = "traffic_behaviour",
         label = i18n("prefs.behaviour"),
@@ -2410,7 +2453,7 @@ function M.get_sections(flags)
             description = i18n("prefs.toggle_assets_journal_description"),
             type = "toggle",
             redis_key = "ntopng.prefs.assets_journal_enabled",
-            default = "0",
+            default = "1",
             section = i18n("assets"),
             locked = lock_enterprise_l,
             hidden = is_windows
@@ -2423,6 +2466,20 @@ function M.get_sections(flags)
             redis_key = "ntopng.prefs.build_traffic_model",
             default = "0",
             section = i18n("traffic_model.traffic_model"),
+            locked = lock_enterprise_l,
+            hidden = is_windows
+        }, {
+            key = "traffic_model_baseline_days",
+            title = i18n("prefs.traffic_model_baseline_days_title"),
+            description = i18n("prefs.traffic_model_baseline_days_descr"),
+            type = "input",
+            input_type = "number",
+            redis_key = "ntopng.prefs.traffic_model_baseline_days",
+            default = "14",
+            section = i18n("traffic_model.traffic_model"),
+            attrs = {
+                min = "1"
+            },
             locked = lock_enterprise_l,
             hidden = is_windows
         },
@@ -3044,6 +3101,21 @@ function M.get_sections(flags)
             full_width = true,
             section = i18n("prefs.llm_mcp"),
             locked = lock_nanalyst
+        }}
+    }
+
+    -- Setup Wizard (start it again)
+    sections[#sections + 1] = {
+        id = "setup_wizard",
+        label = i18n("setup_wizard.setup_wizard"),
+        pro_only = false,
+        hidden = ntop.isWindows(),
+        entries = {{
+            key = "setup_wizard_restart",
+            title = i18n("prefs.setup_wizard_title"),
+            description = i18n("prefs.setup_wizard_description"),
+            type = "setup_wizard",
+            auto_width = true
         }}
     }
 

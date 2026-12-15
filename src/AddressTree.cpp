@@ -295,19 +295,40 @@ ndpi_patricia_node_t* AddressTree::matchAndGetNode(const char* addr) {
   ndpi_patricia_node_t* node = NULL;
   char addr_cpy[48];
   IpAddress address;
+  struct in_addr addr4;
+  struct in6_addr addr6;
   char* net_prefix;
   int bits;
 
-  strncpy(addr_cpy, addr, sizeof(addr_cpy) - 1);
+  if (snprintf(addr_cpy, sizeof(addr_cpy), "%s", addr) >= (int)sizeof(addr_cpy))
+    return NULL; /* Too long to be an address */
 
   net_prefix = strchr(addr_cpy, '/');
-  if (net_prefix) {
-    *net_prefix = '\0';
-    address.set(addr_cpy);
-    bits = atoi(net_prefix + 1);
+  if (net_prefix) *net_prefix++ = '\0';
+
+  /* Only well-formed addresses can match. IpAddress::set(const char*) is not
+     used here as it cannot fail: it relies on inet_addr(), that also accepts
+     short forms (10.1 is 10.0.0.1), hex/octal octets and trailing garbage */
+  if (strchr(addr_cpy, '.')) {
+    if (inet_pton(AF_INET, addr_cpy, &addr4) != 1) return NULL;
+    address.set(addr4.s_addr), bits = 32;
   } else {
-    address.set(addr);
-    bits = address.isIPv4() ? 32 : 128;
+    if (inet_pton(AF_INET6, addr_cpy, &addr6) != 1) return NULL;
+    address.set(&addr6), bits = 128;
+  }
+
+  if (net_prefix) {
+    /* The prefix length must be a number in the range of the address family,
+       followed by nothing else (atoi() would silently stop at the first
+       non-digit, e.g. 10.0/30/0/24 would be looked up as 10.0.0.0/30) */
+    char* end = NULL;
+    long prefix_len = strtol(net_prefix, &end, 10);
+
+    if (!isdigit((u_char)net_prefix[0]) || (*end != '\0') ||
+        (prefix_len > bits))
+      return NULL;
+
+    bits = (int)prefix_len;
   }
 
   if (lock_enabled) updateLock.rdlock(__FILE__, __LINE__);

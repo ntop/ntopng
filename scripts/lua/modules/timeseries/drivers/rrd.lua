@@ -102,6 +102,23 @@ local WILDCARD_TAGS = {
    dscp_class = 1
 }
 
+-- Tag values can come from the user (ts_query of the REST API) and are used to build the RRD path: they must
+-- not move up in the directory tree (..) or, when the tag is the file name, point into another directory (/).
+-- A "/" is legitimate in the path tags (e.g. subnet_2), where it only leads to a subdirectory of the entity
+local function tag2path(value, is_fname)
+   if value == nil then
+      return nil
+   end
+
+   value = string.gsub(tostring(value), "%.%.", "__")
+
+   if is_fname then
+      value = string.gsub(value, "[/\\]", "_")
+   end
+
+   return value
+end
+
 local function get_fname_for_schema(schema, tags)
    if schema.options.rrd_fname ~= nil then
       return schema.options.rrd_fname
@@ -111,7 +128,7 @@ local function get_fname_for_schema(schema, tags)
 
    if WILDCARD_TAGS[last_tag] then
       -- return the last defined tag
-      return tags[last_tag]
+      return tag2path(tags[last_tag], true)
    end
 
    -- e.g. host:contacts -> contacts
@@ -145,22 +162,22 @@ local function schema_get_path(schema, tags)
       -- dropping the entity would store its RRDs into the parent directory
       local entity_tag = schema._tags[2]
 
-      host_or_network = prefix .. ((entity_tag and tags[entity_tag]) or "")
+      host_or_network = prefix .. (tag2path(entity_tag and tags[entity_tag]) or "")
    end
 
    -- Some exceptions to avoid conflicts / keep compatibility
    if parts[1] == "snmp_if" then
       if tags.qos_class_id then
-         suffix = (tags.if_index or "") .. "/" .. tags.qos_class_id .. "/"
+         suffix = (tag2path(tags.if_index) or "") .. "/" .. tag2path(tags.qos_class_id) .. "/"
       else
-         suffix = (tags.if_index or "") .. "/"
+         suffix = (tag2path(tags.if_index) or "") .. "/"
       end
    elseif (parts[1] == "flowdev_port") then
       if (tags.port) then
          if (type(tags.port) == "table") then
             suffix = tags.port.ifindex .. "/"
          else
-            suffix = tags.port .. "/"
+            suffix = tag2path(tags.port) .. "/"
          end
       elseif (tags.ifid) then
          suffix = tags.ifid .. "/"
@@ -174,15 +191,13 @@ local function schema_get_path(schema, tags)
       -- tag2:already handled as host_or_network
       -- last tag must be handled separately
       for i = 3, #schema._tags - 1 do
-         local path = string.gsub(tags[schema._tags[i]], "%.%./", "")
-         intermediate_tags[#intermediate_tags + 1] = path
+         intermediate_tags[#intermediate_tags + 1] = tag2path(tags[schema._tags[i]])
       end
 
       local last_tag = schema._tags[#schema._tags]
 
       if (not WILDCARD_TAGS[last_tag]) then
-         local path = string.gsub(tags[last_tag], "%.%./", "")
-         intermediate_tags[#intermediate_tags + 1] = path
+         intermediate_tags[#intermediate_tags + 1] = tag2path(tags[last_tag])
       end
 
       if intermediate_tags[1] ~= nil then

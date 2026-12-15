@@ -26,7 +26,7 @@ local function matchesQuery(value, query)
     if (value == nil) then
         value = ""
     end
-    return string.find(string.lower(noHtml(value)), string.lower(query))
+    return string.find(string.lower(noHtml(value)), string.lower(query), 1, true)
 end
 
 local function queryResultShorten(result, query, context)

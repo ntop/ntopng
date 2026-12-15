@@ -62,7 +62,7 @@ every local interface and merging the results:
 
 ## Global Search {#global-search}
 
-In the light view, the [Search](/user_interface/shared/other_components.md#globalsearch) always looks for hosts, networks and the other
+In the light view, the [Search](/ui_guide/web_gui_basics.md#search) always looks for hosts, networks and the other
 supported items on all the interfaces, regardless of the *Search In All Interfaces* preference.
 Each result reports the name of the interface where it has been found. The same host or network
 can be listed more than once when it is seen on more than one interface.

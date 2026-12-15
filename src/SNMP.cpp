@@ -963,6 +963,16 @@ void SNMP::snmp_fetch_responses(lua_State* _vm, u_int timeout) {
   netsnmp_large_fd_set_resize(&fdset, 0);
 #endif
 
+#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+  /* OSS-Fuzz (fuzz_snmp_session): batch mode pushes a session per request
+   * and no production path ever pops them again, so a fuzzing campaign
+   * would accumulate sessions without bound. Tear the sessions down once
+   * the responses have been collected; production keeps the caching
+   * semantics unchanged. */
+  for (unsigned int i = 0; i < sessions.size(); i++) delete sessions.at(i);
+  sessions.clear();
+#endif
+
   if (add_nil) lua_pushnil(_vm);
 }
 

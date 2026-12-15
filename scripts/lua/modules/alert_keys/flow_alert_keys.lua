@@ -12,7 +12,7 @@ local flow_alert_keys = {
    flow_alert_flow_blocked                         = 3,
    flow_alert_data_exfiltration                    = 4,
    flow_alert_device_protocol_not_allowed          = 5,
-   flow_alert_dns_data_exfiltration                = 6,
+   flow_alert_notused_dns_data_exfiltration        = 6, -- No longer used, can be recycled
    flow_alert_dns_invalid_query                    = 7,
    flow_alert_elephant_flow                        = 8,
    flow_alert_blacklisted_client_contact           = 9,
@@ -98,7 +98,7 @@ local flow_alert_keys = {
    flow_alert_ndpi_minor_issues                    = 89,
    flow_alert_ndpi_tcp_issues                      = 90,
    flow_alert_vlan_bidirectional_traffic           = 91,
-   flow_alert_rare_destination                     = 92,
+   flow_alert_notused_rare_destination             = 92, -- No longer used, can be recycled
    flow_alert_modbus_unexpected_function_code      = 93,
    flow_alert_modbus_too_many_exceptions           = 94,
    flow_alert_modbus_invalid_transition            = 95,
@@ -122,6 +122,7 @@ local flow_alert_keys = {
    flow_alert_ndpi_non_pqc                         = 113,
    flow_alert_ndpi_ai_inference_traffic            = 114,
    flow_alert_ndpi_non_pqc_flow                    = 115,
+   flow_alert_unexpected_ot_server                 = 116,
 
    -- NOTE: do not go beyond the size of the alert_map bitmal inside Flow.h (currently 128)
 }

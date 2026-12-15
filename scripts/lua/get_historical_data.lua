@@ -8,7 +8,7 @@ require "lua_utils"
 require "db_utils"
 local json = require ("dkjson")
 
-sendHTTPContentTypeHeader('text/html')
+sendHTTPContentTypeHeader('application/json')
 
 ifid = getInterfaceId(ifname)
 

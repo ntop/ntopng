@@ -7,7 +7,6 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/alert_store/?.lua;" .. package.path
 
 require "lua_utils"
-local auth = require "auth"
 local alert_consts = require("alert_consts")
 local alert_entities = require "alert_entities"
 local rest_utils = require "rest_utils"
@@ -29,7 +28,8 @@ local score = _POST["score"] or "0"
 local info = _POST["info"]
 local alert_category = _POST["alert_category"] or checks.check_categories.other.id
 
-if not auth.has_capability(auth.capabilities.alerts) then
+-- This adds an alert (for any host): the capability to read alerts is not enough
+if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)
    return
 end

@@ -233,23 +233,6 @@ int main(int argc, char* argv[])
       {
         iface = NULL;
 
-#if defined(NTOPNG_PRO) && !defined(WIN32)
-        if (strncmp(ifName, "bridge:", 7) == 0) {
-          ntop->getTrace()->traceEvent(TRACE_WARNING, "\n");
-          ntop->getTrace()->traceEvent(TRACE_WARNING,
-                                       "Inline/bridge capabilities have now "
-                                       "been moved in ntopng Edge (nEdge)");
-          ntop->getTrace()->traceEvent(
-              TRACE_WARNING, "For more information and free migration see:");
-          ntop->getTrace()->traceEvent(
-              TRACE_WARNING,
-              "https://www.ntop.org/support/faq/"
-              "migration-of-ntopng-inline-pro-enterprises-licenses-to-ntopng-"
-              "edge-nedge/");
-          ntop->getTrace()->traceEvent(TRACE_WARNING, "\n");
-        }
-#endif
-
 #if !defined(HAVE_NEDGE)
         if (iface == NULL && strncmp(ifName, "sflow:", 6) == 0)
           iface = new (std::nothrow) sFlowPktInterface(ifName);
@@ -274,10 +257,9 @@ int main(int argc, char* argv[])
 #endif
       }
     } catch (int err) {
-      ntop->getTrace()->traceEvent(
-          TRACE_NORMAL,
-          "Unable to open interface %s [%d]: %s. Falling back to pcap.", ifName,
-          err, err == EAFNOSUPPORT ? "PF_RING not loaded" : strerror(err));
+      ntop->getTrace()->traceEvent(TRACE_NORMAL,
+				   "Unable to open interface %s [%d]: %s. Falling back to pcap.", ifName,
+				   err, err == EAFNOSUPPORT ? "PF_RING not loaded" : strerror(err));
       if (iface) delete iface;
       iface = NULL;
     } catch (...) {

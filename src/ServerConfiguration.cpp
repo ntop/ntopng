@@ -25,21 +25,19 @@
 /* ***************************************************** */
 
 ServerConfiguration::ServerConfiguration() {
-  servers_shadow = NULL;
   servers = new (std::nothrow) ServersTree();
 }
 
 /* ***************************************************** */
 
 ServerConfiguration::~ServerConfiguration() {
-  if (servers_shadow) delete servers_shadow;
   if (servers) delete servers;
 }
 
 /* ***************************************************** */
 
 void ServerConfiguration::reloadServersConfiguration() {
-  ServersTree* new_servers = new (std::nothrow) ServersTree();
+  ServersTree *old_servers, *new_servers = new (std::nothrow) ServersTree();
 
   if (new_servers == NULL) return;
 
@@ -47,28 +45,46 @@ void ServerConfiguration::reloadServersConfiguration() {
     loadConfiguration(new_servers, (HostService)type);
 
   /* Swap trees */
-  if (servers) {
-    if (servers_shadow) delete servers_shadow;
-    servers_shadow = servers;
-  }
-
+  lock.wrlock(__FILE__, __LINE__);
+  old_servers = servers;
   servers = new_servers;
+  lock.unlock(__FILE__, __LINE__);
+
+  if (old_servers) delete old_servers;
+}
+
+/* ***************************************************** */
+
+bool ServerConfiguration::isEmptyConfiguration(HostService type) {
+  bool empty;
+
+  lock.rdlock(__FILE__, __LINE__);
+  empty = ((servers == NULL) || (servers->num_servers[type] == 0));
+  lock.unlock(__FILE__, __LINE__);
+
+  return (empty);
 }
 
 /* ***************************************************** */
 
 u_int32_t ServerConfiguration::getServerTypes(IpAddress* ip,
                                               u_int16_t vlan_id) {
-  ServersTree* cur = servers;
   ndpi_patricia_node_t* found_node;
+  u_int32_t types = 0;
 
-  if (!cur || !ip) return (0);
+  if (!ip) return (0);
 
-  found_node = (ndpi_patricia_node_t*)ip->findAddress(cur->tree.getAddressTree(vlan_id & 0xFFF));
+  lock.rdlock(__FILE__, __LINE__); /* servers can be swapped */
 
-  if (found_node) return ((u_int32_t)ndpi_patricia_get_node_u64(found_node));
+  if (servers) {
+    found_node = (ndpi_patricia_node_t*)ip->findAddress(servers->tree.getAddressTree(vlan_id & 0xFFF));
 
-  return (0);
+    if (found_node) types = (u_int32_t)ndpi_patricia_get_node_u64(found_node);
+  }
+
+  lock.unlock(__FILE__, __LINE__);
+
+  return (types);
 }
 
 /* ***************************************************** */
@@ -134,7 +150,24 @@ void ServerConfiguration::loadConfiguration(ServersTree* st, HostService type) {
       } else
         vlan_id = 0;
 
-      addServer(st, type, vlan_id, ip.c_str());
+      std::vector<std::string> hosts;
+
+      switch (Utils::ipv4RangeToHosts(ip.c_str(), &hosts)) {
+        case 0: /* Not a range */
+          addServer(st, type, vlan_id, ip.c_str());
+          break;
+
+        case 1: /* Host range, e.g. 192.168.2.[25-30] */
+          for (const std::string& host : hosts)
+            addServer(st, type, vlan_id, host.c_str());
+          break;
+
+        default:
+          ntop->getTrace()->traceEvent(
+              TRACE_WARNING, "Invalid host range in Server Configuration [%s]",
+              ip.c_str());
+          break;
+      }
     }
 
     if (rsp) free(rsp);

@@ -85,7 +85,6 @@ class Ntop {
   bool tagsMappingReloadInProgress;
   bool interfacesShuttedDown;
   bool offline, forced_offline;
-  bool broadcast_ip_disabled;
   Bloom* resolvedHostsBloom; /* Used by all redis class instances */
   JobQueue jobsQueue;
   AddressTree local_interface_addresses;
@@ -97,7 +96,7 @@ class Ntop {
   char* custom_ndpi_protos; /**< Pointer of a custom protocol for nDPI. */
   NetworkInterface** iface; /**< Array of network interfaces. */
   NetworkInterface* system_interface; /** The system interface */
-  NetworkInterface* old_iface_to_purge;
+  std::vector<NetworkInterface*> retired_ifaces; /* Swapped out by createRuntimeInterface() */
   u_int8_t num_defined_interfaces; /**< Number of defined interfaces. */
   bool flow_id_initialized;
   std::atomic<u_int64_t> flow_id;
@@ -177,6 +176,13 @@ class Ntop {
   char* local_network_aliases[CONST_MAX_NUM_NETWORKS];
   int32_t local_network_max_id; /* highest assigned local network ID, -1 if none */
   AddressTree local_network_tree, cloud_local_network_tree;
+
+  /* Expected VLAN of packets sent by networks configured with -M.
+   * Note:
+   * - Use 0.0.0.0/0 and ::/0 for remote hosts
+   * - Tree value is the VLAN ID.
+   * - Filled at startup only, so no locking required */
+  AddressTree local_networks_vlans_tree;
 
   /* Threads info */
   struct ThreadInfo {
@@ -366,6 +372,28 @@ class Ntop {
   void setLocalNetworks(char* nets);
 
   /**
+   * @brief Set the expected VLAN by network.
+   *
+   * @param vlans Comma-separated <network>=<VLAN id> list.
+   * Note: addresses not matching any network are checked against 0.0.0.0/0 (::/0), if set.
+   */
+  void setLocalNetworksVLANs(char* vlans);
+
+  inline bool hasLocalNetworksVLANs() {
+    return (!local_networks_vlans_tree.isEmpty());
+  };
+
+  /**
+   * @brief Check the VLAN of a packet vs the expected VLAN (-M) of the source
+   * IP or, when the source has none, of the destination IP.
+   *
+   * @return True if a VLAN is configured for the source (or destination) and
+   * does not match.
+   */
+  bool isUnexpectedVLAN(int family, void* src_addr, void* dst_addr,
+                        u_int16_t vlan_id);
+
+  /**
    * @brief Check if the ingress parameter is in the local networks.
    * @details Inline method.
    *
@@ -381,8 +409,6 @@ class Ntop {
   /**
    * @brief Return true is broadcast addresses are disabled (point-to-point).
    */
-  bool isBroadcastIPDisabled() { return broadcast_ip_disabled; };
-  void disableBroadcastIP() { broadcast_ip_disabled = true; };
 
   /**
    * @brief Start ntopng packet processing.
@@ -714,6 +740,7 @@ class Ntop {
   void registerThread(const char* name, pthread_t id);
   void runHousekeepingTasks();
   void runPeriodicHousekeepingTasks();
+  void purgeRetiredInterfaces();
   void runShutdownTasks();
   void checkShutdownWhenDone();
   bool isLocalInterfaceAddress(int family, void* addr) {
@@ -1009,6 +1036,7 @@ class Ntop {
   bool nDPILoadHostnameCategory(char* what, ndpi_protocol_category_t id,
                                 char* list_name);
   int nDPISetDomainMask(const char* domain, u_int64_t domain_mask);
+  int nDPILoadMaliciousSHA1File(const char* path);
   void setLastInterfacenDPIReload(time_t now);
   bool needsnDPICleanup();
   void setnDPICleanupNeeded(bool needed);

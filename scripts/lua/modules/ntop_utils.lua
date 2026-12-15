@@ -615,25 +615,14 @@ end
 -- ##############################################
 
 function isMacAddress(address)
-   local v
-   local addr
-
    if (address == nil) then return false end
 
-   v = string.split(address, "@")
+   -- Strip the (optional) VLAN and the (optional) _v4/_v6 suffix of the MAC-based timeseries keys (see
+   -- Host::get_mac_based_tskey): what is left must be a MAC address
+   local addr = string.gsub(address, "@%d+$", "")
+   addr = string.gsub(addr, "_v[46]$", "")
 
-   if (v ~= nil) then
-      addr = v[1]
-   else
-      addr = address
-   end
-
-   if (string.ends(addr, "_v4") or string.ends(addr, "_v6") or
-       (string.match(addr, "^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$") ~= nil) or
-       (string.match(addr, "^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x%@%d+$") ~= nil)) then
-      return true
-   end
-   return false
+   return (string.match(addr, "^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x$") ~= nil)
 end
 
 function isCommunityId(address)

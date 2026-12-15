@@ -39,6 +39,48 @@ end
 
 -- ##########################################
 
+-- Destination ASN of a transit ASN. ASN 0: the private hosts, as in the transit ASNs table
+local function formatTransitDestination(asn)
+	if tonumber(asn) == 0 then
+		return i18n("as_stats.private_hosts")
+	end
+	return format_utils.formatASN(asn)
+end
+
+local function formatTransitDestinationShort(asn)
+	if tonumber(asn) == 0 then
+		return i18n("as_stats.private_hosts")
+	end
+	return formatASNShort(asn)
+end
+
+-- ##########################################
+
+-- Bytes of a transit ASN per destination ASN, in the format of flow_data.getStats.
+-- The stats are passed to flow_sankey, instead of being queried by it as the other criteria do, because
+-- at the moment the transit ASNs do not use the aggregated flows (hourly_asn, the table read by flow_data):
+-- the data is the one of the transit ASNs table below the sankey (get_transit_as_data.lua), that reads
+-- the raw flows, so that their numbers match
+local function getTransitASStats(options, is_historical)
+	local stats = {}
+	local rows
+
+	if is_historical then
+		rows = as_utils.retrieveTransitASHistoricalPage(options, { sort = "traffic", order = "desc" })
+	else
+		rows = as_utils.retrieveTransitASLiveTraffic(options)
+	end
+
+	for _, row in ipairs(rows) do
+		local dst_asn = tostring(row.dst_asn)
+		stats["dst_asn;" .. dst_asn] = { dst_asn = dst_asn, bytes = row.traffic }
+	end
+
+	return stats
+end
+
+-- ##########################################
+
 -- Retrieve the info from the rest
 local asn = tonumber(_GET["asn"] or 0)
 local ifid = _GET["ifid"] or interface.getId()
@@ -71,7 +113,35 @@ if data_type == "historical" and hasClickHouseSupport() then
 	epoch_end = tonumber(_GET["epoch_end"])
 end
 
-if criteria_as == "ingress_egress_traffic_criteria" then
+if criteria_as == "as_transit_only_criteria" then
+	queries = {
+		{
+			select_query = {
+				{
+					key = "DST_ASN",
+					rename = "dst_asn",
+					is_key = true,
+					formatter = formatTransitDestinationShort,
+					full_formatter = formatTransitDestination, -- Complete label, shown by the UI tooltip
+					linker = generateASNLink,
+				},
+				{ key = "SUM(TOTAL_BYTES)", rename = "bytes", formatter = format_utils.bytesToSize },
+			},
+			stats = getTransitASStats({
+				ifid = interface.getId(),
+				epoch_begin = epoch_begin,
+				epoch_end = epoch_end,
+				transit_asn = asn,
+			}, epoch_begin ~= nil and epoch_end ~= nil),
+			root = {
+				formatter = formatASNShort,
+				full_formatter = format_utils.formatASN, -- Complete label, shown by the UI tooltip
+				id = asn,
+				add_root_first = true,
+			},
+		},
+	}
+elseif criteria_as == "ingress_egress_traffic_criteria" then
 	local probe_key = "PROBE_IP"
 	queries = {
 		{

@@ -49,10 +49,16 @@ Prefs::Prefs(Ntop* _ntop) {
   num_simulated_ips = 0, enable_behaviour_analysis = false;
   custom_if_mtu = 0;
   local_networks_set = false, shutdown_when_done = false;
+  local_networks_vlans = NULL;
   enable_users_login = true, disable_localhost_login = false;
   enable_dns_resolution = sniff_dns_responses = sniff_name_responses =
     sniff_local_name_responses = true,
     limited_resources_mode = false;
+
+#ifdef NTOPNG_PRO
+  if(ntop->getPro()->is_embedded_version()) limited_resources_mode = true;
+#endif
+  
   use_promiscuous_mode = true, do_reforge_timestamps = false;
   resolve_all_host_ip = false, service_license_check = false;
   add_vlan_tags_to_cloud_exporters = false, disable_purge = false,
@@ -77,6 +83,7 @@ Prefs::Prefs(Ntop* _ntop) {
   influx_internal_available = true;
   enable_access_log = false, enable_assets_log = false, enable_sql_log = false;
   asset_tags_ttl_test_mode = false;
+  enable_flow_process_lookup = true;
   enable_flow_device_port_rrd_creation =
     enable_observation_points_rrd_creation =
     enable_intranet_traffic_rrd_creation = false;
@@ -338,6 +345,7 @@ Prefs::~Prefs() {
   if (http_index_page) free(http_index_page);
   free(http_prefix);
   free(local_networks);
+  if (local_networks_vlans) free(local_networks_vlans);
   free(redis_host);
   if (redis_password) free(redis_password);
   if (redis_tls_ca_cert) free(redis_tls_ca_cert);
@@ -531,10 +539,25 @@ void usage() {
 	 "\"192.168.1.0/24=LAN_1,192.168.2.0/24=LAN_2,10.0.0.0/8\"\n"
 	 "                                    | -m "
 	 "\"/path/to/local_networks_file\"\n"
-	 "[--ppp-networks|-M] <local list>    | Disable detection of broadcast IP "
-	 "addresses\n"
-	 "                                    | for local networks "
-	 "(point-to-point addresses).\n"
+	 "[--local-networks-vlans|-M] <list>  | Expected VLAN of the packets sent by "
+	 "local networks.\n"
+	 "                                    | <list> is a comma-separated list "
+	 "or a path to a file\n"
+	 "                                    | of <network>=<VLAN id> entries. "
+	 "Packets whose source\n"
+	 "                                    | IP (or destination IP, when the "
+	 "source is not listed)\n"
+	 "                                    | belongs to a listed network "
+	 "with a different VLAN\n"
+	 "                                    | are discarded (duplicated traffic). "
+	 "IPs not in a listed\n"
+	 "                                    | network are remote: "
+	 "use 0.0.0.0/0=<VLAN id>\n"
+	 "                                    | (::/0 for IPv6) to check them "
+	 "(0 = untagged).\n"
+	 "                                    | Example:\n"
+	 "                                    | -M "
+	 "\"192.168.1.0/24=5,10.0.0.0/8=27,0.0.0.0/0=30\"\n"
 	 "[--ndpi-protocols|-p] <file>|<URL>  | Specify a nDPI protocol file\n"
 	 "                                    | (e.g. protos.txt) or URL (e.g. "
 	 "https://localhost/protos.txt)\n"
@@ -1088,6 +1111,8 @@ void Prefs::reloadPrefsFromRedis() {
 								      CONST_RUNTIME_PREFS_OBSERVATION_POINTS_RRD_CREATION, false),
     enable_intranet_traffic_rrd_creation = getDefaultBoolPrefsValue(
 								    CONST_RUNTIME_PREFS_INTRANET_TRAFFIC_RRD_CREATION, false),
+    enable_flow_process_lookup = getDefaultBoolPrefsValue(
+        CONST_RUNTIME_PREFS_FLOW_PROCESS_LOOKUP, true),
     enable_flow_device_port_rrd_creation = getDefaultBoolPrefsValue(
 								    CONST_RUNTIME_PREFS_FLOW_DEVICE_PORT_RRD_CREATION, false),
     disable_alerts = getDefaultBoolPrefsValue(CONST_ALERT_DISABLED_PREFS, false),
@@ -1278,6 +1303,17 @@ void Prefs::reloadPrefsFromRedis() {
   asset_inventory_enabled =
     getDefaultPrefsValue(CONST_PREFS_ASSET_INVENTORY_ENABLED,
 			 CONST_DEFAULT_ASSET_INVENTORY_ENABLED);
+  /* Journal of the assets enabled by default: enabled once at the upgrade,
+   * as the versions disabling it by default wrote "0" in the preference (see
+   * getDefaultPrefsValue), that cannot be told from a user disabling it */
+  char default_on[8];
+
+  if (ntop->getRedis()->get((char*)CONST_PREFS_ASSETS_JOURNAL_DEFAULT_ON,
+                            default_on, sizeof(default_on)) != 0) {
+    ntop->getRedis()->set(CONST_PREFS_ASSETS_JOURNAL_ENABLED, "1");
+    ntop->getRedis()->set(CONST_PREFS_ASSETS_JOURNAL_DEFAULT_ON, "1");
+  }
+
   assets_journal_enabled =
     getDefaultPrefsValue(CONST_PREFS_ASSETS_JOURNAL_ENABLED,
                          CONST_DEFAULT_ASSETS_JOURNAL_ENABLED);
@@ -1391,6 +1427,7 @@ static const struct option long_options[] = {
   {"traffic-filtering", required_argument, NULL, 'k'},
   {"disable-login", required_argument, NULL, 'l'},
   {"local-networks", required_argument, NULL, 'm'},
+  {"local-networks-vlans", required_argument, NULL, 'M'},
 #ifndef HAVE_NEDGE
   {"dns-mode", required_argument, NULL, 'n'},
 #endif
@@ -1415,7 +1452,6 @@ static const struct option long_options[] = {
 #endif
   {"export-flows", required_argument, NULL, 'I'},
   {"http-log", required_argument, NULL, 'L'},
-  {"ppp-networks", no_argument, NULL, 'M'},
   {"instance-name", required_argument, NULL, 'N'},
   {"capture-direction", required_argument, NULL, 'Q'},
   {"sticky-hosts", required_argument, NULL, 'S'},
@@ -1783,9 +1819,30 @@ int Prefs::setOption(int optkey, char* optarg) {
     }
   } break;
 
-  case 'M':
-    ntop->disableBroadcastIP();
-    break;
+  case 'M': {
+    char* cur_vlans = parseLocalNetworks(optarg);
+
+    if (cur_vlans) {
+      if (local_networks_vlans == NULL)
+	local_networks_vlans = cur_vlans;
+      else {
+	/* Multiple -M options are concatenated (comma separated) */
+	int new_local_networks_vlans_size =
+	  strlen(local_networks_vlans) + strlen(cur_vlans) + 2;
+	char* new_local_networks_vlans =
+	  (char*)malloc(new_local_networks_vlans_size);
+
+	if (new_local_networks_vlans) {
+	  snprintf(new_local_networks_vlans, new_local_networks_vlans_size,
+		   "%s,%s", local_networks_vlans, cur_vlans);
+	  free(local_networks_vlans);
+	  local_networks_vlans = new_local_networks_vlans;
+	}
+
+	free(cur_vlans);
+      }
+    }
+  } break;
 
 #ifndef HAVE_NEDGE
   case 'n':
@@ -2890,7 +2947,7 @@ int Prefs::loadFromCLI(int argc, char* argv[]) {
 			  argc, argv,
 #endif
 			  "k:eg:hi:w:r:sg:m:n:p:qd:t:x:y:1:2:3:4:5:6:l:L:uv:zA:B:c:CD:E:F:"
-			  "MN:G:I:O:Q:"
+			  "M:N:G:I:O:Q:"
 			  "S:TU:X:W:VZ:",
 			  long_options, NULL)) != '?') {
     if (c == 255) break;
@@ -3649,7 +3706,10 @@ bool Prefs::reloadNetworksPolicyConfiguration() {
 			    core_host_network_id) &&
     loadPolicyConfiguration(
 			    new_tree, (char*)CONST_WHITELISTED_NETWORKS_CONFIGURATION_REDIS_KEY,
-			    whitelisted_host_network_id);
+			    whitelisted_host_network_id) &&
+    loadPolicyConfiguration(
+			    new_tree, (char*)CONST_DYNAMIC_NETWORKS_CONFIGURATION_REDIS_KEY,
+			    dynamic_host_network_id);
 
   if (new_tree && res) {
     if (networks_policy_configuration) {
@@ -3714,6 +3774,20 @@ bool Prefs::loadPolicyConfiguration(AddressTree* tree, char* key,
 #ifdef NTOPNG_PRO
 AddressTree* Prefs::getNetworksPolicyConfiguration() {
   return networks_policy_configuration;
+}
+
+/* *************************************** */
+
+bool Prefs::isDynamicNetworkHost(IpAddress* ip) {
+  AddressTree* tree = networks_policy_configuration;
+  ndpi_patricia_node_t* node;
+
+  if ((tree == NULL) || (ip == NULL)) return false;
+
+  node = tree->match(ip, ip->isIPv4() ? 32 : 128);
+
+  return ((node != NULL) && (ndpi_patricia_get_node_u64(node) ==
+                             dynamic_host_network_id));
 }
 #endif
 

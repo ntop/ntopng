@@ -485,6 +485,19 @@ end
 
 -- ##############################################
 
+-- @brief Get the host of the timeseries tag of a measurement
+-- @param am_host_tag The tag (`am_host` of the charts URL) <host>,metric:<measurement>, e.g. google.com,metric:cicmp
+-- @return The host (see am_utils.getHost), nil if the tag is not valid or the host does not exist
+function am_utils.getHostByTag(am_host_tag)
+    local host, measurement = string.match(am_host_tag or "", "^(.+),metric:([^,]+)$")
+
+    if host then
+        return am_utils.getHost(host, measurement)
+    end
+end
+
+-- ##############################################
+
 -- @brief Add and host as part of the active monitoring
 -- @param measurement A string with the type of measurement which will be performed
 -- @param am_value A number used as threshold con consider the measurement failed

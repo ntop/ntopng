@@ -10,6 +10,7 @@ local driver = {}
 require "ntop_utils"
 require "locales_utils"
 require "lua_utils_generic"
+require "gui_utils"
 local ts_common = require("ts_common")
 local json = require("dkjson")
 
@@ -1127,9 +1128,11 @@ function driver:_exportErrorMsg(ret)
         end
     end
 
+    -- NOTE: the message is shown as HTML (page header, alerts): the configured URL and
+    -- the text returned by the server are data, use safeHtml to avoid code injection
     return i18n("alert_messages.influxdb_write_error", {
-        influxdb = self.url,
-        err = err_msg
+        influxdb = safeHtml(self.url),
+        err = safeHtml(err_msg)
     }) .. suffix
 end
 
@@ -1693,7 +1696,7 @@ local function getInfluxdbVersion(url, username, password)
             err_info = i18n("prefs.is_influxdb_running")
         end
         local err = i18n("prefs.could_not_contact_influxdb", {
-            msg = err_info
+            msg = safeHtml(err_info)
         })
 
         traceError(TRACE_ERROR, TRACE_CONSOLE, err)
@@ -1975,8 +1978,8 @@ function driver.init(dbname, url, days_retention, username, password, verbose)
         local res = ntop.httpPost(url .. "/query", "q=" .. query, { username = username, password = password, timeout = timeout, return_content = true })
         if not res or (res.RESPONSE_CODE ~= 200) then
             local err = i18n("prefs.influxdb_create_error", {
-                db = dbname,
-                msg = getResponseError(res)
+                db = safeHtml(dbname),
+                msg = safeHtml(getResponseError(res))
             })
 
             ntop.setCache(INFLUX_KEY_LAST_ERROR, err)

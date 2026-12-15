@@ -313,6 +313,12 @@ flowfilter_utils.defined_filters = {
         operators = {'eq', 'neq'},
         hourly_available = false
     },
+    peer_asn = {
+        value_type = 'asn',
+        i18n_label = i18n('db_search.flowfilters.peer_asn'),
+        operators = {'eq', 'neq'},
+        hourly_available = false
+    },
     cli_nw_latency = {
         value_type = 'nw_latency_type',
         i18n_label = i18n('db_search.flowfilters.cli_nw_latency'),
@@ -393,6 +399,12 @@ flowfilter_utils.defined_filters = {
         i18n_label = i18n('db_search.flowfilters.vlan_id'),
         operators = {'eq', 'neq', 'lt', 'gt', 'gte', 'lte'},
         hourly_available = true
+    },
+    vrf_id = {
+        value_type = 'number',
+        i18n_label = i18n('db_search.flowfilters.vrf_id'),
+        operators = {'eq', 'neq'},
+        hourly_available = false
     },
     snmp_interface = {
         type = flowfilter_utils.input_types.select,
@@ -772,6 +784,25 @@ flowfilter_utils.defined_filters = {
         value_type = 'text',
         i18n_label = i18n('db_search.flowfilters.requested_server_name'),
         operators = {'eq', 'neq', 'in', 'nin', 'empty', 'nempty'},
+        hourly_available = false
+    },
+    negotiated_group = {
+        value_type = 'text',
+        i18n_label = i18n('db_search.flowfilters.negotiated_group'),
+        operators = {'eq', 'neq', 'in', 'nin', 'empty', 'nempty'},
+        hourly_available = false
+    },
+    l7_transport_version = {
+        value_type = 'text',
+        i18n_label = i18n('db_search.flowfilters.l7_transport_version'),
+        operators = {'eq', 'neq', 'in', 'nin', 'empty', 'nempty'},
+        hourly_available = false
+    },
+    pqc_state = {
+        type = flowfilter_utils.input_types.select,
+        value_type = 'pqc_state',
+        i18n_label = i18n('db_search.flowfilters.pqc_state'),
+        operators = {'eq', 'neq'},
         hourly_available = false
     },
     custom_script = {
@@ -1566,6 +1597,16 @@ function flowfilter_utils.get_flowfilter_info(id, entity, hide_exporters_name, r
                     label = i18n(string.format("db_search.flowfilters.minor_connection_states.%u", id))
                 }
             end
+        end
+    elseif filter_def.value_type == "pqc_state" then
+        local flow_consts = require "flow_consts"
+        filter.value_type = 'array'
+        filter.options = {}
+        for _, id in pairsByValues(flow_consts.pqc_states, asc) do
+            filter.options[#filter.options + 1] = {
+                value = id,
+                label = i18n(string.format("flow_fields_description.pqc_states.%u", id))
+            }
         end
     elseif filter_def.value_type == "major_connection_state" then
         local flow_consts = require "flow_consts"

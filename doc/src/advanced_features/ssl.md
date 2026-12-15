@@ -99,6 +99,10 @@ without the need of a password, if the X.509 Common Name (CN) matches an existin
 Clients that otherwise fails to provide a certificate or a valid one, fallback to the usual
 login process.
 
+Requests authenticated with a certificate are subject to the same CSRF checks of those authenticated
+with a session cookie. Scripts using the REST API to modify the status of ntopng should not present
+a certificate and use an API token or a username and password instead.
+
 Trusted CAs are read from httpdocs/ssl/ntopng-ca.crt, this file must contain the concatenated
 list of CAs certificates, in PEM format. Any change to this file requires a restart of ntopng
 to take effect.

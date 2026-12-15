@@ -141,9 +141,22 @@ static int send_starting_up_page(struct mg_connection *conn) {
   snprintf(path, sizeof(path), "%s/startup.html", ntop->get_docs_dir());
 
   if ((fd = fopen(path, "rb")) != NULL) {
-    char buf[BUFSIZ];
-    size_t len = fread(buf, 1, sizeof(buf), fd);
+    char buf[BUFSIZ], message[1024];
+    size_t len = fread(buf, 1, sizeof(buf) - 1, fd);
+    char *marker;
+    size_t head_len = len;
+
     fclose(fd);
+    buf[len] = '\0';
+    message[0] = '\0';
+
+    /* What a long startup task is doing, written at the marker of the page */
+    if ((marker = strstr(buf, STARTUP_MESSAGE_MARKER)) != NULL) {
+      head_len = marker - buf;
+
+      if (ntop->getRedis())
+        ntop->getRedis()->get((char *)STARTUP_MESSAGE_KEY, message, sizeof(message));
+    }
 
     conn->status_code = 503;
     mg_printf(conn,
@@ -153,8 +166,10 @@ static int send_starting_up_page(struct mg_connection *conn) {
               "Content-Length: %u\r\n"
               "Connection: close\r\n"
               "\r\n",
-              PACKAGE_VERSION, PACKAGE_MACHINE, (unsigned int)len);
-    mg_write(conn, buf, len);
+              PACKAGE_VERSION, PACKAGE_MACHINE, (unsigned int)(len + strlen(message)));
+    mg_write(conn, buf, head_len);
+    mg_write(conn, message, strlen(message));
+    mg_write(conn, &buf[head_len], len - head_len);
     return 1;
   } else {
     /* Fallback in case startup.html is not found */
@@ -345,12 +360,23 @@ static void generate_session_id(char* buf, const char* user,
 /* ****************************************** */
 
 // Create a new session generating a Session ID that can be used as Cookie
-static void create_session(const char* user, const char* group, bool localuser,
+// Returns false if the session cannot be created
+static bool create_session(const char* user, const char* group, bool localuser,
                            char* session_id, u_int session_id_size,
                            u_int session_duration) {
   char key[256];
   char csrf[NTOP_CSRF_TOKEN_LENGTH];
   char val[128];
+
+  /* '|' separates the fields of the session read by getAuthorizedUser(): in a
+     user or group (e.g. from an external authenticator) it would set the
+     fields that follow */
+  if (strchr(user, '|') || strchr(group, '|')) {
+    ntop->getTrace()->traceEvent(
+        TRACE_WARNING, "[HTTP] Invalid user or group: session not created");
+    session_id[0] = '\0';
+    return (false);
+  }
 
   generate_session_id(session_id, user, group);
   generate_csrf_token(csrf);
@@ -367,6 +393,8 @@ static void create_session(const char* user, const char* group, bool localuser,
                                session_id);
 
   HTTPserver::traceLogin(user, localuser ? "local" : "remote", true);
+
+  return (true);
 }
 
 /* ****************************************** */
@@ -414,8 +442,13 @@ static void set_session_cookie(const struct mg_connection* const conn,
   else
     session_duration = ntop->getPrefs()->get_auth_session_duration();
 
-  create_session(user, group, localuser, session_id, sizeof(session_id),
-                 session_duration);
+  if (!create_session(user, group, localuser, session_id, sizeof(session_id),
+                      session_duration)) {
+    send_error((struct mg_connection*)conn, 403 /* Forbidden */, "Forbidden",
+               "Login denied");
+    return;
+  }
+
   Utils::make_session_key(session_key, sizeof(session_key));
 
   /* Never back to the logout page: refreshing it before its redirect to the
@@ -560,6 +593,24 @@ static int isWhitelistedURI(const char* uri) {
 /* ****************************************** */
 
 #ifdef NO_SSL_DL /* see configure.seed */
+/* Random secret used to compute the CSRF token of the users authenticated with
+ * a client certificate, see getAuthorizedUser. Generated once at startup, never
+ * sent to clients. */
+static char x509_csrf_secret[65];
+
+static void generate_x509_csrf_secret() {
+  unsigned char random_data[32]; /* 256 bits of entropy */
+
+  if (get_secure_random(random_data, sizeof(random_data)) == 0) {
+    /* Hex encode so the secret is a NUL-terminated string for mg_md5() */
+    for (u_int i = 0; i < sizeof(random_data); i++)
+      snprintf(&x509_csrf_secret[i * 2], 3, "%02x", random_data[i]);
+  } else
+    generate_csrf_token(x509_csrf_secret);
+}
+
+/* ****************************************** */
+
 static bool ssl_client_x509_auth(
     const struct mg_connection* const conn,
     const struct mg_request_info* const request_info, char* const username,
@@ -761,8 +812,15 @@ static int getAuthorizedUser(struct mg_connection* conn,
 #ifdef NO_SSL_DL
   /* Try to authenticate using client TLS/SSL certificate */
   if (request_info->is_ssl && ntop->getPrefs()->is_client_x509_auth_enabled() &&
-      ssl_client_x509_auth(conn, request_info, username, group, localuser))
+      ssl_client_x509_auth(conn, request_info, username, group, localuser)) {
+    /* As with a session cookie, the certificate is sent by the browser on its
+       own, also for requests originated by another site, thus the CSRF token
+       is mandatory and NTOP_CSRF_TOKEN_NO_SESSION must not be left in csrf.
+       There is no session to read the token from, so it is computed out of
+       the username and of a secret that never leaves ntopng. */
+    mg_md5(csrf, x509_csrf_secret, username, (char *) NULL);
     return (1);
+  }
 #endif
 
   /* Try to decode Authorization header if present */
@@ -786,11 +844,18 @@ static int getAuthorizedUser(struct mg_connection* conn,
     return checkRequestUserPassword(conn, username, pword_s.c_str(), group,
                                     localuser);
   } else if (auth_type == "Token" || auth_type == "Bearer") {
+    char user_api_token[NTOP_SESSION_ID_LENGTH];
+
     getline(iss, auth_string, ' ');
 
+    /* The token must (still) be the one of an existing user */
     if ((ntop->getRedis()->hashGet(NTOPNG_API_TOKEN_PREFIX, auth_string.c_str(),
                                    username, username_len) < 0) ||
-        (username[0] == '\0')) {
+        (username[0] == '\0') ||
+        !ntop->getUserAPIToken(username, user_api_token,
+                               sizeof(user_api_token)) ||
+        (strcmp(user_api_token, auth_string.c_str()) != 0)) {
+      username[0] = '\0';
       ntop->getTrace()->traceEvent(TRACE_INFO,
                                    "[HTTP] Unknown authorization %s token %s",
                                    auth_type.c_str(), auth_string.c_str());
@@ -800,6 +865,7 @@ static int getAuthorizedUser(struct mg_connection* conn,
       // using token", username);
       ntop->getUserGroupLocal(username, group);
       group[NTOP_GROUP_MAXLEN - 1] = '\0';
+      *localuser = true; /* API tokens are only issued to local users */
       return (1);
     }
   }
@@ -1546,10 +1612,8 @@ bool HTTPserver::authorize_noconn(char* username, char* session_id,
     group[NTOP_GROUP_MAXLEN - 1] = '\0';
     ntop->getUserGroupLocal(username, group);
 
-    create_session(username, group, true, session_id, session_id_size,
-                   session_duration);
-
-    return (true);
+    return (create_session(username, group, true, session_id, session_id_size,
+                           session_duration));
   }
 
   return (false);
@@ -1561,34 +1625,12 @@ bool HTTPserver::create_api_token(const char* username, char* api_token,
                                   u_int api_token_size) {
   /* Note: we are not checking the user password as the admin
    * or the same (authenticated) user is generating the session */
-  if (ntop->existsUserLocal(username)) {
-    /*
-      Delete the old token before creating the new one.
-      */
-    char old_api_token[NTOP_SESSION_ID_LENGTH];
-    if (ntop->getUserAPIToken(username, old_api_token, sizeof(old_api_token))) {
-      ntop->getRedis()->hashDel(NTOPNG_API_TOKEN_PREFIX, old_api_token);
-    }
 
-    /*
-      Use the same random generator used for the sessions
-     */
-    generate_session_id(api_token, username, NULL);
+  /* Use the same random generator used for the sessions */
+  generate_session_id(api_token, username, NULL);
 
-    /*
-      Set the token in the hash of all tokens
-     */
-    ntop->getRedis()->hashSet(NTOPNG_API_TOKEN_PREFIX, api_token, username);
-
-    /*
-      Set the token as a per-user attribute
-    */
-    ntop->addUserAPIToken(username, api_token);
-
-    return true;
-  }
-
-  return false;
+  /* Revoke the old token (if any) and set the new one */
+  return (ntop->addUserAPIToken(username, api_token));
 }
 
 /* ****************************************** */
@@ -1850,6 +1892,11 @@ static int handle_lua_request(struct mg_connection* conn) {
     authorized = getAuthorizedUser(conn, request_info, username,
                                    sizeof(username), group, csrf, &localuser);
 
+    /* Whitelisted URIs are served anyway: a rejected login (e.g. wrong
+       Basic credentials) must not leave its username behind as the
+       identity of the request */
+    if (!authorized) username[0] = '\0', group[0] = '\0';
+
     /* Make sure there are existing interfaces for username. */
     if (!ntop->checkUserInterfaces(username)) {
       char session_id[NTOP_SESSION_ID_LENGTH], session_key[32];
@@ -1929,14 +1976,12 @@ static int handle_lua_request(struct mg_connection* conn) {
       strstr(request_info->uri, "??") || strstr(request_info->uri, "..") ||
       strstr(request_info->uri, "\r") || strstr(request_info->uri, "\n")) {
     char buf[64];
-    char session_id[NTOP_SESSION_ID_LENGTH], session_key[32];
 
-    mg_get_cookie(conn, session_key, session_id, sizeof(session_id));
     ntop->getTrace()->traceEvent(
-        TRACE_WARNING, "[HTTP] [%s][%s:%u][%s] The URL %s is invalid/dangerous",
+        TRACE_WARNING, "[HTTP] [%s][%s:%u] The URL %s is invalid/dangerous",
         username,
         Utils::intoaV4((unsigned int)request_info->remote_ip, buf, sizeof(buf)),
-        request_info->remote_port, session_key, request_info->uri);
+        request_info->remote_port, request_info->uri);
     if (original_uri) request_info->uri = original_uri;
     return (
         redirect_to_error_page(conn, request_info, "bad_request", NULL, NULL));
@@ -2347,6 +2392,10 @@ HTTPserver::HTTPserver(const char* _docs_dir, const char* _scripts_dir) {
   /* Randomize data */
   gettimeofday(&tv, NULL);
   srand(tv.tv_sec + tv.tv_usec);
+
+#ifdef NO_SSL_DL
+  generate_x509_csrf_secret();
+#endif
 
   parseACL(acl_management, sizeof(acl_management));
 

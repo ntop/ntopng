@@ -291,7 +291,8 @@ void ZMQCollectorInterface::collect_flows() {
   u_int32_t zmq_max_num_polls_before_purge = MAX_ZMQ_POLLS_BEFORE_PURGE;
   u_int32_t now = (u_int32_t)time(NULL);
   u_int32_t next_purge_idle = now + FLOW_PURGE_FREQUENCY;
-  int rc, size;
+  int rc, size, more;
+  size_t more_len;
 
   ntop->getTrace()->traceEvent(TRACE_NORMAL, "Collecting flows on %s", ifname);
 
@@ -381,6 +382,7 @@ void ZMQCollectorInterface::collect_flows() {
         } else if (size == sizeof(struct zmq_msg_hdr_v0)) {
           /* Legacy version (msg_id = 0, source_id = 0) */
           publisher_version = h0.version;
+          h0.url[sizeof(h0.url) - 1] = '\0'; /* Not guaranteed by the sender */
         } else {
           /* safety checks */
           if ((size != sizeof(struct zmq_msg_hdr_v4) &&
@@ -395,6 +397,8 @@ void ZMQCollectorInterface::collect_flows() {
                 ZMQ_MSG_VERSION, ZMQ_COMPATIBILITY_MSG_VERSION);
             continue; /* skip message */
           }
+
+          h->url[sizeof(h->url) - 1] = '\0'; /* Not guaranteed by the sender */
 
           if (h->version == ZMQ_COMPATIBILITY_MSG_VERSION) {
             source_id = 0, msg_id = h->msg_id;  // host byte order
@@ -505,6 +509,24 @@ void ZMQCollectorInterface::collect_flows() {
         }
 
         /*
+          The payload is the second frame of the message and ZMQ delivers all
+          the frames of a message atomically: if the header is not followed by
+          another frame there is no payload to read, and waiting for it would
+          block this thread (that serves all the endpoints of this interface
+          and purges idle flows) until a new message is received on this socket.
+        */
+        more = 0, more_len = sizeof(more);
+
+        if ((zmq_getsockopt(items[subscriber_id].socket, ZMQ_RCVMORE, &more,
+                            &more_len) != 0) ||
+            (!more)) {
+          ntop->getTrace()->traceEvent(
+              TRACE_WARNING, "ZMQ message without payload [version: %u]: skipping it",
+              publisher_version);
+          continue; /* skip message */
+        }
+
+        /*
           The zmq_recv() function shall return number of bytes in the message if
           successful. Note that the value can exceed the value of the len
           parameter in case the message was truncated. If not successful the
@@ -512,7 +534,7 @@ void ZMQCollectorInterface::collect_flows() {
           below.
         */
         size = zmq_recv(items[subscriber_id].socket, zmq_payload,
-                        CONST_ZMQ_PAYLOAD_LEN, 0);
+                        CONST_ZMQ_PAYLOAD_LEN, ZMQ_DONTWAIT);
 
         if (size > 0 && (u_int32_t)size > CONST_ZMQ_PAYLOAD_LEN) {
           ntop->getTrace()->traceEvent(

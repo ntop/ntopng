@@ -4,12 +4,18 @@
 -- ########################################################
 
 local ts_utils = require("ts_utils_core")
+local scripts_triggers = require("scripts_triggers")
 local ts_dump = {}
 
 -- ########################################################
 
 function ts_dump.update_ts_queue_stats(ifid, when)
 	local qlen, qdrops
+
+	-- Interface charts: written only with the interface timeseries, as by the second and minute scripts
+	if not scripts_triggers.isRrdInterfaceCreation() then
+		return
+	end
 
 	if (ts_utils.getDriverName() == "rrd") or (ts_utils.getDriverName() == "clickhouse") then
 		qlen = interface.ts_queue_len()

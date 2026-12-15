@@ -138,14 +138,14 @@ static int ntop_select_interface(lua_State* vm) {
     else if (lua_type(vm, 1) == LUA_TNUMBER) {
       int ifid = lua_tonumber(vm, 1);
 
-      getLuaVMUservalue(vm, iface) = ntop->getNetworkInterface(vm, ifid);
+      getLuaVMContext(vm)->setInterface(ntop->getNetworkInterface(vm, ifid));
       already_set = true;
     } else
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
 
   if (!already_set)
-    getLuaVMUservalue(vm, iface) = ntop->getNetworkInterface(ifname, vm);
+    getLuaVMContext(vm)->setInterface(ntop->getNetworkInterface(ifname, vm));
 
   // lua_pop(vm, 1); /* Cleanup the Lua stack */
   lua_pushnil(vm);
@@ -788,6 +788,10 @@ static int ntop_interface_live_capture(lua_State* vm) {
                                    host_ip);
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
     } else {
+      /* The host pointer is kept for the whole capture: increase its
+         reference counter (decreased in ~NtopngLuaContext) so that the
+         host is not purged in the meantime */
+      h->incUses();
       c->live_capture.matching_host = h;
     }
   }
@@ -835,18 +839,20 @@ static int ntop_interface_live_capture(lua_State* vm) {
     ntop->getTrace()->traceEvent(TRACE_INFO, "Starting live capture id %d",
                                  capture_id);
 
-    while (!c->live_capture.stopped) {
-      /* The packet path checks the expiry only when a packet arrives: with no
-       * traffic this would wait forever, holding an HTTP worker and the shutdown */
-      if ((time(NULL) > (time_t)c->live_capture.capture_until) ||
-          ntop->getGlobals()->isShutdownRequested()) {
-        curr_iface->deregisterLiveCapture(c);
-        break;
-      }
-
+    /* The packet path checks the expiry and the client only when a packet
+     * arrives: with no traffic this would wait forever, holding an HTTP worker
+     * and the shutdown */
+    while (!c->live_capture.stopped && curr_iface->isRunning() &&
+           (time(NULL) <= (time_t)c->live_capture.capture_until) &&
+           !ntop->getGlobals()->isShutdownRequested() && c->conn &&
+           mg_is_client_connected(c->conn)) {
       ntop->getTrace()->traceEvent(TRACE_INFO, "Capturing....");
       sleep(1);
     }
+
+    /* Always (e.g. stopLiveCapture() keeps the slot): the capture must not
+     * outlive this Lua context */
+    curr_iface->deregisterLiveCapture(c);
 
     ntop->getTrace()->traceEvent(TRACE_INFO, "Capture completed");
   }
@@ -1476,13 +1482,7 @@ static int ntop_get_zmq_flow_field_descr(lua_State* vm) {
   if ((ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  char* key = (char*)lua_tostring(vm, 1);
-  u_int32_t pen = UNKNOWN_PEN, field = UNKNOWN_FLOW_ELEMENT;
-  const char* descr;
-
-  if (zmq_curr_iface->getKeyId((char*)key, strlen(key), &pen, &field) &&
-      (descr = zmq_curr_iface->getKeyDescription(pen, field)))
-    lua_pushstring(vm, descr);
+  zmq_curr_iface->luaGetKeyDescription(vm, (char*)lua_tostring(vm, 1));
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 #else
@@ -3170,7 +3170,12 @@ static int ntop_get_interface_flows_info(lua_State* vm) {
     if (tmp && strlen(tmp) > 0) search = tmp;
   }
 
-  if ((curr_iface) && (!host_ip || host))
+  /* A filter on a host that is not in memory matches no flow: it must not be
+     silently ignored, or the result would tell (restricted) users which hosts
+     are active on the interface */
+  if ((curr_iface) && (!host_ip || host) &&
+      (!talking_with_ip || talking_with_host) && (!client_ip || client) &&
+      (!server_ip || server))
     curr_iface->getFlows(vm, &begin_slot, walk_all, get_allowed_nets(vm), host,
                          talking_with_host, client, server, flow_info, p,
                          search);
@@ -3780,7 +3785,7 @@ static int ntop_get_interface_find_flow_by_key_and_hash_id(lua_State* vm) {
       /* The context keeps the reference (incUses in findFlowByKeyAndHashId)
          until the flow is replaced or the context is deleted */
       if (c->flow_in_use) c->flow->decUses();
-      c->flow = f, c->iface = f->getInterface(), c->flow_in_use = true;
+      c->flow = f, c->setInterface(f->getInterface()), c->flow_in_use = true;
     } else
       f->decUses(); /* incUses in findFlowByKeyAndHashId */
 
@@ -4924,9 +4929,17 @@ static int ntop_get_active_flows_stats(lua_State* vm) {
   }
 
   if (curr_iface) {
+    /* A filter on a host that is not in memory matches no flow: it must not be
+       silently ignored, or the result would tell (restricted) users which hosts
+       are active on the interface */
+    bool no_match = (host_ip && !host) ||
+                    (talking_with_ip && !talking_with_host) ||
+                    (client_ip && !client) || (server_ip && !server);
+
     curr_iface->getActiveFlowsStats(&ndpi_stats, &stats, get_allowed_nets(vm),
                                     host, talking_with_host, client, server,
-                                    flow_info, p, vm, only_traffic_stats);
+                                    flow_info, p, vm, only_traffic_stats,
+                                    no_match);
   } else
     lua_pushnil(vm);
 
@@ -6296,11 +6309,12 @@ static int ntop_interface_update_ip_reassignment(lua_State* vm) {
 
 /* **************************************************************** */
 
-/* @brief Triggers a traffic-threshold alert with configurable severity and details.  Lua: interface.triggerTrafficAlert(ip, metric, frequency_sec, threshold, value, is_major[, score]) → bool */
+/* @brief Triggers a traffic-threshold alert with configurable severity and details.  Lua: interface.triggerTrafficAlert(ip, metric, frequency_sec, threshold, value, is_major[, score[, tags_bitmap]]) → bool */
 static int ntop_interface_trigger_traffic_alert(lua_State* vm) {
   u_int32_t frequency_sec;
   bool t_sign = true;
   u_int8_t score = SCORE_LEVEL_ERROR;
+  u_int64_t tags_bitmap = 0;
   char *metric, *ipaddress, ip_buf[64], *host_ip, *tmp, *value, *threshold;
   NetworkInterface* curr_iface = getCurrentInterface(vm);
   bool rc = false;
@@ -6331,6 +6345,10 @@ static int ntop_interface_trigger_traffic_alert(lua_State* vm) {
 
   /* Optional score (the severity of the traffic rule) */
   if (lua_type(vm, 7) == LUA_TNUMBER) score = (u_int8_t)lua_tointeger(vm, 7);
+
+  /* Optional tags (the tags of the traffic rule) */
+  if (lua_type(vm, 8) == LUA_TNUMBER)
+    tags_bitmap = (u_int64_t)lua_tointeger(vm, 8);
 
   snprintf(ip_buf, sizeof(ip_buf), "%s", ipaddress);
   host_ip = strtok_r(ipaddress, "@", &tmp);
@@ -6377,7 +6395,7 @@ static int ntop_interface_trigger_traffic_alert(lua_State* vm) {
         alert = new TrafficVolumeAlert(
             host_check_traffic_volume, h, CLIENT_FULL_RISK_PERCENTAGE,
             std::string(metric), frequency_sec, threshold, value, t_sign,
-            score);
+            score, tags_bitmap);
 
         if (alert) {
           /* Specify when the alert will auto-release if not continuously

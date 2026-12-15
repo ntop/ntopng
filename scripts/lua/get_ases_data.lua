@@ -9,7 +9,7 @@ require "as_utils"
 
 local json = require("dkjson")
 
-sendHTTPContentTypeHeader('text/html')
+sendHTTPContentTypeHeader('application/json')
 
 -- Table parameters
 local currentPage  = _GET["currentPage"]

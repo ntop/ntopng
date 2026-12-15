@@ -40,7 +40,7 @@ Use timeseries when neither flows nor packets are required for historical analys
 
 ### Flows {#flows}
 
-Monitored [Flows](/user_interface/network_interface/flows/flows.md#webguiflows) can be saved so they can be accessed when doing historical analyses. This allows to go back in time and browse all the past flows. To dump flows refer to Flows Dump and [Historical](/flow_dump/clickhouse/historical_flows.md#historical-flows).
+Monitored [Flows](/ui_guide/flows/active_flows.md) can be saved so they can be accessed when doing historical analyses. This allows to go back in time and browse all the past flows. To dump flows refer to Flows Dump and [Historical](/flow_dump/clickhouse/historical_flows.md#historical-flows).
 
 ### pcaps {#pcaps}
 
@@ -151,7 +151,7 @@ up your disk space with ntopng SNMP logs.
 To monitor the web sites visited by an host, make sure it is local (if unsure
 about what is a local host check page [Hosts](/basic_concepts/hosts.md#hosts)). Then, you'll be
 able to immediately view its visited sites by following the simple
-instructions available at [Sites](/user_interface/network_interface/hosts/hosts.md#sites).
+instructions available at [Sites](/ui_guide/if_stats/hosts.md).
 
 Note that both plain HTTP sites as well as HTTPS sites are monitored!
 
@@ -166,7 +166,7 @@ DashboardPro. You'll immediately see the top local talkers and
 the top remote destinations there!
 
 Then, you can click on any of the hosts that have the highest throughput to
-see what are they doing. Select the [Host Flows](/user_interface/network_interface/hosts/hosts.md#flows) page and sort flows
+see what are they doing. Select the [Host Flows](/ui_guide/if_stats/hosts.md) page and sort flows
 according to an ascending order of the "Actual Thpt" to have
 visibility on the actually traffic the host is currently doing.
 
@@ -191,7 +191,7 @@ opportunely categorized
 
 ![Flow With a Custom Category](./img/faq_edit_traffic_categories_flow.png "The Flow Details Page of a Flow with a Custom Category")
 
-Additional details and examples can be found at [Custom Categories](/user_interface/shared/settings/applications_and_categories.md#customcategoryhosts).
+Additional details and examples can be found at [Custom Categories](/ui_guide/admin/categories.md).
 
 ## How can I estimate the disk space required by ntopng? {#how-can-i-estimate-the-disk-space-required-by-ntopng}
 

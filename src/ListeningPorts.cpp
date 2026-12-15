@@ -28,22 +28,23 @@
 void ListeningPorts::parsePortInfo(
     json_object* z, std::map<u_int16_t, ListeningPortInfo>* info) {
   json_object* p;
-  ListeningPortInfo pinfo;
-  u_int16_t port = 0;
   enum json_type o_type = json_object_get_type(z);
 
   if (o_type == json_type_array) {
     for (u_int i = 0; i < (u_int)json_object_array_length(z); i++) {
       json_object* e = json_object_array_get_idx(z, i);
+      /* Per port: the strings of a port must not be copied into the next ones */
+      ListeningPortInfo pinfo;
+      u_int16_t port = 0;
 
       if (json_object_object_get_ex(e, "port", &p))
         port = (u_int32_t)json_object_get_int(p);
 
       if (port != 0) {
-        if (json_object_object_get_ex(e, "pkg", &p))
+        if (json_object_object_get_ex(e, "pkg", &p) && p /* JSON null */)
           pinfo.setPackage(json_object_get_string(p));
 
-        if (json_object_object_get_ex(e, "proc", &p))
+        if (json_object_object_get_ex(e, "proc", &p) && p /* JSON null */)
           pinfo.setProcess(json_object_get_string(p));
 
         (*info)[port] = pinfo;

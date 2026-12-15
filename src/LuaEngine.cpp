@@ -96,16 +96,20 @@ static void stackDump(lua_State* L) {
 
 /* ******************************* */
 
-static u_int32_t upper_power_of_two(u_int32_t n) {
-  n--;
-  n |= n >> 1;
-  n |= n >> 2;
-  n |= n >> 4;
-  n |= n >> 8;
-  n |= n >> 16;
-  n++;
+static size_t upper_power_of_two(size_t n) {
+  size_t v = n - 1;
 
-  return n;
+  v |= v >> 1;
+  v |= v >> 2;
+  v |= v >> 4;
+  v |= v >> 8;
+  v |= v >> 16;
+  v |= (v >> 16) >> 16; /* No-op when size_t is 32 bit */
+  v++;
+
+  /* v wraps to 0 when n is above the largest power of two: never
+     return less than what has been requested */
+  return (v ? v : n);
 }
 
 /* Custom memory allocator */
@@ -407,17 +411,26 @@ static int ntop_lua_http_print(lua_State* vm) {
 
       while (lua_next(vm, -2) != 0) {
         const char* key = lua_tostring(vm, -2);
-        char buf[1024];
-        int len;
 
+        if (key == NULL) key = "(null)";
+
+        /* Keys and values have no size limit: write them out as they are
+         * rather than formatting the entry into a fixed-size buffer (whose
+         * snprintf() return value is the untruncated length) */
         if (lua_isstring(vm, -1)) {
-          len =
-              snprintf(buf, sizeof(buf), "%s = %s", key, lua_tostring(vm, -1));
-          if (len > 0) write_out(buf, (size_t)len);
+          size_t len;
+          const char* str = lua_tolstring(vm, -1, &len);
+
+          write_out(key, strlen(key));
+          write_out(" = ", 3);
+          if (str && len > 0) write_out(str, len);
         } else if (lua_isnumber(vm, -1)) {
-          len = snprintf(buf, sizeof(buf), "%s = %d", key,
-                         (int)lua_tonumber(vm, -1));
-          if (len > 0) write_out(buf, (size_t)len);
+          char str[32];
+          int len = snprintf(str, sizeof(str), " = %d",
+                             (int)lua_tonumber(vm, -1));
+
+          write_out(key, strlen(key));
+          if (len > 0) write_out(str, (size_t)len);
         } else if (lua_istable(vm, -1)) {
           write_out(key, strlen(key));
           // PrintTable(vm);
@@ -737,7 +750,7 @@ int LuaEngine::load_script(char* script_path, LuaEngineMode mode,
 
     if (iface) {
       /* Select the specified interface */
-      getLuaVMUservalue(L, iface) = iface;
+      getLuaVMContext(L)->setInterface(iface);
     }
 
     if (isSystemVM())
@@ -934,6 +947,9 @@ bool LuaEngine::switchInterface(struct lua_State* vm, const char* ifid,
   if (iface == NULL) return false;
 
   if (user != NULL) {
+    /* Not authenticated (whitelisted URI): no user preference to change */
+    if (user[0] == '\0') return false;
+
     if (!strlen(session) && strcmp(user, NTOP_NOLOGIN_USER)) return false;
 
     /* Non-admins cannot switch to the system interface */
@@ -960,7 +976,7 @@ bool LuaEngine::switchInterface(struct lua_State* vm, const char* ifid,
       "Switch interface requested via POST [Interface: %s][user: %s]",
       iface->get_name(), user);
 
-  getLuaVMUservalue(vm, iface) = iface;
+  getLuaVMContext(vm)->setInterface(iface);
 
   /* Finally, also set the observation point */
   if (observation_point_id[0]) {
@@ -1104,18 +1120,15 @@ bool LuaEngine::setParamsTable(lua_State* vm,
             ret = true;
           }
 
-          /* Now make sure that decoded_buf is not a file path */
-          if (strchr(decoded_buf, CONST_PATH_SEP) &&
-              Utils::file_exists(decoded_buf) &&
-              !Utils::dir_exists(decoded_buf) &&
-              strcmp(tok, "pid_name") /* This is the only exception */
-          )
-            ntop->getTrace()->traceEvent(
-                TRACE_WARNING,
-                "Discarded '%s'='%s' as argument is a valid file path", tok,
-                decoded_buf);
-          else
-            lua_push_str_table_entry(vm, tok, decoded_buf);
+          /*
+            NOTE: do not look up decoded_buf on the filesystem (e.g. to discard
+            values that name an existing file): any page echoing a parameter
+            back (including the unauthenticated login page) would turn that
+            into an oracle telling the client which files exist on this host.
+            Parameters used as paths are validated by their http_lint.lua
+            validator, based on the string alone.
+          */
+          lua_push_str_table_entry(vm, tok, decoded_buf);
 
           free(decoded_buf);
         } else
@@ -1483,6 +1496,8 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
 
               if (!(o = json_tokener_parse(post_data)) ||
                   !json_object_object_get_ex(o, "csrf", &csrf_o) ||
+                  /* NULL with a JSON null: only strings are accepted */
+                  !json_object_is_type(csrf_o, json_type_string) ||
                   !strncpy(csrf, json_object_get_string(csrf_o),
                            sizeof(csrf) - 1) ||
                   strncmp(session_csrf, csrf, NTOP_CSRF_TOKEN_LENGTH)) {
@@ -1765,7 +1780,7 @@ int LuaEngine::handle_script_request(struct mg_connection* conn,
 
   iface = ntop->getNetworkInterface(ifname); /* Can't be null */
   /* 'select' ther interface that has already been set into the _SESSION */
-  getLuaVMUservalue(L, iface) = iface;
+  getLuaVMContext(L)->setInterface(iface);
 
   if (is_interface_allowed)
     getLuaVMUservalue(L, allowed_ifname) = iface->get_name();

@@ -327,6 +327,7 @@ void NetworkInterface::init(const char* interface_name) {
 
   gettimeofday(&last_periodic_stats_update, NULL);
   num_live_captures = 0;
+  num_vlan_mismatch_discards = 0;
   num_host_dropped_alerts = num_flow_dropped_alerts = num_other_dropped_alerts =
       0;
   num_written_alerts = num_alerts_queries = 0;
@@ -344,6 +345,7 @@ void NetworkInterface::init(const char* interface_name) {
   num_active_alerted_flows_notice = 0, num_active_alerted_flows_warning = 0,
   num_active_alerted_flows_error = 0;
   num_active_probes = 0;
+  num_users = 0;
 
   is_view = false;
 #ifdef NTOPNG_PRO
@@ -714,6 +716,22 @@ bool NetworkInterface::nDPILoadHostnameCategory(char* what, u_int16_t id,
                                            NDPI_PROTOCOL_UNRATED) == 0);
 
   return success;
+}
+
+/* *************************************** */
+
+int NetworkInterface::nDPILoadMaliciousSHA1File(const char* path) {
+  if (!ndpi_struct_shadow)
+    initnDPIReload(); /* Might be an interface is being created and init was
+                         missed */
+
+  if (ndpi_struct_shadow == NULL) {
+    ntop->getTrace()->traceEvent(
+        TRACE_WARNING, "Internal error [%s]: invalid nDPI state", ifname);
+    return (-1);
+  }
+
+  return (ndpi_load_malicious_sha1_file(ndpi_struct_shadow, path));
 }
 
 /* *************************************** */
@@ -1219,7 +1237,7 @@ NetworkInterface::~NetworkInterface() {
   if (flowAlertsQueue) delete flowAlertsQueue;
   if (hostAlertsQueue) delete hostAlertsQueue;
 
-  addRedisSitesKey();
+  flushTopSites();
   if (top_sites) delete top_sites;
 
   if (prev_flow_checks_executor) delete prev_flow_checks_executor;
@@ -1479,6 +1497,7 @@ Flow* NetworkInterface::getFlow(
   Flow *ret, *unswapped_flow;
   Mac* primary_mac;
   Host *srcHost = NULL, *dstHost = NULL;
+  bool bucket_full = false;
 
   if (!flows_hash) return (NULL);
 
@@ -1495,7 +1514,7 @@ Flow* NetworkInterface::getFlow(
   ret = flows_hash->find(src_mac, dst_mac, src_ip, dst_ip, src_port, dst_port,
                          vlan_id, observation_domain_id, private_flow_id,
                          l4_proto, icmp_info, src2dst_direction,
-                         true /* Inline call */, &unswapped_flow);
+                         true /* Inline call */, &unswapped_flow, &bucket_full);
   INTERFACE_PROFILING_SECTION_EXIT(1);
 
 #ifdef HAVE_NEDGE
@@ -1527,10 +1546,22 @@ Flow* NetworkInterface::getFlow(
   if (ret == NULL) {
     if (!create_if_missing) return (NULL);
 
+    /*
+      Collected flows (e.g. syslog events injected from Lua) carry client and
+      server parsed independently: discard those mixing IPv4 and IPv6 as the
+      Flow code assumes both peers share the same IP version
+    */
+    if (src_ip->getVersion() != dst_ip->getVersion()) return (NULL);
+
     *new_flow = true;
     num_new_flows++;
 
-    if (!flows_hash->hasEmptyRoom()) {
+    /*
+      The flow key is a sum of addresses and ports: a sender can put all its
+      flows in the same bucket, that is walked for every packet. Do not let a
+      bucket grow or the cost of the lookups becomes quadratic.
+    */
+    if (bucket_full || !flows_hash->hasEmptyRoom()) {
       // ntop->getTrace()->traceEvent(TRACE_WARNING, "Too many flows");
       has_too_many_flows = true;
       return (NULL);
@@ -1803,9 +1834,6 @@ NetworkInterface* NetworkInterface::getDynInterface(u_int64_t criteria,
 
 /* **************************************************** */
 
-#define TIME_T_BITS (sizeof(time_t) * CHAR_BIT)
-#define TIME_T_MAX  ((time_t)(((uintmax_t)1 << (TIME_T_BITS - 1)) - 1))
-
 bool NetworkInterface::processPacket(
     int32_t if_index, u_int32_t bridge_iface_idx, int datalink_type,
     bool* ingressPacket, const struct bpf_timeval* when,
@@ -1843,32 +1871,8 @@ bool NetworkInterface::processPacket(
   u_int8_t tcp_window_scale = 0;
 #endif
   bool create_flow_if_missing = true;
-#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
-  static bool shown = false;
-#endif
-  
-  *hostFlow = NULL;
 
-  /* Sanity check on the timestamp: time_t is (almost always) a signed 64-bit integer,
-     so arithmetic on it can trigger undefined behavior when the value is close
-     to the max representable value. This surfaced during fuzzing under UBSan,
-     using extremely pathological inputs.
-     Rather than adding checks throughout the codebase, we drop packets with
-     unrealistic timestamps here instead. */
-  /* TODO: should we enable this check unconditionally? */
-#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
-  if(when->tv_sec > TIME_T_MAX - 3600 * 24 /* Some random value */) {
-    /* We can't safely call incStats here because it uses the very
-       timestamp that we want to ignore... */
-    if (!shown) {
-      ntop->getTrace()->traceEvent(TRACE_WARNING,
-				   "Dropping packet with invalid timestamp: %lld",
-				   (long long)when->tv_sec);
-      shown = true;
-    }
-    return (pass_verdict);
-  }
-#endif
+  *hostFlow = NULL;
 
 #ifdef HAVE_NEDGE
   if ((iph == NULL) && (ip6 == NULL)) {
@@ -2455,6 +2459,8 @@ pre_get_flow:
           flow->setICMP(src2dst_direction, icmp_type, icmp_code, l4);
           flow->updateICMPFlood(when, src2dst_direction);
           flow->setICMPPayloadSize(trusted_l4_packet_len);
+          flow->updateICMPPayloadChanges(src2dst_direction, l4,
+                                        trusted_l4_packet_len);
           trusted_payload_len = trusted_l4_packet_len, payload = l4;
         }
         break;
@@ -2964,6 +2970,9 @@ u_int16_t NetworkInterface::guessEthType(const u_char* p, u_int len,
 
 /* **************************************************** */
 
+#define TIME_T_BITS (sizeof(time_t) * CHAR_BIT)
+#define TIME_T_MAX  ((time_t)(((uintmax_t)1 << (TIME_T_BITS - 1)) - 1))
+
 bool NetworkInterface::dissectPacket(
     int32_t if_index, u_int32_t bridge_iface_idx, int datalink_type,
     bool ingressPacket, u_int8_t* sender_mac, const struct pcap_pkthdr* h,
@@ -2973,11 +2982,39 @@ bool NetworkInterface::dissectPacket(
   u_int64_t time;
   u_int16_t eth_type, ip_offset = 0, vlan_id = 0, eth_offset = 0,
                       encapsulation_overhead = 0;
+  u_int16_t outer_vlan_id = 0;
+  bool vlan_tag_found = false;
   u_int32_t null_type;
+  int frame_datalink_type;
   bool pass_verdict = true, new_flow = false;
   ;
   u_int32_t len_on_wire = h->len * getScalingFactor();
+#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+  static bool shown = false;
+#endif
+
   *flow = NULL;
+
+  /* Sanity check on the timestamp: time_t is (almost always) a signed 64-bit integer,
+     so arithmetic on it can trigger undefined behavior when the value is close
+     to the max representable value. This surfaced during fuzzing under UBSan,
+     using extremely pathological inputs.
+     Rather than adding checks throughout the codebase, we drop packets with
+     unrealistic timestamps here instead. */
+  /* TODO: should we enable this check unconditionally? */
+#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+  if(h->ts.tv_sec > TIME_T_MAX - 3600 * 24 /* Some random value */) {
+    /* We can't safely call incStats here because it uses the very
+       timestamp that we want to ignore... */
+    if (!shown) {
+      ntop->getTrace()->traceEvent(TRACE_WARNING,
+				   "Dropping packet with invalid timestamp: %lld",
+				   (long long)h->ts.tv_sec);
+      shown = true;
+    }
+    return (pass_verdict);
+  }
+#endif
 
   /* Note dummy ethernet is always 0 unless sender_mac is set (Netfilter only)
    */
@@ -3035,8 +3072,18 @@ bool NetworkInterface::dissectPacket(
 
   time = ((uint64_t)h->ts.tv_sec) * 1000 + h->ts.tv_usec / 1000;
 
+  /*
+    Datalink of the frame being dissected: that of the capture at first,
+    DLT_EN10MB once an Ethernet frame has been detunneled (GRE/ERSPAN, EoIP,
+    TZSP, VXLAN) and we jump back to datalink_check with eth_offset set.
+    The capture datalink must not be used again at that point, as link
+    types that ignore eth_offset (e.g. DLT_IPV4, DLT_ENC) would reparse
+    the outer header forever.
+  */
+  frame_datalink_type = datalink_type;
+
 datalink_check:
-  if (datalink_type == DLT_NULL) {
+  if (frame_datalink_type == DLT_NULL) {
     if (h->caplen < sizeof(u_int32_t)) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3072,7 +3119,7 @@ datalink_check:
     ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
     if (sender_mac) memcpy(&dummy_ethernet.h_source, sender_mac, 6);
     ip_offset = 4 + eth_offset;
-  } else if (datalink_type == DLT_EN10MB) {
+  } else if (frame_datalink_type == DLT_EN10MB) {
     if ((eth_offset + sizeof(ndpi_ethhdr)) > h->caplen) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3083,7 +3130,7 @@ datalink_check:
     ethernet = (struct ndpi_ethhdr*)&packet[eth_offset];
     ip_offset = sizeof(struct ndpi_ethhdr) + eth_offset;
     eth_type = ntohs(ethernet->h_proto);
-  } else if (datalink_type == 276 /* Linux Cooked Capture v2 */) {
+  } else if (frame_datalink_type == 276 /* Linux Cooked Capture v2 */) {
     if (((u_int32_t)eth_offset + 20) > h->caplen) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3095,7 +3142,7 @@ datalink_check:
     if (sender_mac) memcpy(&dummy_ethernet.h_source, sender_mac, 6);
     eth_type = (packet[eth_offset] << 8) + packet[eth_offset + 1];
     ip_offset = 20 + eth_offset;
-  } else if (datalink_type == 113 /* Linux Cooked Capture */) {
+  } else if (frame_datalink_type == 113 /* Linux Cooked Capture */) {
     if (((u_int32_t)eth_offset + 16) > h->caplen) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3108,9 +3155,9 @@ datalink_check:
     eth_type = (packet[eth_offset + 14] << 8) + packet[eth_offset + 15];
     ip_offset = 16 + eth_offset;
 #ifdef DLT_RAW
-  } else if (datalink_type ==
+  } else if (frame_datalink_type ==
                  DLT_RAW /* Linux TUN/TAP device in TUN mode; Raw IP capture */
-             || datalink_type == 14 /* raw IP DLT_RAW on OpenBSD captures */) {
+             || frame_datalink_type == 14 /* raw IP DLT_RAW on OpenBSD captures */) {
     if ((eth_offset + sizeof(u_int32_t)) > h->caplen) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3136,19 +3183,19 @@ datalink_check:
     ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
     ip_offset = eth_offset;
 #endif /* DLT_RAW */
-  } else if (datalink_type == DLT_ENC) {
+  } else if (frame_datalink_type == DLT_ENC) {
     if (packet[0] == 2 /* IPv4 */) {
       eth_type = ETHERTYPE_IP;
       ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
       ip_offset = 12;
     }
     /* TODO support IPv6 encapsulation one day */
-  } else if (datalink_type == DLT_IPV4) {
+  } else if (frame_datalink_type == DLT_IPV4) {
     eth_type = ETHERTYPE_IP;
     if (sender_mac) memcpy(&dummy_ethernet.h_source, sender_mac, 6);
     ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
     ip_offset = 0;
-  } else if (datalink_type == DLT_PPP_ETHER) {
+  } else if (frame_datalink_type == DLT_PPP_ETHER) {
     if (h->caplen < 6 /* PPPoE header */) {
       incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
                NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, h->len, 1,
@@ -3180,6 +3227,7 @@ decode_packet_eth:
       Ether80211q* qType = (Ether80211q*)&packet[ip_offset];
 
       vlan_id = ntohs(qType->vlanId) & 0xFFF;
+      if (!vlan_tag_found) outer_vlan_id = vlan_id, vlan_tag_found = true;
       eth_type = (packet[ip_offset + 2] << 8) + packet[ip_offset + 3];
       ip_offset += 4;
     } else if ((eth_type == 0x8847 /* MPLS */) &&
@@ -3286,10 +3334,10 @@ decode_packet_eth:
 
           if (h->caplen >= offset) {
             if (gre.proto == 0x6558 /* Transparent Ethernet Bridging */) {
-              eth_offset = offset;
+              eth_offset = offset, frame_datalink_type = DLT_EN10MB;
               goto datalink_check;
             } else if (gre.proto == 0x88BE /* ERSPAN */) {
-              eth_offset = offset;
+              eth_offset = offset, frame_datalink_type = DLT_EN10MB;
               goto datalink_check;
             } else if (gre.proto == ETHERTYPE_IP) {
               ip_offset = offset, encapsulation_overhead = offset;
@@ -3401,7 +3449,7 @@ decode_packet_eth:
           } else if ((sport == EOIP_PORT) && (dport == EOIP_PORT)) {
             u_int offset = ip_offset + ip_len + sizeof(struct ndpi_udphdr) + 12;
 
-            eth_offset = offset;
+            eth_offset = offset, frame_datalink_type = DLT_EN10MB;
             goto datalink_check;
           } else if ((sport == L2TP_PORT) && (dport == L2TP_PORT)) {
             u_int offset = ip_offset + ip_len + sizeof(struct ndpi_udphdr);
@@ -3558,7 +3606,7 @@ decode_packet_eth:
 
 		// If we hit the END tag safely, break out to check encapsulated data
 		if (stop) {
-		  eth_offset = offset;
+		  eth_offset = offset, frame_datalink_type = DLT_EN10MB;
 		  goto datalink_check;
 		}
 	      } /* while */
@@ -3566,6 +3614,7 @@ decode_packet_eth:
 	  } else if (dport == VXLAN_PORT) {
             eth_offset = ip_offset + ip_len + sizeof(struct ndpi_udphdr) +
                          sizeof(struct ndpi_vxlanhdr);
+            frame_datalink_type = DLT_EN10MB;
             goto datalink_check;
           }
 
@@ -3644,6 +3693,18 @@ decode_packet_eth:
             goto dissect_packet_end;
           } else
             goto decode_packet_eth;
+        }
+
+        /* Source (or destination) IP not matching the expected VLAN (-M):
+           duplicated traffic, discarded without updating any statistics */
+        if (ntop->hasLocalNetworksVLANs() &&
+            ntop->isUnexpectedVLAN(
+                iph ? AF_INET : AF_INET6,
+                iph ? (void*)&iph->saddr : (void*)&ip6->ip6_src,
+                iph ? (void*)&iph->daddr : (void*)&ip6->ip6_dst,
+                outer_vlan_id)) {
+          num_vlan_mismatch_discards++;
+          goto dissect_packet_end;
         }
 
         if (vlan_id && ntop->getPrefs()->do_ignore_vlans()) vlan_id = 0;
@@ -3845,6 +3906,19 @@ decode_packet_eth:
             ip_offset += sizeof(struct ndpi_ipv6hdr);
             encapsulation_overhead = ip_offset;
             goto decode_packet_eth;
+          }
+
+          /* Source (or destination) IP not matching the expected VLAN
+             (-M): duplicated traffic, discarded without updating any
+             statistics */
+          if (ntop->hasLocalNetworksVLANs() &&
+              ntop->isUnexpectedVLAN(
+                  iph ? AF_INET : AF_INET6,
+                  iph ? (void*)&iph->saddr : (void*)&ip6->ip6_src,
+                  iph ? (void*)&iph->daddr : (void*)&ip6->ip6_dst,
+                  outer_vlan_id)) {
+            num_vlan_mismatch_discards++;
+            goto dissect_packet_end;
           }
 
           if (vlan_id && ntop->getPrefs()->do_ignore_vlans()) vlan_id = 0;
@@ -5159,6 +5233,8 @@ struct mac_find_info {
   DeviceType dtype;
   bool verbose;
   lua_State* vm;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
 };
 
 /* **************************************************** */
@@ -5483,6 +5559,7 @@ struct flowHostRetriever {
   u_int16_t observationPointId;
   u_int8_t *mac, bridge_iface_idx;
   u_int8_t mac_buf[6]; /* Storage backing `mac` when set from a filter */
+  std::set<Mac*>* allowed_macs; /* NULL = unrestricted */
   char* manufacturer;
   char* map_search;
   char map_search_buf[128]; /* Storage backing `map_search` when lowercased */
@@ -5495,7 +5572,7 @@ struct flowHostRetriever {
   sortField sorter;
   int (*cmp)(const void* a, const void* b); /* Comparator of sorter, see sortPage() */
   TcpFlowStateFilter tcp_flow_state_filter;
-  TransitAS transit_as;
+  PeerASType peer_as_type;
   LocationPolicy location;        /* Not used in flow_search_walker */
   u_int8_t ipVersionFilter;       /* Not used in flow_search_walker */
   bool filteredHosts;             /* Not used in flow_search_walker */
@@ -5616,12 +5693,12 @@ static bool flows_search(Flow* f, char* search) {
   u_int32_t src_asn = 0, dst_asn = 0;
 
   f->getSrcAS(&src_asn, &asname);
-  if (strstr(asname, search) != nullptr) {
+  if (asname && strstr(asname, search) != nullptr) {
     f->setSearchedField("cli_asn");
     return true;
   }
   f->getDstAS(&dst_asn, &asname);
-  if (strstr(asname, search) != nullptr) {
+  if (asname && strstr(asname, search) != nullptr) {
     f->setSearchedField("srv_asn");
     return true;
   }
@@ -5671,13 +5748,14 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
   LocationPolicy client_policy;
   LocationPolicy server_policy;
   TcpFlowStateFilter tcp_flow_state_filter;
-  TransitAS transit_as;
+  PeerASType peer_as_type;
   SNMPInterfaceRole interface_role;
   bool unicast, unidirectional, alerted_flows, periodic_flows,
       cli_pool_found = false, srv_pool_found = false;
   u_int32_t asn_filter = (u_int32_t)-1;
   u_int32_t asn_src_filter = (u_int32_t)-1;
   u_int32_t asn_dst_filter = (u_int32_t)-1;
+  u_int32_t asn_peer_filter = (u_int32_t)-1;
   char* username_filter;
   char* pidname_filter;
   char* wlan_ssid_filter;
@@ -5874,8 +5952,8 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
         !f->matchSite(site_id))
       return (false);
 
-    if (retriever->pag && retriever->pag->transitASFilter(&transit_as) &&
-        !(f->getTransitASType() == transit_as))
+    if (retriever->pag && retriever->pag->peerASTypeFilter(&peer_as_type) &&
+        !(f->getPeerASType() == peer_as_type))
       return (false);
 
     if (retriever->pag &&
@@ -5985,11 +6063,17 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
       f->getDstAS(&dst_asn, &asname);
       if (dst_asn != asn_dst_filter) return (false);
     }
+
+    /* Peer ASN of either the client or the server */
+    if (retriever->pag && retriever->pag->asnPeerFilter(&asn_peer_filter) &&
+        (f->getSrcPeerAS() != asn_peer_filter) &&
+        (f->getDstPeerAS() != asn_peer_filter))
+      return (false);
 #ifdef DEBUG
     char* asname = NULL;
     u_int32_t src_asn = 0, dst_asn = 0;
-    f->getSrcAS(&src_asn, asname);
-    f->getDstAS(&dst_asn, asname);
+    f->getSrcAS(&src_asn, &asname);
+    f->getDstAS(&dst_asn, &asname);
     ntop->getTrace()->traceEvent(
         TRACE_WARNING,
         "Interface: %u | Filtering ASN: %u | Client ASN: %u | Server ASN: %u",
@@ -6267,9 +6351,9 @@ static bool flow_search_walker(GenericHashEntry* h, void* user_data,
         f->getDstAS(&as, &as_name);
         retriever->elems[retriever->actNumEntries++].numericValue = as;
         break;
-      case column_transit_asn:
-        f->getTransitAS(&as, &as_name);
-        retriever->elems[retriever->actNumEntries++].numericValue = as;
+      case column_peer_asn:
+        retriever->elems[retriever->actNumEntries++].numericValue =
+            f->getPeerAS();
         break;
       case column_score: {
         u_int16_t s = f->getScore();
@@ -6659,6 +6743,79 @@ static bool host_search_walker(GenericHashEntry* he, void* user_data,
 
 /* **************************************************** */
 
+static inline bool is_host_allowed(Host* h, AddressTree* allowed_nets,
+                                   Bitmap4096* allowed_pools) {
+  return (h->match(allowed_nets) &&
+          (!allowed_pools || allowed_pools->isSetBit(h->get_host_pool())));
+}
+
+/* **************************************************** */
+
+struct allowed_macs_retriever {
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools;
+  Mac* mac; /* NULL = all MACs */
+  std::set<Mac*>* allowed_macs;
+};
+
+static bool allowed_macs_walker(GenericHashEntry* he, void* user_data,
+                                bool* matched) {
+  struct allowed_macs_retriever* r = (struct allowed_macs_retriever*)user_data;
+  Host* h = (Host*)he;
+  Mac* m = h->getMac();
+
+  if (!m || (r->mac && (r->mac != m)) ||
+      !is_host_allowed(h, r->allowed_nets, r->allowed_pools))
+    return (false); /* false = keep on walking */
+
+  r->allowed_macs->insert(m);
+  *matched = true;
+
+  return (r->mac != NULL); /* Stop when the searched MAC has been found */
+}
+
+/* **************************************************** */
+
+/*
+  User restrictions (allowed networks and host pools) apply to hosts: a MAC is
+  visible to a restricted user only if a host the user can see is behind it.
+  Fills allowed_macs with such MACs (only mac, when specified) and returns it,
+  or returns NULL if the user has no restrictions.
+*/
+static std::set<Mac*>* get_allowed_macs(NetworkInterface* iface, lua_State* vm,
+                                        std::set<Mac*>* allowed_macs,
+                                        Mac* mac = NULL) {
+  struct allowed_macs_retriever r;
+  u_int32_t begin_slot = 0;
+
+  r.allowed_nets = get_allowed_nets(vm);
+  r.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
+  r.mac = mac, r.allowed_macs = allowed_macs;
+
+  /* Unrestricted (e.g. administrators, CONST_DEFAULT_ALL_NETS): no need to
+   * walk the hosts */
+  if (!r.allowed_pools &&
+      (!r.allowed_nets || (r.allowed_nets->match((char*)"0.0.0.0/0") &&
+                           r.allowed_nets->match((char*)"::/0"))))
+    return (NULL);
+
+  iface->walker(&begin_slot, true /* walk_all */, walker_hosts,
+                allowed_macs_walker, (void*)&r);
+
+  return (allowed_macs);
+}
+
+/* **************************************************** */
+
+static bool is_mac_allowed(NetworkInterface* iface, lua_State* vm, Mac* mac) {
+  std::set<Mac*> allowed_macs;
+
+  return (!get_allowed_macs(iface, vm, &allowed_macs, mac) ||
+          !allowed_macs.empty());
+}
+
+/* **************************************************** */
+
 static bool mac_search_walker(GenericHashEntry* he, void* user_data,
                               bool* matched) {
   struct flowHostRetriever* r = (struct flowHostRetriever*)user_data;
@@ -6667,6 +6824,7 @@ static bool mac_search_walker(GenericHashEntry* he, void* user_data,
   if (r->actNumEntries >= r->maxNumEntries) return (true); /* Limit reached */
 
   if (!m || m->idle() ||
+      (r->allowed_macs && !r->allowed_macs->count(m)) ||
       (r->min_first_seen >=
        m->get_first_seen()) /* first seen must be greater than or equal to the
                                minimum first seen */
@@ -7194,8 +7352,8 @@ int NetworkInterface::sortFlows(u_int32_t* begin_slot, bool walk_all,
     retriever->sorter = column_cli_asn, sorter = numericSorter;
   else if (!strcmp(sortColumn, "column_srv_asn"))
     retriever->sorter = column_srv_asn, sorter = numericSorter;
-  else if (!strcmp(sortColumn, "column_transit_asn"))
-    retriever->sorter = column_transit_asn, sorter = numericSorter;
+  else if (!strcmp(sortColumn, "column_peer_asn"))
+    retriever->sorter = column_peer_asn, sorter = numericSorter;
   else {
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Unknown sort column %s",
                                  sortColumn);
@@ -7336,7 +7494,7 @@ void NetworkInterface::getLiveASNStats(ASNStats* asn_stats,
 void NetworkInterface::getActiveFlowsStats(
     nDPIStats* ndpi_stats, FlowStats* stats, AddressTree* allowed_nets, Host* h,
     Host* talking_with_host, Host* client, Host* server, char* flow_info,
-    Paginator* p, lua_State* vm, bool only_traffic_stats) {
+    Paginator* p, lua_State* vm, bool only_traffic_stats, bool no_match) {
   struct flowHostRetriever retriever;
   std::unordered_map<u_int32_t, std::string> asn_names;
   u_int32_t begin_slot = 0;
@@ -7370,7 +7528,10 @@ void NetworkInterface::getActiveFlowsStats(
   retriever.asn_names =
       &asn_names; /* Trick to enable C++ to initialize asn_names */
 
-  walker(&begin_slot, walk_all, walker_flows, flow_sum_stats, &retriever);
+  /* When a host filter cannot be matched (host not in memory) the stats are
+     returned empty rather than computed without the filter */
+  if (!no_match)
+    walker(&begin_slot, walk_all, walker_flows, flow_sum_stats, &retriever);
 
   lua_newtable(vm);
   /* Overview stats */
@@ -8152,6 +8313,8 @@ int NetworkInterface::getActiveHostsList(
 struct hosts_get_macs_retriever {
   lua_State* vm;
   int idx;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
 };
 
 static bool hosts_get_macs(GenericHashEntry* he, void* user_data,
@@ -8163,7 +8326,8 @@ static bool hosts_get_macs(GenericHashEntry* he, void* user_data,
   char mac_buf[32], *mac_ptr;
   char ip_buf[64];
 
-  if (mac && !mac->isSpecialMac() && host->get_ip()) {
+  if (mac && !mac->isSpecialMac() && host->get_ip() &&
+      is_host_allowed(host, r->allowed_nets, r->allowed_pools)) {
     mac_ptr = Utils::formatMac(mac->get_mac(), mac_buf, sizeof(mac_buf));
     lua_getfield(r->vm, r->idx, mac_ptr);
 
@@ -8206,6 +8370,8 @@ int NetworkInterface::getMacsIpAddresses(lua_State* vm, int idx) {
 
   retriever.vm = vm;
   retriever.idx = idx;
+  retriever.allowed_nets = get_allowed_nets(vm);
+  retriever.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
 
   walker(&begin_slot, walk_all, walker_hosts, hosts_get_macs,
          (void*)&retriever);
@@ -8753,6 +8919,9 @@ void NetworkInterface::lua(lua_State* vm, bool fullStats) {
                               getNumLocalRxOnlyHosts());
   lua_push_uint64_table_entry(vm, "http_hosts", getNumHTTPHosts());
   lua_push_uint64_table_entry(vm, "drops", getNumPacketDrops());
+  if (ntop->hasLocalNetworksVLANs()) /* -M */
+    lua_push_uint64_table_entry(vm, "vlan_mismatch_discards",
+                                getNumVLANMismatchDiscards());
   lua_push_uint64_table_entry(vm, "new_flows", getNumNewFlows());
   lua_push_uint64_table_entry(vm, "devices", getNumL2Devices());
   lua_push_uint64_table_entry(vm, "current_macs", getNumMacs());
@@ -9428,6 +9597,8 @@ struct search_mac_info {
   lua_State* vm;
   u_int8_t* mac;
   u_int num_matches;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
 };
 
 /* **************************************************** */
@@ -9444,7 +9615,8 @@ static bool macs_search_walker(GenericHashEntry* h, void* user_data,
   Host* host = (Host*)h;
   struct search_mac_info* info = (struct search_mac_info*)user_data;
 
-  if (host->addIfMatching(info->vm, info->mac)) {
+  if (is_host_allowed(host, info->allowed_nets, info->allowed_pools) &&
+      host->addIfMatching(info->vm, info->mac)) {
     info->num_matches++;
     *matched = true;
   }
@@ -9478,6 +9650,8 @@ bool NetworkInterface::findHostsByMac(lua_State* vm, u_int8_t* mac) {
   bool walk_all = true;
 
   info.vm = vm, info.mac = mac, info.num_matches = 0;
+  info.allowed_nets = get_allowed_nets(vm);
+  info.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
 
   lua_newtable(vm);
   walker(&begin_slot, walk_all, walker_hosts, macs_search_walker, (void*)&info);
@@ -10002,7 +10176,6 @@ void NetworkInterface::allocateStructures(bool disable_dump) {
   snprintf(buf, sizeof(buf), "%d", get_id());
   setEntityValue(buf);
   reloadGwMacs();
-  removeRedisSitesKey();
 
   if (id >= 0)
     host_tags.loadFromRedis(id);
@@ -10206,9 +10379,11 @@ int NetworkInterface::getActiveMacList(
     u_int16_t pool_filter, u_int8_t devtype_filter, u_int8_t location_filter,
     time_t min_first_seen, const char* map_search) {
   struct flowHostRetriever retriever;
+  std::set<Mac*> allowed_macs;
   bool show_details = true;
 
   retriever.observationPointId = getLuaVMUservalue(vm, observationPointId);
+  retriever.allowed_macs = get_allowed_macs(this, vm, &allowed_macs);
 
   if (sortMacs(begin_slot, walk_all, &retriever, bridge_iface_idx,
                sourceMacsOnly, manufacturer, sortColumn, pool_filter,
@@ -10565,8 +10740,11 @@ int NetworkInterface::getActiveMacManufacturers(
     lua_State* vm, u_int8_t bridge_iface_idx, bool sourceMacsOnly,
     u_int32_t maxHits, u_int8_t devtype_filter, u_int8_t location_filter) {
   struct flowHostRetriever retriever;
+  std::set<Mac*> allowed_macs;
   u_int32_t begin_slot = 0;
   bool walk_all = true;
+
+  retriever.allowed_macs = get_allowed_macs(this, vm, &allowed_macs);
 
   if (sortMacs(&begin_slot, walk_all, &retriever, bridge_iface_idx,
                sourceMacsOnly, NULL, (char*)"column_manufacturer",
@@ -10612,7 +10790,8 @@ static bool find_mac_hosts(GenericHashEntry* h, void* user_data,
   struct mac_find_info* info = (struct mac_find_info*)user_data;
   Host* host = (Host*)h;
 
-  if (host->getMac() == info->m) {
+  if ((host->getMac() == info->m) &&
+      is_host_allowed(host, info->allowed_nets, info->allowed_pools)) {
     host->lua(info->vm, NULL /* Already checked */, false, false, false, false,
               true);
   }
@@ -10634,6 +10813,8 @@ bool NetworkInterface::getActiveMacHosts(lua_State* vm, const char* mac,
   Utils::parseMac(info.mac, mac);
   info.vm = vm;
   info.verbose = verbose;
+  info.allowed_nets = get_allowed_nets(vm);
+  info.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
 
   info.m = macs_hash->get(info.mac, false /* Not an inline call */);
 
@@ -10652,8 +10833,11 @@ int NetworkInterface::getActiveDeviceTypes(
     lua_State* vm, u_int8_t bridge_iface_idx, bool sourceMacsOnly,
     u_int32_t maxHits, const char* manufacturer, u_int8_t location_filter) {
   struct flowHostRetriever retriever;
+  std::set<Mac*> allowed_macs;
   u_int32_t begin_slot = 0;
   bool walk_all = true;
+
+  retriever.allowed_macs = get_allowed_macs(this, vm, &allowed_macs);
 
   if (sortMacs(&begin_slot, walk_all, &retriever, bridge_iface_idx,
                sourceMacsOnly, manufacturer, (char*)"column_device_type",
@@ -10723,7 +10907,7 @@ bool NetworkInterface::getMacInfo(lua_State* vm, char* mac) {
 
   info.m = macs_hash->get(info.mac, false /* Not an inline call */);
 
-  if (info.m) {
+  if (info.m && is_mac_allowed(this, vm, info.m)) {
     info.m->lua(vm, true, false);
     ret = true;
   }
@@ -11272,6 +11456,10 @@ void NetworkInterface::deliverLiveCapture(const struct pcap_pkthdr* const h,
                                           Flow* const f) {
   int res;
 
+  /* The HTTP thread of a capture can deregister it, and free its Lua context,
+     at any time */
+  active_captures_lock.lock(__FILE__, __LINE__);
+
   for (u_int i = 0, num_found = 0;
        (i < MAX_NUM_PCAP_CAPTURES) && (num_found < num_live_captures); i++) {
     if (live_captures[i] != NULL) {
@@ -11345,7 +11533,7 @@ void NetworkInterface::deliverLiveCapture(const struct pcap_pkthdr* const h,
                   TRACE_NORMAL, "Partial send [%u bytes left]",
                   c->live_capture.data_not_yet_sent_len);
 #endif
-              return; /* The current packet is dropped */
+              continue; /* The current packet is dropped (for this capture only) */
             }
           }
         }
@@ -11412,7 +11600,7 @@ void NetworkInterface::deliverLiveCapture(const struct pcap_pkthdr* const h,
 #endif
           }
 
-          return; /* The current packet is dropped */
+          continue; /* The current packet is dropped (for this capture only) */
         } else {
           /* An error occurred */
           http_client_disconnected = true, disconnect_stage = 3;
@@ -11425,10 +11613,15 @@ void NetworkInterface::deliverLiveCapture(const struct pcap_pkthdr* const h,
                                      "capture is busy, stopping capture (%d)",
                                      disconnect_stage);
 
-        deregisterLiveCapture(c); /* (*) */
+        /* Same as deregisterLiveCapture(c), with the lock already held */
+        c->live_capture.stopped = true;
+        live_captures[i] = NULL, num_live_captures--;
+        num_found--; /* No longer among the num_live_captures still to visit */
       }
     }
   }
+
+  active_captures_lock.unlock(__FILE__, __LINE__);
 }
 
 /* *************************************** */
@@ -11657,12 +11850,24 @@ bool NetworkInterface::isLocalBroadcastDomainHost(Host* const h,
 
 typedef std::map<std::string, ContainerStats> PodsMap;
 
+struct podRetrieverData {
+  PodsMap pods;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
+};
+
 static bool flow_get_pods_stats(GenericHashEntry* entry, void* user_data,
                                 bool* matched) {
-  PodsMap* pods_stats = (PodsMap*)user_data;
+  struct podRetrieverData* retriever = (struct podRetrieverData*)user_data;
+  PodsMap* pods_stats = &retriever->pods;
   Flow* flow = (Flow*)entry;
   const ContainerInfo *cli_cont, *srv_cont;
   const char *cli_pod = NULL, *srv_pod = NULL;
+
+  /* Skip flows the user is not allowed to see (same as flow_matches()) */
+  if (!flow->match(retriever->allowed_nets) ||
+      !flow->matchAllowedPools(retriever->allowed_pools))
+    return (false /* keep walking */);
 
   if ((cli_cont = flow->getClientContainerInfo()) &&
       cli_cont->data_type == container_info_data_type_k8s)
@@ -11707,17 +11912,19 @@ static bool flow_get_pods_stats(GenericHashEntry* entry, void* user_data,
 /* *************************************** */
 
 void NetworkInterface::getPodsStats(lua_State* vm) {
-  PodsMap pods_stats;
+  podRetrieverData user_data;
   u_int32_t begin_slot = 0;
   bool walk_all = true;
   PodsMap::iterator it;
 
+  user_data.allowed_nets = get_allowed_nets(vm);
+  user_data.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
   walker(&begin_slot, walk_all, walker_flows, flow_get_pods_stats,
-         (void*)&pods_stats);
+         (void*)&user_data);
 
   lua_newtable(vm);
 
-  for (it = pods_stats.begin(); it != pods_stats.end(); ++it) {
+  for (it = user_data.pods.begin(); it != user_data.pods.end(); ++it) {
     it->second.lua(vm);
 
     lua_pushstring(vm, it->first.c_str());
@@ -11739,17 +11946,25 @@ typedef std::map<std::string, ContainerData> ContainersMap;
 struct containerRetrieverData {
   ContainersMap containers;
   const char* pod_filter;
+  AddressTree* allowed_nets;
+  Bitmap4096* allowed_pools; /* NULL = unrestricted */
 };
 
 static bool flow_get_container_stats(GenericHashEntry* entry, void* user_data,
                                      bool* matched) {
-  ContainersMap* containers_data =
-      &((containerRetrieverData*)user_data)->containers;
-  const char* pod_filter = ((containerRetrieverData*)user_data)->pod_filter;
+  struct containerRetrieverData* retriever =
+      (struct containerRetrieverData*)user_data;
+  ContainersMap* containers_data = &retriever->containers;
+  const char* pod_filter = retriever->pod_filter;
   Flow* flow = (Flow*)entry;
   const ContainerInfo *cli_cont, *srv_cont;
   const char *cli_cont_id = NULL, *srv_cont_id = NULL;
   const char *cli_pod = NULL, *srv_pod = NULL;
+
+  /* Skip flows the user is not allowed to see (same as flow_matches()) */
+  if (!flow->match(retriever->allowed_nets) ||
+      !flow->matchAllowedPools(retriever->allowed_pools))
+    return (false /* keep walking */);
 
   if ((cli_cont = flow->getClientContainerInfo())) {
     cli_cont_id = cli_cont->id;
@@ -11815,6 +12030,8 @@ void NetworkInterface::getContainersStats(lua_State* vm,
   ContainersMap::iterator it;
 
   user_data.pod_filter = pod_filter;
+  user_data.allowed_nets = get_allowed_nets(vm);
+  user_data.allowed_pools = getLuaVMUservalue(vm, allowed_pools);
   walker(&begin_slot, walk_all, walker_flows, flow_get_container_stats,
          (void*)&user_data);
 
@@ -12429,13 +12646,7 @@ void NetworkInterface::updateServiceMap(Flow* f) {
 
 void NetworkInterface::updateSitesStats() {
   if (ntop->getPrefs()->are_top_talkers_enabled()) {
-    /* String used to add extra info to the redis key */
-    std::string additional_key_info = "";
-
-    if (top_sites)
-      top_sites->saveOldData(
-          get_id(), (char*)additional_key_info.c_str(),
-          (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED);
+    if (top_sites) top_sites->periodicUpdate(get_id(), "");
   }
 }
 
@@ -12556,26 +12767,11 @@ u_int16_t NetworkInterface::getFirstObservationPointId() {
 
 /* *************************************** */
 
-void NetworkInterface::removeRedisSitesKey() {
+void NetworkInterface::flushTopSites() {
   // System Interface, no Network sites for sure
   if (id == -1 || !top_sites) return;
 
-  top_sites->serializeDeserialize(
-      id, false, (char*)"", (char*)HASHKEY_TOP_SITES_SERIALIZATION_KEY,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_DAY_KEYS_PUSHED);
-}
-
-/* *************************************** */
-
-void NetworkInterface::addRedisSitesKey() {
-  // System Interface, no Network sites for sure
-  if (id == -1 || !top_sites) return;
-
-  top_sites->serializeDeserialize(
-      id, true, (char*)"", (char*)HASHKEY_TOP_SITES_SERIALIZATION_KEY,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED,
-      (char*)HASHKEY_LOCAL_HOSTS_TOP_SITES_DAY_KEYS_PUSHED);
+  top_sites->flush(id, "");
 }
 
 /* *************************************** */
@@ -13376,9 +13572,9 @@ static bool asc_dst_as_cmp(AggregatedFlowsStats* a, AggregatedFlowsStats* b) {
   return a->getDstAS() < b->getDstAS();
 }
 
-static bool asc_transit_as_cmp(AggregatedFlowsStats* a,
-                               AggregatedFlowsStats* b) {
-  return a->getTransitAS() < b->getTransitAS();
+static bool asc_peer_as_cmp(AggregatedFlowsStats* a,
+				 AggregatedFlowsStats* b) {
+  return a->getPeerAS() < b->getPeerAS();
 }
 
 static bool asc_num_servers_cmp(AggregatedFlowsStats* a,
@@ -13453,7 +13649,7 @@ void NetworkInterface::build_lua_rsp(lua_State* vm,
     char buf[128];
     u_int8_t add_client = false, add_server = false, add_app_proto = false,
              add_info = false, add_srv_port = false, add_src_as = false,
-             add_dst_as = false, add_transit_as = false, add_host = false,
+             add_dst_as = false, add_peer_as = false, add_host = false,
              add_alert_status = true;
 
     lua_newtable(vm);
@@ -13492,7 +13688,7 @@ void NetworkInterface::build_lua_rsp(lua_State* vm,
         break;
 
       case 10:
-        add_src_as = add_dst_as = add_transit_as = true;
+        add_src_as = add_dst_as = add_peer_as = true;
         break;
 
       case 11:
@@ -13604,8 +13800,8 @@ void NetworkInterface::build_lua_rsp(lua_State* vm,
       lua_push_uint32_table_entry(vm, "dst_as", flow_stats->getDstAS());
     }
 
-    if (add_transit_as) {
-      lua_push_uint32_table_entry(vm, "transit_as", flow_stats->getTransitAS());
+    if (add_peer_as) {
+      lua_push_uint32_table_entry(vm, "peer_as", flow_stats->getPeerAS());
     }
 
     lua_push_uint64_table_entry(vm, "vlan_id",
@@ -13731,8 +13927,8 @@ void NetworkInterface::sort_and_filter_flow_stats(
       }
     } break;
 
-    case AnalysisCriteria::src_as_transit_as_dst_as_criteria: {
-      /* src AS / transit AS / dst AS criteria */
+    case AnalysisCriteria::src_as_peer_as_dst_as_criteria: {
+      /* src AS / peer AS / dst AS criteria */
       std::unordered_map<string, AggregatedFlowsStats*>::iterator it;
 
       for (it = stats->info_count.begin(); it != stats->info_count.end();
@@ -13839,8 +14035,8 @@ void NetworkInterface::sort_and_filter_flow_stats(
       sorter = &asc_dst_as_cmp;
     else if (!strcmp(sortColumn, "src_as"))
       sorter = &asc_src_as_cmp;
-    else if (!strcmp(sortColumn, "transit_as"))
-      sorter = &asc_transit_as_cmp;
+    else if (!strcmp(sortColumn, "peer_as"))
+      sorter = &asc_peer_as_cmp;
   }
 
   const u_int32_t vector_size = vector.size();
@@ -14000,11 +14196,11 @@ void NetworkInterface::getFilteredLiveFlowsStats(lua_State* vm) {
                compute_src_as_dst_as_flow_stats, &stats);
       break;
 
-    case AnalysisCriteria::src_as_transit_as_dst_as_criteria:
+    case AnalysisCriteria::src_as_peer_as_dst_as_criteria:
       /* src AS transit AS dst AS criteria flows stats case */
       if (ntop->getPro()->is_enterprise_m_edition())
         walker(&begin_slot, true /* walk_all */, walker_flows,
-               compute_src_as_transit_as_dst_as_flow_stats, &stats);
+               compute_src_as_peer_as_dst_as_flow_stats, &stats);
       break;
 #endif
     case AnalysisCriteria::host:
@@ -14804,6 +15000,7 @@ void NetworkInterface::getRxOnlyHostsList(lua_State* vm,
 struct LuaArrayEntryStats {
   lua_State* vm;
   u_int num;
+  std::set<Mac*>* allowed_macs; /* NULL = unrestricted */
 };
 
 static bool active_mac_search_walker(GenericHashEntry* he, void* user_data,
@@ -14811,6 +15008,9 @@ static bool active_mac_search_walker(GenericHashEntry* he, void* user_data,
   struct LuaArrayEntryStats* s = (struct LuaArrayEntryStats*)user_data;
   Mac* m = (Mac*)he;
   char buf[32];
+
+  if (s->allowed_macs && !s->allowed_macs->count(m))
+    return (false); /* false = keep on walking */
 
   lua_pushstring(s->vm, m->print(buf, sizeof(buf)));
   lua_rawseti(s->vm, -2, s->num + 1); /* Array */
@@ -14823,11 +15023,13 @@ static bool active_mac_search_walker(GenericHashEntry* he, void* user_data,
 
 void NetworkInterface::getActiveMacs(lua_State* vm) {
   struct LuaArrayEntryStats s;
+  std::set<Mac*> allowed_macs;
   u_int32_t begin_slot = 0;
 
   lua_newtable(vm);
 
   s.vm = vm, s.num = 0;
+  s.allowed_macs = get_allowed_macs(this, vm, &allowed_macs);
   walker(&begin_slot, true /* walk_all */, walker_macs,
          active_mac_search_walker, (void*)&s);
 }

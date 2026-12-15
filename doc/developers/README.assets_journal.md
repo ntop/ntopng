@@ -38,7 +38,7 @@ Decisions:
 | Queries | By time interval, of one asset or of all the assets of an interface; optional filters (action, who, subaction) |
 | Retention | ClickHouse: a preference, 365 days by default (see "Retention"); SQLite: none. Also deleted with their assets (see "Deletion") |
 | License | Enterprise L or above |
-| Preference | "Enable Assets Journal", disabled by default (it also requires the assets inventory) |
+| Preference | "Enable Assets Journal", enabled by default (it also requires the assets inventory) |
 
 ## Table
 
@@ -139,7 +139,7 @@ of the Operating System or of the MAC address of an asset):
 | `vlan` | A VLAN added to the asset (`vlan_added`): the VLAN is not a field, see "VLANs" |
 | `tcp_fingerprint` | A TCP fingerprint added to or removed from the asset (list field `tcp_fingerprints`), and the field `tcp_fingerprint` of the entries written before it was a list |
 | `server_ports` | A server port added to the asset (`json_info.server_ports`), see "Server ports" |
-| `<field>` | A field of the asset: its name (`ip`, `mac`, `dhcp_fingerprint`, `dns_name`, `kerberos_name`, `dhcp_name`, `mdns_name`, `mdns_txt_name`, `netbios_name`; later `network`, `gateway_mac`, `model`, `device_type`, `manufacturer`, `ssid`, `router`, `snmp_*`, `switch_*`, `custom`) |
+| `<field>` | A field of the asset: its name (`ip`, `mac`, `dhcp_fingerprint`, `dns_name`, `dhcp_name`, `mdns_name`, `mdns_txt_name`, `netbios_name`, and `kerberos_name` in the entries written before it left the assets; later `network`, `gateway_mac`, `model`, `device_type`, `manufacturer`, `ssid`, `router`, `snmp_*`, `switch_*`, `custom`) |
 
 The field entries take the `name` of the field in `assets_journal.host_fields`
 (or its `subaction`, e.g. `os` for `os_type`), so a new field has its
@@ -233,7 +233,8 @@ host assets give events.
 |---|---|---|
 | `ip`, `mac` | Columns | Value changed (old and new value) |
 | Tags | `json_info.tags`, `tags_info` | One per tag added or removed, with the reason (observed, manual, configuration, seeding, TTL expiration, replaced, tag deleted) |
-| `dhcp_fingerprint`, `dns_name`, `kerberos_name` | `json_info` | Value changed |
+| `dhcp_fingerprint`, `dns_name` | `json_info` | Value changed |
+| `kerberos_name` | `json_info` | None: no longer sent by the hosts (`LocalHost::setKerberosClient`), the value stored by older versions is kept (`asset_merge.keepMissing`). Kept in `host_fields` for an imported asset that has it |
 | `usernames`, `tcp_fingerprints` (list fields, `asset_merge.LIST_FIELDS`) | `json_info` | One per element added or removed (the oldest one beyond the limit, or replaced by the host), see README.assets_vlan.md |
 | `server_ports` (per protocol) | `json_info` | One per port added, see "Server ports" |
 | `dhcp_name`, `mdns_name`, `mdns_txt_name`, `netbios_name` | `json_info` | Value changed, ignoring the case (see "Host names") |
@@ -262,9 +263,10 @@ tag), `tags_refreshed`, `tags_assigned`, `tags_removed`, `tags_pinned`, the
 
 Never journaled: `name` (column). It is not a value of its own but derived
 from other fields: the first one set among the server, DHCP, DNS, mDNS TXT,
-mDNS, TLS and HTTP names (`Host::get_name()`), computed when the host is dumped. A
+mDNS, TLS and HTTP names (`Host::get_name()` without the Kerberos machine
+name, the last choice of the host only), computed when the host is dumped. A
 change of the name is caused by a change of one of them, journaled one by
-one instead (`dns_name`, `kerberos_name`, `dhcp_name`, `mdns_txt_name`,
+one instead (`dns_name`, `dhcp_name`, `mdns_txt_name`,
 `mdns_name`, `netbios_name`; the TLS and HTTP names are never journaled, see above).
 
 ## Writing the entries
@@ -316,7 +318,7 @@ interface, as the rest of the assets code):
 
 | Function | Use |
 |---|---|
-| `add(entry)`, `addBatch(entries)` | Write. Nothing when the journal is disabled (license, or preference `ntopng.prefs.assets_journal_enabled` not set to `1`); invalid entries are skipped and logged; a failure is logged, never raised |
+| `add(entry)`, `addBatch(entries)` | Write. Nothing when the journal is disabled (license, or preference `ntopng.prefs.assets_journal_enabled` set to `0`); invalid entries are skipped and logged; a failure is logged, never raised |
 | `get(ifid, key, from, to, filters)` | Read, with the messages localized (`i18n`) |
 | `isEnabled()` | Enterprise L or above, the assets inventory, and the preference |
 | `currentUser()` | The user of the current request (`_SESSION`), `ntopng` when there is none |
@@ -501,8 +503,12 @@ been written; it is deleted when the journal is disabled, so that enabling it
 again writes a new baseline, and with the other data of the interface. It is
 always reset together with the key of the seeding of the OS tags
 (`ntopng.prefs.assets.os_tags_seeded.ifid_<id>`). The start and the end are
-always logged (number of assets, time): about 1 s per 5-7k assets on
-ClickHouse.
+always logged (`TRACE_NORMAL`, number of assets, time): about 1 s per 5-7k
+assets on ClickHouse. As the baseline is written once per interface, they are
+logged at the first startup with the journal enabled (e.g. the first one after
+the upgrade to the version enabling it by default), and never since then,
+unless the baseline is written again (journal enabled again, data of the
+interface deleted, new interface).
 
 Times of the entries: the `last_seen` of the snapshot; for a `New` entry (and
 its fields and tags) the `first_seen` of the host, that can be older than a
@@ -788,10 +794,18 @@ New templates: the cause string is shown as it is.
 ## Preference
 
 "Enable Assets Journal" (Settings > Preferences > Behaviour Analysis, section
-Assets, `toggle_assets_journal`): disabled by default, Enterprise L or above.
+Assets, `toggle_assets_journal`): enabled by default, Enterprise L or above.
 
-- Redis key `ntopng.prefs.assets_journal_enabled` ("1" enabled, disabled when
-  not set): `assets_journal.isEnabled()` in Lua,
+- Redis key `ntopng.prefs.assets_journal_enabled` ("0" disabled, enabled when
+  not set).
+- Upgrade: the versions disabling it by default wrote "0" in the key at
+  startup (`Prefs::getDefaultPrefsValue`), that cannot be told from a user
+  disabling it. So `Prefs::reloadPrefsFromRedis` sets it to "1" once, when the
+  key `ntopng.prefs.assets_journal_default_on`
+  (`CONST_PREFS_ASSETS_JOURNAL_DEFAULT_ON`) is not set, and then sets that key:
+  every installation gets the journal enabled at the upgrade (also the ones
+  where it had been disabled), and a user disabling it later is never
+  overridden. The baseline is written, and logged, at that first startup.: `assets_journal.isEnabled()` in Lua,
   `Prefs::isAssetsJournalEnabled()` in C++ (`CONST_PREFS_ASSETS_JOURNAL_ENABLED`,
   reloaded with the other preferences). Both also require the assets
   inventory (`ntop.assetsEnabled()`, `Prefs::isAssetInventoryEnabled()`).

@@ -7,7 +7,7 @@
 -- list. To add a server type: add it here, add its key to http_lint.lua (as
 -- dns_list) and its i18n title/description in the locales.
 -- The core (ServerConfiguration.cpp) reads "ntopng.prefs.nw_config_<name>_list"
--- for its services (dhcp, dns, ntp, smtp, ssh, gateway); the traffic model
+-- for its services (dhcp, dns, ntp, smtp, ssh, gateway, ot); the traffic model
 -- reads the same Redis keys (pro/scripts/lua/modules/server_types.lua).
 
 local network_config_utils = {}
@@ -35,6 +35,8 @@ network_config_utils.servers = {
      i18n_title = "network_configuration.gateway_servers_title", i18n_description = "network_configuration.gateway_servers_description" },
    { key = "http_list", redis_key = "ntopng.prefs.nw_config_http_list",
      i18n_title = "network_configuration.http_servers_title", i18n_description = "network_configuration.http_servers_description" },
+   { key = "ot_list", redis_key = "ntopng.prefs.nw_config_ot_list",
+     i18n_title = "network_configuration.ot_servers_title", i18n_description = "network_configuration.ot_servers_description" },
 }
 
 -- @brief The server type of a key (e.g. dns_list), nil if none

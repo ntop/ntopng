@@ -101,11 +101,14 @@ CREATE TABLE IF NOT EXISTS `flows` (
 `SRC_PEER_ASN` UInt32,
 `DST_PEER_ASN` UInt32,
 `REQUIRE_ATTENTION` Boolean,
-`NEXT_ADJACENT_ASN` UInt32,
 `HR_SRC2DST_BYTES` Array(UInt64),
 `HR_DST2SRC_BYTES` Array(UInt64),
 `IS_FIRST_DUMP` Boolean,
 `REQUESTED_SERVER_NAME` String,
+`VRF_ID` UInt32,
+`NEGOTIATED_GROUP` LowCardinality(String),
+`L7_TRANSPORT_VERSION` LowCardinality(String),
+`PQC_STATE` UInt8,
 ) ENGINE = MergeTree() PARTITION BY toYYYYMMDD(FIRST_SEEN) ORDER BY (FIRST_SEEN, IPV4_SRC_ADDR, IPV4_DST_ADDR);
 @
 ALTER TABLE `flows`
@@ -161,14 +164,17 @@ ALTER TABLE `flows`
   ADD COLUMN IF NOT EXISTS `NEXT_HOP_SITE` UInt16,
   ADD COLUMN IF NOT EXISTS `INPUT_INTERFACE_ROLE` UInt8,
   ADD COLUMN IF NOT EXISTS `OUTPUT_INTERFACE_ROLE` UInt8,
-  ADD COLUMN IF NOT EXISTS `NEXT_ADJACENT_ASN` UInt32,
   ADD COLUMN IF NOT EXISTS `HR_SRC2DST_BYTES` Array(UInt64),
   ADD COLUMN IF NOT EXISTS `HR_DST2SRC_BYTES` Array(UInt64),
   ADD COLUMN IF NOT EXISTS `IS_FIRST_DUMP` Boolean,
   ADD COLUMN IF NOT EXISTS `SRC_SITE_ID` UInt16,
   ADD COLUMN IF NOT EXISTS `DST_SITE_ID` UInt16,
   ADD COLUMN IF NOT EXISTS `PROBE_IP` IPv6,
-  ADD COLUMN IF NOT EXISTS `REQUESTED_SERVER_NAME` String;
+  ADD COLUMN IF NOT EXISTS `REQUESTED_SERVER_NAME` String,
+  ADD COLUMN IF NOT EXISTS `VRF_ID` UInt32,
+  ADD COLUMN IF NOT EXISTS `NEGOTIATED_GROUP` LowCardinality(String),
+  ADD COLUMN IF NOT EXISTS `L7_TRANSPORT_VERSION` LowCardinality(String),
+  ADD COLUMN IF NOT EXISTS `PQC_STATE` UInt8;
 @
 ALTER TABLE `flows`
   DROP COLUMN IF EXISTS `PRE_NAT_IPV4_SRC_ADDR`,
@@ -179,7 +185,9 @@ ALTER TABLE `flows`
   DROP COLUMN IF EXISTS `TCP_FINGERPRINT`,
   DROP COLUMN IF EXISTS `WLAN_SSID`,
   DROP COLUMN IF EXISTS `WTP_MAC_ADDRESS`,
-  DROP COLUMN IF EXISTS `LABELS_MAP`;
+  DROP COLUMN IF EXISTS `LABELS_MAP`,
+  DROP COLUMN IF EXISTS `NEXT_ADJACENT_ASN`
+  SETTINGS alter_sync = 0;
 @
 ALTER TABLE `flows` MODIFY COMMENT 'Per-flow telemetry records captured locally or received via NetFlow/sFlow/IPFIX. Each row represents one bidirectional network flow with 5-tuple (src/dst IP, src/dst port, protocol), byte/packet counters, L7 application identification, flow-risk bitmap, DSCP, NAT addresses, process info, and optional alert metadata. Partitioned by day on FIRST_SEEN.';
 @
@@ -223,8 +231,8 @@ ALTER TABLE `flows`
   MODIFY COLUMN `EXPORTER_SITE` COMMENT 'Site/location identifier of the flow exporter',
   MODIFY COLUMN `NEXT_HOP_IP` COMMENT 'IPv4 or IPv6 address of the next hop router for this flow; IPv4 addresses are stored as IPv4-mapped IPv6 (::ffff:a.b.c.d)',
   MODIFY COLUMN `NEXT_HOP_SITE` COMMENT 'Site/location identifier of the flow next hop',
-  MODIFY COLUMN `INPUT_INTERFACE_ROLE` COMMENT 'Role of the input SMMP interface where 0 = other, 1 = transit, 2 = peering, 3 = internal interface, 4 = internet exchange',
-  MODIFY COLUMN `OUTPUT_INTERFACE_ROLE` COMMENT 'Role of the output SMMP interface where 0 = other, 1 = transit, 2 = peering, 3 = internal interface, 4 = internet exchange',
+  MODIFY COLUMN `INPUT_INTERFACE_ROLE` COMMENT 'Role of the input SMMP interface where 0 = other, 1 = transit, 2 = peering, 3 = internal interface, 4 = internet exchange, 5 = customer, 6 = internet connectivity, 7 = wholesale',
+  MODIFY COLUMN `OUTPUT_INTERFACE_ROLE` COMMENT 'Role of the output SMMP interface where 0 = other, 1 = transit, 2 = peering, 3 = internal interface, 4 = internet exchange, 5 = customer, 6 = internet connectivity, 7 = wholesale',
   MODIFY COLUMN `OBSERVATION_POINT_ID` COMMENT 'IPFIX observation point identifier',
   MODIFY COLUMN `SRC2DST_TCP_FLAGS` COMMENT 'Bitwise OR of TCP flags seen in the client-to-server direction',
   MODIFY COLUMN `DST2SRC_TCP_FLAGS` COMMENT 'Bitwise OR of TCP flags seen in the server-to-client direction',
@@ -278,11 +286,14 @@ ALTER TABLE `flows`
   MODIFY COLUMN `SRC_PEER_ASN` COMMENT 'BGP peer ASN upstream of the source IP',
   MODIFY COLUMN `DST_PEER_ASN` COMMENT 'BGP peer ASN upstream of the destination IP',
   MODIFY COLUMN `REQUIRE_ATTENTION` COMMENT 'True if this flow/alert has been flagged as requiring manual review',
-  MODIFY COLUMN `NEXT_ADJACENT_ASN` COMMENT 'BGP next adjacent ASN (BGP_NEXT_ADJACENT_ASN / IPFIX field 128)',
   MODIFY COLUMN `HR_SRC2DST_BYTES` COMMENT '15-second delta byte counters src->dst from nProbe high-resolution counters',
   MODIFY COLUMN `HR_DST2SRC_BYTES` COMMENT '15-second delta byte counters dst->src from nProbe high-resolution counters',
   MODIFY COLUMN `IS_FIRST_DUMP` COMMENT 'True if this is the first time this flow is dumped to DB (i.e. it is a new flow), or false if this flows has been previously dumped (i.e. it is a continuation)',
-  MODIFY COLUMN `REQUESTED_SERVER_NAME` COMMENT 'Requested server name (SNI) as sent by the client';
+  MODIFY COLUMN `REQUESTED_SERVER_NAME` COMMENT 'Requested server name (SNI) as sent by the client',
+  MODIFY COLUMN `VRF_ID` COMMENT 'VRF (Virtual Routing Function) used by this flow',
+  MODIFY COLUMN `NEGOTIATED_GROUP` COMMENT 'Key exchange negotiated by client and server: TLS/QUIC group (e.g. X25519MLKEM768), SSH key exchange method (e.g. mlkem768x25519-sha256), IKE key exchange methods (e.g. CURVE25519+ML_KEM_768); empty if unknown',
+  MODIFY COLUMN `L7_TRANSPORT_VERSION` COMMENT 'Negotiated version of the protocol carrying the key exchange (e.g. TLSv1.3, QUIC V-1, IKEv2); empty if unknown or not applicable',
+  MODIFY COLUMN `PQC_STATE` COMMENT 'Post-quantum state of the key exchange (0 = unknown)';
 @
 
 CREATE TABLE IF NOT EXISTS `active_monitoring_alerts` (
@@ -439,7 +450,8 @@ ALTER TABLE `host_alerts`
   ADD COLUMN IF NOT EXISTS `tags_map` String DEFAULT '';
 @
 ALTER TABLE `host_alerts`
-  DROP COLUMN IF EXISTS `labels_map`;
+  DROP COLUMN IF EXISTS `labels_map`
+  SETTINGS alter_sync = 0;
 @
 ALTER TABLE `host_alerts` ADD COLUMN IF NOT EXISTS `issue_id` UInt64 DEFAULT 0 COMMENT 'Identifier of the issue this alert is linked to (0 if none)';
 @
@@ -1928,6 +1940,54 @@ ALTER TABLE `hourly_asn`
 @
 ALTER TABLE `hourly_asn` ADD COLUMN IF NOT EXISTS TOTAL_BYTES UInt64;
 
+@
+
+CREATE TABLE IF NOT EXISTS `hourly_pqc_assets` (
+`FIRST_SEEN` DateTime,
+`INTERFACE_ID` UInt16,
+`NTOPNG_INSTANCE_NAME` String,
+`IP_PROTOCOL_VERSION` UInt8,
+`IPV4_ADDR` UInt32,
+`IPV6_ADDR` IPv6,
+`ROLE` UInt8,
+`L7_PROTO` UInt16,
+`L7_TRANSPORT_VERSION` String,
+`NEGOTIATED_GROUP` String,
+`PQC_STATE` UInt8,
+`SERVER_PORT` UInt16,
+`PROC_NAME` String,
+`LAST_SEEN` DateTime,
+`NUM_FLOWS` UInt32,
+`BYTES_SENT` UInt64,
+`BYTES_RCVD` UInt64,
+`PEERS` AggregateFunction(uniq, IPv6),
+`SNIS` AggregateFunction(groupUniqArray, String)
+) ENGINE = MergeTree() PARTITION BY toYYYYMMDD(FIRST_SEEN) ORDER BY (INTERFACE_ID, IPV4_ADDR, IPV6_ADDR, FIRST_SEEN);
+@
+ALTER TABLE `hourly_pqc_assets` ADD COLUMN IF NOT EXISTS `SNIS` AggregateFunction(groupUniqArray, String);
+@
+ALTER TABLE `hourly_pqc_assets` MODIFY COMMENT 'Hourly post-quantum posture of the local hosts (assets): one row per local endpoint and role (client or server) of the TLS, QUIC, SSH and IPsec flows with a known post-quantum state, per hour of LAST_SEEN, filled by the hourly flow aggregation. Partitioned by day on FIRST_SEEN.';
+@
+ALTER TABLE `hourly_pqc_assets`
+  MODIFY COLUMN `FIRST_SEEN` COMMENT 'First time a flow of this row was seen',
+  MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng interface identifier on which the flows were observed',
+  MODIFY COLUMN `NTOPNG_INSTANCE_NAME` COMMENT 'Name of the ntopng instance that generated this record',
+  MODIFY COLUMN `IP_PROTOCOL_VERSION` COMMENT 'IP version: 4 for IPv4, 6 for IPv6',
+  MODIFY COLUMN `IPV4_ADDR` COMMENT 'IPv4 address of the local host (0 for IPv6)',
+  MODIFY COLUMN `IPV6_ADDR` COMMENT 'IPv6 address of the local host (:: for IPv4)',
+  MODIFY COLUMN `ROLE` COMMENT 'Role of the local host in the flows: 0 client, 1 server',
+  MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI protocol of the key exchange (TLS, QUIC, SSH or IPsec): master protocol of the flows, or their application protocol without master',
+  MODIFY COLUMN `L7_TRANSPORT_VERSION` COMMENT 'Version of the encrypted protocol of the flows (e.g. TLSv1.3, SSHv2)',
+  MODIFY COLUMN `NEGOTIATED_GROUP` COMMENT 'Key exchange group negotiated in the flows (TLS/QUIC group, SSH key exchange method, IKE key exchange methods)',
+  MODIFY COLUMN `PQC_STATE` COMMENT 'Post-quantum state of the key exchange of the flows (ndpi-pro enum pqc_state, as flows.PQC_STATE)',
+  MODIFY COLUMN `SERVER_PORT` COMMENT 'Port of the local host as server (0 when it is the client)',
+  MODIFY COLUMN `PROC_NAME` COMMENT 'Process of the local host owning the flows (empty if unknown)',
+  MODIFY COLUMN `LAST_SEEN` COMMENT 'Last time a flow of this row was seen (the rows of the flows that ended in the same hour are aggregated together)',
+  MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows aggregated in this row',
+  MODIFY COLUMN `BYTES_SENT` COMMENT 'Bytes sent by the local host in these flows',
+  MODIFY COLUMN `BYTES_RCVD` COMMENT 'Bytes received by the local host in these flows',
+  MODIFY COLUMN `PEERS` COMMENT 'Distinct peers of the local host in these flows (uniqState of their IPv6 or IPv4-mapped address, read with uniqMerge)',
+  MODIFY COLUMN `SNIS` COMMENT 'Distinct server names (SNI) of the TLS and QUIC flows of this row (groupUniqArrayState of REQUESTED_SERVER_NAME, read with groupUniqArrayMerge)';
 @
 
 CREATE TABLE IF NOT EXISTS ai_chat_history (

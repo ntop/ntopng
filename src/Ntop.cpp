@@ -59,7 +59,8 @@ extern struct keyval string_to_replace[]; /* LuaEngine.cpp */
 
 /* ******************************************* */
 
-Ntop::Ntop(const char* appName) {
+Ntop::Ntop(const char* appName)
+    : local_networks_vlans_tree(true, NULL, false /* no locking */) {
   srand((int)time(0) ^ (int)getpid()); /* Initialize random seed */
   seed = rand();
 
@@ -93,8 +94,6 @@ Ntop::Ntop(const char* appName) {
   start_time = last_modified_static_file_epoch = 0,
   epoch_buf[0] = '\0'; /* It will be initialized by start() */
   last_stats_reset = 0;
-  old_iface_to_purge = NULL;
-  broadcast_ip_disabled = false;
   flow_id = 0;
   flow_id_initialized = false;
 
@@ -364,7 +363,7 @@ Ntop::~Ntop() {
 
   if (trackers_automa) ndpi_free_automa(trackers_automa);
   if (custom_ndpi_protos) free(custom_ndpi_protos);
-  if (old_iface_to_purge) delete old_iface_to_purge;
+  for (u_int i = 0; i < retired_ifaces.size(); i++) delete retired_ifaces[i];
 
   delete address;
 
@@ -509,6 +508,9 @@ void Ntop::registerPrefs(Prefs* _prefs, bool quick_registration) {
     setLocalNetworks((char*)CONST_DEFAULT_LOCAL_NETS);
   }
 
+  if (prefs->get_local_networks_vlans())
+    setLocalNetworksVLANs(prefs->get_local_networks_vlans());
+
   checkReloadAlertExclusions();
 
   int num_resolvers =
@@ -635,6 +637,7 @@ void Ntop::start() {
    *
    * Note: this will also run the startup.lua script sequentially.
    * After this call, startup.lua has completed. */
+  redis->del((char *)STARTUP_MESSAGE_KEY); /* Left by a startup task killed halfway */
   pa->startPeriodicActivitiesLoop();
 
   if (get_HTTPserver()) get_HTTPserver()->start_accepting_requests();
@@ -1525,7 +1528,7 @@ bool Ntop::isUserAdministrator(lua_State* vm) {
     return (false); /* Unknown */
   }
 
-  if (!strncmp(username, NTOP_NOLOGIN_USER, strlen(username))) return (true);
+  if (!strcmp(username, NTOP_NOLOGIN_USER)) return (true);
 
   if ((group = getLuaVMUserdata(vm, group)) != NULL) {
     return (!strcmp(group, NTOP_NOLOGIN_USER) ||
@@ -1550,7 +1553,7 @@ void Ntop::getAllowedInterface(lua_State* vm) {
 /* ******************************************* */
 
 void Ntop::getAllowedNetworks(lua_State* vm) {
-  char key[CONST_MAX_LEN_REDIS_KEY], val[64];
+  char key[CONST_MAX_LEN_REDIS_KEY], val[MAX_USER_NETS_VAL_LEN];
   const char* username = getLuaVMUservalue(vm, user);
 
   snprintf(key, sizeof(key), CONST_STR_USER_NETS, username ? username : "");
@@ -1654,6 +1657,16 @@ char* Ntop::preparePcapDownloadFilter(lua_State* vm, char* filter,
   char key[CONST_MAX_LEN_REDIS_KEY], nets[MAX_USER_NETS_VAL_LEN], nets_cpy[MAX_USER_NETS_VAL_LEN];
   char *tmp, *net;
   int filter_len = 0, len = 0, off = 0, num_nets = 0;
+
+  /* pcap_compile() recurses once per block of the expression: a filter of any
+   * length would exhaust the stack of the calling thread */
+
+  if (filter != NULL && strlen(filter) > CONST_MAX_PCAP_FILTER_LEN) {
+    ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                 "Capture filter too long (max %u characters)",
+                                 CONST_MAX_PCAP_FILTER_LEN);
+    return (NULL);
+  }
 
   /* check user */
 
@@ -2127,6 +2140,13 @@ bool Ntop::checkUserPassword(const char* user, const char* password,
   if (!user || user[0] == '\0' || !password || password[0] == '\0')
     return (false);
 
+  /* '|' separates the fields of the session (user|group|csrf|localuser) and of
+     the pending MFA/WebAuthn records: in a name it would set the others */
+  if (strchr(user, '|')) return (false);
+
+  /* Reserved to the (administrator) pseudo-user used when login is disabled */
+  if (!strcmp(user, NTOP_NOLOGIN_USER)) return (false);
+
   /* Whatever is stored for a user (second factor, allowed networks, interface,
      permissions, ...) is keyed by the exact name, whereas an external
      authenticator (HTTP, LDAP, RADIUS) may compare names after a Unicode
@@ -2233,9 +2253,16 @@ bool Ntop::checkGuiUserPassword(struct mg_connection* conn, const char* user,
 
   rv = checkUserPassword(user, password, group, localuser,
                          redirect_to_change_pwd);
-  snprintf(key, sizeof(key), CONST_STR_FAILED_LOGIN_KEY, remote_ip);
 
+  /*
+    Failed attempts are counted per client IP, not per user: a successful
+    login must NOT reset the counter, otherwise a client holding any valid
+    account could clear the failures recorded while guessing the password
+    of another account (e.g. admin) and bypass the lockout. The key expires
+    on its own after FAILED_LOGIN_ATTEMPTS_INTERVAL seconds.
+  */
   if (!rv) {
+    snprintf(key, sizeof(key), CONST_STR_FAILED_LOGIN_KEY, remote_ip);
     cur_attempts++;
     snprintf(val, sizeof(val), "%d", cur_attempts);
     ntop->getRedis()->set(key, val, FAILED_LOGIN_ATTEMPTS_INTERVAL);
@@ -2244,9 +2271,6 @@ bool Ntop::checkGuiUserPassword(struct mg_connection* conn, const char* user,
       ntop->getTrace()->traceEvent(
           TRACE_INFO, "IP %s is now blacklisted from login for %d seconds",
           remote_ip, FAILED_LOGIN_ATTEMPTS_INTERVAL);
-
-  } else {
-    ntop->getRedis()->del(key);
   }
 
 failure:
@@ -2398,11 +2422,43 @@ bool Ntop::changeUserFullName(const char* username,
 
 bool Ntop::changeUserRole(char* username, char* usertype) const {
   if (usertype != NULL) {
-    char key[CONST_MAX_LEN_REDIS_KEY];
+    char key[CONST_MAX_LEN_REDIS_KEY], old_group[NTOP_GROUP_MAXLEN];
+
+    getUserGroupLocal(username, old_group);
 
     snprintf(key, sizeof(key), CONST_STR_USER_GROUP, username);
 
     if (ntop->getRedis()->set(key, usertype, 0) < 0) return (false);
+
+    /*
+      Sessions cache the group they were created with (see create_session),
+      so on a role change log out the user to make the new role effective
+    */
+    if (strcmp(old_group, usertype) != 0)
+      ntop->invalidateUserSessions(username);
+  }
+
+  return (true);
+}
+
+/* ******************************************* */
+
+/*
+  The allowed networks list is read back into MAX_USER_NETS_VAL_LEN-sized
+  buffers (LuaEngine::handle_script_request, preparePcapDownloadFilter, ...)
+  every time it is enforced: a longer list would be silently truncated by
+  Redis::get, i.e. enforced differently from what the administrator set
+  (e.g. a cut right after a '/' turns the last network into a /0), so it
+  must be refused here rather than stored.
+*/
+static bool allowedNetsFit(const char* username, const char* allowed_nets) {
+  if (allowed_nets != NULL && strlen(allowed_nets) >= MAX_USER_NETS_VAL_LEN) {
+    ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                 "Allowed networks list too long for user %s "
+                                 "[%u chars, max %u]: not applied",
+                                 username, (u_int)strlen(allowed_nets),
+                                 MAX_USER_NETS_VAL_LEN - 1);
+    return (false);
   }
 
   return (true);
@@ -2413,6 +2469,8 @@ bool Ntop::changeUserRole(char* username, char* usertype) const {
 bool Ntop::changeAllowedNets(char* username, char* allowed_nets) const {
   if (allowed_nets != NULL) {
     char key[CONST_MAX_LEN_REDIS_KEY];
+
+    if (!allowedNetsFit(username, allowed_nets)) return (false);
 
     snprintf(key, sizeof(key), CONST_STR_USER_NETS, username);
 
@@ -2710,6 +2768,14 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
   char new_user_id_buf[8];
   u_int8_t new_user_id = 0;
 
+  if (!allowedNetsFit(username, allowed_networks)) return (false);
+
+  /* Session fields separator (see checkUserPassword): it could never log in */
+  if (strchr(username, '|')) return (false);
+
+  /* Reserved username (see checkUserPassword) */
+  if (!strcmp(username, NTOP_NOLOGIN_USER)) return (false);
+
   users_m.lock(__FILE__, __LINE__);
 
   if (existsUser(username) /* User already existing */
@@ -2790,11 +2856,31 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
 
 /* ******************************************* */
 
+/* Replaces the API token of a local user. users_m is held as a concurrent call
+   (or deleteUser) would leave among all the tokens one that is not the one of
+   the user, and that nobody revokes */
 bool Ntop::addUserAPIToken(const char* username, const char* api_token) {
-  char key[CONST_MAX_LEN_REDIS_KEY];
+  char key[CONST_MAX_LEN_REDIS_KEY], old_api_token[NTOP_SESSION_ID_LENGTH];
 
+  users_m.lock(__FILE__, __LINE__);
+
+  if (!existsUserLocal(username)) {
+    users_m.unlock(__FILE__, __LINE__);
+    return (false);
+  }
+
+  /* Delete the old token before setting the new one */
+  if (getUserAPIToken(username, old_api_token, sizeof(old_api_token)))
+    ntop->getRedis()->hashDel(NTOPNG_API_TOKEN_PREFIX, old_api_token);
+
+  /* Set the token in the hash of all tokens */
+  ntop->getRedis()->hashSet(NTOPNG_API_TOKEN_PREFIX, api_token, username);
+
+  /* Set the token as a per-user attribute */
   snprintf(key, sizeof(key), CONST_STR_USER_API_TOKEN, username);
   ntop->getRedis()->set(key, api_token);
+
+  users_m.unlock(__FILE__, __LINE__);
 
   return (true);
 }
@@ -2949,7 +3035,7 @@ extern "C" { int RAND_bytes(unsigned char* buf, int num); };
 bool Ntop::generateTOTPSecret(char* secret, size_t secret_len) const {
   /* Generate 20 random bytes and Base32-encode them */
   uint8_t raw[20];
-  
+
   if (RAND_bytes(raw, sizeof(raw)) != 1) return false;
   base32_encode(raw, sizeof(raw), secret, (int)secret_len);
   return true;
@@ -4170,6 +4256,9 @@ void Ntop::deleteUserKeys(const char* username) const {
   snprintf(key, sizeof(key), CONST_STR_USER_HOST_POOL_ID, username);
   ntop->getRedis()->del(key);
 
+  snprintf(key, sizeof(key), CONST_STR_USER_ALLOWED_HOST_POOLS, username);
+  ntop->getRedis()->del(key);
+
   snprintf(key, sizeof(key), CONST_STR_USER_THEME, username);
   ntop->getRedis()->del(key);
 
@@ -4589,6 +4678,8 @@ int Ntop::getInterfaceIdByName(lua_State* vm, const char* name) {
 /* NOTE: the interface is deleted when this method returns false */
 bool Ntop::registerInterface(NetworkInterface* _if) {
   bool rv = true;
+  u_int num_zmq_interfaces = 0;
+  bool all_ok = true;
 
   /* Needed as can be called concurrently by
    * NetworkInterface::registerSubInterface */
@@ -4603,9 +4694,17 @@ bool Ntop::registerInterface(NetworkInterface* _if) {
       rv = false;
       goto out;
     }
-  }
 
-  if (num_defined_interfaces < MAX_NUM_DEFINED_INTERFACES) {
+    if(iface[i]->isZMQInterface()) num_zmq_interfaces++;
+  } /* for */
+
+
+#ifdef NTOPNG_PRO
+  if((!pro->has_valid_license()) && (num_zmq_interfaces > 0) && _if->isZMQInterface())
+    all_ok = false; /* At most one ZMQ interface */
+#endif
+
+  if(all_ok && (num_defined_interfaces < MAX_NUM_DEFINED_INTERFACES)) {
     ntop->getTrace()->traceEvent(TRACE_NORMAL,
                                  "Registered interface '%s' [id: %d]",
                                  _if->get_description(), _if->get_id());
@@ -4713,7 +4812,6 @@ u_int16_t Ntop::getNumberHostPools() {
 /* ******************************************* */
 
 u_int32_t Ntop::getNumberHostPoolsMembers() {
-  hostPoolsReloadInProgress = false;
   u_int32_t max_members_number = 0;
 
   for (int i = 0; i < get_num_interfaces(); i++) {
@@ -4989,6 +5087,31 @@ void Ntop::runPeriodicHousekeepingTasks() {
   }
 
   jobsQueue.idleTask();
+
+  purgeRetiredInterfaces();
+}
+
+/* ******************************************* */
+
+/* Free the interfaces swapped out by createRuntimeInterface() once no Lua VM
+   or queued job references them anymore (see NetworkInterface::incUsers) */
+void Ntop::purgeRetiredInterfaces() {
+  std::vector<NetworkInterface*> to_purge;
+
+  m.lock(__FILE__, __LINE__);
+
+  for (std::vector<NetworkInterface*>::iterator it = retired_ifaces.begin();
+       it != retired_ifaces.end();) {
+    if ((*it)->getNumUsers() == 0)
+      to_purge.push_back(*it), it = retired_ifaces.erase(it);
+    else
+      ++it;
+  }
+
+  m.unlock(__FILE__, __LINE__);
+
+  /* Delete outside the lock as this can take a while */
+  for (u_int i = 0; i < to_purge.size(); i++) delete to_purge[i];
 }
 
 /* ******************************************* */
@@ -5460,7 +5583,10 @@ bool Ntop::nDPILoadIPCategory(char* what, ndpi_protocol_category_t cat_id,
   u_int8_t list_id;
   char* persistent_name = getPersistentCustomListName(list_name, &list_id);
   bool success = true;
-  u_int16_t id = Utils::packCustomCategory(cat_id, list_id);
+  /* Not packed with the list id: nDPI keeps the list name of the IPs
+   * (persistent_name) and compares the category with the malware one to set
+   * NDPI_MALWARE_HOST_CONTACTED */
+  u_int16_t id = (u_int16_t)cat_id;
 
   for (u_int i = 0; i < get_num_interfaces(); i++) {
     if (getInterface(i)) {
@@ -5489,6 +5615,21 @@ bool Ntop::nDPILoadHostnameCategory(char* what, ndpi_protocol_category_t cat_id,
   }
 
   return success;
+}
+
+/* ******************************************* */
+
+/* Loads the SHA1 fingerprints of the malicious TLS certificates (abuse.ch
+ * SSLBL CSV format) into nDPI being reloaded. Returns the number of
+ * fingerprints loaded, -1 on error */
+int Ntop::nDPILoadMaliciousSHA1File(const char* path) {
+  int rc = -1;
+
+  for (u_int i = 0; i < get_num_interfaces(); i++)
+    if (getInterface(i))
+      rc = getInterface(i)->nDPILoadMaliciousSHA1File(path);
+
+  return (rc /* last one returned */);
 }
 
 /* ******************************************* */
@@ -5780,6 +5921,63 @@ void Ntop::addLocalNetworkList(const char* rule) {
 
     net = strtok_r(NULL, ",", &tmp);
   }
+}
+
+/* ******************************************* */
+
+/* Format: 192.168.1.0/24=5,10.0.0.0/8=27,0.0.0.0/0=30 */
+void Ntop::setLocalNetworksVLANs(char* _vlans) {
+  char* vlans = strdup(_vlans);
+  char *tmp, *entry;
+
+  if (vlans == NULL) return;
+
+  entry = strtok_r(vlans, ",", &tmp);
+
+  while (entry != NULL) {
+    char* vlan_str = strchr(entry, '=');
+    char* endptr;
+    long vlan_id = -1;
+
+    if (vlan_str) {
+      *vlan_str = '\0', vlan_str++;
+      vlan_id = strtol(vlan_str, &endptr, 10);
+      if ((*vlan_str == '\0') || (*endptr != '\0')) vlan_id = -1;
+    }
+
+    if ((vlan_id < 0) || (vlan_id > 4095))
+      ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                   "Invalid network VLAN %s (expected "
+                                   "<network>=<VLAN id 0..4095>): skipping it",
+                                   entry);
+    else if (!local_networks_vlans_tree.addAddresses(entry, (int64_t)vlan_id))
+      ntop->getTrace()->traceEvent(
+          TRACE_ERROR, "Unable to parse network %s: skipping it", entry);
+    else
+      ntop->getTrace()->traceEvent(TRACE_NORMAL,
+                                   "Expected VLAN %ld for network %s", vlan_id,
+                                   entry);
+
+    entry = strtok_r(NULL, ",", &tmp);
+  }
+
+  free(vlans);
+}
+
+/* ******************************************* */
+
+bool Ntop::isUnexpectedVLAN(int family, void* src_addr, void* dst_addr,
+                            u_int16_t vlan_id) {
+  /* Longest prefix match: addresses not in a listed network match 0.0.0.0/0
+     (::/0), when configured, as remote. The source wins: the destination is
+     checked only when the source has no expected VLAN, so that exactly one
+     copy of the traffic between a listed and an unlisted network is kept */
+  int64_t expected_vlan = local_networks_vlans_tree.findAddress(family, src_addr);
+
+  if (expected_vlan == -1)
+    expected_vlan = local_networks_vlans_tree.findAddress(family, dst_addr);
+
+  return ((expected_vlan != -1) && (expected_vlan != vlan_id));
 }
 
 /* ******************************************* */
@@ -6121,7 +6319,7 @@ void Ntop::setZoneInfo() {
   if (tz == NULL) {
     // Resolve the real path of /etc/localtime
     char *real_path = realpath("/etc/localtime", NULL);
-    
+
     if (real_path != NULL) {
       // Search for zoneinfo string
       const char *zi = strstr(real_path, "zoneinfo/");
@@ -6134,15 +6332,15 @@ void Ntop::setZoneInfo() {
         if (last_slash != NULL) {
           // Temporarily cut the string at the last slash, so an other strrchar can be done
           // to find the penultimate slash, last fallback if available
-          *last_slash = '\0'; 
+          *last_slash = '\0';
           char *penultimate_slash = strrchr(real_path, '/');
           *last_slash = '/';
-          // Two cases, penultimate_slash is null, no penultimate_slash, 
+          // Two cases, penultimate_slash is null, no penultimate_slash,
           // last fallback on the last_slash or, penultimate_slash is okay
           if (penultimate_slash != NULL) {
-            zoneinfo = strdup(penultimate_slash + 1); 
+            zoneinfo = strdup(penultimate_slash + 1);
           } else {
-            zoneinfo = strdup(last_slash + 1); 
+            zoneinfo = strdup(last_slash + 1);
           }
         }
       }
@@ -6230,10 +6428,7 @@ bool Ntop::createRuntimeInterface(char* name, char* source, int* iface_id) {
   NetworkInterface *new_iface, *old_iface = NULL;
   int slot_id = -1;
 
-  if (old_iface_to_purge != NULL) {
-    delete old_iface_to_purge;
-    old_iface_to_purge = NULL;
-  }
+  purgeRetiredInterfaces();
 
   if (*iface_id != -1) {
     for (int i = 0; i < num_defined_interfaces; i++) {
@@ -6316,8 +6511,10 @@ bool Ntop::createRuntimeInterface(char* name, char* source, int* iface_id) {
     /* Wait until the interface is shutdown */
     while (old_iface->isRunning()) sleep(1);
 
-    /* Trick to avoid crashing while using the same interface we want to free */
-    old_iface_to_purge = old_iface;
+    /* The old interface is still in use by this Lua VM (and possibly by other
+       VMs and queued jobs): it will be freed by purgeRetiredInterfaces() once
+       nobody references it anymore */
+    retired_ifaces.push_back(old_iface);
 
     m.unlock(__FILE__, __LINE__);
   }

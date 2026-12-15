@@ -3,40 +3,33 @@
 	"data_url": "lua/rest/v2/get/asn/get_transit_as_data.lua",
 	"use_current_page": false,
 	"enable_search": true,
-	"paging": false,
+	"paging": true,
 	"display_empty_rows": false,
 	"empty_message_i18n": "table_empty.as_stats_transit",
 	"default_sort": {
-		"column_id": "transit_traffic",
+		"column_id": "traffic",
 		"sort": 2
 	},
 	"columns": [
 		{
-			"id": "transit_asn",
-			"title_i18n": "as_stats.transit_asn",
-			"data_field": "transit_asn",
-			"sortable": true,
+			"id": "actions",
+			"title_i18n": "actions",
+			"sortable": false,
+			"min-width": "96px",
+			"max-width": "96px",
+			"sticky": true,
 			"class": [
-				"text-nowrap"
-			]
-		},
-		{
-			"id": "transit_as",
-			"title_i18n": "transit_as",
-			"data_field": "transit_as",
-			"sortable": true,
-			"class": [
-				"text-left",
-				"text-nowrap"
-			]
-		},
-		{
-			"id": "dst_asn",
-			"title_i18n": "as_stats.destination_asn",
-			"data_field": "dst_asn",
-			"sortable": true,
-			"class": [
-				"text-nowrap"
+				"text-nowrap",
+				"text-center"
+			],
+			"render_v_node_type": "split_button",
+			"button_def_array": [
+				{
+					"id": "transit_flows",
+					"icon": "fas fa-stream",
+					"title_i18n": "as_stats.transit_flows",
+					"event_id": "click_button_transit_flows"
+				}
 			]
 		},
 		{
@@ -60,23 +53,13 @@
 			]
 		},
 		{
-			"id": "transit_traffic",
-			"title_i18n": "as_stats.transit_traffic",
-			"data_field": "transit_traffic",
-			"sortable": true,
-			"class": [
-				"text-nowrap",
-				"text-right"
-			]
-		},
-		{
 			"id": "traffic",
 			"title_i18n": "traffic",
 			"data_field": "traffic",
 			"sortable": true,
 			"class": [
 				"text-nowrap",
-				"text-right"
+				"text-center"
 			]
 		}
 	]

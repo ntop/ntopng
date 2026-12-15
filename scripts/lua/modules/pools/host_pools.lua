@@ -215,6 +215,24 @@ end
 
 -- ##############################################
 
+-- @brief Returns an array with the pool ids found in the allowed host pools of all the users
+-- @note Ids of deleted pools are kept in the users' allowed host pools, so the array may
+--       contain ids which are no longer assigned to any pool
+function host_pools:_get_users_allowed_pool_ids()
+    local res = {}
+
+    for _, user in pairs(ntop.getUsers() or {}) do
+        -- Comma-separated list of pool ids, see auth.allowed_host_pools
+        for pool_id in string.gmatch(user["allowed_host_pools"] or "", "%d+") do
+            res[#res + 1] = tonumber(pool_id)
+        end
+    end
+
+    return res
+end
+
+-- ##############################################
+
 function host_pools:_assign_pool_id()
     -- OVERRIDE
     -- To stay consistent with the old implementation host_pools_nedge.lua
@@ -224,6 +242,12 @@ function host_pools:_assign_pool_id()
     -- there's no risk to assign the same id multiple times
     local cur_pool_ids = self:_get_assigned_pool_ids()
 
+    -- The id of a deleted pool is not re-used as long as it is still among the
+    -- allowed host pools of a user: the user would silently be granted the new pool
+    for _, pool_id in pairs(self:_get_users_allowed_pool_ids()) do
+        cur_pool_ids[#cur_pool_ids + 1] = pool_id
+    end
+
     local next_pool_id = pools.MIN_ASSIGNED_POOL_ID
 
     -- Find the first available pool id which is not in the set
@@ -231,6 +255,14 @@ function host_pools:_assign_pool_id()
         if pool_id > next_pool_id then break end
 
         next_pool_id = math.max(pool_id + 1, next_pool_id)
+    end
+
+    if next_pool_id >= self:get_max_num_pools() then
+        -- Ids are not necessarily contiguous so the check on the number of
+        -- pools done by the caller is not enough to guarantee a free id
+        traceError(TRACE_ERROR, TRACE_CONSOLE,
+                   "No host pool id available: ids still in the allowed host pools of users are not re-used")
+        return nil
     end
 
     ntop.setMembersCache(self:_get_pool_ids_key(),

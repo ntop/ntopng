@@ -126,11 +126,6 @@ Host::~Host() {
   if (stats) delete stats;
   if (stats_shadow) delete stats_shadow;
 
-#ifndef HAVE_NEDGE
-  if (listening_ports) delete listening_ports;
-  if (listening_ports_shadow) delete listening_ports_shadow;
-#endif
-
   if (blacklist_name) free(blacklist_name);
 
   /*
@@ -294,10 +289,6 @@ void Host::initialize(Mac* _mac, int32_t _iface_idx, u_int16_t _vlanId,
    */
   stats = stats_shadow = NULL;
   is_mac_meaningful = false;
-#ifndef HAVE_NEDGE
-  listening_ports = listening_ports_shadow = NULL;
-  listening_ports_last_update = 0;
-#endif
   data_delete_requested = 0, stats_reset_requested = 0,
   name_reset_requested = 0, prefs_loaded = 0;
   host_services_bitmap = 0, disabled_alerts_tstamp = 0, num_remote_access = 0,
@@ -897,7 +888,7 @@ void Host::lua_blacklisted_flows(lua_State* vm) const {
 
 #ifndef HAVE_NEDGE
 void Host::lua_get_listening_ports(lua_State* vm) {
-  ListeningPorts* lp = listening_ports.load();
+  std::shared_ptr<ListeningPorts> lp = std::atomic_load(&listening_ports);
 
   if (lp == NULL) return;
 
@@ -1087,7 +1078,8 @@ char* Host::print(char* buf, u_int buf_len,
 /* ***************************************** */
 
 char* Host::get_name(char* buf, u_int buf_len,
-                     bool force_resolution_if_not_found) {
+                     bool force_resolution_if_not_found,
+                     bool use_kerberos_name) {
   char *addr = NULL, name_buf[128];
   int rc = -1;
   time_t now = time(NULL);
@@ -1145,9 +1137,11 @@ char* Host::get_name(char* buf, u_int buf_len,
   getHTTPName(name_buf, sizeof(name_buf));
   if (name_buf[0] && !Utils::isIPAddress(name_buf)) goto out;
 
-  /* Kerberos machine account (lowest priority) */
-  getKerberosName(name_buf, sizeof(name_buf), true /* machine name */);
-  if (name_buf[0] && !Utils::isIPAddress(name_buf)) goto out;
+  /* Kerberos machine account (lowest priority, never in the assets) */
+  if (use_kerberos_name) {
+    getKerberosName(name_buf, sizeof(name_buf), true /* machine name */);
+    if (name_buf[0] && !Utils::isIPAddress(name_buf)) goto out;
+  }
 
   if (!skip_resolution) {
     addr = ip.print(buf, buf_len);
@@ -1206,9 +1200,9 @@ static const int8_t host_service_to_host_tag[HOST_SERVICE_MAX] = {
   HOST_TAG_HTTP_SERVER,       /* HOST_SERVICE_HTTP       */
   HOST_TAG_SSH_SERVER,        /* HOST_SERVICE_SSH        */
   HOST_TAG_RDP_SERVER,        /* HOST_SERVICE_RDP        */
-  HOST_TAG_MODBUS_SERVER,     /* HOST_SERVICE_MODBUS     */
-  HOST_TAG_S7COMM_SERVER,     /* HOST_SERVICE_S7COMM     */
-  HOST_TAG_PROFINET_SERVER,   /* HOST_SERVICE_PROFINET   */
+  HOST_TAG_OT_SERVER,         /* HOST_SERVICE_OT         */
+  -1,                         /* 11 (retired)            */
+  -1,                         /* 12 (retired)            */
   HOST_TAG_NETWORK_GATEWAY,   /* HOST_SERVICE_GATEWAY    */
   HOST_TAG_POWERSHELL_SERVER, /* HOST_SERVICE_POWERSHELL */
   HOST_TAG_FTP_SERVER,        /* HOST_SERVICE_FTP        */
@@ -2613,10 +2607,11 @@ void Host::alert2JSON(HostAlert* alert, bool released, ndpi_serializer* s) {
 
   HostCheck* cb = getInterface()->getCheck(alert->getCheckType());
 
-  /* Tags of the host and of the check that triggered the alert */
+  /* Tags of the host, of the check that triggered the alert and of the alert */
   /* Using signed int64 as otherwise in Lua bit 63 is decoded as a float */
   ndpi_serialize_string_int64(s, "tags_bitmap",
-                              (int64_t)(getTags() | (cb ? cb->getTags() : 0)));
+                              (int64_t)(getTags() | (cb ? cb->getTags() : 0) |
+                                        alert->getAlertTags()));
   ndpi_serialize_string_int32(s, "granularity", cb ? cb->getPeriod() : 0);
 
   alert_json_serializer = alert->getSerializedAlert();
@@ -2661,7 +2656,7 @@ bool Host::enqueueAlertToRecipients(HostAlert* alert, bool released) {
     notification->alert_id = alert->getAlertType().id;
     notification->host.host_pool = get_host_pool();
     notification->alert_entity = alert_entity_host;
-    notification->tags_bitmap = getTags();
+    notification->tags_bitmap = getTags() | alert->getAlertTags();
 
     /* Tags of the check that triggered the alert */
     HostCheck* cb = iface->getCheck(alert->getCheckType());

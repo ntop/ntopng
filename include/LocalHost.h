@@ -171,6 +171,11 @@ class LocalHost : public Host {
        host, splitting its timeseries in two (see #9223). */
     return (iface->serializeLbdHostsAsMacs());
   }
+  /* True if the host (with this MAC) is keyed by its MAC address instead of
+   * its IP address (timeseries, assets) */
+  inline bool isKeyedByMac(Mac* host_mac) const {
+    return (host_mac && (is_in_broadcast_domain || serializeByMac()));
+  }
 
   virtual void updateNetworkRTT(u_int32_t rtt_msecs) {
     NetworkStats* network = iface->getNetworkStats(get_local_network_id());

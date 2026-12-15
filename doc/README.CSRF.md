@@ -16,6 +16,10 @@ A token is randomly generated upon session creation, that is, when a user logs i
 
 Reducing token lifetime can be beneficial if the token is stolen. [However, this may result in usability concerns. For example, the "Back" button browser capability is often hindered as the previous page may contain a token that is no longer valid.](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#synchronizer-token-pattern)
 
+### Client X.509 Certificate Authentication
+
+Users authenticated with an X.509 client certificate have no session. However, as it happens with the session cookie, the certificate is sent by the browser automatically, also for requests originated by other sites. Hence, the `csrf` token is mandatory for them as well. In this case, the token is computed out of the username and of a random secret which is generated when ntopng starts and is never sent to clients: the token stays valid until ntopng is restarted.
+
 
 ## CSRF Protection in the ntopng REST API
 

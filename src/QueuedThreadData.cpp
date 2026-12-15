@@ -30,13 +30,16 @@ QueuedThreadData::QueuedThreadData(ThreadedActivity* _j, char* _path,
   j = _j, script_path = strdup(_path), iface = _iface;
   deadline = _deadline, pa = _pa,
   hourly_daily_activity = _hourly_daily_activity;
-  ;
+
+  /* Keep the interface alive while the job is queued (see Ntop::purgeRetiredInterfaces) */
+  if (iface) iface->incUsers();
 }
 
 /* **************************************************** */
 
 QueuedThreadData::~QueuedThreadData() {
   if (script_path) free(script_path);
+  if (iface) iface->decUsers();
 }
 
 /* **************************************************** */

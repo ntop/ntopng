@@ -603,6 +603,22 @@ end
 
 -- #####################################
 
+-- Peer ASN: no IP to resolve the name from, looked up by ASN. 0 (no peer ASN) leaves the cell empty
+local function dt_format_peer_asn(asn)
+   asn = tonumber(asn)
+   if not asn or asn == 0 then
+      return nil
+   end
+
+   return {
+      value = asn,
+      label = format_utils.formatASN(asn, false, false),
+      title = format_utils.formatASN(asn, true, false)
+   }
+end
+
+-- #####################################
+
 local function dt_format_asn(processed_record, record)
 
    -- Client
@@ -857,6 +873,12 @@ local function dt_format_connection_state(id, major)
    return conn_state_tag
 end
 
+local function dt_format_pqc_state(id)
+   local name = ternary(tonumber(id) == 0, "", i18n(string.format("flow_fields_description.pqc_states.%u", id)))
+
+   return { value = id, label = name, title = name }
+end
+
 local function dt_format_major_connection_state(id)
    return dt_format_connection_state(id, true --[[ major ]])
 end
@@ -1091,6 +1113,7 @@ local function simple_format_interface_role(value)
       [4] = i18n("prefs.snmp_interface_role_list.ix"),
       [5] = i18n("prefs.snmp_interface_role_list.customer_interface"),
       [6] = i18n("prefs.snmp_interface_role_list.internet_connectivity"),
+      [7] = i18n("prefs.snmp_interface_role_list.wholesale"),
    }
    return role_labels[tonumber(value)] or tostring(value)
 end
@@ -1439,6 +1462,10 @@ local flow_columns = {
    --['WTP_MAC_ADDRESS']        = { flowfilter = "apn_mac", dt_func = dt_format_mac_obj, db_type = "Number", db_raw_type = "Uint64" },
    ['DOMAIN_NAME']            = { flowfilter = "domain_name", dt_func = dt_format_generic, db_type = "String", db_raw_type = "String" },
    ['REQUESTED_SERVER_NAME']  = { flowfilter = "requested_server_name", dt_func = dt_format_generic, db_type = "String", db_raw_type = "String" },
+   ['NEGOTIATED_GROUP']       = { flowfilter = "negotiated_group", dt_func = dt_format_generic, db_type = "String", db_raw_type = "String" },
+   ['L7_TRANSPORT_VERSION']   = { flowfilter = "l7_transport_version", dt_func = dt_format_generic, db_type = "String", db_raw_type = "String" },
+   ['PQC_STATE']              = { flowfilter = "pqc_state", dt_func = dt_format_pqc_state, db_type = "Number", db_raw_type = "Uint8" },
+   ['VRF_ID']                 = { flowfilter = "vrf_id", dt_func = dt_format_generic, db_type = "Number", db_raw_type = "Uint32" },
    ['IS_FIRST_DUMP']          = { flowfilter = "first_flow_dump", dt_func = dt_format_first_flow_dump, db_type = "Boolean", db_raw_type = "Boolean" },
    
    --[[ TODO: this column is for the aggregated_flow_columns but the parsing Function
@@ -1452,8 +1479,8 @@ local flow_columns = {
    ['REQUIRE_ATTENTION'] =    { flowfilter = "require_attention" },
    ['USER_LABEL'] =           { flowfilter = "user_label" },
    ['USER_LABEL_TSTAMP'] =    { flowfilter = "user_label_tstamp" },
-   ['SRC_PEER_ASN'] =         { flowfilter = "src_peer_asn" },
-   ['DST_PEER_ASN'] =         { flowfilter = "dst_peer_asn" },
+   ['SRC_PEER_ASN'] =         { flowfilter = "src_peer_asn", dt_func = dt_format_peer_asn },
+   ['DST_PEER_ASN'] =         { flowfilter = "dst_peer_asn", dt_func = dt_format_peer_asn },
    ['INPUT_INTERFACE_ROLE'] =   { flowfilter = "in_iface_role", simple_dt_func = simple_format_interface_role, db_type = "Number", db_raw_type = "Uint8" },
    ['OUTPUT_INTERFACE_ROLE'] =  { flowfilter = "out_iface_role", simple_dt_func = simple_format_interface_role, db_type = "Number", db_raw_type = "Uint8" },
 }
@@ -1817,6 +1844,7 @@ function historical_flow_utils.get_flowfilters()
    flow_defined_filters["cli_site"] = flowfilter_utils.defined_filters["cli_site"]
    flow_defined_filters["srv_site"] = flowfilter_utils.defined_filters["srv_site"]
    flow_defined_filters["asn"] = flowfilter_utils.defined_filters["asn"]
+   flow_defined_filters["peer_asn"] = flowfilter_utils.defined_filters["peer_asn"]
    flow_defined_filters["tag"] = flowfilter_utils.defined_filters["tag"]
    flow_defined_filters["cli_tag"] = flowfilter_utils.defined_filters["cli_tag"]
    flow_defined_filters["srv_tag"] = flowfilter_utils.defined_filters["srv_tag"]

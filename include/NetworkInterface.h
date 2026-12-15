@@ -138,6 +138,8 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
       num_active_alerted_flows_error; /* Counts all flow alerts with severity >=
                                          error   */
   std::atomic<u_int32_t> num_active_probes; /* Count active ZMQ probes */
+  std::atomic<u_int32_t> num_users; /* Lua VMs and queued jobs referencing this
+                                       interface (see Ntop::purgeRetiredInterfaces) */
   u_int32_t num_host_dropped_alerts, num_flow_dropped_alerts,
       num_other_dropped_alerts, last_purge_idle, num_deduplicated_flows;
   u_int64_t num_written_alerts, num_alerts_queries, score_as_cli, score_as_srv;
@@ -248,6 +250,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   /* Live Capture */
   Mutex active_captures_lock;
   u_int8_t num_live_captures;
+  u_int64_t num_vlan_mismatch_discards; /* Packets discarded by -M */
   NtopngLuaContext* live_captures[MAX_NUM_PCAP_CAPTURES];
   static bool matchLiveCapture(NtopngLuaContext* const luactx,
                                const struct pcap_pkthdr* const h,
@@ -432,8 +435,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                 Host* host, Host* client, Host* server, char* flow_info,
                 Paginator* p, const char* sortColumn, char* search = NULL);
 
-  void addRedisSitesKey();
-  void removeRedisSitesKey();
+  void flushTopSites();
 
   void FillObsHash();
 
@@ -811,7 +813,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                            AddressTree* allowed_nets, Host* h,
                            Host* talking_with_host, Host* client, Host* server,
                            char* flow_info, Paginator* p, lua_State* vm,
-                           bool only_traffic_stats);
+                           bool only_traffic_stats, bool no_match = false);
   virtual u_int32_t periodicStatsUpdateFrequency() const;
   void periodicStatsUpdate();
   u_int64_t purgeQueuedIdleEntries();
@@ -976,6 +978,9 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   virtual void updatePacketsStats() {};
   virtual u_int32_t getNumDroppedPackets() { return 0; };
   virtual u_int getNumPacketDrops();
+  virtual u_int64_t getNumVLANMismatchDiscards() {
+    return (num_vlan_mismatch_discards);
+  };
   virtual u_int64_t getNumNewFlows();
   virtual u_int getNumFlows();
   inline u_int getNumL2Devices() { return (numL2Devices); };
@@ -1384,6 +1389,12 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   void decNumActiveProbes();
   u_int64_t getNumActiveProbes() const;
 
+  /* A retired interface (Ntop::createRuntimeInterface) is freed only when
+     no Lua VM or queued job references it anymore */
+  inline void incUsers() { num_users++; }
+  inline void decUsers() { num_users--; }
+  inline u_int32_t getNumUsers() const { return (num_users); }
+
   void incNumAlertedFlows(Flow* f, AlertLevel severity);
   void decNumAlertedFlows(Flow* f, AlertLevel severity);
   virtual u_int64_t getNumActiveAlertedFlows() const;
@@ -1480,6 +1491,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   bool nDPILoadIPCategory(char* what, u_int16_t id, char* list_name);
   bool nDPILoadHostnameCategory(char* what, u_int16_t id, char* list_name);
   int setDomainMask(const char* domain, u_int64_t domain_mask);
+  int nDPILoadMaliciousSHA1File(const char* path);
   int addTrustedIssuerDN(const char* dn);
   inline void setLastInterfacenDPIReload(time_t now) { last_ndpi_reload = now; }
   inline bool needsnDPICleanup() { return (ndpi_cleanup_needed); }
@@ -1550,9 +1562,8 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                                       bool* matched);
   static bool compute_src_as_dst_as_flow_stats(GenericHashEntry* node,
                                                void* user_data, bool* matched);
-  static bool compute_src_as_transit_as_dst_as_flow_stats(
-      GenericHashEntry* node, void* user_data, bool* matched);
-
+  static bool compute_src_as_peer_as_dst_as_flow_stats(GenericHashEntry* node, void* user_data, bool* matched);
+  
 #ifndef HAVE_NEDGE
 #ifdef HAVE_NBPF
   inline u_int8_t getNumProfiles() {

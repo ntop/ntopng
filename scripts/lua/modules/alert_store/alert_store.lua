@@ -30,6 +30,8 @@ local EARLIEST_AVAILABLE_EPOCH_CACHE_KEY = "ntopng.cache.alerts.ifid_%d.table_%s
 -- Default number of time slots to be returned when aggregating by time
 local NUM_TIME_SLOTS = 31
 local TOP_LIMIT = 10
+-- Alert timestamps are stored as 32 bit unsigned integers (e.g. DateTime in ClickHouse)
+local MAX_EPOCH = 0xFFFFFFFF
 
 local user = "no_user"
 
@@ -42,6 +44,9 @@ local ALERT_SORTING_COLUMN = "ntopng.cache.alert.%d.%s.sort_column.%s"
 local ALERT_SCORE_FILTER_KEY = "ntopng.alert.score.ifid_%d"
 
 local CSV_SEPARATOR = "|"
+
+-- Max number of comma-separated values of a filter
+local MAX_FILTER_VALUES = 512
 local ntop_http_prefix = ntop.getHttpPrefix()
 local ntop_is_enterprise_l = (ntop.isEnterpriseL and ntop.isEnterpriseL()) or false
 local ntop_clickhouse_enabled = ntop.isClickHouseEnabled()
@@ -300,6 +305,15 @@ end
 
 -- ##############################################
 
+-- @brief Convert an epoch coming from the request to an integer in [0, MAX_EPOCH].
+-- Epochs are used to compute and iterate the time slots: with huge floats
+-- (e.g. 9.2e18) adding the slot width is a no-op and the loops never end
+local function normalize_epoch(epoch)
+    return math.floor(math.max(0, math.min(tonumber(epoch), MAX_EPOCH)))
+end
+
+-- ##############################################
+
 -- @brief Add filters on time
 -- @param epoch_begin The start timestamp
 -- @param epoch_end The end timestamp
@@ -307,8 +321,8 @@ end
 function alert_store:add_time_filter(epoch_begin, epoch_end, is_write)
     if not self._epoch_begin and tonumber(epoch_begin) and tonumber(epoch_end) then
 
-        self._epoch_begin = tonumber(epoch_begin)
-        self._epoch_end = tonumber(epoch_end)
+        self._epoch_begin = normalize_epoch(epoch_begin)
+        self._epoch_end = normalize_epoch(epoch_end)
 
         local tstamp_column = self:_get_tstamp_column_name()
 
@@ -991,6 +1005,14 @@ function alert_store:add_filter_condition_list(field, values, values_type, value
     end
 
     local list = split(values, ',')
+
+    if #list > MAX_FILTER_VALUES then
+        traceError(TRACE_WARNING, TRACE_CONSOLE, string.format("Too many values (%u) for filter '%s'", #list, field))
+
+        -- Match nothing: without the filter a delete/acknowledge would be extended to all the alerts
+        self:add_filter_condition_raw(field, "1 = 0")
+        return false
+    end
 
     for _, value_op in ipairs(list) do
         local value, op = self:strip_filter_operator(value_op)

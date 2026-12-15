@@ -82,10 +82,11 @@ Keep `CONTEXT.md` under 20 lines total. Do NOT summarize the full conversation â
 
 ## Documentation
 
-- The user guide is Sphinx reStructuredText in `doc/src/`. Edit the `.rst` sources there.
-- Images live alongside the docs in `doc/src/img/`. Reference them from `.rst` with a relative path such as `../img/nAnalyst_auth_token.png`.
+- The user guide is VitePress Markdown in `doc/src/` (sidebar in `doc/src/.vitepress/nav.json`). Build with `cd doc/src && npm run build`: dead links fail the build.
+- Layout: `ui_guide/` one page per GUI page (menu order); concepts in `basic_concepts/`, `checks_guide/`, `flows/`, `performances/`. The old `user_interface/` guide was merged into `ui_guide/` and removed: never recreate it. A moved page keeps its old URL with an entry in the `redirects` map of `nav.json` (stubs written by `doc/src/tools/redirects.mjs`).
+- Images live in `doc/src/img/`. Reference them with a relative path such as `../img/nAnalyst_auth_token.png`.
 - `doc/nedge/src/` holds the nEdge docs, with its own `img/` folder (47 files).
-- Single source of truth for nAnalyst tool counts and editions: `doc/src/nanalyst/tools_and_licensing.rst`. Other pages link to it instead of repeating the list.
+- Single source of truth for nAnalyst tool counts and editions: `doc/src/nanalyst/tools_and_licensing.md`. Other pages link to it instead of repeating the list.
 
 ## Frontend conventions (Vue pages in `pro/http_src/vue`)
 

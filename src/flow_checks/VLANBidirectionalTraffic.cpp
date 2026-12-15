@@ -29,7 +29,7 @@ VLANBidirectionalTraffic::VLANBidirectionalTraffic()
                 true /* Exclude for nEdge */, false /* Only for nEdge */,
                 true /* has_protocol_detected */,
                 false /* has_periodic_update */, false /* has_flow_end */) {
-  vlans = new (std::nothrow) Bitmask(4096);
+  vlans = new (std::nothrow) Bitmask(MAX_NUM_VLAN);
 };
 
 /* ***************************************************** */
@@ -98,7 +98,7 @@ bool VLANBidirectionalTraffic::loadConfiguration(json_object* config) {
         whitelisted_domain_json = json_object_array_get_idx(whitelist_json, i);
         vlan_id = (u_int16_t)json_object_get_int(whitelisted_domain_json);
 
-        if (vlan_id != (u_int16_t)-1) {
+        if (vlan_id < MAX_NUM_VLAN) {
           if (!vlans->is_set_bit(vlan_id)) {
             vlans->set_bit(vlan_id);
           }

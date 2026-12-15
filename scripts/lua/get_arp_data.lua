@@ -31,5 +31,5 @@ if not isEmptyString(ifid) and not isEmptyString(host_info["host"]) then
    end
 end
 
-sendHTTPContentTypeHeader('text/html')
+sendHTTPContentTypeHeader('application/json')
 print(json.encode(breakdown, nil))

@@ -86,6 +86,10 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   if (!flow_devices_stats) return false;
 #endif
 
+  // if(htons(zflow->src_port) == 56573 || htons(zflow->dst_port) == 56573) ; else return(false);
+
+  // ntop->getTrace()->traceEvent(TRACE_WARNING, "%u -> %u", htons(zflow->src_port), htons(zflow->dst_port));
+
   /* Let's map exporter IPs */
   if(!Utils::isNullAddress(&zflow->exporter_device_ip)) {
     zflow->mapped_exporter_device_ip = ntop->findExporterIPMgmtAddress(zflow->exporter_device_ip);
@@ -113,6 +117,14 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
   now = time(NULL);
   now_tv.tv_sec = now;
+
+  /*
+    Flow timestamps are set by the exporter, whereas idle flows (and their
+    hosts) are purged according to the local clock: a flow last seen in the
+    future would stay in memory until then, so timestamps are capped to now
+  */
+  if (zflow->last_switched > (u_int32_t)now) zflow->last_switched = now;
+  if (zflow->first_switched > (u_int32_t)now) zflow->first_switched = now;
 
   // ntop->getTrace()->traceEvent(TRACE_WARNING, "%s()", __FUNCTION__);
 
@@ -259,6 +271,11 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     }
   }
 
+  in_pkts = zflow->pkt_sampling_rate * zflow->in_pkts,
+  in_bytes = zflow->pkt_sampling_rate * zflow->in_bytes,
+  out_pkts = zflow->pkt_sampling_rate * zflow->out_pkts,
+  out_bytes = zflow->pkt_sampling_rate * zflow->out_bytes;
+
   if (!ntop->getPrefs()->do_ignore_macs()) {
     u_int8_t zero_mac[6] = {0};
 
@@ -275,8 +292,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   } else {
     srcIP.set(&zflow->src_ip), dstIP.set(&zflow->dst_ip);
 
-    INTERFACE_PROFILING_SECTION_ENTER("NetworkInterface::processFlow: getFlow",
-                                      0);
+    INTERFACE_PROFILING_SECTION_ENTER("NetworkInterface::processFlow: getFlow", 0);
 
     /* Updating Flow */
     flow = getFlow(UNKNOWN_PKT_IFACE_IDX, srcMac, dstMac, zflow->vlan_id,
@@ -289,14 +305,24 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     INTERFACE_PROFILING_SECTION_EXIT(0);
   }
 
+#ifdef DEDUPLICATION_DEBUG
+  {
+    char exp_buf[64];
+
+    ntop->getTrace()->traceEvent(TRACE_NORMAL, "### %u <-> %u [exporterIP: %s]",
+				 in_pkts, out_pkts,
+				 Utils::intoaV6(zflow->exporter_device_ip, exp_buf, sizeof(exp_buf)));
+  }
+#endif
+
   if (flow) {
     /* Fix interface Id (if zero) */
     SNMPInterfaceRole in_role, out_role;
 
 #if defined(NTOPNG_PRO)
     SNMPInterfaceRole main_role;
-    
-    in_role  = ntop->snmpGetInterfaceRole(&zflow->exporter_device_ip, zflow->inIndex);   
+
+    in_role  = ntop->snmpGetInterfaceRole(&zflow->exporter_device_ip, zflow->inIndex);
     out_role = ntop->snmpGetInterfaceRole(&zflow->exporter_device_ip, zflow->outIndex);
 
     if ((in_role == role_transit) || (in_role == role_peering) || (in_role == role_ix))
@@ -306,7 +332,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 #else
     in_role = out_role = role_other;
 #endif
-    
+
     if (new_flow) {
       flow->addExporterInfo(&zflow->exporter_device_ip,
 			    &zflow->next_hop,
@@ -319,30 +345,35 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
                             zflow->getFlowSource(), src2dst_direction);
 
 #if defined(NTOPNG_PRO)
-      incRoleBytes(zflow->in_pkts + zflow->in_bytes, main_role);
+      incRoleBytes(in_pkts + in_bytes, main_role);
 #endif
     } else {
       /* Existing flow */
-      struct ndpi_in6_addr addr = flow->getOriginalExporterIP();
+      bool exporter_found = false, duplicated_flow = false;
+      struct ndpi_in6_addr addr = src2dst_direction ? flow->getOriginalExporterIP(&exporter_found) : flow->getOriginalReverseExporterIP(&exporter_found);
 
 #if defined(NTOPNG_PRO)
-      incRoleBytes(zflow->in_pkts + zflow->in_bytes, main_role);
+      incRoleBytes(in_pkts + in_bytes, main_role);
 #endif
 
-      if (ntop->getPrefs()->isFlowDedupEnabled() &&
-          (memcmp(&addr, &zflow->exporter_device_ip, sizeof(struct ndpi_in6_addr)))) {
+      if (ntop->getPrefs()->isFlowDedupEnabled()
+	  && exporter_found
+          && (memcmp(&addr, &zflow->exporter_device_ip, sizeof(struct ndpi_in6_addr)) == 0)
+	 )
+	duplicated_flow = true;
+
+      if(!duplicated_flow) {
 #ifdef DEDUPLICATION_DEBUG
         char b1[64], b2[64], buf[256];
 
-        ntop->getTrace()->traceEvent(
-            TRACE_NORMAL, "flow exporter_ip=%s vs exporter_ip=%s",
-            Utils::intoaV6(addr, b1, sizeof(b1)),
-            Utils::intoaV6(zflow->exporter_device_ip, b2, sizeof(b2)));
+        ntop->getTrace()->traceEvent(TRACE_NORMAL, "flow exporter_ip=%s vs exporter_ip=%s",
+				     Utils::intoaV6(addr, b1, sizeof(b1)),
+				     Utils::intoaV6(zflow->exporter_device_ip, b2, sizeof(b2)));
 
         ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s",
                                      flow->print(buf, sizeof(buf)));
 #endif
-        num_deduplicated_flows++;
+
         flow->addExporterInfo(&zflow->exporter_device_ip,
 			      &zflow->next_hop,
 			      &zflow->mapped_exporter_device_ip,
@@ -352,21 +383,27 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
                               zflow->inIndex, zflow->outIndex,
 			      in_role, out_role,
                               zflow->getFlowSource(), src2dst_direction);
-
+      } else {
 #ifdef NTOPNG_PRO
-        if (flow_devices_stats) {
-          /*
-            Even if the flow is duplicated, we need to increment
-            interface statistics
-          */
-          flow_devices_stats->incStats(
-				       now, zflow->unique_source_id /* exporter */, zflow->inIndex,
-				       flow->getStatsProtocol(), zflow->out_pkts, zflow->out_bytes,
-				       zflow->in_pkts, zflow->in_bytes, zflow->nprobe_source_id);
-        }
+	if (flow_devices_stats) {
+	  /*
+	    Even if the flow is duplicated, we need to increment
+	    interface statistics
+	  */
+	  flow_devices_stats->incStats(now, zflow->unique_source_id /* exporter */,
+				       zflow->inIndex,
+				       flow->getStatsProtocol(), out_pkts, out_bytes,
+				       in_pkts, in_bytes, zflow->nprobe_source_id);
+	}
 #endif
 
-        return (true); /* Flow handled albeit discarded */
+	num_deduplicated_flows++;
+
+#if 0
+	ntop->getTrace()->traceEvent(TRACE_NORMAL, "Duplicated flow %u", num_deduplicated_flows);
+#endif
+
+	return (true); /* Flow handled albeit discarded */
       }
     }
   } else
@@ -420,36 +457,36 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
                                                 : flow->get_bytes_cli2srv();
     bool out_of_sequence = false;
 
-    if (zflow->in_pkts) {
-      if (zflow->in_pkts >= in_cur_pkts)
-        zflow->in_pkts -= in_cur_pkts;
+    if (in_pkts) {
+      if (in_pkts >= in_cur_pkts)
+        in_pkts -= in_cur_pkts;
       else
-        zflow->in_pkts = 0, out_of_sequence = true;
+        in_pkts = 0, out_of_sequence = true;
 
       update_seen = true;
     }
 
-    if (zflow->in_bytes) {
-      if (zflow->in_bytes >= in_cur_bytes)
-        zflow->in_bytes -= in_cur_bytes;
+    if (in_bytes) {
+      if (in_bytes >= in_cur_bytes)
+        in_bytes -= in_cur_bytes;
       else
-        zflow->in_bytes = 0, out_of_sequence = true;
+        in_bytes = 0, out_of_sequence = true;
     }
 
-    if (zflow->out_pkts) {
-      if (zflow->out_pkts >= out_cur_pkts)
-        zflow->out_pkts -= out_cur_pkts;
+    if (out_pkts) {
+      if (out_pkts >= out_cur_pkts)
+        out_pkts -= out_cur_pkts;
       else
-        zflow->out_pkts = 0, out_of_sequence = true;
+        out_pkts = 0, out_of_sequence = true;
 
       update_seen = true;
     }
 
-    if (zflow->out_bytes) {
-      if (zflow->out_bytes >= out_cur_bytes)
-        zflow->out_bytes -= out_cur_bytes;
+    if (out_bytes) {
+      if (out_bytes >= out_cur_bytes)
+        out_bytes -= out_cur_bytes;
       else
-        zflow->out_bytes = 0, out_of_sequence = true;
+        out_bytes = 0, out_of_sequence = true;
     }
 
     if (out_of_sequence) {
@@ -463,8 +500,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
           "[in_bytes: %u][in_cur_bytes: %u][out_bytes: %u][out_cur_bytes: %u]"
           "[in_pkts: %u][in_cur_pkts: %u][out_pkts: %u][out_cur_pkts: %u]\n"
           "%s",
-          zflow->in_bytes, in_cur_bytes, zflow->out_bytes, out_cur_bytes,
-          zflow->in_pkts, in_cur_pkts, zflow->out_pkts, out_cur_pkts,
+          in_bytes, in_cur_bytes, out_bytes, out_cur_bytes,
+          in_pkts, in_cur_pkts, out_pkts, out_cur_pkts,
           flow->print(flowbuf, sizeof(flowbuf)));
 #endif
     }
@@ -494,14 +531,11 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     flow->setDropVerdict(DROP_REASON_PROBE_VERDICT);
 
   flow->setRisk(zflow->getRisk());
-  flow->setTOS(zflow->src_tos, true), flow->setTOS(zflow->dst_tos, false);
+  flow->setTOS(zflow->src_tos, src2dst_direction), flow->setTOS(zflow->dst_tos, !src2dst_direction);
   flow->setRTT();
 
   if (zflow->getWLANSSID())
     flow->setWLANInfo(zflow->getWLANSSID(), zflow->getWTPMACAddress());
-
-  if (zflow->getClientBGPInfo()) flow->setClientBGPInfo(zflow->getClientBGPInfo());
-  if (zflow->getServerBGPInfo()) flow->setServerBGPInfo(zflow->getServerBGPInfo());
 
   if (zflow->getL7JSON()) flow->setL7JSON(zflow->getL7JSON());
 
@@ -522,7 +556,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     flow->setFlowApplLatency(zflow->tcp.applLatencyMsec);
 
   /* Update process and container info */
-  if (zflow->hasParsedeBPF()) {
+  if (zflow->hasParsedeBPF() && src2dst_direction) {
     bool swap_direction = ((ntohs(zflow->src_port) == flow->get_cli_port()) &&
                            (ntohs(zflow->dst_port) == flow->get_srv_port()))
       ? false : true;
@@ -550,11 +584,6 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
       Utils::formatMac(dstMac->get_mac(), bufm2, sizeof(bufm2)),
       (src2dst_direction) ? 1 : 0);
 #endif
-
-  in_pkts = zflow->pkt_sampling_rate * zflow->in_pkts,
-  in_bytes = zflow->pkt_sampling_rate * zflow->in_bytes,
-  out_pkts = zflow->pkt_sampling_rate * zflow->out_pkts,
-  out_bytes = zflow->pkt_sampling_rate * zflow->out_bytes;
 
   /* The traffic of the MACs is the traffic of their flows, accounted by
    * Flow::hosts_periodic_stats_update() as for the packet interfaces */
@@ -654,8 +683,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     /* This is now incremented in Flow::hosts_periodic_stats_update
      * by calling iface->incLocalStats
      flow->updateInterfaceLocalStats(src2dst_direction,
-     zflow->pkt_sampling_rate*(zflow->in_pkts+zflow->out_pkts),
-     zflow->pkt_sampling_rate*(zflow->in_bytes+zflow->out_bytes));
+     zflow->pkt_sampling_rate*(in_pkts+out_pkts),
+     zflow->pkt_sampling_rate*(in_bytes+out_bytes));
     */
 
 #ifdef NTOPNG_PRO
@@ -666,7 +695,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
           (custom_app_stats = new (std::nothrow) CustomAppStats(this))) {
         custom_app_stats->incStats(
             zflow->getCustomApp().remapped_app_id,
-            zflow->pkt_sampling_rate * (zflow->in_bytes + zflow->out_bytes));
+            zflow->pkt_sampling_rate * (in_bytes + out_bytes));
       }
     }
 #endif
@@ -780,14 +809,27 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     if (zflow->getBittorrentHash())
       flow->setBTHash(zflow->getBittorrentHash(true));
 
-    if (zflow->vrfId) flow->setVRFid(zflow->vrfId);
-    if (zflow->src_as) flow->setSrcPeerAS(zflow->src_as);
-    if (zflow->dst_as) flow->setDstPeerAS(zflow->dst_as);
+    if (zflow->vrfId)  flow->setVRFid(zflow->vrfId);
 
+    /* First set ASN as peerAS and validate with GeoIP... */
     if (zflow->prev_adjacent_as)
-      flow->setPrevAdjacentAS(zflow->prev_adjacent_as);
+      flow->setSrcPeerAS(zflow->prev_adjacent_as);
+    else {
+      if (zflow->src_as)
+	flow->setSrcPeerAS(zflow->src_as);
+    }
+
     if (zflow->next_adjacent_as)
-      flow->setNextAdjacentAS(zflow->next_adjacent_as);
+      flow->setDstPeerAS(zflow->next_adjacent_as);
+    else {
+      if (zflow->dst_as)
+	flow->setDstPeerAS(zflow->dst_as);
+    }
+
+    /* ...then set BGP info if available */
+    if (zflow->getClientBGPInfo()) flow->setClientBGPInfo(zflow->getClientBGPInfo());
+    if (zflow->getServerBGPInfo()) flow->setServerBGPInfo(zflow->getServerBGPInfo());
+    flow->computeASN();
 
     flow->setQoE(zflow->getQoESrc2Dst(), zflow->getQoEDst2Src());
 
@@ -898,7 +940,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   ntop->getTrace()->traceEvent(TRACE_WARNING, "%s(%d) [in: %u][out: %u]",
 			       (zflow->direction == 0 /* RX */) ? "RX" : "TX",
 			       zflow->direction,
-			       zflow->in_bytes, zflow->out_bytes);
+			       in_bytes, out_bytes);
 #endif
 
   bool unknown_direction = (zflow->direction == UNKNOWN_FLOW_DIRECTION);
@@ -923,11 +965,11 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
   /* No MACs: their traffic is accounted with the flows (see above) */
   if (zflow->direction == 0 /* RX */) {
-    if (zflow->in_pkts)
+    if (in_pkts)
       incStats(true /* Ingress */, now, eth_type, flow->getStatsProtocol(),
                flow->get_protocol_category(), zflow->l4_proto, in_bytes,
                in_pkts, NULL, NULL);
-    if (zflow->out_pkts)
+    if (out_pkts)
       incStats(false /* Egress */, now, eth_type, flow->getStatsProtocol(),
                flow->get_protocol_category(), zflow->l4_proto, out_bytes,
                out_pkts, NULL, NULL);
@@ -940,11 +982,11 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
       setHasHRFlows();
     }
   } else { /* TX */
-    if (zflow->out_bytes)
+    if (out_bytes)
       incStats(true /* Ingress */, now, eth_type, flow->getStatsProtocol(),
                flow->get_protocol_category(), zflow->l4_proto, out_bytes,
                out_pkts, NULL, NULL);
-    if (zflow->in_pkts)
+    if (in_pkts)
       incStats(false /* Egress */, now, eth_type, flow->getStatsProtocol(),
                flow->get_protocol_category(), zflow->l4_proto, in_bytes,
                in_pkts, NULL, NULL);

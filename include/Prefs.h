@@ -108,6 +108,7 @@ class Prefs {
   u_int32_t housekeeping_frequency;
   bool disable_alerts, enable_top_talkers, enable_sites_collection,
       enable_active_local_hosts_cache, enable_dns_cache, split_ts_direction;
+  bool enable_flow_process_lookup; /* Process/user of packet capture flows */
   bool enable_flow_device_port_rrd_creation,
       enable_observation_points_rrd_creation,
       enable_intranet_traffic_rrd_creation;
@@ -154,7 +155,7 @@ class Prefs {
   bool enable_runtime_flows_dump; /**< runtime preference to enable/disable
                                      flows dump from the UI */
   InterfaceInfo* ifNames;
-  char* local_networks;
+  char *local_networks, *local_networks_vlans;
   bool local_networks_set, shutdown_when_done, simulate_vlans, simulate_macs,
       ignore_vlans, ignore_macs;
   bool insecure_tls; /**< Unsecure TLS connections a-la curl */
@@ -283,6 +284,7 @@ class Prefs {
     if (!local_networks_set) return NULL;
     return (local_networks);
   };
+  inline char* get_local_networks_vlans() { return (local_networks_vlans); };
   inline void disable_dns_resolution() { enable_dns_resolution = false; };
   inline void resolve_all_hosts() { resolve_all_host_ip = true; };
   inline bool is_dns_resolution_enabled_for_all_hosts() {
@@ -445,8 +447,7 @@ class Prefs {
   inline bool do_insecure_tls() { return (insecure_tls); };
   inline bool do_snmp_polling() { return (snmp_polling); };
   bool do_active_monitoring();
-  /* AS mode switches active monitoring off, keeping its preference */
-  inline bool get_active_monitoring_pref() { return (active_monitoring && !asn_mode_enabled); };
+  inline bool get_active_monitoring_pref() { return (active_monitoring); };
   inline bool do_tls_quic_hostnaming() { return (tls_quic_hostnaming); };
   inline bool email_starttls_enabled() { return (starttls); };
   inline bool dump_pcap_to_clickhouse_enabled() {
@@ -655,6 +656,9 @@ class Prefs {
 
   inline bool is_tiny_flows_export_enabled() {
     return (enable_tiny_flows_export);
+  };
+  inline bool is_flow_process_lookup_enabled() {
+    return (enable_flow_process_lookup);
   };
   inline bool is_flow_device_port_rrd_creation_enabled() {
     return (enable_flow_device_port_rrd_creation);
@@ -876,6 +880,8 @@ class Prefs {
   bool loadPolicyConfiguration(AddressTree* tree, char* key,
                                NetworkConfigurationId id);
   AddressTree* getNetworksPolicyConfiguration();
+  /* True if the address is in the dynamic networks of the network policy */
+  bool isDynamicNetworkHost(IpAddress* ip);
 #endif
   inline bool isServer(HostService type, IpAddress* ip, u_int16_t vlan_id) {
     return (servers ? servers->isServer(type, ip, vlan_id) : false);
@@ -892,10 +898,9 @@ class Prefs {
   bool isSubCustomerASN(u_int32_t asn);
   bool isRemoteASN(u_int32_t asn);
 
-
-  ASNConfiguration* getCustomerASN() { return (customer_asn); }
+  ASNConfiguration* getCustomerASN()    { return (customer_asn);     }
   ASNConfiguration* getSubCustomerASN() { return (sub_customer_asn); }
-  ASNConfiguration* getRemoteASN() { return (remote_asn); }
+  ASNConfiguration* getRemoteASN()      { return (remote_asn);       }
 
 #ifndef HAVE_NEDGE
   inline bool useMacAddressInFlowKey() { return (use_mac_in_flow_key); }

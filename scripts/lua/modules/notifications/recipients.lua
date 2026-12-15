@@ -21,7 +21,6 @@ local alert_categories = require "alert_categories"
 
 -- #################################
 
-local last_error_notification = 0
 local MIN_ERROR_DELAY = 60 -- 1 minute
 local ERROR_KEY = "ntopng.cache.%s.error_time"
 
@@ -1146,10 +1145,10 @@ local function process_notifications(ready_recipients, now, deadline, periodic_f
             debug_print("Dequeuing alerts for ready recipient: " .. recipient.recipient_name .. " recipient_id: " ..
                             recipient.recipient_id)
 
-            if last_error_notification == 0 then
-                last_error_notification = tonumber(ntop.getCache(string.format(ERROR_KEY, recipient.recipient_name))) or
-                                              0
-            end
+            -- The error back-off is per-recipient: a recipient that has failed must not
+            -- hold back the other ones (including the builtin alert store recipient)
+            local last_error_notification = tonumber(ntop.getCache(string.format(ERROR_KEY, recipient.recipient_name))) or
+                                                0
 
             if m.dequeueRecipientAlerts and (now > MIN_ERROR_DELAY + last_error_notification) then
                 local rv = m.dequeueRecipientAlerts(recipient, budget_per_iter)
@@ -1171,7 +1170,6 @@ local function process_notifications(ready_recipients, now, deadline, periodic_f
                     debug_print("Ready recipient done: " .. recipient.recipient_name)
 
                     if not rv.success then
-                        last_error_notification = now
                         ntop.setCache(string.format(ERROR_KEY, recipient.recipient_name), now)
                         local msg = rv.error_message or "Unknown Error"
                         traceError(TRACE_ERROR, TRACE_CONSOLE,

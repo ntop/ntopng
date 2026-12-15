@@ -69,11 +69,24 @@ end
 
 -- ##############################################
 
+-- @brief Quotes a word so that the shell passes it to the script verbatim
+local function shellQuote(word)
+    return "'" .. string.gsub(word, "'", "'\\''") .. "'"
+end
+
+-- ##############################################
+
 function shell.runScript(alerts, settings)
     local where = {"/usr/share/ntopng/scripts/shell/", dirs.installdir .. "/scripts/shell/"}
     local fullpath = nil
     local do_debug = false
-    local options = settings.options
+    local args = {}
+
+    -- Options are space-separated arguments for the script: quote each of them
+    -- so that shell metacharacters (e.g. ; | & $ `) are never interpreted by the shell
+    for word in string.gmatch(settings.options or "", "%S+") do
+        args[#args + 1] = shellQuote(word)
+    end
 
     for _, p in ipairs(where) do
         local path = p .. settings.path
@@ -105,7 +118,7 @@ function shell.runScript(alerts, settings)
             local exec_script = fullpath
 
             -- Mask output
-            local cmd = exec_script .. " " .. options .. " > /dev/null"
+            local cmd = shellQuote(exec_script) .. " " .. table.concat(args, " ") .. " > /dev/null"
 
             -- Running script with the alert (json) as input (stdin)
             sys_utils.execShellCmd(cmd, json.encode(alert))

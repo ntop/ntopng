@@ -27,7 +27,7 @@ local rib = ntop.ribFind(host_to_find)
 -- DEBUG
 --[[
 local rib =
-    '{"1.1.1.0\\/24": {"212.74.82.15": {"asn":8220,"origin":"igp","as_path": [8220,13335],"next_hop":"87.241.16.133","med":0,"local_pref":200,"communities": ["8220:65000","8220:65060","8220:65401"]},"185.54.80.4": {"asn":202032,"origin":"igp","as_path": [13335],"next_hop":"185.54.80.4","local_pref":305,"communities": ["20203:2004"]},"185.54.80.3": {"asn":202032,"origin":"igp","as_path": [13335],"next_hop":"185.54.80.3","local_pref":305,"communities": ["20203:2003"]},"38.28.1.11": {"asn":174,"origin":"igp","as_path": [174,13335],"next_hop":"149.11.89.168","med":0,"local_pref":200,"communities": ["174:21101","174:22004"]},"193.221.216.30": {"asn":5398,"origin":"igp","as_path": [5398,13335],"next_hop":"77.220.74.109","local_pref":200,"communities": ["5398:12051"]}}}'
+    '{"1.1.1.0\\/24": {"212.74.82.15": {"asn":8220,"best_entry": true,"origin":"igp","as_path": [8220,13335],"next_hop":"87.241.16.133","med":0,"local_pref":200,"communities": ["8220:65000","8220:65060","8220:65401"]},"185.54.80.4": {"asn":202032,"origin":"igp","as_path": [13335],"next_hop":"185.54.80.4","local_pref":305,"communities": ["20203:2004"]},"185.54.80.3": {"asn":202032,"origin":"igp","as_path": [13335],"next_hop":"185.54.80.3","local_pref":305,"communities": ["20203:2003"]},"38.28.1.11": {"asn":174,"origin":"igp","as_path": [174,13335],"next_hop":"149.11.89.168","med":0,"local_pref":200,"communities": ["174:21101","174:22004"]},"193.221.216.30": {"asn":5398,"origin":"igp","as_path": [5398,13335],"next_hop":"77.220.74.109","local_pref":200,"communities": ["5398:12051"]}}}'
 ]]
 
 if not isEmptyString(rib) then
@@ -64,6 +64,8 @@ if not table.empty(rib or {}) then
     for prefix, peers in pairs(rib) do
         for peer, info in pairs(peers or {}) do
             local name = cache_utils.gethostname(peer)
+            -- Next hop name: from the SNMP devices, as for the next hop of the flows
+            local next_hop_name = info.next_hop and cache_utils.gethostname(info.next_hop)
             local as_path = {}
 
             for _, asn in ipairs(info.as_path or {}) do
@@ -82,6 +84,7 @@ if not table.empty(rib or {}) then
                 origin = info.origin,
                 as_path = as_path,
                 next_hop = info.next_hop,
+                next_hop_name = (not isEmptyString(next_hop_name) and next_hop_name ~= info.next_hop) and next_hop_name or nil,
                 med = tonumber(info.med),
                 local_pref = tonumber(info.local_pref),
                 communities = info.communities or {},

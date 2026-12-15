@@ -128,39 +128,48 @@ function alert_store_db.dequeueRecipientAlerts(recipient, budget)
       end
 
       for _, json_message in ipairs(notifications) do
-         local alert = json.decode(json_message)
-         if alert then
-            local alert_store = get_alert_store(alert.entity_id)
-            if alert_store then
+         -- The notifications are already out of the queue: a failure with one of them must not
+         -- discard the ones that follow
+         local ok, err = pcall(function()
+            local alert = json.decode(json_message)
+            if alert then
+               local alert_store = get_alert_store(alert.entity_id)
+               if alert_store then
 
-               interface.select(string.format("%d", alert.ifid or 0))
+                  interface.select(string.format("%d", alert.ifid or 0))
 
-               if issues_on then
-                  -- Sets alert.issue_id, stored with the alert
-                  call_issue_manager(issue_manager.process, alert, json_message)
-               end
-
-               if alert.action == "engage" then
-                  -- Add to the in-memory table (in addition to the C++ data structures)
-                  alert_store:insert_engaged(alert)
-
-               else -- alert.action == "release"
-                  -- Remove from the in-memory table if previously engaged
-                  if alert.alert_id ~= 4 then -- Not alert_entity_flow (historical only)
-                     alert_store:delete_engaged(alert)
+                  if issues_on then
+                     -- Sets alert.issue_id, stored with the alert
+                     call_issue_manager(issue_manager.process, alert, json_message)
                   end
 
-                  -- Add to the historical table
-                  alert_store:insert(alert)
+                  if alert.action == "engage" then
+                     -- Add to the in-memory table (in addition to the C++ data structures)
+                     alert_store:insert_engaged(alert)
 
-                  if(debugme) then io.write("Stored alert in alert.entity_id "..alert.entity_id) end
+                  else -- alert.action == "release"
+                     -- Remove from the in-memory table if previously engaged
+                     if alert.alert_id ~= 4 then -- Not alert_entity_flow (historical only)
+                        alert_store:delete_engaged(alert)
+                     end
+
+                     -- Add to the historical table
+                     alert_store:insert(alert)
+
+                     if(debugme) then io.write("Stored alert in alert.entity_id "..alert.entity_id) end
+                  end
+
+                  delivered = delivered + #notifications
+
+               else
+                  if(debugme) then io.write("Unable to find alert.entity_id "..alert.entity_id) end
                end
-
-               delivered = delivered + #notifications
-
-            else
-               if(debugme) then io.write("Unable to find alert.entity_id "..alert.entity_id) end
             end
+         end)
+
+         if not ok then
+            failures = failures + 1
+            traceError(TRACE_ERROR, TRACE_CONSOLE, "Failure storing alert: " .. tostring(err))
          end
       end
 

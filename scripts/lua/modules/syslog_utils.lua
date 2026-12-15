@@ -140,7 +140,7 @@ function syslog_utils.handle_system_event(host, service, event, message, priorit
         local curr_iface = tostring(interface.getId())
         for _, m in pairs(companion_of) do
             interface.select(m)
-            type_info:store(entity)
+            type_info:store(entity_info)
         end
         interface.select(curr_iface)
 

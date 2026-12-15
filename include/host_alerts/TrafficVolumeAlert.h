@@ -30,6 +30,7 @@ class TrafficVolumeAlert : public HostAlert {
   u_int32_t frequency_sec;
   bool sign;
   u_int8_t score;
+  u_int64_t tags_bitmap; /* Tags of the traffic rule */
 
   ndpi_serializer* getAlertJSON(ndpi_serializer* serializer);
 
@@ -41,11 +42,12 @@ class TrafficVolumeAlert : public HostAlert {
   TrafficVolumeAlert(HostCheckID check_id, Host* h, risk_percentage cli_pctg,
                      std::string _metric, u_int32_t _frequency_sec,
                      std::string _threshold, std::string _value, bool t_sign,
-                     u_int8_t _score);
+                     u_int8_t _score, u_int64_t _tags_bitmap);
   ~TrafficVolumeAlert() {};
 
   HostAlertType getAlertType() const { return getClassType(); };
   u_int8_t getAlertScore() const { return score; };
+  u_int64_t getAlertTags() const { return tags_bitmap; };
 
   std::string getMetric() { return metric; };
 };

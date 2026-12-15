@@ -1,0 +1,54 @@
+{
+	"id": "pqc_top_talkers_non_compliant",
+	"data_url": "lua/pro/rest/v2/get/pqc/top_talkers.lua",
+	"use_current_page": false,
+	"enable_search": false,
+	"paging": true,
+	"display_empty_rows": true,
+	"empty_message_i18n": "table_empty.pqc_top_talkers",
+	"default_sort": {
+		"column_id": "flows",
+		"sort": 2
+	},
+	"columns": [
+		{
+			"id": "actions",
+			"title_i18n": "actions",
+			"sortable": false,
+			"min-width": "96px",
+			"max-width": "96px",
+			"sticky": true,
+			"class": ["text-nowrap", "text-center"],
+			"render_v_node_type": "split_button",
+			"button_def_array": [
+				{
+					"id": "open_historical_flows",
+					"icon": "fas fa-search-plus",
+					"title_i18n": "pqc_posture.open_historical_flows",
+					"event_id": "click_button_open_historical_flows"
+				}
+			]
+		},
+		{
+			"id": "src_ip",
+			"title_i18n": "client",
+			"data_field": "src_ip",
+			"sortable": true,
+			"class": ["text-nowrap"]
+		},
+		{
+			"id": "dst_ip",
+			"title_i18n": "server",
+			"data_field": "dst_ip",
+			"sortable": true,
+			"class": ["text-nowrap"]
+		},
+		{
+			"id": "flows",
+			"title_i18n": "flows",
+			"data_field": "flows",
+			"sortable": true,
+			"class": ["text-end", "text-nowrap"]
+		}
+	]
+}

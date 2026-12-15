@@ -54,8 +54,6 @@ FlowAlertsLoader::FlowAlertsLoader() {
                 BroadcastNonUDPTrafficAlert::getDefaultScore());
   registerAlert(CustomFlowLuaScriptAlert::getClassType(),
                 CustomFlowLuaScriptAlert::getDefaultScore());
-  registerAlert(DNSDataExfiltrationAlert::getClassType(),
-                DNSDataExfiltrationAlert::getDefaultScore());
   registerAlert(DataExfiltrationAlert::getClassType(),
                 DataExfiltrationAlert::getDefaultScore());
   registerAlert(DeviceProtocolNotAllowedAlert::getClassType(),
@@ -94,8 +92,6 @@ FlowAlertsLoader::FlowAlertsLoader() {
 #endif
   registerAlert(NotPurgedAlert::getClassType(),
                 NotPurgedAlert::getDefaultScore());
-  registerAlert(RareDestinationAlert::getClassType(),
-                RareDestinationAlert::getDefaultScore());
   registerAlert(RemoteAccessAlert::getClassType(),
                 RemoteAccessAlert::getDefaultScore());
   registerAlert(RemoteToLocalInsecureFlowAlert::getClassType(),
@@ -136,6 +132,8 @@ FlowAlertsLoader::FlowAlertsLoader() {
                 S7CommInvalidTransitionAlert::getDefaultScore());
   registerAlert(ProfinetTooManyErrorsAlert::getClassType(),
                 ProfinetTooManyErrorsAlert::getDefaultScore());
+  registerAlert(UnexpectedOTServerAlert::getClassType(),
+                UnexpectedOTServerAlert::getDefaultScore());
   registerAlert(BlacklistedClientContactAlert::getClassType(),
                 BlacklistedClientContactAlert::getDefaultScore());
   registerAlert(BlacklistedServerContactAlert::getClassType(),

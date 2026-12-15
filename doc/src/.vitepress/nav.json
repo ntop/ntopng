@@ -4,537 +4,164 @@
    "text": "User's Guide",
    "items": [
     {
-     "text": "What is ntopng",
-     "link": "/what_is_ntopng",
+     "text": "Getting Started",
+     "collapsed": false,
      "items": [
       {
-       "text": "Basic Concepts",
-       "link": "/basic_concepts/",
+       "text": "What is ntopng",
+       "link": "/what_is_ntopng"
+      },
+      {
+       "text": "Available Versions & Licensing",
+       "link": "/versions_and_licensing"
+      },
+      {
+       "text": "Installation",
+       "link": "/installation"
+      },
+      {
+       "text": "How to Start ntopng",
+       "link": "/how_to_start/",
        "items": [
         {
-         "text": "Geolocation",
-         "link": "/basic_concepts/geolocation"
+         "text": "The ntopng Configuration File",
+         "link": "/how_to_start/configuration_file"
         },
         {
-         "text": "Network Interfaces",
-         "link": "/basic_concepts/interfaces"
+         "text": "Running ntopng as a Daemon",
+         "link": "/how_to_start/running_as_a_daemon"
         },
         {
-         "text": "System Interface",
-         "link": "/basic_concepts/system_interface"
-        },
-        {
-         "text": "Hosts",
-         "link": "/basic_concepts/hosts"
-        },
-        {
-         "text": "Host Pools",
-         "link": "/basic_concepts/host_pools"
-        },
-        {
-         "text": "Statistics",
-         "link": "/basic_concepts/stats"
-        },
-        {
-         "text": "Alerts",
-         "link": "/basic_concepts/alerts"
-        },
-        {
-         "text": "Timeseries",
-         "link": "/basic_concepts/timeseries"
-        },
-        {
-         "text": "Scripts and Checks",
-         "link": "/basic_concepts/scripts"
-        },
-        {
-         "text": "Local Broadcast Domain",
-         "link": "/basic_concepts/local_broadcast_domain"
-        },
-        {
-         "text": "Disk Space Requirements",
-         "link": "/basic_concepts/disk_space"
+         "text": "Running on Windows",
+         "link": "/how_to_start/running_on_windows"
         }
        ],
        "collapsed": true
       },
-      {
-       "text": "Use Cases",
-       "link": "/use_cases/",
-       "items": [
-        {
-         "text": "Mikrotik",
-         "link": "/use_cases/mikrotik"
-        },
-        {
-         "text": "Suricata",
-         "link": "/use_cases/suricata"
-        },
-        {
-         "text": "Monitoring Large Networks",
-         "link": "/use_cases/large_networks"
-        },
-        {
-         "text": "Processes Monitoring",
-         "link": "/use_cases/processes_monitoring"
-        },
-        {
-         "text": "SNMP Monitoring",
-         "link": "/use_cases/snmp_monitoring"
-        },
-        {
-         "text": "Infrastructure Monitoring",
-         "link": "/use_cases/infrastructure_monitoring"
-        },
-        {
-         "text": "Netflow/sFlow Monitoring",
-         "link": "/use_cases/netflow_sflow_monitoring"
-        },
-        {
-         "text": "Mirror/SPAN/TAP Monitoring",
-         "link": "/use_cases/mirror_tap_monitoring"
-        },
-        {
-         "text": "Monitoring Multiple Locations",
-         "link": "/use_cases/multiple_locations_monitoring"
-        }
-       ],
-       "collapsed": true
-      }
-     ],
-     "collapsed": true
-    },
-    {
-     "text": "Available Versions & Licensing",
-     "link": "/versions_and_licensing"
-    },
-    {
-     "text": "Installation",
-     "link": "/installation"
-    },
-    {
-     "text": "How to Start ntopng",
-     "link": "/how_to_start/",
-     "items": [
-      {
-       "text": "The ntopng Configuration File",
-       "link": "/how_to_start/configuration_file"
-      },
-      {
-       "text": "Running ntopng as a Daemon",
-       "link": "/how_to_start/running_as_a_daemon"
-      },
-      {
-       "text": "Running on Windows",
-       "link": "/how_to_start/running_on_windows"
-      }
-     ],
-     "collapsed": true
-    },
-    {
-     "text": "Command Line Options",
-     "link": "/cli_options/",
-     "items": [
       {
        "text": "Command Line Options",
-       "link": "/cli_options/cli_options"
-      },
-      {
-       "text": "Configuration File Example",
-       "link": "/cli_options/cli_options_example"
-      }
-     ],
-     "collapsed": true
-    },
-    {
-     "text": "User Interface Guide",
-     "link": "/user_interface/",
-     "items": [
-      {
-       "text": "Network Interface",
-       "link": "/user_interface/network_interface/",
+       "link": "/cli_options/",
        "items": [
         {
-         "text": "Traffic Dashboard",
-         "link": "/user_interface/network_interface/dashboard/dashboard"
+         "text": "Command Line Options",
+         "link": "/cli_options/cli_options"
         },
         {
-         "text": "Traffic Reports",
-         "link": "/flow_dump/clickhouse/reports"
-        },
-        {
-         "text": "Sites",
-         "link": "/user_interface/network_interface/interface/sites"
-        },
-        {
-         "text": "Network Discovery",
-         "link": "/user_interface/network_interface/monitoring/network_discovery"
-        },
-        {
-         "text": "Active Scan",
-         "link": "/user_interface/network_interface/monitoring/active_scan"
-        },
-        {
-         "text": "Flow Alerts Analyser",
-         "link": "/user_interface/network_interface/alerts/flow_alerts_analyser"
-        },
-        {
-         "text": "Flows",
-         "link": "/user_interface/network_interface/flows/flows"
-        },
-        {
-         "text": "Historical",
-         "link": "/flow_dump/clickhouse/historical_flows"
-        },
-        {
-         "text": "Server Ports",
-         "link": "/user_interface/network_interface/flows/server_ports"
-        },
-        {
-         "text": "Hosts",
-         "link": "/user_interface/network_interface/hosts/hosts"
-        },
-        {
-         "text": "Analysis",
-         "link": "/user_interface/network_interface/maps/analysis_map"
-        },
-        {
-         "text": "Geo Map",
-         "link": "/user_interface/network_interface/maps/geo_map"
-        },
-        {
-         "text": "Hosts",
-         "link": "/user_interface/network_interface/maps/host_map"
-        },
-        {
-         "text": "Details",
-         "link": "/user_interface/network_interface/interface/interfaces"
-        },
-        {
-         "text": "Networks",
-         "link": "/user_interface/network_interface/interface/networks"
-        },
-        {
-         "text": "Host Pools",
-         "link": "/user_interface/network_interface/interface/host_pools"
-        },
-        {
-         "text": "Autonomous Systems",
-         "link": "/user_interface/network_interface/interface/autonomous_systems"
-        },
-        {
-         "text": "Countries",
-         "link": "/user_interface/network_interface/interface/countries"
-        },
-        {
-         "text": "VLANs",
-         "link": "/user_interface/network_interface/interface/vlans"
-        },
-        {
-         "text": "Assets Inventory",
-         "link": "/user_interface/network_interface/interface/assets"
-        },
-        {
-         "text": "Operating Systems",
-         "link": "/user_interface/network_interface/interface/operating_systems"
-        },
-        {
-         "text": "Pods and Containers",
-         "link": "/user_interface/network_interface/interface/containers"
-        },
-        {
-         "text": "Live Captures",
-         "link": "/user_interface/network_interface/interface/live_captures"
-        },
-        {
-         "text": "Traffic Report",
-         "link": "/user_interface/network_interface/interface/traffic_report"
+         "text": "Configuration File Example",
+         "link": "/cli_options/cli_options_example"
         }
        ],
        "collapsed": true
+      },
+      {
+       "text": "User Authentication",
+       "link": "/authentication"
+      },
+      {
+       "text": "Using the Web GUI",
+       "link": "/ui_guide/web_gui_basics"
+      }
+     ]
+    },
+    {
+     "text": "Concepts",
+     "link": "/basic_concepts/",
+     "items": [
+      {
+       "text": "Geolocation",
+       "link": "/basic_concepts/geolocation"
+      },
+      {
+       "text": "Network Interfaces",
+       "link": "/basic_concepts/interfaces"
       },
       {
        "text": "System Interface",
-       "link": "/user_interface/system_interface/",
-       "items": [
-        {
-         "text": "System",
-         "link": "/user_interface/system_interface/health/system"
-        },
-        {
-         "text": "Interfaces",
-         "link": "/user_interface/system_interface/health/interfaces"
-        },
-        {
-         "text": "Redis",
-         "link": "/user_interface/system_interface/health/redis"
-        },
-        {
-         "text": "InfluxDB",
-         "link": "/user_interface/system_interface/health/influxdb"
-        },
-        {
-         "text": "ClickHouse",
-         "link": "/user_interface/system_interface/health/clickhouse"
-        }
-       ],
-       "collapsed": true
+       "link": "/basic_concepts/system_interface"
       },
       {
-       "text": "Alerts Explorer",
-       "link": "/user_interface/shared/alerts/alerts_explorer",
-       "items": [
-        {
-         "text": "Issues",
-         "link": "/user_interface/shared/alerts/issues"
-        },
-        {
-         "text": "Alerts Graph",
-         "link": "/user_interface/shared/alerts/others/alerts_graph"
-        },
-        {
-         "text": "Engaged Alerts",
-         "link": "/user_interface/shared/alerts/alerts_type/engaged_alerts"
-        },
-        {
-         "text": "Past Alerts",
-         "link": "/user_interface/shared/alerts/alerts_type/past_alerts"
-        },
-        {
-         "text": "Flow Alerts",
-         "link": "/user_interface/shared/alerts/alerts_type/flow_alerts"
-        },
-        {
-         "text": "Alerts Filters",
-         "link": "/user_interface/shared/alerts/others/alerts_filters"
-        },
-        {
-         "text": "Custom Queries",
-         "link": "/user_interface/shared/alerts/others/custom_queries"
-        },
-        {
-         "text": "Mitre Classification",
-         "link": "/user_interface/shared/alerts/others/mitre_classification"
-        },
-        {
-         "text": "Remediations",
-         "link": "/user_interface/shared/alerts/remediations/",
-         "items": [
-          {
-           "text": "Remediations for nDPI Risks",
-           "link": "/user_interface/shared/alerts/remediations/ndpi_flow_risks"
-          },
-          {
-           "text": "Remediations for ntopng Flow Risks",
-           "link": "/user_interface/shared/alerts/remediations/ntopng_flow_risks"
-          },
-          {
-           "text": "Remediations for Host Risks",
-           "link": "/user_interface/shared/alerts/remediations/host_risks"
-          }
-         ],
-         "collapsed": true
-        }
-       ],
-       "collapsed": true
+       "text": "Hosts",
+       "link": "/basic_concepts/hosts"
       },
       {
-       "text": "Notifications",
-       "link": "/user_interface/shared/alerts/available_endpoints"
+       "text": "Host Pools",
+       "link": "/basic_concepts/host_pools"
       },
       {
-       "text": "Active Monitoring",
-       "link": "/user_interface/shared/monitoring/active_monitoring"
+       "text": "Statistics",
+       "link": "/basic_concepts/stats"
       },
       {
-       "text": "Infrastructure Monitoring",
-       "link": "/user_interface/shared/monitoring/infrastructure_monitoring"
+       "text": "Alerts",
+       "link": "/basic_concepts/alerts"
       },
       {
-       "text": "SNMP",
-       "link": "/user_interface/shared/snmp/",
-       "items": [
-        {
-         "text": "Configuration and Discovery",
-         "link": "/user_interface/shared/snmp/configuration"
-        },
-        {
-         "text": "Device Monitoring",
-         "link": "/user_interface/shared/snmp/monitoring"
-        },
-        {
-         "text": "SNMP Usage",
-         "link": "/user_interface/shared/snmp/usage"
-        },
-        {
-         "text": "Interface Similarity",
-         "link": "/user_interface/shared/snmp/similarity"
-        },
-        {
-         "text": "Network Topology",
-         "link": "/user_interface/shared/snmp/topology"
-        },
-        {
-         "text": "Device rules",
-         "link": "/user_interface/shared/snmp/rules"
-        },
-        {
-         "text": "Statistics and Troubleshooting",
-         "link": "/user_interface/shared/snmp/statistics_and_troubleshooting"
-        }
-       ],
-       "collapsed": true
+       "text": "Timeseries",
+       "link": "/basic_concepts/timeseries"
       },
       {
-       "text": "Access Control List",
-       "link": "/user_interface/shared/policies/access_control_list"
+       "text": "Scripts and Checks",
+       "link": "/basic_concepts/scripts"
       },
       {
-       "text": "Allowed Applications",
-       "link": "/user_interface/shared/policies/allowed_applications"
+       "text": "Local Broadcast Domain",
+       "link": "/basic_concepts/local_broadcast_domain"
       },
       {
-       "text": "Device/MAC Address Tracking",
-       "link": "/user_interface/shared/policies/device_mac_address_tracking"
-      },
-      {
-       "text": "Host Policy",
-       "link": "/user_interface/shared/policies/network_configuration"
-      },
-      {
-       "text": "Traffic Rules",
-       "link": "/user_interface/shared/policies/traffic_rules"
-      },
-      {
-       "text": "Behavioural Checks",
-       "link": "/user_interface/shared/alerts/others/available_alerts",
-       "items": [
-        {
-         "text": "Alerts List per License",
-         "link": "/user_interface/shared/alerts/others/alerts_list_per_license"
-        },
-        {
-         "text": "Host Behavioural Checks",
-         "link": "/user_interface/shared/alerts/others/host_checks"
-        },
-        {
-         "text": "Interface Behavioural Checks",
-         "link": "/user_interface/shared/alerts/others/interface_checks"
-        },
-        {
-         "text": "Local Networks Behavioural Checks",
-         "link": "/user_interface/shared/alerts/others/local_network_checks"
-        },
-        {
-         "text": "SNMP Behavioural Checks",
-         "link": "/user_interface/shared/alerts/others/snmp_checks"
-        },
-        {
-         "text": "Flow Behavioural Checks",
-         "link": "/user_interface/shared/alerts/others/flow_checks"
-        },
-        {
-         "text": "System Behavioural Checks",
-         "link": "/user_interface/shared/alerts/others/system_checks"
-        },
-        {
-         "text": "Active Monitoring Behavioural Checks",
-         "link": "/user_interface/shared/alerts/others/active_monitoring_checks"
-        },
-        {
-         "text": "Syslog Behavioural Checks",
-         "link": "/user_interface/shared/alerts/others/syslog_checks"
-        },
-        {
-         "text": "Autonomous Systems Behavioural Checks",
-         "link": "/user_interface/shared/alerts/others/as_checks"
-        }
-       ],
-       "collapsed": true
-      },
-      {
-       "text": "Behavioural Checks Exclusion",
-       "link": "/user_interface/shared/alerts/others/behavioural_checks_exclusion"
-      },
-      {
-       "text": "Traffic Profiles",
-       "link": "/user_interface/shared/policies/traffic_profiles"
-      },
-      {
-       "text": "Users",
-       "link": "/user_interface/shared/settings/users"
-      },
-      {
-       "text": "Preferences",
-       "link": "/user_interface/shared/settings/preferences"
-      },
-      {
-       "text": "Blacklists",
-       "link": "/user_interface/shared/settings/blacklists"
-      },
-      {
-       "text": "Configurations",
-       "link": "/user_interface/shared/settings/configurations"
-      },
-      {
-       "text": "Applications and Categories",
-       "link": "/user_interface/shared/settings/applications_and_categories"
+       "text": "Disk Space Requirements",
+       "link": "/basic_concepts/disk_space"
       },
       {
        "text": "Tags",
-       "link": "/user_interface/shared/settings/tags"
+       "link": "/basic_concepts/tags"
       },
       {
-       "text": "REST API",
-       "link": "/user_interface/shared/developer/rest_api"
-      },
-      {
-       "text": "Analyze PCAP File",
-       "link": "/user_interface/shared/developer/analyze_pcap_file"
-      },
-      {
-       "text": "Manage Data",
-       "link": "/user_interface/shared/developer/manage_data"
-      },
-      {
-       "text": "ClickHouse Explorer",
-       "link": "/user_interface/shared/developer/clickhouse_explorer"
-      },
-      {
-       "text": "Behavioural Checks",
-       "link": "/user_interface/shared/developer/behavioural_checks"
-      },
-      {
-       "text": "Alert and Flow Status Definitions",
-       "link": "/user_interface/shared/developer/alert_and_flow_status_definitions"
-      },
-      {
-       "text": "Directiories",
-       "link": "/user_interface/shared/developer/directories"
-      },
-      {
-       "text": "About",
-       "link": "/user_interface/shared/help/about"
-      },
-      {
-       "text": "ntop Blog",
-       "link": "/user_interface/shared/help/ntop_blog"
-      },
-      {
-       "text": "Report an Issue",
-       "link": "/user_interface/shared/help/report_an_issue"
+       "text": "Interface Types",
+       "link": "/advanced_features/interfaces/",
+       "items": [
+        {
+         "text": "Packet vs ZMQ Interfaces",
+         "link": "/advanced_features/interfaces/packet_vs_zmq"
+        },
+        {
+         "text": "View Interfaces",
+         "link": "/advanced_features/interfaces/view_interfaces"
+        },
+        {
+         "text": "Interfaces vs View Interfaces",
+         "link": "/advanced_features/interfaces/interfaces_vs_view_interfaces"
+        },
+        {
+         "text": "Interfaces Disaggregation",
+         "link": "/advanced_features/interfaces/dynamic_interfaces_disaggregation"
+        },
+        {
+         "text": "Using nTap as Virtual Tap with ntopng",
+         "link": "/advanced_features/interfaces/ntap_interface"
+        }
+       ],
+       "collapsed": true
       }
      ],
      "collapsed": true
     },
     {
-     "text": "User Authentication",
-     "link": "/authentication"
-    },
-    {
-     "text": "Using ntopng with ntop Tools",
-     "link": "/using_with_other_tools/",
+     "text": "Traffic Sources",
+     "link": "/flows/",
+     "collapsed": true,
      "items": [
+      {
+       "text": "What nProbe Does",
+       "link": "/flows/nprobe"
+      },
+      {
+       "text": "Flow Exporters",
+       "link": "/flows/exporters"
+      },
+      {
+       "text": "Exporter Interfaces Bandwidth Usage per Application",
+       "link": "/flows/exporters_bandwidth_usage"
+      },
       {
        "text": "Using ntopng with nProbe",
        "link": "/using_with_other_tools/nprobe"
@@ -558,9 +185,614 @@
       {
        "text": "Using ntopng with n2disk",
        "link": "/using_with_other_tools/n2disk"
+      },
+      {
+       "text": "ASN and BGP Flow Monitoring",
+       "link": "/asmode/",
+       "items": [
+        {
+         "text": "Configuration",
+         "link": "/asmode/configuration"
+        },
+        {
+         "text": "Using AS Mode",
+         "link": "/asmode/asmode"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Syslog Log Ingestion",
+       "link": "/advanced_features/syslog"
+      }
+     ]
+    },
+    {
+     "text": "User Interface",
+     "link": "/ui_guide/",
+     "items": [
+      {
+       "text": "Using the Web GUI",
+       "link": "/ui_guide/web_gui_basics"
+      },
+      {
+       "text": "Dashboard",
+       "items": [
+        {
+         "text": "Traffic Dashboard",
+         "link": "/ui_guide/dashboard/traffic_dashboard"
+        },
+        {
+         "text": "Assets Inventory",
+         "link": "/ui_guide/dashboard/assets_dashboard"
+        },
+        {
+         "text": "Traffic Report",
+         "link": "/ui_guide/dashboard/traffic_report"
+        },
+        {
+         "text": "Sites",
+         "link": "/ui_guide/dashboard/sites_dashboard"
+        },
+        {
+         "text": "Observability",
+         "link": "/ui_guide/dashboard/hr_chart"
+        },
+        {
+         "text": "AI Dashboard",
+         "link": "/ui_guide/dashboard/ai_dashboard"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Monitoring",
+       "items": [
+        {
+         "text": "Active Monitoring",
+         "link": "/ui_guide/monitoring/active_monitoring"
+        },
+        {
+         "text": "Network Discovery",
+         "link": "/ui_guide/monitoring/network_discovery"
+        },
+        {
+         "text": "Active Scan",
+         "link": "/ui_guide/monitoring/active_scan"
+        },
+        {
+         "text": "Infrastructure",
+         "link": "/ui_guide/monitoring/infrastructure_dashboard"
+        },
+        {
+         "text": "SNMP",
+         "link": "/ui_guide/monitoring/snmp_monitoring"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Alerts",
+       "items": [
+        {
+         "text": "Explorer",
+         "link": "/ui_guide/alerts/alerts_list"
+        },
+        {
+         "text": "Notifications",
+         "link": "/ui_guide/alerts/notifications"
+        },
+        {
+         "text": "Notification Endpoints",
+         "link": "/ui_guide/alerts/notification_endpoints"
+        },
+        {
+         "text": "Alerts Graph",
+         "link": "/ui_guide/alerts/alerts_graph"
+        },
+        {
+         "text": "Issues",
+         "link": "/ui_guide/alerts/issues"
+        },
+        {
+         "text": "Flow Alerts Analyser",
+         "link": "/ui_guide/alerts/alerts_analysis"
+        },
+        {
+         "text": "Wazuh Alerts",
+         "link": "/ui_guide/alerts/wazuh_alerts"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Flows",
+       "items": [
+        {
+         "text": "Live Flows",
+         "link": "/ui_guide/flows/active_flows"
+        },
+        {
+         "text": "Historical Flows",
+         "link": "/ui_guide/flows/db_explorer"
+        },
+        {
+         "text": "BGP Looking Glass",
+         "link": "/ui_guide/flows/bgp_looking_glass"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Network",
+       "items": [
+        {
+         "text": "Interface",
+         "link": "/ui_guide/if_stats/interface"
+        },
+        {
+         "text": "Hosts",
+         "link": "/ui_guide/if_stats/hosts"
+        },
+        {
+         "text": "MAC Addresses",
+         "link": "/ui_guide/if_stats/devices"
+        },
+        {
+         "text": "Networks",
+         "link": "/ui_guide/if_stats/networks"
+        },
+        {
+         "text": "Host Pools",
+         "link": "/ui_guide/if_stats/host_pools"
+        },
+        {
+         "text": "Autonomous Systems",
+         "link": "/ui_guide/if_stats/autonomous_systems"
+        },
+        {
+         "text": "Countries",
+         "link": "/ui_guide/if_stats/countries"
+        },
+        {
+         "text": "VLANs",
+         "link": "/ui_guide/if_stats/vlans"
+        },
+        {
+         "text": "Geo Map",
+         "link": "/ui_guide/if_stats/geo_map"
+        },
+        {
+         "text": "Flow Topology",
+         "link": "/ui_guide/if_stats/flow_topology"
+        },
+        {
+         "text": "Analysis (Service and Periodicity Maps)",
+         "link": "/ui_guide/if_stats/analysis_map"
+        },
+        {
+         "text": "Hosts Map",
+         "link": "/ui_guide/if_stats/hosts_map"
+        },
+        {
+         "text": "Assets Inventory",
+         "link": "/ui_guide/if_stats/assets"
+        },
+        {
+         "text": "Syslog",
+         "link": "/ui_guide/if_stats/syslog_config"
+        },
+        {
+         "text": "sFlow Counter Exporters",
+         "link": "/ui_guide/if_stats/sflow_exporters"
+        },
+        {
+         "text": "nProbe",
+         "link": "/ui_guide/if_stats/nprobe"
+        },
+        {
+         "text": "Exporters/Interfaces Stats",
+         "link": "/ui_guide/if_stats/exporters_interfaces_stats"
+        },
+        {
+         "text": "Observation Points",
+         "link": "/ui_guide/if_stats/observation_points"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Health",
+       "items": [
+        {
+         "text": "System",
+         "link": "/ui_guide/health/system_status"
+        },
+        {
+         "text": "Interfaces",
+         "link": "/ui_guide/health/interfaces_status"
+        },
+        {
+         "text": "Redis",
+         "link": "/ui_guide/health/redis_status"
+        },
+        {
+         "text": "InfluxDB",
+         "link": "/ui_guide/health/influxdb_status"
+        },
+        {
+         "text": "ClickHouse",
+         "link": "/ui_guide/health/clickhouse_status"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Settings",
+       "items": [
+        {
+         "text": "Manage Users",
+         "link": "/ui_guide/admin/manage_users"
+        },
+        {
+         "text": "Preferences",
+         "link": "/ui_guide/admin/preferences"
+        },
+        {
+         "text": "Tags",
+         "link": "/ui_guide/admin/tags"
+        },
+        {
+         "text": "Manage Configurations",
+         "link": "/ui_guide/admin/manage_configurations"
+        },
+        {
+         "text": "Category Lists",
+         "link": "/ui_guide/admin/category_lists"
+        },
+        {
+         "text": "Applications and Categories",
+         "link": "/ui_guide/admin/categories"
+        },
+        {
+         "text": "Allowed Applications",
+         "link": "/ui_guide/admin/device_protocols"
+        },
+        {
+         "text": "Behavioural Check Exclusions",
+         "link": "/ui_guide/admin/alert_exclusions"
+        },
+        {
+         "text": "Network Configuration",
+         "link": "/ui_guide/admin/network_config"
+        },
+        {
+         "text": "Device/MAC Address Tracking",
+         "link": "/ui_guide/admin/device_exclusions"
+        },
+        {
+         "text": "Access Control List",
+         "link": "/ui_guide/admin/access_control_list"
+        },
+        {
+         "text": "Traffic Rules",
+         "link": "/ui_guide/admin/traffic_rules"
+        },
+        {
+         "text": "Traffic Profiles",
+         "link": "/ui_guide/admin/profiles"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Developer",
+       "items": [
+        {
+         "text": "Analyze pcap",
+         "link": "/ui_guide/dev/analyze_pcap"
+        },
+        {
+         "text": "ClickHouse Explorer",
+         "link": "/ui_guide/dev/clickhouse_explorer"
+        },
+        {
+         "text": "REST API",
+         "link": "/ui_guide/dev/rest_api"
+        },
+        {
+         "text": "Manage Data",
+         "link": "/ui_guide/dev/manage_data"
+        },
+        {
+         "text": "Catalog",
+         "link": "/ui_guide/dev/catalog"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Help",
+       "items": [
+        {
+         "text": "About",
+         "link": "/ui_guide/about/about"
+        },
+        {
+         "text": "License",
+         "link": "/ui_guide/about/license"
+        },
+        {
+         "text": "Licenses & Renewals",
+         "link": "/ui_guide/about/handle_licenses"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "nAnalyst",
+       "items": [
+        {
+         "text": "nAnalyst",
+         "link": "/ui_guide/nanalyst/nanalyst"
+        },
+        {
+         "text": "Analyst Pipeline",
+         "link": "/ui_guide/nanalyst/analyst_pipeline"
+        },
+        {
+         "text": "AI Policy",
+         "link": "/ui_guide/nanalyst/ai_policy"
+        },
+        {
+         "text": "Usage Stats",
+         "link": "/ui_guide/nanalyst/ai_usage_stats"
+        },
+        {
+         "text": "Traffic Model",
+         "link": "/ui_guide/nanalyst/traffic_model"
+        },
+        {
+         "text": "Usage Audit",
+         "link": "/ui_guide/nanalyst/ai_audit"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Details",
+       "items": [
+        {
+         "text": "SNMP Device Details",
+         "link": "/ui_guide/details/snmp_device_details"
+        },
+        {
+         "text": "SNMP Interface Details",
+         "link": "/ui_guide/details/snmp_interface_details"
+        },
+        {
+         "text": "Alert Details",
+         "link": "/ui_guide/details/alert_details"
+        },
+        {
+         "text": "Issue Details",
+         "link": "/ui_guide/details/issue_details"
+        },
+        {
+         "text": "Historical Flow Details",
+         "link": "/ui_guide/details/db_flow_details"
+        },
+        {
+         "text": "MAC Details",
+         "link": "/ui_guide/details/mac_details"
+        },
+        {
+         "text": "Host Details",
+         "link": "/ui_guide/details/host_details"
+        },
+        {
+         "text": "Flow Details",
+         "link": "/ui_guide/details/flow_details"
+        },
+        {
+         "text": "Network Details",
+         "link": "/ui_guide/details/network_details"
+        },
+        {
+         "text": "Asset Details",
+         "link": "/ui_guide/details/asset_details"
+        },
+        {
+         "text": "AS Details",
+         "link": "/ui_guide/details/as_details"
+        },
+        {
+         "text": "Host Pool Members",
+         "link": "/ui_guide/details/host_pool_members"
+        },
+        {
+         "text": "Host Pool Traffic Policy",
+         "link": "/ui_guide/details/host_pool_policy"
+        },
+        {
+         "text": "Country Details",
+         "link": "/ui_guide/details/country_details"
+        },
+        {
+         "text": "sFlow Device Interface",
+         "link": "/ui_guide/details/sflowdevice_interface_details"
+        },
+        {
+         "text": "Host Pool Details",
+         "link": "/ui_guide/details/pool_details"
+        },
+        {
+         "text": "sFlow Device Details",
+         "link": "/ui_guide/details/sflowdevice_details"
+        },
+        {
+         "text": "Exporter Interface Overview",
+         "link": "/ui_guide/details/exporter_interface_overview"
+        },
+        {
+         "text": "Flow Exporter Historical Data",
+         "link": "/ui_guide/details/exporter_details"
+        },
+        {
+         "text": "VLAN Details",
+         "link": "/ui_guide/details/vlan_details"
+        },
+        {
+         "text": "Traffic Profile Details",
+         "link": "/ui_guide/details/profile_details"
+        },
+        {
+         "text": "Site Details",
+         "link": "/ui_guide/details/site_details"
+        },
+        {
+         "text": "Hash Table Details",
+         "link": "/ui_guide/details/hash_table_details"
+        },
+        {
+         "text": "Container Details",
+         "link": "/ui_guide/details/container_details"
+        },
+        {
+         "text": "Pod Details",
+         "link": "/ui_guide/details/pod_details"
+        },
+        {
+         "text": "Containers and Pods",
+         "link": "/ui_guide/details/containers_stats"
+        },
+        {
+         "text": "Live Captures",
+         "link": "/ui_guide/details/live_captures"
+        }
+       ],
+       "collapsed": true
       }
      ],
      "collapsed": true
+    },
+    {
+     "text": "Detection and Alerts",
+     "collapsed": true,
+     "items": [
+      {
+       "text": "Behavioural Checks Guide",
+       "link": "/checks_guide/",
+       "collapsed": true,
+       "items": [
+        {
+         "text": "Overview",
+         "link": "/checks_guide/"
+        },
+        {
+         "text": "Flow Checks",
+         "link": "/checks_guide/flow"
+        },
+        {
+         "text": "Host Checks",
+         "link": "/checks_guide/host"
+        },
+        {
+         "text": "Interface Checks",
+         "link": "/checks_guide/interface"
+        },
+        {
+         "text": "Network Checks",
+         "link": "/checks_guide/network"
+        },
+        {
+         "text": "AS Checks",
+         "link": "/checks_guide/as"
+        },
+        {
+         "text": "Active Monitoring Checks",
+         "link": "/checks_guide/active_monitoring"
+        },
+        {
+         "text": "SNMP Checks",
+         "link": "/checks_guide/snmp"
+        },
+        {
+         "text": "System Checks",
+         "link": "/checks_guide/system"
+        },
+        {
+         "text": "Syslog Checks",
+         "link": "/checks_guide/syslog"
+        },
+        {
+         "text": "MITRE ATT&CK Classification",
+         "link": "/checks_guide/mitre"
+        },
+        {
+         "text": "Remediations",
+         "link": "/checks_guide/remediations/",
+         "collapsed": true,
+         "items": [
+          {
+           "text": "Remediations for nDPI Risks",
+           "link": "/checks_guide/remediations/ndpi_flow_risks"
+          },
+          {
+           "text": "Remediations for ntopng Flow Risks",
+           "link": "/checks_guide/remediations/ntopng_flow_risks"
+          },
+          {
+           "text": "Remediations for Host Risks",
+           "link": "/checks_guide/remediations/host_risks"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "text": "Industrial Monitoring",
+       "link": "/scada/",
+       "items": [
+        {
+         "text": "ModbusTCP",
+         "link": "/scada/modbus"
+        },
+        {
+         "text": "S7Comm",
+         "link": "/scada/s7comm"
+        },
+        {
+         "text": "PROFINET",
+         "link": "/scada/profinet"
+        },
+        {
+         "text": "IEC 60870-5-104",
+         "link": "/scada/IEC60870-5-104"
+        },
+        {
+         "text": "Custom Detections",
+         "link": "/scada/custom_detections"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Quality of Experience (QoE)",
+       "link": "/qoe/",
+       "items": [
+        {
+         "text": "TCP-based Protocols",
+         "link": "/qoe/tcp"
+        },
+        {
+         "text": "UDP-based Protocols (QUIC and RTP)",
+         "link": "/qoe/udp"
+        }
+       ],
+       "collapsed": true
+      }
+     ]
     },
     {
      "text": "nAnalyst - Agentic AI Network Intelligence",
@@ -631,18 +863,7 @@
       },
       {
        "text": "Observability",
-       "link": "/nanalyst/observability",
-       "items": [
-        {
-         "text": "Usage Statistics",
-         "link": "/nanalyst/features/usage_stats"
-        },
-        {
-         "text": "Action Audit Log",
-         "link": "/nanalyst/features/audit_log"
-        }
-       ],
-       "collapsed": true
+       "link": "/nanalyst/observability"
       },
       {
        "text": "Frequently Asked Questions",
@@ -652,96 +873,9 @@
      "collapsed": true
     },
     {
-     "text": "Flow Collection",
-     "link": "/flows/",
-     "items": [
-      {
-       "text": "What nProbe Does",
-       "link": "/flows/nprobe"
-      },
-      {
-       "text": "Flow Exporters",
-       "link": "/flows/exporters"
-      },
-      {
-       "text": "Exporter Interfaces Bandwidth Usage per Application",
-       "link": "/flows/exporters_bandwidth_usage"
-      },
-      {
-       "text": "Using ntopng with nProbe",
-       "link": "/using_with_other_tools/nprobe"
-      },
-      {
-       "text": "Using ntopng with nProbe (Collector Mode)",
-       "link": "/using_with_other_tools/nprobe_collector_mode"
-      }
-     ],
-     "collapsed": true
-    },
-    {
-     "text": "Industrial Monitoring",
-     "link": "/scada/",
-     "items": [
-      {
-       "text": "ModbusTCP",
-       "link": "/scada/modbus"
-      },
-      {
-       "text": "S7Comm",
-       "link": "/scada/s7comm"
-      },
-      {
-       "text": "PROFINET",
-       "link": "/scada/profinet"
-      },
-      {
-       "text": "IEC 60870-5-104",
-       "link": "/scada/IEC60870-5-104"
-      },
-      {
-       "text": "Custom Detections",
-       "link": "/scada/custom_detections"
-      }
-     ],
-     "collapsed": true
-    },
-    {
-     "text": "Quality of Experience (QoE)",
-     "link": "/qoe/",
-     "items": [
-      {
-       "text": "TCP-based Protocols",
-       "link": "/qoe/tcp"
-      },
-      {
-       "text": "UDP-based Protocols (QUIC and RTP)",
-       "link": "/qoe/udp"
-      }
-     ],
-     "collapsed": true
-    },
-    {
-     "text": "ASN and BGP Flow Monitoring",
-     "link": "/asmode/",
-     "items": [
-      {
-       "text": "Configuration",
-       "link": "/asmode/configuration"
-      },
-      {
-       "text": "Using AS Mode",
-       "link": "/asmode/asmode"
-      }
-     ],
-     "collapsed": true
-    },
-    {
-     "text": "Operating ntopng on large networks",
-     "link": "/operating_ntopng_on_large_networks"
-    },
-    {
-     "text": "Flows Dump (ClickHouse)",
+     "text": "Historical Data and Storage",
      "link": "/flow_dump/",
+     "collapsed": true,
      "items": [
       {
        "text": "ClickHouse (Flow Dump)",
@@ -792,14 +926,134 @@
       {
        "text": "Syslog",
        "link": "/flow_dump/syslog/"
+      },
+      {
+       "text": "ClickHouse Timeseries",
+       "link": "/advanced_features/clickhouse_timeseries"
+      },
+      {
+       "text": "Observability (High-Resolution Timeseries)",
+       "link": "/advanced_features/high_resolution_timeseries"
+      },
+      {
+       "text": "Snapshots",
+       "link": "/advanced_features/snapshots"
+      },
+      {
+       "text": "Assets Journal",
+       "link": "/advanced_features/assets_journal"
+      },
+      {
+       "text": "Live Pcap Download",
+       "link": "/advanced_features/live_pcap_download"
       }
-     ],
-     "collapsed": true
+     ]
     },
     {
-     "text": "Advanced Features",
-     "link": "/advanced_features/",
+     "text": "Integrations and Use Cases",
+     "collapsed": true,
      "items": [
+      {
+       "text": "Third-Party Integrations",
+       "link": "/third_party_integrations/",
+       "items": [
+        {
+         "text": "OPNsense",
+         "link": "/third_party_integrations/opnsense"
+        },
+        {
+         "text": "pfSense",
+         "link": "/third_party_integrations/pfsense"
+        },
+        {
+         "text": "Suricata Integration",
+         "link": "/third_party_integrations/suricata"
+        },
+        {
+         "text": "Kibana",
+         "link": "/third_party_integrations/kibana"
+        },
+        {
+         "text": "Grafana",
+         "link": "/third_party_integrations/grafana"
+        },
+        {
+         "text": "Checkmk Integration",
+         "link": "/third_party_integrations/checkmk"
+        },
+        {
+         "text": "Wazuh Integration",
+         "link": "/third_party_integrations/wazuh"
+        }
+       ],
+       "collapsed": true
+      },
+      {
+       "text": "Use Cases",
+       "link": "/use_cases/",
+       "items": [
+        {
+         "text": "Mikrotik",
+         "link": "/use_cases/mikrotik"
+        },
+        {
+         "text": "Suricata",
+         "link": "/use_cases/suricata"
+        },
+        {
+         "text": "Monitoring Large Networks",
+         "link": "/use_cases/large_networks"
+        },
+        {
+         "text": "Processes Monitoring",
+         "link": "/use_cases/processes_monitoring"
+        },
+        {
+         "text": "SNMP Monitoring",
+         "link": "/use_cases/snmp_monitoring"
+        },
+        {
+         "text": "Infrastructure Monitoring",
+         "link": "/use_cases/infrastructure_monitoring"
+        },
+        {
+         "text": "Netflow/sFlow Monitoring",
+         "link": "/use_cases/netflow_sflow_monitoring"
+        },
+        {
+         "text": "Mirror/SPAN/TAP Monitoring",
+         "link": "/use_cases/mirror_tap_monitoring"
+        },
+        {
+         "text": "Monitoring Multiple Locations",
+         "link": "/use_cases/multiple_locations_monitoring"
+        }
+       ],
+       "collapsed": true
+      }
+     ]
+    },
+    {
+     "text": "Deployment and Performance",
+     "link": "/performances/",
+     "collapsed": true,
+     "items": [
+      {
+       "text": "Operating ntopng on Large Networks",
+       "link": "/operating_ntopng_on_large_networks"
+      },
+      {
+       "text": "Hardware Sizing",
+       "link": "/performances/hardware_sizing"
+      },
+      {
+       "text": "Flow Collection Performance",
+       "link": "/performances/flow_collection"
+      },
+      {
+       "text": "Troubleshooting with the Internals",
+       "link": "/performances/internals"
+      },
       {
        "text": "Bridging and Traffic Policing",
        "link": "/advanced_features/bridging_and_policing"
@@ -809,120 +1063,18 @@
        "link": "/advanced_features/ids_acceleration"
       },
       {
-       "text": "Interfaces",
-       "link": "/advanced_features/interfaces/",
-       "items": [
-        {
-         "text": "Packet vs ZMQ Interfaces",
-         "link": "/advanced_features/interfaces/packet_vs_zmq"
-        },
-        {
-         "text": "View Interfaces",
-         "link": "/advanced_features/interfaces/view_interfaces"
-        },
-        {
-         "text": "Interfaces vs View Interfaces",
-         "link": "/advanced_features/interfaces/interfaces_vs_view_interfaces"
-        },
-        {
-         "text": "Interfaces Disaggregation",
-         "link": "/advanced_features/interfaces/dynamic_interfaces_disaggregation"
-        },
-        {
-         "text": "Using nTap as Virtual Tap with ntopng",
-         "link": "/advanced_features/interfaces/ntap_interface"
-        }
-       ],
-       "collapsed": true
+       "text": "Flow Deduplication",
+       "link": "/advanced_features/deduplication"
       },
       {
        "text": "Light View",
        "link": "/advanced_features/lightview/"
       },
       {
-       "text": "Live Pcap Download",
-       "link": "/advanced_features/live_pcap_download"
-      },
-      {
-       "text": "Flow Deduplication",
-       "link": "/advanced_features/deduplication"
-      },
-      {
        "text": "OEM Customizations",
        "link": "/advanced_features/oem"
-      },
-      {
-       "text": "Snapshots",
-       "link": "/advanced_features/snapshots"
-      },
-      {
-       "text": "Syslog Log Ingestion",
-       "link": "/advanced_features/syslog"
-      },
-      {
-       "text": "ClickHouse Timeseries",
-       "link": "/advanced_features/clickhouse_timeseries"
-      },
-      {
-       "text": "Observability",
-       "link": "/advanced_features/high_resolution_timeseries"
-      },
-      {
-       "text": "Assets Journal",
-       "link": "/advanced_features/assets_journal"
       }
-     ],
-     "collapsed": true
-    },
-    {
-     "text": "Third-Party Integrations",
-     "link": "/third_party_integrations/",
-     "items": [
-      {
-       "text": "OPNsense",
-       "link": "/third_party_integrations/opnsense"
-      },
-      {
-       "text": "pfSense",
-       "link": "/third_party_integrations/pfsense"
-      },
-      {
-       "text": "Suricata Integration",
-       "link": "/third_party_integrations/suricata"
-      },
-      {
-       "text": "Kibana",
-       "link": "/third_party_integrations/kibana"
-      },
-      {
-       "text": "Grafana",
-       "link": "/third_party_integrations/grafana"
-      },
-      {
-       "text": "Checkmk Integration",
-       "link": "/third_party_integrations/checkmk"
-      },
-      {
-       "text": "Wazuh Integration",
-       "link": "/third_party_integrations/wazuh"
-      }
-     ],
-     "collapsed": true
-    },
-    {
-     "text": "Performance and Hardware Sizing",
-     "link": "/performances/",
-     "items": [
-      {
-       "text": "Hardware Sizing",
-       "link": "/performances/hardware_sizing"
-      },
-      {
-       "text": "Flow Collection Performance",
-       "link": "/performances/flow_collection"
-      }
-     ],
-     "collapsed": true
+     ]
     },
     {
      "text": "FAQ",
@@ -1369,7 +1521,6 @@
   "third_party_integrations/grafana": "Grafana",
   "third_party_integrations/index": "Third-Party Integrations",
   "third_party_integrations/kibana": "Kibana",
-  "third_party_integrations/netbox": "NetBox",
   "third_party_integrations/opnsense": "OPNsense",
   "third_party_integrations/pfsense": "pfSense",
   "third_party_integrations/suricata": "Suricata Integration",
@@ -1489,5 +1640,276 @@
   "using_with_other_tools/nprobeagent": "Using ntopng with nProbe Agent",
   "versions_and_licensing": "Available Versions & Licensing",
   "what_is_ntopng": "What is ntopng"
+ },
+ "redirects": {
+  "user_interface/shared/alerts/alerts_explorer": "ui_guide/alerts/alerts_list",
+  "user_interface/shared/alerts/alerts_type/engaged_alerts": "ui_guide/alerts/alerts_list",
+  "user_interface/shared/alerts/alerts_type/past_alerts": "ui_guide/alerts/alerts_list",
+  "user_interface/shared/alerts/alerts_type/flow_alerts": "ui_guide/alerts/alerts_list",
+  "user_interface/shared/alerts/alerts_type/flow_alerts#alerts-map": "ui_guide/alerts/alerts_list#map-view",
+  "user_interface/shared/alerts/others/alerts_filters": "ui_guide/alerts/alerts_list#filters",
+  "user_interface/shared/alerts/others/custom_queries": "ui_guide/alerts/alerts_list#custom-queries",
+  "user_interface/shared/alerts/issues": "ui_guide/alerts/issues",
+  "user_interface/shared/alerts/others/alerts_graph": "ui_guide/alerts/alerts_graph",
+  "user_interface/network_interface/alerts/flow_alerts_analyser": "ui_guide/alerts/alerts_analysis",
+  "user_interface/shared/alerts/available_endpoints": "ui_guide/alerts/notifications",
+  "user_interface/shared/alerts/available_endpoints#notificationpolicies": "ui_guide/alerts/notifications#how-it-works",
+  "user_interface/shared/alerts/available_endpoints#notification-policies": "ui_guide/alerts/notifications#how-it-works",
+  "user_interface/shared/alerts/available_endpoints#notificationsimulation": "ui_guide/alerts/notifications#simulate",
+  "user_interface/shared/alerts/available_endpoints#simulating-the-notifications": "ui_guide/alerts/notifications#simulate",
+  "user_interface/shared/alerts/available_endpoints#issuesdeliverymode": "ui_guide/alerts/notifications#sending-issues",
+  "user_interface/shared/alerts/available_endpoints#sending-issues": "ui_guide/alerts/notifications#sending-issues",
+  "user_interface/shared/alerts/available_endpoints#available-endpoints": "ui_guide/alerts/notification_endpoints",
+  "user_interface/shared/alerts/others/mitre_classification": "checks_guide/mitre",
+  "user_interface/shared/alerts/remediations/index": "checks_guide/remediations/index",
+  "user_interface/shared/alerts/remediations/ndpi_flow_risks": "checks_guide/remediations/ndpi_flow_risks",
+  "user_interface/shared/alerts/remediations/ntopng_flow_risks": "checks_guide/remediations/ntopng_flow_risks",
+  "user_interface/shared/alerts/remediations/host_risks": "checks_guide/remediations/host_risks",
+  "user_interface/shared/alerts/others/host_checks": "checks_guide/host",
+  "user_interface/shared/alerts/others/host_checks#dns-server-contacts": "checks_guide/host#dns-contacts",
+  "user_interface/shared/alerts/others/host_checks#host-external-check-rest": "checks_guide/host#external-host-script",
+  "user_interface/shared/alerts/others/host_checks#host-user-check-script": "checks_guide/host#custom-host-lua-script",
+  "user_interface/shared/alerts/others/host_checks#ntp-server-contacts": "checks_guide/host#ntp-contacts",
+  "user_interface/shared/alerts/others/host_checks#server-port-detected": "checks_guide/host#server-ports-contacts",
+  "user_interface/shared/alerts/others/host_checks#smtp-server-contacts": "checks_guide/host#smtp-contacts",
+  "user_interface/shared/alerts/others/host_checks#too-many-rx-only-host-contacts": "checks_guide/host#host-black-hole-contacts",
+  "user_interface/shared/alerts/others/flow_checks": "checks_guide/flow",
+  "user_interface/shared/alerts/others/flow_checks#acl-violation-icmp-tcp-udp": "checks_guide/flow#access-control-list",
+  "user_interface/shared/alerts/others/flow_checks#anonymous-subscriber": "checks_guide/flow#ndpi-anonymous-subscriber",
+  "user_interface/shared/alerts/others/flow_checks#binary-app-exe-transfer": "checks_guide/flow#binary-application-transfer",
+  "user_interface/shared/alerts/others/flow_checks#blacklisted-country": "checks_guide/flow#country-check",
+  "user_interface/shared/alerts/others/flow_checks#blacklisted-flow": "checks_guide/flow#blacklisted",
+  "user_interface/shared/alerts/others/flow_checks#clear-text-credentials": "checks_guide/flow#ndpi-clear-text-credentials",
+  "user_interface/shared/alerts/others/flow_checks#crawler-bot": "checks_guide/flow#ndpi-http-crawler-bot",
+  "user_interface/shared/alerts/others/flow_checks#desktop-file-sharing": "checks_guide/flow#ndpi-desktop-or-file-sharing-session",
+  "user_interface/shared/alerts/others/flow_checks#error-code": "checks_guide/flow#ndpi-error-code-detected",
+  "user_interface/shared/alerts/others/flow_checks#external-alert": "checks_guide/flow#external-alert-check",
+  "user_interface/shared/alerts/others/flow_checks#flow-user-check-script": "checks_guide/flow#custom-lua-script",
+  "user_interface/shared/alerts/others/flow_checks#fragmented-dns-message": "checks_guide/flow#ndpi-dns-fragmented",
+  "user_interface/shared/alerts/others/flow_checks#http-obsolete-server": "checks_guide/flow#ndpi-http-obsolete-server",
+  "user_interface/shared/alerts/others/flow_checks#http-susp-content": "checks_guide/flow#ndpi-http-suspicious-content",
+  "user_interface/shared/alerts/others/flow_checks#http-susp-header": "checks_guide/flow#ndpi-http-suspicious-header",
+  "user_interface/shared/alerts/others/flow_checks#http-susp-url": "checks_guide/flow#ndpi-http-suspicious-url",
+  "user_interface/shared/alerts/others/flow_checks#http-susp-user-agent": "checks_guide/flow#ndpi-http-suspicious-user-agent",
+  "user_interface/shared/alerts/others/flow_checks#http-tls-quic-numeric-hostname-sni": "checks_guide/flow#ndpi-numeric-ip-host",
+  "user_interface/shared/alerts/others/flow_checks#icmp-data-exfiltration": "checks_guide/flow#data-exfiltration",
+  "user_interface/shared/alerts/others/flow_checks#iec-unexpected-typeid": "checks_guide/flow#iec-unexpected-type-id",
+  "user_interface/shared/alerts/others/flow_checks#large-dns-packet-512-bytes": "checks_guide/flow#ndpi-dns-large-packet",
+  "user_interface/shared/alerts/others/flow_checks#malware-host-contacted": "checks_guide/flow#ndpi-malware-host-contacted",
+  "user_interface/shared/alerts/others/flow_checks#minor-issues": "checks_guide/flow#ndpi-minor-issues",
+  "user_interface/shared/alerts/others/flow_checks#mismatching-protocol-with-ip": "checks_guide/flow#ndpi-mismatching-protocol-with-ip",
+  "user_interface/shared/alerts/others/flow_checks#missing-sni-tls-extn": "checks_guide/flow#ndpi-tls-missing-sni",
+  "user_interface/shared/alerts/others/flow_checks#modbustcp-invalid-transition": "checks_guide/flow#modbus-invalid-transition",
+  "user_interface/shared/alerts/others/flow_checks#modbustcp-too-many-exceptions": "checks_guide/flow#modbus-too-many-exceptions",
+  "user_interface/shared/alerts/others/flow_checks#modbustcp-unexpected-function-code": "checks_guide/flow#modbus-unexpected-function-code",
+  "user_interface/shared/alerts/others/flow_checks#obfuscated-traffic": "checks_guide/flow#ndpi-obfuscated-traffic",
+  "user_interface/shared/alerts/others/flow_checks#obsolete-non-pqc-flow": "checks_guide/flow#ndpi-non-pqc-flow",
+  "user_interface/shared/alerts/others/flow_checks#obsolete-non-pqc-host": "checks_guide/flow#ndpi-non-pqc",
+  "user_interface/shared/alerts/others/flow_checks#obsolete-ssh-client-version-or-cipher": "checks_guide/flow#ndpi-ssh-obsolete-client",
+  "user_interface/shared/alerts/others/flow_checks#obsolete-ssh-server-version-or-cipher": "checks_guide/flow#ndpi-ssh-obsolete-server",
+  "user_interface/shared/alerts/others/flow_checks#old-tls-version": "checks_guide/flow#ndpi-tls-old-protocol-version",
+  "user_interface/shared/alerts/others/flow_checks#periodic-flow": "checks_guide/flow#ndpi-periodic-flow",
+  "user_interface/shared/alerts/others/flow_checks#possible-ai-inference-traffic": "checks_guide/flow#ndpi-ai-inference-traffic",
+  "user_interface/shared/alerts/others/flow_checks#possible-exploit": "checks_guide/flow#ndpi-possible-exploit",
+  "user_interface/shared/alerts/others/flow_checks#possible-sql-inj": "checks_guide/flow#ndpi-url-possible-sql-injection",
+  "user_interface/shared/alerts/others/flow_checks#probing-attempt": "checks_guide/flow#ndpi-probing-attempt",
+  "user_interface/shared/alerts/others/flow_checks#punicody-idn": "checks_guide/flow#ndpi-punicody-idn",
+  "user_interface/shared/alerts/others/flow_checks#qoe-issues": "checks_guide/flow#qoe-degraded",
+  "user_interface/shared/alerts/others/flow_checks#remote-to-remote-flow": "checks_guide/flow#remote-to-remote",
+  "user_interface/shared/alerts/others/flow_checks#risky-asn": "checks_guide/flow#ndpi-risky-asn",
+  "user_interface/shared/alerts/others/flow_checks#risky-domain": "checks_guide/flow#ndpi-risky-domain",
+  "user_interface/shared/alerts/others/flow_checks#service-map-lateral-movement-detection": "checks_guide/flow#lateral-movement",
+  "user_interface/shared/alerts/others/flow_checks#slow-dos": "checks_guide/flow#ndpi-slow-dos",
+  "user_interface/shared/alerts/others/flow_checks#susp-device-protocol": "checks_guide/flow#device-protocol-not-allowed",
+  "user_interface/shared/alerts/others/flow_checks#susp-dga-domain-name": "checks_guide/flow#ndpi-suspicious-dga-domain",
+  "user_interface/shared/alerts/others/flow_checks#susp-dns-traffic": "checks_guide/flow#ndpi-dns-suspicious-traffic",
+  "user_interface/shared/alerts/others/flow_checks#susp-entropy": "checks_guide/flow#ndpi-suspicious-entropy",
+  "user_interface/shared/alerts/others/flow_checks#tcp-with-no-answer": "checks_guide/flow#connection-failed",
+  "user_interface/shared/alerts/others/flow_checks#tcp-zero-window": "checks_guide/flow#zero-tcp-window",
+  "user_interface/shared/alerts/others/flow_checks#tls-probably-not-carrying-https": "checks_guide/flow#ndpi-tls-not-carrying-https",
+  "user_interface/shared/alerts/others/flow_checks#tls-cert-about-to-expire": "checks_guide/flow#ndpi-tls-certificate-about-to-expire",
+  "user_interface/shared/alerts/others/flow_checks#tls-cert-expired": "checks_guide/flow#tls-certificate-expired",
+  "user_interface/shared/alerts/others/flow_checks#tls-cert-issues": "checks_guide/flow#tls-certificate-mismatch",
+  "user_interface/shared/alerts/others/flow_checks#tls-cert-self-signed": "checks_guide/flow#tls-certificate-selfsigned",
+  "user_interface/shared/alerts/others/flow_checks#tls-cert-validity-too-long": "checks_guide/flow#ndpi-tls-cert-validity-too-long",
+  "user_interface/shared/alerts/others/flow_checks#tls-fatal-alert": "checks_guide/flow#ndpi-tls-fatal-alert",
+  "user_interface/shared/alerts/others/flow_checks#tls-susp-extension": "checks_guide/flow#ndpi-tls-suspicious-extension",
+  "user_interface/shared/alerts/others/flow_checks#tls-uncommon-alpn": "checks_guide/flow#ndpi-tls-uncommon-alpn",
+  "user_interface/shared/alerts/others/flow_checks#unexpected-dns-server": "checks_guide/flow#unexpected-dns",
+  "user_interface/shared/alerts/others/flow_checks#unexpected-ntp-server": "checks_guide/flow#unexpected-ntp",
+  "user_interface/shared/alerts/others/flow_checks#unexpected-ot-server": "checks_guide/flow#unexpected-ot",
+  "user_interface/shared/alerts/others/flow_checks#unexpected-smtp-server": "checks_guide/flow#unexpected-smtp",
+  "user_interface/shared/alerts/others/flow_checks#unidirectional-flow": "checks_guide/flow#ndpi-unidirectional-traffic",
+  "user_interface/shared/alerts/others/flow_checks#unsafe-protocol": "checks_guide/flow#ndpi-unsafe-protocol",
+  "user_interface/shared/alerts/others/flow_checks#xss-attack": "checks_guide/flow#ndpi-url-possible-xss",
+  "user_interface/shared/alerts/others/interface_checks": "checks_guide/interface",
+  "user_interface/shared/alerts/others/interface_checks#device-mac-address-tracking": "checks_guide/interface#device-connection-disconnection",
+  "user_interface/shared/alerts/others/interface_checks#interface-alerts-drops": "checks_guide/interface#dropped-alerts",
+  "user_interface/shared/alerts/others/interface_checks#interface-periodic-activity-not-executed": "checks_guide/interface#periodic-activity-not-executed",
+  "user_interface/shared/alerts/others/interface_checks#interface-slow-periodic-activity": "checks_guide/interface#slow-periodic-activity",
+  "user_interface/shared/alerts/others/interface_checks#no-exporter-activity": "checks_guide/interface#no-probe-or-exporter-activity",
+  "user_interface/shared/alerts/others/interface_checks#no-traffic-activity": "checks_guide/interface#no-if-activity",
+  "user_interface/shared/alerts/others/interface_checks#packet-drops": "checks_guide/interface#too-many-drops",
+  "user_interface/shared/alerts/others/local_network_checks": "checks_guide/network",
+  "user_interface/shared/alerts/others/local_network_checks#ip-mac-reassoc-spoofing": "checks_guide/network#ip-reassignment",
+  "user_interface/shared/alerts/others/snmp_checks": "checks_guide/snmp",
+  "user_interface/shared/alerts/others/snmp_checks#duplex-status-change": "checks_guide/snmp#snmp-device-interface-duplex-status-change",
+  "user_interface/shared/alerts/others/snmp_checks#high-interface-discards-errors": "checks_guide/snmp#snmp-device-interface-discards-errors",
+  "user_interface/shared/alerts/others/snmp_checks#interface-errors-exceeded": "checks_guide/snmp#snmp-device-interface-errors",
+  "user_interface/shared/alerts/others/snmp_checks#lldp-cdp-topology-monitor": "checks_guide/snmp#lldp-topology-changed",
+  "user_interface/shared/alerts/others/snmp_checks#oper-status-change": "checks_guide/snmp#snmp-device-interface-status-change",
+  "user_interface/shared/alerts/others/snmp_checks#snmp-device-restart": "checks_guide/snmp#snmp-device-reset",
+  "user_interface/shared/alerts/others/snmp_checks#too-many-macs-on-non-trunk": "checks_guide/snmp#snmp-device-interface-too-many-macs",
+  "user_interface/shared/alerts/others/snmp_checks#traffic-change-detected": "checks_guide/snmp#snmp-device-traffic-change",
+  "user_interface/shared/alerts/others/system_checks": "checks_guide/system",
+  "user_interface/shared/alerts/others/system_checks#intrusion-detection-and-prevention-log": "checks_guide/system#ids-ips-log",
+  "user_interface/shared/alerts/others/system_checks#system-alerts-drops": "checks_guide/system#dropped-alerts",
+  "user_interface/shared/alerts/others/active_monitoring_checks": "checks_guide/active_monitoring",
+  "user_interface/shared/alerts/others/syslog_checks": "checks_guide/syslog",
+  "user_interface/shared/alerts/others/syslog_checks#kerberos-nxlog": "checks_guide/syslog#kerberos",
+  "user_interface/shared/alerts/others/as_checks": "checks_guide/as",
+  "user_interface/shared/alerts/others/as_checks#as-exporter-ranking-changed": "checks_guide/as#as-ranking-changed-check",
+  "user_interface/shared/alerts/others/system_checks#alertsalwaysenabled": "checks_guide/system#always-enabled-system-alerts",
+  "user_interface/shared/alerts/others/available_alerts": "checks_guide/index",
+  "user_interface/shared/alerts/others/available_alerts#checktags": "checks_guide/index#check-tags",
+  "user_interface/shared/alerts/others/available_alerts#behaviouralchecks": "checks_guide/index",
+  "user_interface/shared/alerts/others/alerts_list_per_license": "checks_guide/index#checks-by-license",
+  "user_interface/shared/alerts/others/behavioural_checks_exclusion": "ui_guide/admin/alert_exclusions",
+  "user_interface/shared/developer/alert_and_flow_status_definitions": "ui_guide/dev/catalog#tab-alerts",
+  "user_interface/shared/developer/behavioural_checks": "ui_guide/dev/catalog#tab-checks",
+  "user_interface/shared/developer/directories": "ui_guide/dev/catalog#tab-directories",
+  "user_interface/shared/developer/analyze_pcap_file": "ui_guide/dev/analyze_pcap",
+  "user_interface/shared/developer/clickhouse_explorer": "ui_guide/dev/clickhouse_explorer",
+  "user_interface/shared/developer/manage_data": "ui_guide/dev/manage_data",
+  "user_interface/shared/developer/rest_api": "ui_guide/dev/rest_api",
+  "user_interface/shared/help/about": "ui_guide/about/about",
+  "user_interface/shared/help/index": "ui_guide/about/about",
+  "user_interface/shared/help/ntop_blog": "ui_guide/about/about",
+  "user_interface/shared/help/report_an_issue": "ui_guide/about/about",
+  "user_interface/network_interface/index": "ui_guide/index",
+  "user_interface/network_interface/dashboard/dashboard": "ui_guide/dashboard/traffic_dashboard",
+  "user_interface/network_interface/interface/sites": "ui_guide/dashboard/sites_dashboard",
+  "user_interface/network_interface/interface/sites#adding-an-exporter-to-a-site": "ui_guide/dashboard/sites_dashboard#exporter-to-site",
+  "user_interface/network_interface/interface/sites#adding-a-site": "ui_guide/dashboard/sites_dashboard#add-site",
+  "user_interface/network_interface/interface/traffic_report": "ui_guide/dashboard/traffic_report",
+  "user_interface/network_interface/interface/assets": "ui_guide/if_stats/assets",
+  "user_interface/network_interface/interface/assets#hosts-with-dynamic-ip-addresses": "ui_guide/if_stats/assets#dynamic-ip-networks",
+  "user_interface/network_interface/interface/assets#hosts-seen-on-several-vlans": "ui_guide/if_stats/assets#several-vlans",
+  "user_interface/network_interface/interface/assets#asset-details": "ui_guide/details/asset_details",
+  "user_interface/network_interface/monitoring/network_discovery": "ui_guide/monitoring/network_discovery",
+  "user_interface/network_interface/monitoring/active_scan": "ui_guide/monitoring/active_scan",
+  "user_interface/network_interface/flows/flows": "ui_guide/flows/active_flows",
+  "user_interface/network_interface/flows/flows#flow-analysis": "ui_guide/flows/active_flows#tab-aggregation",
+  "user_interface/network_interface/flows/flows#geo-map-view": "ui_guide/flows/active_flows#tab-geomap",
+  "user_interface/network_interface/flows/flows#detailed-flow-information": "ui_guide/details/flow_details",
+  "user_interface/network_interface/flows/flows#tls-information": "ui_guide/details/flow_details",
+  "user_interface/network_interface/flows/flows#ssh-signature": "ui_guide/details/flow_details",
+  "user_interface/network_interface/flows/flows#major-and-minor-connection-state": "ui_guide/flows/db_explorer#connection-states",
+  "user_interface/network_interface/flows/flows#minor-connection-state": "ui_guide/flows/db_explorer#connection-states",
+  "user_interface/network_interface/flows/server_ports": "ui_guide/flows/active_flows#tab-server-ports",
+  "user_interface/network_interface/hosts/hosts": "ui_guide/if_stats/hosts",
+  "user_interface/network_interface/hosts/hosts#host-details": "ui_guide/details/host_details",
+  "user_interface/network_interface/hosts/hosts#mac-addresses": "ui_guide/if_stats/devices",
+  "user_interface/network_interface/hosts/hosts#mac-address-details": "ui_guide/details/mac_details",
+  "user_interface/network_interface/hosts/hosts#local-hosts-activity": "ui_guide/if_stats/hosts#tab-activity",
+  "user_interface/network_interface/interface/interfaces": "ui_guide/if_stats/interface",
+  "user_interface/network_interface/interface/interfaces#settings": "ui_guide/if_stats/interface#tab-settings",
+  "user_interface/network_interface/interface/interfaces#disaggregation": "ui_guide/if_stats/interface#tab-disaggregation",
+  "user_interface/network_interface/interface/interfaces#dhcp-ranges": "ui_guide/if_stats/interface#dhcp-ranges",
+  "user_interface/network_interface/interface/interfaces#syslog-producers": "ui_guide/if_stats/interface#syslog-producers",
+  "user_interface/network_interface/interface/live_captures": "ui_guide/details/live_captures",
+  "user_interface/network_interface/interface/networks": "ui_guide/if_stats/networks",
+  "user_interface/network_interface/interface/countries": "ui_guide/if_stats/countries",
+  "user_interface/network_interface/interface/vlans": "ui_guide/if_stats/vlans",
+  "user_interface/network_interface/interface/host_pools": "ui_guide/if_stats/host_pools",
+  "user_interface/network_interface/interface/host_pools#pool-members": "ui_guide/details/host_pool_members",
+  "user_interface/network_interface/interface/host_pools#traffic-policies": "ui_guide/details/host_pool_policy",
+  "user_interface/network_interface/interface/autonomous_systems": "ui_guide/if_stats/autonomous_systems",
+  "user_interface/network_interface/interface/autonomous_systems#ingress-egress-stats": "ui_guide/details/as_details",
+  "user_interface/network_interface/interface/operating_systems": "ui_guide/if_stats/hosts",
+  "user_interface/network_interface/interface/containers": "ui_guide/details/containers_stats",
+  "user_interface/network_interface/maps/analysis_map": "ui_guide/if_stats/analysis_map",
+  "user_interface/network_interface/maps/analysis_map#service-status-and-learning": "ui_guide/if_stats/analysis_map#learning",
+  "user_interface/network_interface/maps/geo_map": "ui_guide/if_stats/geo_map",
+  "user_interface/network_interface/maps/host_map": "ui_guide/if_stats/hosts_map",
+  "user_interface/network_interface/flow_exporters/index": "flows/exporters",
+  "user_interface/network_interface/flow_exporters/index#nprobe-instances": "ui_guide/if_stats/nprobe",
+  "user_interface/network_interface/flow_exporters/index#sflow-devices": "ui_guide/if_stats/sflow_exporters",
+  "user_interface/network_interface/flow_exporters/index#how-the-flow-snmp-ratio-is-calculated": "flows/exporters#flow-snmp-ratio",
+  "user_interface/shared/settings/users": "ui_guide/admin/manage_users",
+  "user_interface/shared/settings/users#multitenancy": "ui_guide/admin/manage_users#multitenancy",
+  "user_interface/shared/settings/preferences": "ui_guide/admin/preferences",
+  "user_interface/shared/settings/preferences#data-retention": "ui_guide/admin/preferences#data-retention",
+  "user_interface/shared/settings/preferences#days-data-retention": "ui_guide/admin/preferences#data-retention",
+  "user_interface/shared/settings/preferences#flows-alerts-data-retention": "ui_guide/admin/preferences#data-retention",
+  "user_interface/shared/settings/preferences#flows-alerts-max-disk-space": "ui_guide/admin/preferences#data-retention",
+  "user_interface/shared/settings/blacklists": "ui_guide/admin/category_lists",
+  "user_interface/shared/settings/blacklists#custom-blacklists": "ui_guide/admin/category_lists#custom-list-files",
+  "user_interface/shared/settings/configurations": "ui_guide/admin/manage_configurations",
+  "user_interface/shared/settings/configurations#pool-import-via-csv": "ui_guide/admin/manage_configurations#pool-csv",
+  "user_interface/shared/settings/configurations#import-export-via-api": "ui_guide/admin/manage_configurations#rest-api",
+  "user_interface/shared/settings/applications_and_categories": "ui_guide/admin/categories",
+  "user_interface/shared/settings/applications_and_categories#custom-applications": "ui_guide/admin/categories#protos-file",
+  "user_interface/shared/settings/tags": "basic_concepts/tags",
+  "user_interface/shared/policies/index": "ui_guide/admin/access_control_list",
+  "user_interface/shared/policies/access_control_list": "ui_guide/admin/access_control_list",
+  "user_interface/shared/policies/allowed_applications": "ui_guide/admin/device_protocols",
+  "user_interface/shared/policies/device_mac_address_tracking": "ui_guide/admin/device_exclusions",
+  "user_interface/shared/policies/network_configuration": "ui_guide/admin/network_config#tab-policy",
+  "user_interface/shared/policies/traffic_profiles": "ui_guide/admin/profiles",
+  "user_interface/shared/policies/traffic_rules": "ui_guide/admin/traffic_rules",
+  "user_interface/shared/snmp/index": "ui_guide/monitoring/snmp_monitoring",
+  "user_interface/shared/snmp/configuration": "ui_guide/monitoring/snmp_monitoring#add-device",
+  "user_interface/shared/snmp/configuration#snmp-import-file": "ui_guide/monitoring/snmp_monitoring#import-file",
+  "user_interface/shared/snmp/monitoring": "ui_guide/details/snmp_device_details",
+  "user_interface/shared/snmp/monitoring#interface-roles": "ui_guide/details/snmp_interface_details",
+  "user_interface/shared/snmp/monitoring#interface-label-format": "ui_guide/monitoring/snmp_monitoring#troubleshooting",
+  "user_interface/shared/snmp/usage": "ui_guide/monitoring/snmp_monitoring#tab-usage",
+  "user_interface/shared/snmp/usage#exclude-interfaces": "ui_guide/monitoring/snmp_monitoring#tab-usage",
+  "user_interface/shared/snmp/similarity": "ui_guide/monitoring/snmp_monitoring#tab-interfaces-similarity",
+  "user_interface/shared/snmp/topology": "ui_guide/monitoring/snmp_monitoring#tab-topology",
+  "user_interface/shared/snmp/rules": "ui_guide/monitoring/snmp_monitoring#tab-rules",
+  "user_interface/shared/snmp/statistics_and_troubleshooting": "ui_guide/monitoring/snmp_monitoring#troubleshooting",
+  "user_interface/index": "ui_guide/web_gui_basics",
+  "user_interface/shared/other_components": "ui_guide/web_gui_basics",
+  "user_interface/shared/other_components#search": "ui_guide/web_gui_basics#search",
+  "user_interface/shared/other_components#globalsearch": "ui_guide/web_gui_basics#search",
+  "user_interface/shared/other_components#historical-charts": "ui_guide/web_gui_basics#charts",
+  "user_interface/system_interface/index": "basic_concepts/system_interface",
+  "user_interface/system_interface/health/index": "ui_guide/health/system_status",
+  "user_interface/system_interface/health/system": "ui_guide/health/system_status",
+  "user_interface/system_interface/health/system#internals": "performances/internals",
+  "user_interface/system_interface/health/system#hash-tables": "performances/internals#hash-tables",
+  "user_interface/system_interface/health/system#internalshashtables": "performances/internals#hash-tables",
+  "user_interface/system_interface/health/system#periodic-activities": "performances/internals#periodic-activities",
+  "user_interface/system_interface/health/system#degraded-performance": "performances/internals#degraded-performance",
+  "user_interface/system_interface/health/system#checks": "performances/internals#checks",
+  "user_interface/system_interface/health/system#historical-charts": "performances/internals#threads-cpu",
+  "user_interface/system_interface/health/interfaces": "ui_guide/health/interfaces_status",
+  "user_interface/system_interface/health/redis": "ui_guide/health/redis_status",
+  "user_interface/system_interface/health/clickhouse": "ui_guide/health/clickhouse_status",
+  "user_interface/system_interface/health/influxdb": "ui_guide/health/influxdb_status",
+  "user_interface/system_interface/health/influxdb_schema": "api/timeseries/metrics",
+  "user_interface/shared/monitoring/active_monitoring": "ui_guide/monitoring/active_monitoring",
+  "user_interface/shared/monitoring/active_monitoring#measure-timeseries": "ui_guide/monitoring/active_monitoring#timeseries",
+  "user_interface/shared/monitoring/infrastructure_monitoring": "ui_guide/monitoring/infrastructure_dashboard",
+  "user_interface/shared/settings/preferences#token-based-authentication": "authentication#token-based-authentication",
+  "user_interface/shared/alerts/available_endpoints#discord": "ui_guide/alerts/notification_endpoints#discord",
+  "user_interface/shared/alerts/available_endpoints#elasticsearch": "ui_guide/alerts/notification_endpoints#elasticsearch",
+  "user_interface/shared/alerts/available_endpoints#email": "ui_guide/alerts/notification_endpoints#email",
+  "user_interface/shared/alerts/available_endpoints#fail2ban": "ui_guide/alerts/notification_endpoints#fail2ban",
+  "user_interface/shared/alerts/available_endpoints#mattermost": "ui_guide/alerts/notification_endpoints#mattermost",
+  "user_interface/shared/alerts/available_endpoints#ms-teams": "ui_guide/alerts/notification_endpoints#ms-teams",
+  "user_interface/shared/alerts/available_endpoints#pagerduty": "ui_guide/alerts/notification_endpoints#pagerduty",
+  "user_interface/shared/alerts/available_endpoints#shell-script": "ui_guide/alerts/notification_endpoints#shell-script",
+  "user_interface/shared/alerts/available_endpoints#slack": "ui_guide/alerts/notification_endpoints#slack",
+  "user_interface/shared/alerts/available_endpoints#syslog": "ui_guide/alerts/notification_endpoints#syslog",
+  "user_interface/shared/alerts/available_endpoints#cef-common-event-format-for-siem": "ui_guide/alerts/notification_endpoints#cef-common-event-format-for-siem",
+  "user_interface/shared/alerts/available_endpoints#splunk": "ui_guide/alerts/notification_endpoints#splunk",
+  "user_interface/shared/alerts/available_endpoints#telegram": "ui_guide/alerts/notification_endpoints#telegram",
+  "user_interface/shared/alerts/available_endpoints#webhook": "ui_guide/alerts/notification_endpoints#webhook",
+  "user_interface/shared/alerts/available_endpoints#wechat": "ui_guide/alerts/notification_endpoints#wechat",
+  "user_interface/shared/alerts/available_endpoints#thehive": "ui_guide/alerts/notification_endpoints#thehive",
+  "third_party_integrations/netbox": "third_party_integrations/index"
  }
 }

@@ -26,7 +26,7 @@ local netscan_report = toboolean(_GET["netscan_report"] or false)
 
 if (not isEmptyString(search_map)) then
     -- trim search_map string
-    search_map = trimString(search_map):gsub("-",'%%-')
+    search_map = trimString(search_map)
 end
 -- ##################################################################
 

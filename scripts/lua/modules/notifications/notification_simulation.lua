@@ -55,7 +55,7 @@ local POOL_ENTITIES = {
 -- Alert raised by a traffic rule, per rule type (keep in sync with traffic_rules_utils.build_alert,
 -- host_alert and check_exporter_port). Their alerts are switched on/off by the interface check
 -- TRAFFIC_RULES_CHECK, which gives them its category and tags (not to the host alerts, raised by
--- the C++ core); their severity is the one of the rule (error when not set).
+-- the C++ core); their severity and tags are the ones of the rule (severity error when not set).
 local TRAFFIC_RULES_CHECK = "traffic_rules"
 -- Check switching the alerts of the SNMP device rules on/off (see snmp_dev_threshold_check_rules)
 local SNMP_RULES_CHECK = "snmp_device_interface_threshold_crossed"
@@ -154,8 +154,11 @@ function SOURCES.traffic_rule(params)
     sample.entity = rule_alert.entity
     sample.category = rule_alert.category
 
+    local rule_tags_bitmap = require("tag_badge_utils").getTagsBitmap(params.tag_ids and split(params.tag_ids, ","))
+    sample.tags_bitmap = sample.tags_bitmap | rule_tags_bitmap
+
     if params.rule_type == "Host" then
-        sample.tags_bitmap = 0
+        sample.tags_bitmap = rule_tags_bitmap
 
         if not isEmptyString(params.rule_target) and (params.rule_target ~= "*") then
             local host_pools = require "host_pools"

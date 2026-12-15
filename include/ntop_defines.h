@@ -219,7 +219,7 @@
 #define ZMQ_PROBE_EXPIRATION_TIME 10 /* seconds */
 
 #define MAX_INTERFACE_NAME_LEN 512
-#define MAX_USER_NETS_VAL_LEN 255
+#define MAX_USER_NETS_VAL_LEN 4096 /* Enforced when the list is stored (Ntop::addUser/changeAllowedNets) */
 #define NUM_HOSTS_RESOLVED_BITS 2 << 19 /* ~1 million */
 #define HOST_FAMILY_ID ((u_int16_t) - 1)
 #define FLOW_PURGE_FREQUENCY 1  /* sec */
@@ -256,6 +256,10 @@
 #define MAX_NUM_QUEUED_ADDRS \
   500 /* Maximum number of queued address for resolution */
 #define MAX_NUM_QUEUED_CONTACTS 25000
+#define MAX_FLOW_BUCKET_LEN \
+  256 /* Flows walked in a FlowHash bucket (~4 on average) to add a new one */
+#define MAX_NUM_CACHED_STRINGS \
+  65536 /* Maximum number of redis keys cached in memory (Redis::stringCache) */
 #define NTOP_COPYRIGHT "(C) 1998-26 ntop.org"
 #define DEFAULT_PID_PATH "/var/run/ntopng.pid"
 #define SYSTEM_INTERFACE_NAME "__system__"
@@ -327,9 +331,10 @@ typedef enum {
   HOST_TAG_HTTP_SERVER     = 7,
   HOST_TAG_SSH_SERVER      = 8,
   HOST_TAG_RDP_SERVER      = 9,
-  HOST_TAG_MODBUS_SERVER      = 10,
-  HOST_TAG_S7COMM_SERVER      = 11,
-  HOST_TAG_PROFINET_SERVER    = 12,
+  HOST_TAG_OT_SERVER          = 10, /* Server of an OT protocol (Modbus,
+                                     * S7Comm, Profinet) */
+  /* 11, 12: retired (S7Comm and Profinet servers, now HOST_TAG_OT_SERVER).
+   * Do not reuse: they are in the historical flows, alerts and issues */
   HOST_TAG_NON_PQC_COMPLIANT  = 13,
   HOST_TAG_POWERSHELL_SERVER  = 14,
   HOST_TAG_FTP_SERVER         = 15,
@@ -367,6 +372,9 @@ typedef enum {
 #define SYSLOG_PRODUCERS_MAP_KEY "ntopng.syslog.ifid_%u.producers_map"
 #define NTOPNG_PREFS_PREFIX "ntopng.prefs"
 #define NTOPNG_CACHE_PREFIX "ntopng.cache"
+/* HTML set by a long startup task (e.g. a table migration), shown on the startup page */
+#define STARTUP_MESSAGE_KEY NTOPNG_CACHE_PREFIX ".startup_message"
+#define STARTUP_MESSAGE_MARKER "<!-- startup_message -->"
 #define NTOPNG_USER_PREFIX "ntopng.user"
 #define NTOPNG_API_TOKEN_PREFIX "ntopng.api_tokens"
 #define MAC_CUSTOM_DEVICE_TYPE NTOPNG_PREFS_PREFIX ".device_types.%s"
@@ -444,6 +452,7 @@ typedef enum {
 #define CONST_ASSETS_TAGS_REFRESH_INTERVAL_TEST_MODE 60 /* 1 min */
 #define CONST_MAX_DUMP_DURATION 300           /* 5 min  */
 #define CONST_MAX_NUM_PACKETS_PER_LIVE 100000 /* live captures via HTTP */
+#define CONST_MAX_PCAP_FILTER_LEN 1024        /* user BPF filter (pcap download) */
 #define CONST_MAX_DUMP 500000000
 
 #define CONST_MAX_NUM_LIVE_EXTRACTIONS 2
@@ -493,9 +502,8 @@ typedef enum {
   HOST_SERVICE_HTTP = 7,
   HOST_SERVICE_SSH = 8,
   HOST_SERVICE_RDP = 9,
-  HOST_SERVICE_MODBUS = 10,
-  HOST_SERVICE_S7COMM = 11,
-  HOST_SERVICE_PROFINET = 12,
+  HOST_SERVICE_OT = 10, /* Modbus, S7Comm, Profinet */
+  /* 11, 12: retired (S7Comm and Profinet, now HOST_SERVICE_OT), do not reuse */
   HOST_SERVICE_GATEWAY = 13,
   HOST_SERVICE_POWERSHELL = 14,
   HOST_SERVICE_FTP = 15,
@@ -509,6 +517,12 @@ typedef enum {
 #define MAX_DYNAMIC_STATS_VALUES 12
 
 // ICMP
+/* Echo packets (client to server) whose payload is compared with the first */
+#define MAX_ICMP_PAYLOAD_SAMPLES 10
+/* Type, code, checksum, identifier and sequence number */
+#define ICMP_ECHO_HEADER_LEN 8
+/* Timestamp at the beginning of the payload (struct timeval of Linux ping) */
+#define ICMP_ECHO_TIMESTAMP_LEN 16
 #ifndef ICMP_TIMESTAMP
 #define ICMP_TIMESTAMP 13
 #endif
@@ -680,13 +694,11 @@ typedef enum {
 #define CONST_DEFAULT_ACTIVE_LOCAL_HOSTS_CACHE_INTERVAL \
   3600 /* Every hour by default */
 
-#define HASHKEY_TOP_SITES_SERIALIZATION_KEY ".serialized_current_top_sites."
 #define HASHKEY_TOP_OS_SERIALIZATION_KEY ".serialized_current_top_os."
-#define HASHKEY_LOCAL_HOSTS_TOP_SITES_KEYS "ntopng.cache.top_sites"
-#define HASHKEY_LOCAL_HOSTS_TOP_SITES_HOUR_KEYS_PUSHED \
-  "ntopng.cache.top_sites_hour_done"
-#define HASHKEY_LOCAL_HOSTS_TOP_SITES_DAY_KEYS_PUSHED \
-  "ntopng.cache.top_sites_day_done"
+/* Read by pro/scripts/lua/modules/host_sites_update.lua: keep in sync */
+#define TOP_SITES_HOUR_KEY "ntopng.topVisitedSites.hour"
+#define TOP_SITES_DAY_KEY "ntopng.topVisitedSites.daily"
+#define TOP_SITES_KEY_TTL 90000 /* 25 hours */
 
 #define CONST_DEFAULT_DOCS_DIR "httpdocs"
 #define CONST_DEFAULT_SCRIPTS_DIR "scripts"
@@ -969,7 +981,11 @@ typedef enum {
  * sync with assets_journal.lua */
 #define CONST_PREFS_ASSETS_JOURNAL_ENABLED \
   NTOPNG_PREFS_PREFIX ".assets_journal_enabled"
-#define CONST_DEFAULT_ASSETS_JOURNAL_ENABLED 0  // disabled by default
+#define CONST_DEFAULT_ASSETS_JOURNAL_ENABLED 1  // enabled by default
+/* Set once the journal has been enabled at the upgrade to the version enabling
+ * it by default (see Prefs::reloadPrefsFromRedis) */
+#define CONST_PREFS_ASSETS_JOURNAL_DEFAULT_ON \
+  NTOPNG_PREFS_PREFIX ".assets_journal_default_on"
 
 #define CONST_PREFS_SNMP_TRAP_ENABLED \
   NTOPNG_PREFS_PREFIX ".toggle_snmp_trap"  // same name as lua prefs.lua
@@ -1027,6 +1043,8 @@ typedef enum {
   NTOPNG_PREFS_PREFIX ".intranet_traffic_rrd_creation" /* 0 / 1 */
 #define CONST_RUNTIME_PREFS_FLOW_DEVICE_PORT_RRD_CREATION \
   NTOPNG_PREFS_PREFIX ".flow_device_port_rrd_creation" /* 0 / 1 */
+#define CONST_RUNTIME_PREFS_FLOW_PROCESS_LOOKUP \
+  NTOPNG_PREFS_PREFIX ".flow_process_lookup" /* 0 / 1 */
 #define CONST_RUNTIME_PREFS_THPT_CONTENT \
   NTOPNG_PREFS_PREFIX ".thpt_content" /* bps / pps */
 #define CONST_RUNTIME_PREFS_HOSTS_ALERTS_CONFIG \
@@ -1504,6 +1522,8 @@ typedef enum {
 #define HTTP_MAX_UPLOAD_DATA_LEN \
   268435456 /* ~256 MB (see also upload_pcap.template) */
 #define HTTP_MAX_POST_DATA_LEN 4194304
+#define HTTP_MAX_DOWNLOAD_DATA_LEN \
+  134217728 /* ~128 MB (max HTTP client response (headers+body) kept for Lua) */
 #define HTTP_CONTENT_TYPE_HEADER "Content-Type: "
 #define CONST_HELLO_HOST "hello"
 
@@ -1781,7 +1801,7 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 #endif
 
 #define CHECKS_IEC_INVALID_COMMAND_TRANSITION \
-  "ntopng.checks.iec104_invalid_command_transition_enabled"
+  "ntopng.checks.iec104_invalid_command_transition_enable"
 #define CHECKS_IEC_UNEXPECTED_TYPE_ID \
   "ntopng.checks.iec104_unexpected_type_id_enabled"
 #define CHECKS_IEC_INVALID_TRANSITION \
@@ -1830,7 +1850,9 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 #define NO_SITE_ID (u_int16_t) - 1 
 
 #define CONST_MAX_NUM_DEDUP_STATS 3
-#define CONST_DEFAULT_TLS_CIPHERS "HIGH:!aNULL:!MD5:!RC4"
+#define CONST_DEFAULT_TLS_CIPHERS   "HIGH:!aNULL:!MD5:!RC4"
+#define CONST_PQ_HYBRID_TLS_CIPHERS "X25519MLKEM768:X25519:P-256:P-384"
+
 #define CONST_ZMQ_PAYLOAD_LEN 131072 /* 128k max ZMQ message size */
 
 /* Configured servers list. %s is the service name (Utils::hostService2str) */
@@ -1850,6 +1872,8 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
   "ntopng.prefs.nw_policy_corporate_devices"
 #define CONST_WHITELISTED_NETWORKS_CONFIGURATION_REDIS_KEY \
   "ntopng.prefs.nw_policy_whitelisted_networks"
+#define CONST_DYNAMIC_NETWORKS_CONFIGURATION_REDIS_KEY \
+  "ntopng.prefs.nw_policy_dynamic_networks"
 #endif
 
 #define CONST_FLOW_DEV_SITES_ID  NTOPNG_PREFS_PREFIX ".flow_devices_to_sites"

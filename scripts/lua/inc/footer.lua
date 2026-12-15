@@ -17,7 +17,8 @@ local ts_utils = require "ts_utils_core"
 if ts_utils.getDriverName() == "influxdb" then
    local msg = ntop.getCache("ntopng.cache.influxdb.last_error")
    if not isEmptyString(msg) then
-      msg = msg:gsub('"', '\\"')
+      -- NOTE: the message is HTML (untrusted parts are escaped by the driver), here it is printed into a JavaScript string
+      msg = js_str(msg)
       print([[<script type="text/javascript">
   document.getElementById("influxdb-error-msg-text").innerHTML = "]] .. msg .. [[";
   document.getElementById("influxdb-error-msg").style.display = "";

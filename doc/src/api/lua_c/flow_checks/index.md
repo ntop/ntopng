@@ -26,8 +26,8 @@ The ntopng log reports every script loaded (`Loaded custom flow script <file> [t
 and the scripts discarded, with the reason (e.g. an unknown key or an invalid IP address). A script that fails
 while running is reported once, and the other scripts keep working.
 
-Two complete examples are installed in `scripts/callbacks/checks/flows/examples/` (`modbus_function_code_rate.lua`
-and `proprietary_protocol_range.lua`): copy them to `/etc/ntopng/custom_checks/flows/` and adapt them.
+Three complete examples are installed in `scripts/callbacks/checks/flows/examples/` (`modbus_function_code_rate.lua`,
+`proprietary_protocol_range.lua` and `proprietary_protocol_rate.lua`): copy them to `/etc/ntopng/custom_checks/flows/` and adapt them.
 New to Lua? Start from [Writing Custom Flow Scripts: Guide and Examples](/api/lua_c/flow_checks/examples.md#apiflowchecksexamples-target): a step by step guide with ready-to-use examples.
 
 - [4.6. Writing Custom Flow Scripts: Guide and Examples](/api/lua_c/flow_checks/examples.md)

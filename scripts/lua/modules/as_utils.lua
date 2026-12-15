@@ -37,6 +37,45 @@ local HISTORICAL_NUMERIC_FIELDS = {
     "bytes_other", "bytes_transit", "bytes_peering", "bytes_ix", "throughput_bps",
 }
 
+--- Columns the historical transit AS rows can be sorted by: column id of the GUI table
+--- (as_stats_transit.json) -> SQL column. Names: as above
+local HISTORICAL_TRANSIT_SORT_COLUMNS = {
+    transit_asn = "transit_asn", dst_asn = "dst_asn",
+    transit_as = "transit_names.asname = '', lowerUTF8(transit_names.asname)",
+    dst_as = "dst_names.asname = '', lowerUTF8(dst_names.asname)",
+    transit_share = "transit_share", transit_traffic = "transit_traffic", traffic = "traffic",
+}
+
+--- Fields of the historical transit AS rows, all numeric (ClickHouse answers strings)
+local HISTORICAL_TRANSIT_FIELDS = { "transit_asn", "dst_asn", "traffic", "transit_traffic", "transit_share" }
+
+--- The same, one row per transit ASN (all its destinations together, as_stats_transit_peers.json)
+local HISTORICAL_TRANSIT_PEER_SORT_COLUMNS = {
+    transit_asn = "transit_asn", transit_as = HISTORICAL_TRANSIT_SORT_COLUMNS.transit_as,
+    num_destinations = "num_destinations", transit_traffic = "transit_traffic",
+}
+local HISTORICAL_TRANSIT_PEER_FIELDS = { "transit_asn", "transit_traffic", "num_destinations" }
+
+--- Names of the ASNs, to search or sort the historical transit ASNs by them
+local HISTORICAL_ASN_NAMES_SQL = "(SELECT asn, if(description != '', description, handle) AS asname FROM asn_info WHERE asn != 0)"
+
+--- Names of a list of ASNs (%s: the ASN numbers, comma separated)
+local ASN_NAMES_OF_LIST_SQL = "SELECT asn, if(description != '', description, handle) AS asname FROM asn_info WHERE asn IN (%s) AND asname != ''"
+--- ASNs per query of the names: keeps the query far below the ClickHouse max_query_size (256 KB)
+local ASN_NAMES_QUERY_SIZE = 10000
+
+--- Cache of the AS lookups (Geolocation::getASName, AS_NAME_CACHE in ntop_defines.h):
+--- { [ASN] = "handle|description" }, "" when not found
+local AS_NAME_CACHE_KEY = "ntopng.as.cache"
+
+--- Flows of the historical transit ASNs (%s: WHERE of the flows), one row for each transit ASN of a flow:
+--- a flow counts for its source and for its destination transit ASN (once if they are the same),
+--- flows without a transit ASN have an empty array and are dropped by the ARRAY JOIN
+local HISTORICAL_TRANSIT_FLOWS_SQL =
+    "FROM (SELECT SRC_ASN, DST_ASN, SRC_PEER_ASN, DST_PEER_ASN, TOTAL_BYTES FROM flows WHERE %s) " ..
+    "ARRAY JOIN arrayDistinct(arrayFilter(x -> x != 0, " ..
+    "[if(SRC_PEER_ASN != SRC_ASN, SRC_PEER_ASN, 0), if(DST_PEER_ASN != DST_ASN, DST_PEER_ASN, 0)])) AS transit_asn "
+
 --- Redis keys of the ASN roles, also read by C++ (see ntop_defines.h, Prefs::reloadASNConfiguration)
 local CUSTOMER_ASN_KEY = "ntopng.prefs.config_customer_asn_list"
 local SUB_CUSTOMER_ASN_KEY = "ntopng.prefs.config_sub_customer_asn_list"
@@ -605,13 +644,19 @@ end
 ---
 -- Retrieves the live traffic of the transit ASNs (peer ASN of a flow endpoint other than the
 -- ASN of the endpoint itself), per destination ASN
--- @param options Table containing filtering options (interface_role)
--- @return table Array of { transit_asn, dst_asn, traffic, transit_traffic } (transit_traffic: total of the transit ASN)
+-- @param options Table containing filtering options (interface_role, transit_asn: only this transit ASN)
+-- @return table Array of { transit_asn, dst_asn, traffic, transit_traffic, transit_share } (transit_traffic:
+--         total of the transit ASN, transit_share: percentage of it going to the destination ASN)
 function as_utils.retrieveTransitASLiveTraffic(options)
     local live_asn_info = interface.getLiveASNStats(as_utils.formatFilters(options)) or {}
+    local transit_asns = live_asn_info["transit_asn"] or {}
     local rows = {}
 
-    for transit_asn, destinations in pairs(live_asn_info["transit_asn"] or {}) do
+    if options.transit_asn then
+        transit_asns = { [options.transit_asn] = transit_asns[tostring(options.transit_asn)] }
+    end
+
+    for transit_asn, destinations in pairs(transit_asns) do
         local transit_traffic = 0
         for _, bytes in pairs(destinations) do
             transit_traffic = transit_traffic + bytes
@@ -623,6 +668,7 @@ function as_utils.retrieveTransitASLiveTraffic(options)
                 dst_asn = tonumber(dst_asn),
                 traffic = bytes,
                 transit_traffic = transit_traffic,
+                transit_share = (transit_traffic > 0) and (bytes * 100 / transit_traffic) or 0,
             }
         end
     end
@@ -631,22 +677,142 @@ function as_utils.retrieveTransitASLiveTraffic(options)
 end
 
 ---
--- Retrieves the historical traffic of the transit ASNs, per destination ASN, from ClickHouse
--- (same definition of transit ASN as retrieveTransitASLiveTraffic)
--- @param options Table containing filtering options (epoch_begin, epoch_end, ifid, interface_role)
--- @return table Array of { transit_asn, dst_asn, traffic, transit_traffic }
-function as_utils.retrieveTransitASHistoricalTraffic(options)
-    -- A flow counts for its source and for its destination transit ASN (once if they are the same):
-    -- flows without a transit ASN have an empty array and are dropped by the ARRAY JOIN
+-- Retrieves a page of the historical traffic of the transit ASNs, per destination ASN, from ClickHouse
+-- (same definition of transit ASN as retrieveTransitASLiveTraffic): the rows are aggregated, searched,
+-- sorted and paged by the database, only the page comes back
+-- @param options Table containing filtering options (epoch_begin, epoch_end, ifid, interface_role,
+--                transit_asn: only this transit ASN)
+-- @param page Table { sort = column id (HISTORICAL_TRANSIT_SORT_COLUMNS), order = "asc"|"desc", start, length
+--             (no length: every row), search = text matched on the ASN numbers and names }
+-- @return table Array of { transit_asn, dst_asn, traffic, transit_traffic, transit_share }
+-- @return number Rows matching the search (all the pages)
+function as_utils.retrieveTransitASHistoricalPage(options, page)
+    local sort_column = HISTORICAL_TRANSIT_SORT_COLUMNS[page.sort] or "transit_traffic"
+    local order = ternary(page.order == "asc", "ASC", "DESC")
+    local search = as_utils.cleanASSearch(page.search)
+    local search_where = ""
+    local names_join = ""
+    local limit = ""
+    local flows_where = formatHistoricalFlowsWhere(options)
+    local transit_where = ""
+
+    if options.transit_asn then
+        -- The flows without this transit ASN are not read, then their other transit ASN is dropped
+        flows_where = string.format("%s AND (SRC_PEER_ASN = %u OR DST_PEER_ASN = %u)",
+            flows_where, options.transit_asn, options.transit_asn)
+        transit_where = string.format("WHERE transit_asn = %u ", options.transit_asn)
+    end
+
+    if not isEmptyString(search) then
+        -- ASN 0 (private hosts) has no name: the label the table shows for it. Only a destination can be ASN 0
+        local private_hosts = string.find(string.lower(i18n("as_stats.private_hosts") or ""), string.lower(search), 1, true)
+
+        search_where = string.format(
+            "WHERE position(toString(transit_asn), '%s') > 0 OR position(toString(dst_asn), '%s') > 0 " ..
+                "OR positionCaseInsensitiveUTF8(transit_names.asname, '%s') > 0 " ..
+                "OR positionCaseInsensitiveUTF8(dst_names.asname, '%s') > 0%s",
+            search, search, search, search, ternary(private_hosts, " OR dst_asn = 0", ""))
+    end
+
+    -- The names are needed only to search or sort by them
+    if not isEmptyString(search) or (page.sort == "transit_as") or (page.sort == "dst_as") then
+        names_join = string.format(
+            "LEFT JOIN %s AS transit_names ON transit_names.asn = stats.transit_asn " ..
+                "LEFT JOIN %s AS dst_names ON dst_names.asn = stats.dst_asn", HISTORICAL_ASN_NAMES_SQL, HISTORICAL_ASN_NAMES_SQL)
+    end
+
+    if tonumber(page.length) then
+        limit = string.format(" LIMIT %u OFFSET %u", tonumber(page.length), tonumber(page.start) or 0)
+    end
+
+    -- The search is outside of the aggregation: transit_traffic is the total of the transit ASN, searched or not
     local query = string.format(
-        "SELECT transit_asn, DST_ASN AS dst_asn, sum(TOTAL_BYTES) AS traffic, " ..
+        "SELECT stats.transit_asn AS transit_asn, stats.dst_asn AS dst_asn, stats.traffic AS traffic, " ..
+            "stats.transit_traffic AS transit_traffic, " ..
+            "if(transit_traffic > 0, traffic * 100 / transit_traffic, 0) AS transit_share, count() OVER () AS total_rows FROM (" ..
+            "SELECT transit_asn, DST_ASN AS dst_asn, sum(TOTAL_BYTES) AS traffic, " ..
             "sum(sum(TOTAL_BYTES)) OVER (PARTITION BY transit_asn) AS transit_traffic " ..
-            "FROM (SELECT SRC_ASN, DST_ASN, SRC_PEER_ASN, DST_PEER_ASN, TOTAL_BYTES FROM flows WHERE %s) " ..
-            "ARRAY JOIN arrayDistinct(arrayFilter(x -> x != 0, " ..
-            "[if(SRC_PEER_ASN != SRC_ASN, SRC_PEER_ASN, 0), if(DST_PEER_ASN != DST_ASN, DST_PEER_ASN, 0)])) AS transit_asn " ..
-            "GROUP BY transit_asn, dst_asn",
-        formatHistoricalFlowsWhere(options))
-    return interface.execSQLQuery(query) or {}
+            HISTORICAL_TRANSIT_FLOWS_SQL ..
+            "%sGROUP BY transit_asn, dst_asn) AS stats %s %s " ..
+            -- The destinations of the same transit AS stay together, the biggest first
+            "ORDER BY %s %s, transit_asn ASC, traffic DESC, dst_asn ASC%s",
+        flows_where, transit_where, names_join, search_where, sort_column, order, limit)
+
+    local rows = interface.execSQLQuery(query) or {}
+    local total = tonumber(rows[1] and rows[1]["total_rows"]) or 0
+
+    for _, row in ipairs(rows) do
+        for _, field in ipairs(HISTORICAL_TRANSIT_FIELDS) do
+            row[field] = tonumber(row[field]) or 0
+        end
+        row["total_rows"] = nil
+    end
+
+    return rows, total
+end
+
+-- As retrieveTransitASLiveTraffic, one row per transit ASN (all its destinations together)
+function as_utils.retrieveTransitPeersLiveTraffic(options)
+    local live_asn_info = interface.getLiveASNStats(as_utils.formatFilters(options)) or {}
+    local rows = {}
+
+    for transit_asn, destinations in pairs(live_asn_info["transit_asn"] or {}) do
+        local row = { transit_asn = tonumber(transit_asn), transit_traffic = 0, num_destinations = 0 }
+
+        for _, bytes in pairs(destinations) do
+            row.transit_traffic = row.transit_traffic + bytes
+            row.num_destinations = row.num_destinations + 1
+        end
+
+        rows[#rows + 1] = row
+    end
+
+    return rows
+end
+
+---
+-- As retrieveTransitASHistoricalPage, one row per transit ASN (all its destinations together)
+function as_utils.retrieveTransitPeersHistoricalPage(options, page)
+    local sort_column = HISTORICAL_TRANSIT_PEER_SORT_COLUMNS[page.sort] or "transit_traffic"
+    local order = ternary(page.order == "asc", "ASC", "DESC")
+    local search = as_utils.cleanASSearch(page.search)
+    local search_where = ""
+    local names_join = ""
+    local limit = ""
+
+    if not isEmptyString(search) then
+        search_where = string.format(
+            "WHERE position(toString(transit_asn), '%s') > 0 OR positionCaseInsensitiveUTF8(transit_names.asname, '%s') > 0",
+            search, search)
+    end
+
+    -- The names are needed only to search or sort by them
+    if not isEmptyString(search) or (page.sort == "transit_as") then
+        names_join = string.format("LEFT JOIN %s AS transit_names ON transit_names.asn = stats.transit_asn", HISTORICAL_ASN_NAMES_SQL)
+    end
+
+    if tonumber(page.length) then
+        limit = string.format(" LIMIT %u OFFSET %u", tonumber(page.length), tonumber(page.start) or 0)
+    end
+
+    local query = string.format(
+        "SELECT stats.*, count() OVER () AS total_rows FROM (" ..
+            "SELECT transit_asn, sum(TOTAL_BYTES) AS transit_traffic, uniqExact(DST_ASN) AS num_destinations " ..
+            HISTORICAL_TRANSIT_FLOWS_SQL ..
+            "GROUP BY transit_asn) AS stats %s %s ORDER BY %s %s, transit_asn ASC%s",
+        formatHistoricalFlowsWhere(options), names_join, search_where, sort_column, order, limit)
+
+    local rows = interface.execSQLQuery(query) or {}
+    local total = tonumber(rows[1] and rows[1]["total_rows"]) or 0
+
+    for _, row in ipairs(rows) do
+        for _, field in ipairs(HISTORICAL_TRANSIT_PEER_FIELDS) do
+            row[field] = tonumber(row[field]) or 0
+        end
+        row["total_rows"] = nil
+    end
+
+    return rows, total
 end
 
 ---
@@ -665,6 +831,42 @@ function as_utils.addASNConfiguration(record, asn)
         record.is_remote_asn = true
     end
     record.asn_category = as_utils.getASNCategory(asn)
+end
+
+---
+-- Names of a list of ASNs (description, or handle as fallback) read all together, for the lists of many
+-- ASNs (format_utils.formatASN looks up one AS at a time and can query the DB and RIPE, too slow for a
+-- list): the asn_info table of ClickHouse (every AS), without ClickHouse the cache of the AS lookups
+-- @param asns Array of ASN numbers (integers)
+-- @return table { [ASN as string] = name }, the ASNs without a name are missing
+function as_utils.getASNames(asns)
+    local names = {}
+
+    if #asns == 0 then
+        return names
+    end
+
+    if hasClickHouseSupport() then
+        for first = 1, #asns, ASN_NAMES_QUERY_SIZE do
+            local query = string.format(ASN_NAMES_OF_LIST_SQL,
+                table.concat(asns, ",", first, math.min(first + ASN_NAMES_QUERY_SIZE - 1, #asns)))
+            for _, row in ipairs(interface.execSQLQuery(query) or {}) do
+                names[row.asn] = row.asname
+            end
+        end
+        return names
+    end
+
+    local cached_names = ntop.getHashAllCache(AS_NAME_CACHE_KEY) or {}
+    for _, asn in ipairs(asns) do
+        local cached = cached_names[tostring(asn)]
+        local name = cached and (cached:match("|(.*)$") or cached)
+        if not isEmptyString(name) then
+            names[tostring(asn)] = name
+        end
+    end
+
+    return names
 end
 
 return as_utils

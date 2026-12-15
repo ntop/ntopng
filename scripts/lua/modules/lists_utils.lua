@@ -29,6 +29,8 @@ local trace_level = TRACE_INFO -- TRACE_NORMAL
 local CUSTOM_CATEGORY_MINING = 99
 local CUSTOM_CATEGORY_MALWARE = 100
 local CUSTOM_CATEGORY_ADVERTISEMENT = 101
+-- List name of the hosts added by the user to the categories (as in the older releases)
+local USER_CUSTOM_LIST_NAME = "__gui__"
 
 local DEFAULT_UPDATE_INTERVAL = 86400
 local MAX_LIST_ERRORS = 2
@@ -47,7 +49,7 @@ local MAX_TOTAL_DOMAIN_RULES = 200000
 
 local is_nedge = ntop.isnEdge and ntop.isnEdge()
 
--- supported formats: ip, ip_csv, domain, hosts
+-- supported formats: ip, ip_csv, domain, hosts, sha1
 --
 -- Examples:
 --    [ip] 1.2.3.4
@@ -56,6 +58,8 @@ local is_nedge = ntop.isnEdge and ntop.isnEdge()
 --    [domain] amalwaredomain.com
 --    [hosts] 127.0.0.1   amalwaredomain.com
 --    [hosts] 127.0.0.1   1.2.3.4
+--    [sha1] 2026-12-02 10:33:06,50651a66977ae38a8f2c99440d2d80d11f691eb4,PureRAT C&C (abuse.ch SSLBL:
+--           fingerprints of malicious TLS certificates, not hosts: the list category is not used)
 --
 
 -- ##############################################
@@ -590,6 +594,8 @@ local function loadFromListFile(list_name, list, user_custom_categories, stats)
         -- MAX_TOTAL_IP_RULES
         num_rules = ntop.loadCustomCategoryFile(list_fname, 3, list.category, list.name, ignore_private_ips) or 0
         stats.num_ips = stats.num_ips + num_rules
+    elseif list.format == "sha1" then
+        num_rules = math.max(ntop.loadMaliciousSHA1File(list_fname) or 0, 0)
     else
         traceError(TRACE_WARNING, TRACE_CONSOLE, "Unknown list format " .. list.format)
     end
@@ -695,6 +701,20 @@ local function reloadListsNow()
 
     -- update lists state
     saveListsStatusToRedis(lists, status_fields)
+
+    -- Load the hosts added by the user to the categories (Applications and Categories page)
+    for category_id, hosts in pairs(user_custom_categories) do
+        for _, host in ipairs(hosts) do
+            if isIPv4(host) or isIPv4Network(host) then
+                ntop.loadCustomCategoryIp(host, category_id, USER_CUSTOM_LIST_NAME)
+            elseif isIPv6(host) or isIPv6Network(host) then
+                -- nDPI reads the IPv6 addresses in brackets
+                ntop.loadCustomCategoryIp("[" .. host .. "]", category_id, USER_CUSTOM_LIST_NAME)
+            else
+                ntop.loadCustomCategoryHost(host, category_id, USER_CUSTOM_LIST_NAME)
+            end
+        end
+    end
 
     -- Reload into memory
     ntop.finalizenDPIReload()

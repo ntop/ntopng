@@ -50,6 +50,8 @@ export default defineConfig({
   },
   vite: { plugins: [llmstxt({ domain: `${HOST}${BASE}` }) as any] },
   head: [
+    // Umami analytics, same site id as www.ntop.org (docs live under /guides/). data-domains keeps local builds out of the stats.
+    ['script', { defer: '', src: 'https://analytics.ntop.org/script.js', 'data-website-id': '456a8dcc-d70d-4e65-aa8f-0d8f65c49be4', 'data-domains': 'www.ntop.org', 'data-do-not-track': 'true' }],
     // light by default: the visitor's choice (theme toggle) is kept in localStorage and wins over the system setting
     ['script', {}, "try{if(!localStorage.getItem('vitepress-theme-appearance'))localStorage.setItem('vitepress-theme-appearance','light')}catch(e){}"],
     ['link', { rel: 'icon', href: `${BASE}logo.png` }],

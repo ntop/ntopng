@@ -9,6 +9,11 @@ require "lua_utils"
 
 sendHTTPContentTypeHeader('text/html')
 
+-- Captive portal page: nEdge only (otherwise this would be an open redirect)
+if not (ntop.isnEdge and ntop.isnEdge()) then
+   return
+end
+
 print [[<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 3.2//EN">
 <html>
 <head>

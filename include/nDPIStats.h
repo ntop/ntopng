@@ -35,6 +35,20 @@ class nDPIStats {
   time_t nextMinPeriodicUpdate;
   std::unordered_map<u_int16_t, ProtoCounter*> counters;
   std::unordered_map<u_int16_t, CategoryCounter> cat_counters;
+  /*
+    counters and cat_counters grow (and thus get rehashed) in the thread
+    that accounts the traffic, while other threads (e.g. the web server and
+    the periodic activities) look them up and walk them. Inserts must hold
+    the write lock, reads performed by other threads the read lock: a lookup
+    racing with a rehash otherwise dereferences a dangling node.
+    Lookups done by the accounting thread itself need no lock.
+    The locks are shared (striped by instance address) as there is an
+    instance per host: a lock per instance would cost ~48 bytes per host.
+  */
+  inline RwLock& lock() {
+    static RwLock locks[32];
+    return (locks[((uintptr_t)this / sizeof(nDPIStats)) % 32]);
+  }
 
  public:
   nDPIStats(bool enable_throughput_stats = false,
@@ -61,45 +75,67 @@ class nDPIStats {
 #endif
   bool getEnableBehaviorStats() { return enable_behavior_stats; }
   inline u_int64_t getProtoBytes(u_int16_t proto_id) {
-    std::unordered_map<u_int16_t, ProtoCounter*>::iterator pi =
-        counters.find(proto_id);
+    std::unordered_map<u_int16_t, ProtoCounter*>::iterator pi;
+    u_int64_t ret = 0;
+
+    lock().rdlock(__FILE__, __LINE__);
+
+    pi = counters.find(proto_id);
 
     if (pi != counters.end()) {
       TrafficCounter tc = pi->second->get_bytes();
 
-      return (tc.getTotal());
-    } else
-      return (0);
+      ret = tc.getTotal();
+    }
+
+    lock().unlock(__FILE__, __LINE__);
+
+    return (ret);
   }
 
   inline u_int32_t getProtoDuration(u_int16_t proto_id) {
-    std::unordered_map<u_int16_t, ProtoCounter*>::iterator pi =
-        counters.find(proto_id);
+    std::unordered_map<u_int16_t, ProtoCounter*>::iterator pi;
+    u_int32_t ret = 0;
 
-    if (pi != counters.end())
-      return (pi->second->get_duration());
-    else
-      return (0);
+    lock().rdlock(__FILE__, __LINE__);
+
+    pi = counters.find(proto_id);
+
+    if (pi != counters.end()) ret = pi->second->get_duration();
+
+    lock().unlock(__FILE__, __LINE__);
+
+    return (ret);
   }
 
   inline u_int64_t getCategoryBytes(ndpi_protocol_category_t category_id) {
-    std::unordered_map<u_int16_t, CategoryCounter>::iterator cc =
-        cat_counters.find(category_id);
+    std::unordered_map<u_int16_t, CategoryCounter>::iterator cc;
+    u_int64_t ret = 0;
 
-    if (cc != cat_counters.end())
-      return (cc->second.getTotalBytes());
-    else
-      return (0);
+    lock().rdlock(__FILE__, __LINE__);
+
+    cc = cat_counters.find(category_id);
+
+    if (cc != cat_counters.end()) ret = cc->second.getTotalBytes();
+
+    lock().unlock(__FILE__, __LINE__);
+
+    return (ret);
   }
 
   inline u_int32_t getCategoryDuration(ndpi_protocol_category_t category_id) {
-    std::unordered_map<u_int16_t, CategoryCounter>::iterator cc =
-        cat_counters.find(category_id);
+    std::unordered_map<u_int16_t, CategoryCounter>::iterator cc;
+    u_int32_t ret = 0;
 
-    if (cc != cat_counters.end())
-      return (cc->second.getDuration());
-    else
-      return (0);
+    lock().rdlock(__FILE__, __LINE__);
+
+    cc = cat_counters.find(category_id);
+
+    if (cc != cat_counters.end()) ret = cc->second.getDuration();
+
+    lock().unlock(__FILE__, __LINE__);
+
+    return (ret);
   }
 
   void resetStats();

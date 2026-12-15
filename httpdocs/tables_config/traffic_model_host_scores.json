@@ -1,0 +1,79 @@
+{
+	"id": "traffic_model_host_scores",
+	"data_url": "lua/pro/rest/v2/get/traffic_model/host_scores.lua",
+	"use_current_page": false,
+	"enable_search": true,
+	"paging": true,
+	"display_empty_rows": false,
+	"empty_message_i18n": "table_empty.traffic_model_host_scores",
+	"default_sort": {
+		"column_id": "score",
+		"sort": 2
+	},
+	"columns": [
+		{
+			"id": "ip",
+			"data_field": "ip",
+			"sortable": true,
+			"min-width": "160px",
+			"class": [
+				"text-nowrap"
+			],
+			"title_i18n": "traffic_model.anomalies.col.host"
+		},
+		{
+			"id": "score",
+			"data_field": "score",
+			"sortable": true,
+			"min-width": "80px",
+			"class": [
+				"text-end",
+				"text-nowrap"
+			],
+			"title_i18n": "traffic_model.anomalies.col.score",
+			"render_type": "number"
+		},
+		{
+			"id": "severity",
+			"data_field": "severity",
+			"sortable": true,
+			"min-width": "100px",
+			"class": [
+				"text-center",
+				"text-nowrap"
+			],
+			"title_i18n": "traffic_model.anomalies.col.severity"
+		},
+		{
+			"id": "is_server",
+			"data_field": "is_server",
+			"sortable": false,
+			"min-width": "90px",
+			"class": [
+				"text-center",
+				"text-nowrap"
+			],
+			"title_i18n": "traffic_model.anomalies.col.server"
+		},
+		{
+			"id": "num_signals",
+			"data_field": "num_signals",
+			"sortable": true,
+			"min-width": "90px",
+			"class": [
+				"text-end",
+				"text-nowrap"
+			],
+			"title_i18n": "traffic_model.anomalies.col.num_signals",
+			"render_type": "number"
+		},
+		{
+			"id": "signals",
+			"data_field": "signals",
+			"sortable": false,
+			"min-width": "300px",
+			"class": [],
+			"title_i18n": "traffic_model.anomalies.col.signals"
+		}
+	]
+}

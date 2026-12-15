@@ -69,7 +69,8 @@ typedef struct {
   } rtt;
 } FlowUDP;
 
-typedef struct {
+class ExporterFlowInfo {
+public:
   struct ndpi_in6_addr exporter_ip; /* IPv4 stored as IPv4-mapped IPv6 (original IP) */
   struct ndpi_in6_addr mapped_exporter_ip; /* IPv4 stored as IPv4-mapped IPv6 (after SNMP mapping) */
   struct ndpi_in6_addr next_hop, mapped_next_hop; /* Same as for exporter_ip */
@@ -78,7 +79,16 @@ typedef struct {
   SNMPInterfaceRole in_role, out_role;
   FlowSource source; /* sFlow / NetFlow */
   bool return_path;
-} ExporterFlowInfo;
+
+  void swap() {
+    u_int32_t tmp = in_index;
+    SNMPInterfaceRole tmp1 = in_role;
+    
+    in_index = out_index, in_role = out_role;;
+    out_index = tmp, out_role = tmp1;
+    return_path = !return_path;
+  }
+};
 
 typedef struct {
   struct ndpi_in6_addr exporter_ip, next_hop;
@@ -106,15 +116,16 @@ struct ExporterFlowInfoKeyHash {
 };
 
 typedef struct {
-  u_int32_t prevAdjacentAS, nextAdjacentAS;
   u_int32_t vrfId;
 
   struct {
-    char *src, *dst;
+    char *src, *src_shadow, *dst, *dst_shadow;
+    time_t src_update_time, dst_update_time;
   } bgp;
 
   struct {
-    char* wlan_ssid;
+    char *wlan_ssid, *wlan_ssid_shadow;
+    time_t wlan_ssid_update_time;
     u_int8_t wtp_mac_address[6];
   } wifi;
 
@@ -124,6 +135,21 @@ typedef struct {
     u_int16_t src_port_post_nat, dst_port_post_nat;
   } nat;
 } FlowCollectionInfo;
+
+/* TLS/QUIC key exchange offered by the client and selected by the server:
+   ids of the IANA TLS registries, from nDPI */
+typedef struct {
+  std::vector<u_int16_t> client_ciphers, client_supported_groups,
+      client_key_share_groups, client_signature_algorithms;
+  u_int16_t server_cipher; /* 0 if unknown */
+} TLSNegotiation;
+
+/* SSH ciphers from the KEXINIT messages (nDPI): negotiated and proposed by the client and by the server
+   (comma separated lists). The member names are the keys of the flow JSON */
+typedef struct {
+  std::string cipher_c2s, cipher_s2c, client_ciphers_c2s, client_ciphers_s2c,
+      server_ciphers_c2s, server_ciphers_s2c;
+} SSHCiphers;
 
 /* ******************************************************** */
 
@@ -148,7 +174,8 @@ class Flow : public GenericHashEntry {
   FlowCollectionInfo* collection;
 
   /* Data collected from nProbe */
-  std::string l7_json;
+  char *l7_json, *l7_json_shadow;
+  time_t l7_json_update_time;
   std::vector<uint64_t> hr_src2dst_bytes, hr_dst2src_bytes;
   /* Time (wall-clock) of slot 0 of HR counters (hr_src2dst_bytes, etc)
      set by the first HR merge after a reset */
@@ -165,12 +192,13 @@ class Flow : public GenericHashEntry {
   u_int8_t cli2srv_tos, srv2cli_tos; /* RFC 2474, 3168 */
   u_int16_t cli_port, srv_port;
   u_int16_t vlanId;
+  u_int32_t srcPeerAS, dstPeerAS; /* Collected via Netflow/IPFIX or BGP/BMP */
   u_int32_t srcAS, dstAS; /* Calculated via GeoIP */
-  u_int32_t transitAS;
+  char *srcASname, *dstASname; /* Do NOT free the as they point to GeoIP */
+  bool asn_already_computed; /* Avoid double calculations with ZMQ flow updates */
   u_int16_t observation_point_id;
   char *srcASName, *dstASName, *_srcASNameBuf, *_dstASNameBuf;
   char searched_field[64];
-  u_int32_t srcPeerAS, dstPeerAS; /* Collected via NetFLow/IPFIX */
   u_int32_t protocolErrorCode;
   u_int8_t protocol, flow_verdict;
   u_int16_t flow_score;
@@ -204,7 +232,8 @@ class Flow : public GenericHashEntry {
   Bitmap128 alerts_map;
 
   std::unordered_map<ExporterFlowInfoKey, ExporterFlowInfo, ExporterFlowInfoKeyHash> exporterStats;
-  ExporterFlowInfo *primary_exporter; /* First exporter in exporterStats (do not use begin() as it is not ordered) */
+  ExporterFlowInfo *primary_forward_exporter, /* First exporter in exporterStats (do not use begin() as it is not ordered) */
+    *primary_reverse_exporter; /* Same as the other but for the reverse path */
   std::map<FlowAlertTypeEnum, FlowAlert*> triggered_alerts;
   FlowAlertType predominant_alert;   /* This is the predominant alert */
   u_int16_t predominant_alert_score; /* The score associated to the predominant
@@ -222,7 +251,18 @@ class Flow : public GenericHashEntry {
   } alert_info;
 
   char *json_protocol_info, *alerts_json, *alerts_json_shadow, *riskInfo,
-      *end_reason;
+      *end_reason, *end_reason_shadow;
+  time_t end_reason_update_time;
+
+#ifdef NTOPNG_PRO
+  /* Key exchange negotiated by the peers and version of the protocol carrying
+     it (e.g. X25519MLKEM768 and TLSv1.3), NULL if unknown: set only
+     with nDPI Pro on Enterprise XXL and above (FlowPro.cpp) */
+  char *negotiated_group, *l7_transport_version;
+  u_int8_t pqc_state; /* Post-quantum state of the key exchange, 0 if unknown (ndpi-pro flow_pqc_state()) */
+  TLSNegotiation *tls_negotiation; /* TLS/QUIC flows only */
+  SSHCiphers *ssh_ciphers; /* SSH flows only */
+#endif
 
   u_int32_t hash_entry_id; /* Uniquely identify this flow inside the flows_hash
                               hash table */
@@ -375,7 +415,9 @@ class Flow : public GenericHashEntry {
       u_int16_t max_icmp_payload_size;
 
       struct {
-        float min_entropy, max_entropy;
+        /* First echo packets of the client (see updateICMPPayloadChanges) */
+        u_int32_t first_payload_hash;
+        u_int8_t num_samples, num_changed_payloads;
       } client_to_server;
     } icmp;
 
@@ -493,6 +535,14 @@ class Flow : public GenericHashEntry {
   void updateCliJA4();
   void updateHASSH(bool as_client);
   void processExtraDissectedInformation();
+#ifdef NTOPNG_PRO
+  void setKeyExchangeInfo();
+  void serializeTLSNegotiation(ndpi_serializer* serializer) const;
+  void luaTLSCiphers(lua_State* vm) const;
+  void setSSHCiphers();
+  void serializeSSHCiphers(ndpi_serializer* serializer) const;
+  void luaSSHCiphers(lua_State* vm) const;
+#endif
   void processDetectedProtocol(
       u_int8_t* payload, u_int16_t payload_len); /* nDPI detected protocol */
   void processDetectedProtocolData(); /* nDPI detected protocol data (e.g.,
@@ -521,6 +571,8 @@ class Flow : public GenericHashEntry {
   void updateUDPHostServices(bool src2dst_direction);
   void updateServerName(Host* h);
   void allocateCollection();
+  static void swapCollectedString(char** value, char** shadow,
+                                  time_t* update_time, const char* new_value);
   void mergeHRCounters(std::vector<uint64_t>& flow_counters,
                     const std::vector<uint64_t>& update_counters,
                     time_t update_first_seen);
@@ -547,7 +599,8 @@ class Flow : public GenericHashEntry {
   int getDirectionByProtocol(ndpi_master_app_protocol proto);
   void applyDirection(bool* src2dst_direction, int verdict);
   void swapNow(bool* src2dst_direction);
-
+  u_int32_t getPeerASFromBGP(char *bgpInfo);
+  
  public:
   Flow(NetworkInterface* _iface, int32_t iface_idx, u_int16_t _vlanId,
        u_int16_t _observation_point_id, u_int32_t _private_flow_id,
@@ -621,7 +674,6 @@ class Flow : public GenericHashEntry {
 #endif
   inline u_int32_t getSrcPeerAS() const { return srcPeerAS; }
   inline u_int32_t getDstPeerAS() const { return dstPeerAS; }
-  inline u_int32_t getNextAdjacentAS() const { return (collection ? collection->nextAdjacentAS : 0); }
 
   void setAlertInfo(FlowAlert* alert);
   inline bool isAlertAutoAck() { return !!alert_info.auto_acknowledge; };
@@ -633,6 +685,11 @@ class Flow : public GenericHashEntry {
   void updateAlertsJSON();
   inline char* getAlertJSON() { return alerts_json; };
   char *getRequestedServerName();
+#ifdef NTOPNG_PRO
+  inline char* getNegotiatedGroup() { return (negotiated_group); }
+  inline char* getL7TransportVersion() { return (l7_transport_version); }
+  inline u_int8_t getPQCState() { return (pqc_state); }
+#endif
   const char *getDomainName(char *buf, u_int buf_len);
   static bool isValidDomainName(const char *domain);
   void callFlowUpdate(time_t t);
@@ -685,9 +742,14 @@ class Flow : public GenericHashEntry {
   inline bool isProfinet() const {
     return (isProto(NDPI_PROTOCOL_PROFINET_IO));
   }
+  /* OT protocols of the OT servers (HOST_SERVICE_OT). Keep in sync with
+   * server_types.ot (pro/scripts/lua/modules/server_types.lua) */
+  inline bool isOT() const { return (isModbus() || isS7Comm() || isProfinet()); }
   inline bool isMDNS() const { return (isProto(NDPI_PROTOCOL_MDNS));        }
   inline bool isSSDP() const { return (isProto(NDPI_PROTOCOL_SSDP));        }
-  inline bool isNetBIOS() const { return (isProto(NDPI_PROTOCOL_NETBIOS));  }
+  /* SMB flows (NetBIOS.SMBv23) are not NetBIOS flows: they use protos.smb,
+   * that overlaps protos.netbios */
+  inline bool isNetBIOS() const { return (isProto(NDPI_PROTOCOL_NETBIOS) && !isSMB()); }
   inline bool isSIP() const { return (isProto(NDPI_PROTOCOL_SIP));          }
   inline bool isDHCP() const { return (isProto(NDPI_PROTOCOL_DHCP));        }
   inline bool isDHCPv6() const { return (isProto(NDPI_PROTOCOL_DHCPV6));    }
@@ -816,8 +878,13 @@ class Flow : public GenericHashEntry {
   void timeval_diff(struct timeval* begin, const struct timeval* end,
                     struct timeval* result, bool divide_by_two);
   std::string getFlowInfo(bool isLuaRequest);
-  inline std::string getL7JSON() { return (l7_json); }
-  inline void setL7JSON(const std::string &j) { l7_json = j; }
+  inline std::string getL7JSON() {
+    char* j = l7_json;
+    return (j ? j : "");
+  }
+  inline void setL7JSON(const char* j) {
+    swapCollectedString(&l7_json, &l7_json_shadow, &l7_json_update_time, j);
+  }
   inline char* getFlowServerInfo() {
     return (isTLS() && protos.tls.client_requested_server_name)
                ? protos.tls.client_requested_server_name
@@ -1180,6 +1247,10 @@ class Flow : public GenericHashEntry {
   /* The flows are swapped at once (see swapNow()) */
   inline bool is_swap_requested() const { return (false); };
 #endif
+  /* The actual server (see get_actual_peers()) has sent at least a packet */
+  inline bool hasServerReplied() const {
+    return ((is_swap_requested() ? get_packets_cli2srv() : get_packets_srv2cli()) > 0);
+  };
   /* The client and the server are the actual ones: the direction is final
    * (see checkDirection() and setCollectedDirection()) and it has been
    * applied (see applyDirection()) */
@@ -1201,7 +1272,8 @@ class Flow : public GenericHashEntry {
    * the server guessed by the lower port (one-way NetFlow/IPFIX and sFlow
    * records), but not when both ports are dynamic ones (49152-65535): the
    * guess is a coin flip there. The UDP flows are decided as on the packet
-   * interfaces (DPI only) */
+   * interfaces (DPI only), but for the protocols decided there by the payload
+   * (see ZMQParserInterface::preprocessFlow()) */
   inline bool isDirectionTrustedForPorts() const {
     return (isDirectionReliable() ||
             (direction_collected && (!direction_reversed) &&
@@ -1294,6 +1366,7 @@ class Flow : public GenericHashEntry {
   void getTLSInfo(ndpi_serializer* serializer) const;
   void getMDNSInfo(ndpi_serializer* serializer) const;
   void getNetBiosInfo(ndpi_serializer* serializer) const;
+  void getSMBInfo(ndpi_serializer* serializer) const;
   void getSIPInfo(ndpi_serializer* serializer) const;
   void getSSHInfo(ndpi_serializer* serializer) const;
 
@@ -1307,6 +1380,7 @@ class Flow : public GenericHashEntry {
   void sumStats(nDPIStats* ndpi_stats, FlowStats* stats);
   bool dump(time_t t, bool last_dump_before_free);
   bool match(AddressTree* ptree);
+  bool matchAllowedPools(Bitmap4096* allowed_pools);
   bool matchFlowIP(IpAddress* ip, u_int16_t vlan_id);
   bool matchFlowVLAN(u_int16_t vlan_id);
   bool matchFlowDeviceIP(struct ndpi_in6_addr *flow_device_ip);
@@ -1548,20 +1622,9 @@ class Flow : public GenericHashEntry {
     allocateCollection();
     if (collection) collection->vrfId = v;
   }
-  inline void setSrcPeerAS(u_int32_t v) {
-    if(v != srcAS) srcPeerAS = v;
-  } /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
-  inline void setDstPeerAS(u_int32_t v) {
-    if(v != dstAS) dstPeerAS = v;
-  } /* Used when collecting flows via ZMQ (usually it contains the peer AS) */
-  inline void setPrevAdjacentAS(u_int32_t v) {
-    allocateCollection();
-    if (collection) collection->prevAdjacentAS = v;
-  }
-  inline void setNextAdjacentAS(u_int32_t v) {
-    allocateCollection();
-    if (collection) collection->nextAdjacentAS = v;
-  }
+  inline u_int32_t getVRFid() { return(collection ? collection->vrfId : 0); }
+  void setSrcPeerAS(u_int32_t v);
+  void setDstPeerAS(u_int32_t v);
 
 #ifdef NTOPNG_PRO
   inline ViewInterfaceFlowStats* getViewInterfaceFlowStats() {
@@ -1614,7 +1677,8 @@ class Flow : public GenericHashEntry {
   inline float getFlowApplLatency() const { return (applLatencyMsec); }
 
   struct ndpi_in6_addr getExporterIP();
-  struct ndpi_in6_addr getOriginalExporterIP();
+  struct ndpi_in6_addr getOriginalExporterIP(bool *found);
+  struct ndpi_in6_addr getOriginalReverseExporterIP(bool *found);
   struct ndpi_in6_addr getNextHopIP();
   struct ndpi_in6_addr getOriginalNextHopIP();
   u_int32_t getInIndex();
@@ -1736,9 +1800,8 @@ class Flow : public GenericHashEntry {
   inline u_int8_t getCli2SrvECN() { return (cli2srv_tos & 0x3); }
   inline u_int8_t getSrv2CliECN() { return (srv2cli_tos & 0x3); }
 
-  inline float getICMPPacketsEntropy() {
-    return (protos.icmp.client_to_server.max_entropy -
-            protos.icmp.client_to_server.min_entropy);
+  inline u_int8_t getICMPNumChangedPayloads() const {
+    return (protos.icmp.client_to_server.num_changed_payloads);
   }
 
   inline bool timeToPeriodicDump(u_int sec) {
@@ -1877,16 +1940,17 @@ class Flow : public GenericHashEntry {
     return (collection ? ntohs(collection->nat.dst_port_post_nat) : 0);
   };
 
-  void getSrcAS(u_int32_t* as, char** as_name);
-  void getDstAS(u_int32_t* as, char** as_name);
-  void getTransitAS(u_int32_t* as, char** as_nam);
-
-  TransitAS getTransitASType();
+  inline void getSrcAS(u_int32_t* as, char** as_name) { *as = srcAS, *as_name = _srcASNameBuf; }
+  inline void getDstAS(u_int32_t* as, char** as_name) { *as = dstAS, *as_name = _dstASNameBuf; }
+  inline u_int32_t getPeerAS() { return(srcPeerAS ? srcPeerAS : dstPeerAS); } /* Return the first non zero peer ASN */
+  PeerASType getPeerASType();
   void setBittorrentHash(char* hash, u_int len);
   inline bool isFlowAccounted() { return iface_flow_accounted; };
   inline void setFlowAccounted() { iface_flow_accounted = 1; };
   void accountFlowTraffic(bool src2dst_direction, bool apply_direction = true);
   void setICMPTypeCode(u_int16_t icmp_type_code);
+  void updateICMPPayloadChanges(bool src2dst_direction, const u_int8_t* l4,
+                                u_int16_t l4_len);
   inline void setQoE(u_int8_t c2s, u_int8_t s2c) {
     if ((c2s != NTOP_QOE_UNKNOWN) || (s2c != NTOP_QOE_UNKNOWN))
       collected_qoe.src_to_dst = c2s, collected_qoe.dst_to_src = s2c,
@@ -1948,6 +2012,7 @@ class Flow : public GenericHashEntry {
   u_int64_t get_transit_bytes();
   u_int64_t get_peering_bytes();
   u_int64_t get_ix_bytes();
+  void computeASN();
 };
 
 #endif /* _FLOW_H_ */

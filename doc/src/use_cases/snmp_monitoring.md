@@ -15,4 +15,4 @@ ntopng has the ability to combine traffic data with SNMP data. This means it per
 An ntopng Enterprise M license or above is required.
 :::
 
-[snmp]: /user_interface/shared/snmp/index.md
+[snmp]: /ui_guide/monitoring/snmp_monitoring.md

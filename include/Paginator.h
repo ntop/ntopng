@@ -43,7 +43,7 @@ class Paginator {
   u_int8_t l4_protocol;
   int8_t unicast_traffic, unidirectional_traffic, alerted_flows, filtered_flows,
       periodic_flows;
-  u_int32_t asn_filter, asn_src_filter, asn_dst_filter;
+  u_int32_t asn_filter, asn_src_filter, asn_dst_filter, asn_peer_filter;
   struct ndpi_in6_addr deviceIP;
   u_int32_t inIndex, outIndex, exporterIfaceIndex;
   u_int16_t site_id;
@@ -57,7 +57,7 @@ class Paginator {
   LocationPolicy client_mode;
   LocationPolicy server_mode;
   TcpFlowStateFilter tcp_flow_state_filter;
-  TransitAS transit_as;
+  PeerASType peer_as_type;
   SNMPInterfaceRole interface_role;
 #ifdef NTOPNG_PRO
   u_int8_t qoe_filter;
@@ -338,9 +338,9 @@ class Paginator {
     return false;
   }
 
-  inline bool transitASFilter(TransitAS* f) const {
-    if (transit_as) {
-      (*f) = transit_as;
+  inline bool peerASTypeFilter(PeerASType* f) const {
+    if (peer_as_type) {
+      (*f) = peer_as_type;
       return true;
     }
     return false;
@@ -373,6 +373,14 @@ class Paginator {
   inline bool asnDstFilter(u_int32_t* f) const {
     if (asn_dst_filter != (u_int32_t)-1) {
       (*f) = asn_dst_filter;
+      return true;
+    }
+    return false;
+  }
+
+  inline bool asnPeerFilter(u_int32_t* f) const {
+    if (asn_peer_filter != (u_int32_t)-1) {
+      (*f) = asn_peer_filter;
       return true;
     }
     return false;

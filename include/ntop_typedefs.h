@@ -165,9 +165,9 @@ typedef enum {
 
 typedef enum {
   all_flow = 0,
-  direct_flow,
-  transit_flow,
-} TransitAS;
+  direct_flow, /* This flow is sent directly to desitnation without crossing other ASs */
+  peer_flow,   /* This fow is sent to destination via another AS */
+} PeerASType;
 
 typedef enum {
   traffic_type_all = 0,
@@ -438,7 +438,7 @@ typedef enum {
   flow_alert_flow_blocked = 3,
   flow_alert_data_exfiltration = 4,
   flow_alert_device_protocol_not_allowed = 5,
-  flow_alert_dns_data_exfiltration = 6,
+  flow_alert_notused_dns_data_exfiltration = 6, // No longer used
   flow_alert_dns_invalid_query = 7,
   flow_alert_elephant_flow = 8,
   flow_alert_blacklisted_client_contact = 9,
@@ -524,7 +524,7 @@ typedef enum {
   flow_alert_ndpi_minor_issues = 89,
   flow_alert_ndpi_tcp_issues = 90,
   flow_alert_vlan_bidirectional_traffic = 91,
-  flow_alert_rare_destination = 92,
+  flow_alert_notused_rare_destination = 92, // No longer used
   flow_alert_modbus_unexpected_function_code = 93,
   flow_alert_modbus_too_many_exceptions = 94,
   flow_alert_modbus_invalid_transition = 95,
@@ -548,6 +548,7 @@ typedef enum {
   flow_alert_ndpi_non_pqc = 113,
   flow_alert_ndpi_ai_inference_traffic = 114,
   flow_alert_ndpi_non_pqc_flow = 115,
+  flow_alert_unexpected_ot_server = 116,
 
   MAX_DEFINED_FLOW_ALERT_TYPE, /* Leave it as last member */
 
@@ -745,7 +746,7 @@ typedef enum {
   column_score_as_server,
   column_cli_asn,
   column_srv_asn,
-  column_transit_asn,
+  column_peer_asn,
   /* Macs */
   column_num_hosts,
   column_manufacturer,
@@ -978,7 +979,6 @@ typedef enum {
                                 ip, mac and vlan of a new asset) */
   asset_journal_dhcp_fingerprint,
   asset_journal_dns_name,
-  asset_journal_kerberos_name, /* Kerberos machine account */
   asset_journal_dhcp_name,
   asset_journal_mdns_name,
   asset_journal_netbios_name,
@@ -1235,7 +1235,7 @@ typedef enum {
   client_server_srv_port,
   client_server_srv_port_app_proto,
   src_as_dst_as_criteria,
-  src_as_transit_as_dst_as_criteria,
+  src_as_peer_as_dst_as_criteria,
   host
 } AnalysisCriteria;
 
@@ -1267,7 +1267,8 @@ typedef enum {
   unknown_network_id = 0,
   restricted_host_network_id,
   core_host_network_id,
-  whitelisted_host_network_id
+  whitelisted_host_network_id,
+  dynamic_host_network_id
 } NetworkConfigurationId;
 
 typedef enum {
@@ -1340,6 +1341,7 @@ struct HttpGetPostOptions {
   char*             extra_header;
   const char**      extra_headers; /* "Name: value" lines, num_extra_headers entries */
   u_int             num_extra_headers;
+  int               stream_callback_ref; /* Lua registry ref (0 = none) called with each body chunk */
 };
 
 typedef enum {
@@ -1358,6 +1360,7 @@ typedef enum {
   role_ix,
   role_customer_interface,
   role_internet_connectivity,
+  role_wholesale,
   role_max_value /* Leave as last member */
 } SNMPInterfaceRole;
 

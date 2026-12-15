@@ -37,6 +37,7 @@ class NtopngLuaContext {
   AddressTree* allowedNets;
   Bitmap4096* allowed_pools;
   NetworkInterface* iface;
+  NetworkInterface* ref_iface; /* Interface kept alive by this VM (see setInterface) */
   AddressTree* addr_tree;
   SNMP *snmpBatch, *snmpAsyncEngine[MAX_NUM_ASYNC_SNMP_ENGINES];
   Host* host;
@@ -106,6 +107,11 @@ class NtopngLuaContext {
 
   NtopngLuaContext();
   ~NtopngLuaContext();
+
+  /* Select the interface used by interface.* calls. The interface is
+     kept alive (NetworkInterface::incUsers) until the VM selects
+     another one or is destroyed, see Ntop::purgeRetiredInterfaces */
+  void setInterface(NetworkInterface* _iface);
 };
 
 #endif /* _NTOP_LUACONTEXT_H_ */

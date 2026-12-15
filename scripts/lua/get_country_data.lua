@@ -8,9 +8,8 @@ require "lua_utils"
 require "country_utils"
 local json = require("dkjson")
 
-sendHTTPContentTypeHeader('text/html')
+sendHTTPContentTypeHeader('application/json')
 
--- sendHTTPHeader('application/json')
 interface.select(ifname)
 
 local country = _GET["country"]

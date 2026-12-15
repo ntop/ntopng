@@ -14,6 +14,7 @@ require("check_redis_prefs")
 
 local tcp_flow_state_utils = require("tcp_flow_state_utils")
 local format_utils = require("format_utils")
+local as_utils = require("as_utils")
 local alert_consts = require("alert_consts")
 local alert_entities = require("alert_entities")
 local rest_utils = require("rest_utils")
@@ -167,10 +168,31 @@ local ndpicatstats = flowstats["ndpi_categories"]
 local tmp_list = {}
 local max_asn_len = 32
 
-local function formatASN(asn, asn_cache)
-	local name = shortenString(asn_cache[asn] or "", max_asn_len)
+-- Names of the selected ASNs (keyed by string): the ones known by the flows, the others (e.g. the peer
+-- ASNs, never a flow endpoint, and the ASNs without active flows) read all together. The AS filters list
+-- only the selected ASN: the others are searched and paged by rest/v2/get/flow/asn_filter_options.lua
+local asn_names = flowstats.asn_names or {}
+local missing_asns = {}
 
-	return (string.format("%d (%s)", asn, name))
+for _, key in ipairs({ "asn", "src_asn", "dst_asn", "peer_asn" }) do
+	local as_num = math.tointeger(tonumber(_GET[key]))
+	if as_num and (as_num > 0) and isEmptyString(asn_names[tostring(as_num)]) then
+		missing_asns[#missing_asns + 1] = as_num
+	end
+end
+
+for as_num, name in pairs(as_utils.getASNames(missing_asns)) do
+	asn_names[as_num] = name
+end
+
+-- "ASN (name)", the ASN alone without a name
+local function formatASN(asn)
+	local name = asn_names[tostring(asn)]
+	if isEmptyString(name) then
+		return tostring(asn)
+	end
+
+	return (string.format("%d (%s)", asn, shortenString(name, max_asn_len)))
 end
 
 for key, value in pairs(ndpicatstats) do
@@ -277,14 +299,14 @@ if table.len(flowstats["transit_asn"]) > 0 then
 		key = "status",
 		value = "direct",
 		label = i18n("direct"),
-		group = i18n("transit_as"),
+		group = i18n("peer_as"),
 	}
 
 	status_filters[#status_filters + 1] = {
 		key = "status",
 		value = "transit",
 		label = i18n("transit"),
-		group = i18n("transit_as"),
+		group = i18n("peer_as"),
 	}
 end
 
@@ -539,7 +561,7 @@ if not isEmptyString(asn) then
 		{
 			key = "asn",
 			value = asn,
-			label = formatASN(asn, flowstats.asn_names),
+			label = formatASN(asn),
 		},
 	}
 	rsp[#rsp + 1] = {
@@ -550,73 +572,45 @@ if not isEmptyString(asn) then
 	}
 end
 
--- Source AS filter
-if flowstats["src_asn"] and table.len(flowstats["src_asn"]) > 0 then
-	local src_as_filters = { {
-		key = "src_asn",
+-- ASNs per page of the AS filters: a page costs about the same for 20 or 200 ASNs (asn_filter_options.lua walks
+-- the active flows each time), bigger pages mean fewer requests while scrolling
+local AS_FILTER_PAGE_SIZE = 100
+
+-- AS filter of the flows: as_bytes = { [ASN] = bytes }. Tens of thousands of ASNs: only "All" and the
+-- selected AS are listed, the select searches and pages the others with remote_url. The selected AS is
+-- an option also without active flows (e.g. a peer AS of the client), otherwise the filter would be
+-- applied without being shown
+local function addASFilter(key, label, as_bytes)
+	local selected = _GET[key]
+
+	if (next(as_bytes or {}) == nil) and isEmptyString(selected) then
+		return
+	end
+
+	local filters = { {
+		key = key,
 		value = "",
 		label = i18n("all"),
 	} }
-	tmp_list = {}
 
-	for as_num, count in pairsByKeys(flowstats["src_asn"], asc) do
-		if tonumber(as_num) and tonumber(as_num) > 0 then
-			local as_label = formatASN(as_num, flowstats.asn_names)
-			tmp_list[as_label] = {
-				key = "src_asn",
-				value = as_num,
-				label = as_label .. " (" .. format_utils.formatValue(count) .. ")",
-			}
-		end
+	if not isEmptyString(selected) then
+		filters[#filters + 1] = { key = key, value = selected, label = formatASN(selected) }
 	end
 
-	for _, value in pairsByKeys(tmp_list, asc) do
-		src_as_filters[#src_as_filters + 1] = value
-	end
-
-	if #src_as_filters > 1 then
-		rsp[#rsp + 1] = {
-			action = "src_asn",
-			label = i18n("as_overview.src_as"),
-			name = "src_asn",
-			value = src_as_filters,
-		}
-	end
+	rsp[#rsp + 1] = {
+		action = key,
+		label = label,
+		name = key,
+		value = filters,
+		remote_url = "lua/rest/v2/get/flow/asn_filter_options.lua?asn_filter=" .. key,
+		remote_page_size = AS_FILTER_PAGE_SIZE,
+	}
 end
 
--- Destination AS filter
-if flowstats["dst_asn"] and table.len(flowstats["dst_asn"]) > 0 then
-	local dst_as_filters = { {
-		key = "dst_asn",
-		value = "",
-		label = i18n("all"),
-	} }
-	tmp_list = {}
-
-	for as_num, count in pairsByKeys(flowstats["dst_asn"], asc) do
-		if tonumber(as_num) and tonumber(as_num) > 0 then
-			local as_label = formatASN(as_num, flowstats.asn_names)
-			tmp_list[as_label] = {
-				key = "dst_asn",
-				value = as_num,
-				label = as_label .. " (" .. format_utils.formatValue(count) .. ")",
-			}
-		end
-	end
-
-	for _, value in pairsByKeys(tmp_list, asc) do
-		dst_as_filters[#dst_as_filters + 1] = value
-	end
-
-	if #dst_as_filters > 1 then
-		rsp[#rsp + 1] = {
-			action = "dst_asn",
-			label = i18n("as_overview.dst_as"),
-			name = "dst_asn",
-			value = dst_as_filters,
-		}
-	end
-end
+addASFilter("src_asn", i18n("as_overview.src_as"), flowstats["src_asn"])
+addASFilter("dst_asn", i18n("as_overview.dst_as"), flowstats["dst_asn"])
+-- The peer ASNs other than the AS of the flow endpoint (transit)
+addASFilter("peer_asn", i18n("peer_as"), flowstats["transit_asn"])
 
 local wlan_ssid_filters = { {
 	key = "wlan_ssid",

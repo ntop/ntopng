@@ -1207,7 +1207,9 @@ local function findDevice(ip, mac, manufacturer, _mdns, ssdp_str, ssdp_entries, 
     ssh_rsp = probeSSH(ip)
 
     -- Last resort is HTTP
-    http_rsp = ntop.httpGet("http://" .. ip, nil, nil, 1)
+    -- The host may accept the connection and never reply: bound the whole request too
+    http_rsp = ntop.httpGet("http://" .. ip, nil, nil, 1 --[[ connect timeout (sec) ]], nil, nil, nil, nil, nil, nil,
+                            3 --[[ max duration (sec) ]])
     if ((http_rsp ~= nil) and (http_rsp.HTTP_HEADER ~= nil)) then
         local server = http_rsp.HTTP_HEADER["server"]
 
@@ -1309,10 +1311,11 @@ local function analyzeSSDP(ssdp)
     end
 
     -- NOTE: use safeHtml to protect agains malicious SSDP responses trying to inject code
-    for url, host in pairs(ssdp) do
+    local function analyzeDescription(url, host)
         url = ntop.httpPurifyParam(url) -- Cleanup against XSS
 
-        local hresp = ntop.httpGet(url, "", "", 3 --[[ seconds ]] )
+        local hresp = ntop.httpGet(url, "", "", 3 --[[ connect timeout (sec) ]], nil, nil, nil, nil, nil, nil,
+                                   10 --[[ max duration (sec) ]])
         local manufacturer = ""
         local modelDescription = ""
         local modelName = ""
@@ -1373,7 +1376,7 @@ local function analyzeSSDP(ssdp)
                                 local mime = v.mimetype:value()
                                 local width = tonumber(v.width:value())
 
-                                if (width <= lastwidth) then
+                                if (width ~= nil) and (width <= lastwidth) then
                                     if ((mime == "image/jpeg") or (mime == "image/png") or (mime == "image/gif")) then
 
                                         if (string.sub(v.url:value(), 1, 1) == "/") then
@@ -1399,7 +1402,7 @@ local function analyzeSSDP(ssdp)
                                             base_url = base_url .. "/"
                                         end
 
-                                        icon = "<img src=" .. ntop.httpPurifyParam(base_url .. v.url:value()) .. ">"
+                                        icon = '<img src="' .. ntop.httpPurifyParam(base_url .. v.url:value()) .. '">'
                                         -- io.write(icon.."\n")
                                         lastwidth = width -- Pick the smallest icon
                                     end
@@ -1416,7 +1419,7 @@ local function analyzeSSDP(ssdp)
         end
 
         if (rsp[host] ~= nil) then
-            rsp[host].url = rsp[host].url .. "<br><A HREF=" .. url .. ">" .. friendlyName .. "</A>"
+            rsp[host].url = rsp[host].url .. '<br><A HREF="' .. url .. '">' .. friendlyName .. "</A>"
 
             for _, v in ipairs(services) do
                 rsp[host].services[#rsp[host].services + 1] = v
@@ -1425,7 +1428,7 @@ local function analyzeSSDP(ssdp)
             rsp[host] = {
                 ["icon"] = icon,
                 ["manufacturer"] = manufacturer,
-                ["url"] = "<A HREF=" .. url .. ">" .. friendlyName .. "</A>",
+                ["url"] = '<A HREF="' .. url .. '">' .. friendlyName .. "</A>",
                 ["services"] = services,
                 ["modelName"] = modelName,
                 ["modelDescription"] = modelDescription,
@@ -1435,6 +1438,17 @@ local function analyzeSSDP(ssdp)
 
         if (discover.debug) then
             io.write(rsp[host].icon .. " / " .. rsp[host].manufacturer .. " / " .. rsp[host].url .. " / " .. "\n")
+        end
+    end
+
+    for url, host in pairs(ssdp) do
+        -- NOTE: descriptions are untrusted and the XML parser raises errors on malformed
+        -- documents: a bad device must be skipped without aborting the whole discovery
+        local ok, err = pcall(analyzeDescription, url, host)
+
+        if not ok then
+            traceError(TRACE_WARNING, TRACE_CONSOLE,
+                "[Discover] Skipping invalid SSDP description from " .. host .. ": " .. tostring(err))
         end
     end
 
@@ -1738,16 +1752,20 @@ function discover.discover2table(interface_name, recache)
             sym = ntop.getResolvedName(ip)
         end
 
+        -- The names and the services are set by the devices and shown as HTML: use safeHtml
         if not isEmptyString(sym) and sym ~= ip then
-            entry["sym"] = sym
+            entry["sym"] = safeHtml(sym)
         end
 
         if not isEmptyString(symIP) and symIP ~= ip then
-            entry["symIP"] = symIP
+            entry["symIP"] = safeHtml(symIP)
         end
 
         if not isEmptyString(arp_mdns[ip]) then
-            entry["information"] = table.merge(entry["information"], string.split(arp_mdns[ip], ";"))
+            -- Escaped after the split as the HTML entities contain ';'
+            for _, service in ipairs(string.split(arp_mdns[ip], ";") or {}) do
+                table.insert(entry["information"], safeHtml(service))
+            end
         end
 
         if ssdp[ip] then
@@ -1855,9 +1873,16 @@ function discover.discovery_function(ifname, ifstats)
 	      
    traceError(TRACE_INFO,TRACE_CONSOLE, "[Discover] Started periodic discovery on interface "..ifname)
 
-   local res = discover.discover2table(ifname, true --[[ recache --]])
+   -- NOTE: the request must be cleared even if the discovery raised an error,
+   -- otherwise the 5-second callback would restart it over and over
+   local ok, err = pcall(discover.discover2table, ifname, true --[[ recache --]])
 
-   traceError(TRACE_INFO,TRACE_CONSOLE, "[Discover] Completed periodic discovery on interface "..ifname)
+   if ok then
+      traceError(TRACE_INFO,TRACE_CONSOLE, "[Discover] Completed periodic discovery on interface "..ifname)
+   else
+      traceError(TRACE_WARNING,TRACE_CONSOLE, "[Discover] Periodic discovery failed on interface "..ifname..": "..tostring(err))
+   end
+
    discover.clearNetworkDiscovery(ifstats.id)
      
    ntop.setPref("ntopng.prefs.is_periodic_network_discovery_running.ifid_" .. interface.getId(), "0")

@@ -111,7 +111,12 @@ function host_alert_store:_build_insert_query(alert, write_table, alert_status, 
     if not alert.ip then -- Compatibility with Lua alerts
         local host_info = hostkey2hostinfo(alert.entity_val)
         alert.ip = host_info.host
-        alert.vlan_id = host_info.vlan
+        -- The entity can come from received data (e.g. the host of a syslog event): %u below raises
+        -- an error with a VLAN such as 1.5
+        alert.vlan_id = math.tointeger(host_info.vlan) or 0
+        if alert.vlan_id < 0 or alert.vlan_id > 4095 then
+            alert.vlan_id = 0
+        end
     end
 
     if not ip_version then

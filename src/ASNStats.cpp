@@ -58,13 +58,13 @@ void ASNStats::incStats(Flow* flow) {
     /* First handle the transit ASN: a peer ASN other than the ASN of its
        endpoint carries the flow towards the destination ASN (once if it is
        both the source and the destination transit) */
-    u_int32_t src_transit_as = (srcPeerAS != srcAS) ? srcPeerAS : 0,
-              dst_transit_as = (dstPeerAS != dstAS) ? dstPeerAS : 0;
+    u_int32_t src_peer_as = (srcPeerAS != srcAS) ? srcPeerAS : 0,
+              dst_peer_as = (dstPeerAS != dstAS) ? dstPeerAS : 0;
 
-    if (src_transit_as)
-      transit_asn[src_transit_as][dstAS] += flow->get_bytes();
-    if (dst_transit_as && (dst_transit_as != src_transit_as))
-      transit_asn[dst_transit_as][dstAS] += flow->get_bytes();
+    if (src_peer_as)
+      transit_asn[src_peer_as][dstAS] += flow->get_bytes();
+    if (dst_peer_as && (dst_peer_as != src_peer_as))
+      transit_asn[dst_peer_as][dstAS] += flow->get_bytes();
 
     /* Now handle the source ASN */
     it = src_asn.find(srcAS);
@@ -107,7 +107,7 @@ void ASNStats::lua(lua_State* vm, bool show_all_stats) {
   std::unordered_map<u_int32_t, u_int64_t>::iterator dst_it;
   std::unordered_map<u_int32_t, ASNTrafficStats>::iterator it2;
 
-  /* Transit ASN: { [transit ASN] = 1 }, or { [transit ASN] = { [destination ASN] = bytes } } with all the stats */
+  /* Transit ASN: { [transit ASN] = bytes }, or { [transit ASN] = { [destination ASN] = bytes } } with all the stats */
   lua_newtable(vm);
   for (it = transit_asn.begin(); it != transit_asn.end(); it++) {
     if (show_all_stats) {
@@ -117,8 +117,13 @@ void ASNStats::lua(lua_State* vm, bool show_all_stats) {
       lua_pushstring(vm, std::to_string(it->first).c_str());
       lua_insert(vm, -2);
       lua_settable(vm, -3);
-    } else
-      lua_push_uint32_table_entry(vm, std::to_string(it->first).c_str(), 1);
+    } else {
+      u_int64_t transit_bytes = 0;
+
+      for (dst_it = it->second.begin(); dst_it != it->second.end(); dst_it++)
+        transit_bytes += dst_it->second;
+      lua_push_uint64_table_entry(vm, std::to_string(it->first).c_str(), transit_bytes);
+    }
   }
   lua_pushstring(vm, "transit_asn");
   lua_insert(vm, -2);

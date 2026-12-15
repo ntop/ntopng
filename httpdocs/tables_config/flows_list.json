@@ -141,7 +141,7 @@
 		},
 		{
 			"title_i18n": "db_search.transit_asn",
-			"data_field": "transit_asn",
+			"data_field": "peer_asn",
 			"sortable": true,
 			"min-width" : "102px",
 			"class": [

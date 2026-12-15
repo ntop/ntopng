@@ -79,8 +79,45 @@ end
 
 -- ##############################################
 
+-- Ensure that tag values cannot be used to point to the RRDs of other entities
+function test_no_traversal(test)
+  local workingdir = ntop.getDirs().workingdir
+  local schemas = ts_utils.getLoadedSchemas()
+
+  for _, schema in pairs(schemas) do
+    if skipSchema(schema.name) then
+      goto continue
+    end
+
+    -- build the tags
+    local tags = {}
+    for _, tag_key in ipairs(schema._tags) do
+      tags[tag_key] = ternary(tag_key == "ifid", "1", "../../abcd")
+    end
+
+    local fpath = rrd.schema_get_full_path(schema, tags)
+    if fpath and string.find(string.sub(fpath, #workingdir + 1), "..", 1, true) then
+      return test:assertion_failed("path traversal: schema=".. schema.name ..", path=" .. fpath)
+    end
+
+    ::continue::
+  end
+
+  -- The last tag of these schemas is the RRD file name
+  local host_path = rrd.schema_get_full_path(ts_utils.getSchema("host:traffic"), {ifid = "1", host = "1.2.3.4"})
+  local iface_path = rrd.schema_get_full_path(ts_utils.getSchema("iface:ndpi"), {ifid = "1", protocol = "1/2/3/4/bytes"})
+  if host_path == iface_path then
+    return test:assertion_failed("iface:ndpi resolves to the host:traffic path " .. host_path)
+  end
+
+  return test:success()
+end
+
+-- ##############################################
+
 function run(tester)
   local rv = tester.run_test("rrd_paths:unique", test_unique_paths)
+  rv = tester.run_test("rrd_paths:no_traversal", test_no_traversal) and rv
 
   return rv
 end

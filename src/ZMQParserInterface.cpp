@@ -27,6 +27,11 @@
 #define DESCRIPTION_HASH_KEY "ntopng.zmq_fields.%d.description"
 #define LABEL_HASH_KEY "ntopng.zmq_fields.%d.labels"
 
+/* Limits for the template mappings received via ZMQ (see addMapping) */
+#define MAX_NUM_ZMQ_TEMPLATE_FIELDS 16384
+#define MAX_ZMQ_TEMPLATE_LABEL_LEN 128
+#define MAX_ZMQ_TEMPLATE_DESCR_LEN 511 /* See descr_buf in the destructor */
+
 /* **************************************************** */
 
 /* IMPORTANT: keep it in sync with flow_fields_description part of
@@ -314,6 +319,7 @@ ZMQParserInterface::~ZMQParserInterface() {
     descriptions_map_t::iterator it;
 
     snprintf(buf, sizeof(buf), DESCRIPTION_HASH_KEY, get_id());
+    ntop->getRedis()->del(buf); /* Only the current mappings */
 
     for (it = descriptions_map.begin(); it != descriptions_map.end(); it++) {
       char pen_buf[32], descr_buf[512];
@@ -330,6 +336,7 @@ ZMQParserInterface::~ZMQParserInterface() {
     labels_map_t::iterator it;
 
     snprintf(buf, sizeof(buf), LABEL_HASH_KEY, get_id());
+    ntop->getRedis()->del(buf); /* Only the current mappings */
 
     for (it = labels_map.begin(); it != labels_map.end(); it++) {
       char pen_buf[32];
@@ -354,6 +361,28 @@ void ZMQParserInterface::addMapping(const char* sym, u_int32_t num,
   pen_value_t cur_pair = make_pair(pen, num);
   bool native_value = false;
 
+  /* Templates are received from the network and saved in redis: bound both the
+     number of mappings and their length (the lock is not needed here as this is
+     the only thread that writes the maps) */
+  if ((label.size() > MAX_ZMQ_TEMPLATE_LABEL_LEN) ||
+      ((labels_map.size() >= MAX_NUM_ZMQ_TEMPLATE_FIELDS) &&
+       (labels_map.find(label) == labels_map.end()))) {
+    static bool limit_warning_sent = false;
+
+    if (!limit_warning_sent) {
+      ntop->getTrace()->traceEvent(
+          TRACE_WARNING,
+          "Too many (or too long) ZMQ template fields: ignoring field "
+          "[PEN: %u][field: %u][label len: %u]",
+          pen, num, (u_int)label.size());
+      limit_warning_sent = true;
+    }
+
+    return;
+  }
+
+  maps_lock.wrlock(__FILE__, __LINE__);
+
   if ((it = labels_map.find(label)) == labels_map.end())
     labels_map.insert(make_pair(label, cur_pair));
   else {
@@ -361,14 +390,18 @@ void ZMQParserInterface::addMapping(const char* sym, u_int32_t num,
     native_value = true;
   }
 
-  if (descr) {
+  if (descr && (descriptions_map.size() < MAX_NUM_ZMQ_TEMPLATE_FIELDS)) {
     descriptions_map_t::iterator dit;
-    description_value_t descr_pair = make_pair(descr, native_value);
+    description_value_t descr_pair =
+        make_pair(string(descr, strnlen(descr, MAX_ZMQ_TEMPLATE_DESCR_LEN)),
+                  native_value);
 
     if ((dit = descriptions_map.find(cur_pair)) == descriptions_map.end()) {
       descriptions_map.insert(make_pair(cur_pair, descr_pair));
     }
   }
+
+  maps_lock.unlock(__FILE__, __LINE__);
 }
 
 /* **************************************************** */
@@ -461,10 +494,28 @@ const char* ZMQParserInterface::getKeyDescription(u_int32_t pen,
 
 /* **************************************************** */
 
+/* Called by the web threads, concurrently with addMapping() */
+void ZMQParserInterface::luaGetKeyDescription(lua_State* vm, char* key) {
+  u_int32_t pen, field;
+  const char* descr;
+
+  maps_lock.rdlock(__FILE__, __LINE__);
+
+  if (getKeyId(key, strlen(key), &pen, &field) &&
+      (descr = getKeyDescription(pen, field)))
+    lua_pushstring(vm, descr);
+
+  maps_lock.unlock(__FILE__, __LINE__);
+}
+
+/* **************************************************** */
+
 void ZMQParserInterface::luaGetAllKeyDescription(lua_State* vm) {
   descriptions_map_t::iterator it;
 
   lua_newtable(vm);
+
+  maps_lock.rdlock(__FILE__, __LINE__); /* Concurrent with addMapping() */
 
   for (it = descriptions_map.begin(); it != descriptions_map.end(); ++it) {
     char pen_field[128];
@@ -480,6 +531,8 @@ void ZMQParserInterface::luaGetAllKeyDescription(lua_State* vm) {
     lua_insert(vm, -2);
     lua_settable(vm, -3);
   }
+
+  maps_lock.unlock(__FILE__, __LINE__);
 }
 
 /* **************************************************** */
@@ -689,7 +742,8 @@ u_int8_t ZMQParserInterface::parseEvent(const char* payload, int payload_size,
       if (json_object_object_get_ex(w, "sflow_samples", &z))
         zrs.flow_collection.sflow_samples = (u_int64_t)json_object_get_int64(z);
 
-      if (json_object_object_get_ex(w, "exporters", &z)) {
+      if (json_object_object_get_ex(w, "exporters", &z) &&
+          json_object_is_type(z, json_type_object)) {
         json_object_object_foreach(z, key, val) {
           // ntop->getTrace()->traceEvent(TRACE_NORMAL, "Exporter: %s", key);
           struct ndpi_in6_addr exporter_device_ip;
@@ -1205,6 +1259,15 @@ bool ZMQParserInterface::parsePENZeroField(ParsedFlow* const flow,
 
 /* **************************************************** */
 
+/* Nothing prevents a field from appearing more than once in a record: release
+   the value of a previous occurrence, as the ParsedFlow setters do */
+static void replaceString(char** dst, const char* src) {
+  if (*dst != NULL) free(*dst);
+  *dst = src ? strdup(src) : NULL;
+}
+
+/* **************************************************** */
+
 bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
                                            u_int32_t field,
                                            ParsedValue* value) {
@@ -1499,30 +1562,30 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
   case SRC_PROC_NAME:
     if (value->string && value->string[0]) {
       flow->setParsedProcessInfo();
-      flow->src_process_info.process_name = strdup(value->string);
+      replaceString(&flow->src_process_info.process_name, value->string);
     }
     break;
 
   case SRC_FATHER_PROC_NAME:
     if (value->string && value->string[0]) {
       flow->setParsedProcessInfo();
-      flow->src_process_info.father_process_name = strdup(value->string);
+      replaceString(&flow->src_process_info.father_process_name, value->string);
     }
     break;
 
   case SRC_PROC_PKG_NAME:
     if (value->string && value->string[0])
-      flow->src_process_info.pkg_name = strdup(value->string);
+      replaceString(&flow->src_process_info.pkg_name, value->string);
     break;
 
   case SRC_FATHER_PROC_PKG_NAME:
     if (value->string && value->string[0])
-      flow->src_process_info.father_pkg_name = strdup(value->string);
+      replaceString(&flow->src_process_info.father_pkg_name, value->string);
     break;
 
   case SRC_PROC_CMDLINE:
     if (value->string && value->string[0])
-      flow->src_process_info.cmd_line = strdup(value->string);
+      replaceString(&flow->src_process_info.cmd_line, value->string);
     break;
 
   case SRC_PROC_UID:
@@ -1535,18 +1598,18 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
 
   case SRC_PROC_USER_NAME:
     if (value->string && value->string[0])
-      flow->src_process_info.uid_name = strdup(value->string);
+      replaceString(&flow->src_process_info.uid_name, value->string);
     break;
 
   case SRC_FATHER_PROC_USER_NAME:
     if (value->string && value->string[0])
-      flow->src_process_info.father_uid_name = strdup(value->string);
+      replaceString(&flow->src_process_info.father_uid_name, value->string);
     break;
 
   case SRC_PROC_CONTAINER_ID:
     if (value->string && value->string[0]) {
       flow->setParsedContainerInfo();
-      flow->src_container_info.id = strdup(value->string);
+      replaceString(&flow->src_container_info.id, value->string);
     }
     break;
 
@@ -1561,30 +1624,30 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
   case DST_PROC_NAME:
     if (value->string && value->string[0]) {
       flow->setParsedProcessInfo();
-      flow->dst_process_info.process_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.process_name, value->string);
     }
     break;
 
   case DST_FATHER_PROC_NAME:
     if (value->string && value->string[0]) {
       flow->setParsedProcessInfo();
-      flow->dst_process_info.father_process_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.father_process_name, value->string);
     }
     break;
 
   case DST_PROC_PKG_NAME:
     if (value->string && value->string[0])
-      flow->dst_process_info.pkg_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.pkg_name, value->string);
     break;
 
   case DST_FATHER_PROC_PKG_NAME:
     if (value->string && value->string[0])
-      flow->dst_process_info.father_pkg_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.father_pkg_name, value->string);
     break;
 
   case DST_PROC_CMDLINE:
     if (value->string && value->string[0])
-      flow->dst_process_info.cmd_line = strdup(value->string);
+      replaceString(&flow->dst_process_info.cmd_line, value->string);
     break;
 
   case DST_PROC_UID:
@@ -1597,18 +1660,18 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
 
   case DST_PROC_USER_NAME:
     if (value->string && value->string[0])
-      flow->dst_process_info.uid_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.uid_name, value->string);
     break;
 
   case DST_FATHER_PROC_USER_NAME:
     if (value->string && value->string[0])
-      flow->dst_process_info.father_uid_name = strdup(value->string);
+      replaceString(&flow->dst_process_info.father_uid_name, value->string);
     break;
 
   case DST_PROC_CONTAINER_ID:
     if (value->string && value->string[0]) {
       flow->setParsedContainerInfo();
-      flow->dst_container_info.id = strdup(value->string);
+      replaceString(&flow->dst_container_info.id, value->string);
     }
     break;
 
@@ -2021,7 +2084,7 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
     flow->dst_port = htons((u_int32_t)value->int_num);
     ret = true;
   } else if (!strncmp(key, "INTERFACE_NAME", 7) && key_len == 14) {
-    flow->ifname = strdup((char*)json_object_get_string(jvalue));
+    replaceString(&flow->ifname, json_object_get_string(jvalue));
     ret = true;
   } else if (key_len >= 14 &&
              !strncmp(&key[key_len - 14], "FATHER_PROCESS", 14)) {
@@ -2030,8 +2093,8 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
     if (json_object_object_get_ex(jvalue, "UID", &obj))
       flow->src_process_info.father_uid = (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "UID_NAME", &obj))
-      flow->src_process_info.father_uid_name =
-          strdup((char*)json_object_get_string(obj));
+      replaceString(&flow->src_process_info.father_uid_name,
+                    json_object_get_string(obj));
     if (json_object_object_get_ex(jvalue, "GID", &obj))
       flow->src_process_info.father_gid = (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "VM_SIZE", &obj))
@@ -2041,8 +2104,8 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
       flow->src_process_info.peak_memory =
           (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "PROCESS_PATH", &obj))
-      flow->src_process_info.father_process_name =
-          strdup((char*)json_object_get_string(obj));
+      replaceString(&flow->src_process_info.father_process_name,
+                    json_object_get_string(obj));
     if (!flow->process_info_set) flow->process_info_set = true;
     ret = true;
 
@@ -2059,8 +2122,8 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
     if (json_object_object_get_ex(jvalue, "UID", &obj))
       flow->src_process_info.uid = (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "UID_NAME", &obj))
-      flow->src_process_info.uid_name =
-          strdup((char*)json_object_get_string(obj));
+      replaceString(&flow->src_process_info.uid_name,
+                    json_object_get_string(obj));
     if (json_object_object_get_ex(jvalue, "GID", &obj))
       flow->src_process_info.gid = (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "VM_SIZE", &obj))
@@ -2070,8 +2133,8 @@ bool ZMQParserInterface::parseNProbeAgentField(ParsedFlow* const flow,
       flow->src_process_info.peak_memory =
           (u_int32_t)json_object_get_int64(obj);
     if (json_object_object_get_ex(jvalue, "PROCESS_PATH", &obj))
-      flow->src_process_info.process_name =
-          strdup((char*)json_object_get_string(obj));
+      replaceString(&flow->src_process_info.process_name,
+                    json_object_get_string(obj));
     if (!flow->process_info_set) flow->process_info_set = true;
     ret = true;
 
@@ -2173,6 +2236,29 @@ static int isServerFirstByDefaultPort(
   }
 
   return (-1);
+}
+
+/* **************************************************** */
+
+/*
+  Whether the client and the server of a UDP protocol are decided by the
+  payload on the packet interfaces (requests and replies, see
+  Flow::getDirectionByPayload()) rather than by its detection: the exported
+  records carry no payload, so the first packet tells nothing about them
+  (e.g. a DHCP reply to unicast, whose request has been sent to broadcast).
+*/
+static bool isDirectionByPayloadProtocol(ParsedFlow* flow) {
+  switch (ndpi_get_lower_proto(flow->l7_proto.proto)) {
+    case NDPI_PROTOCOL_DNS:
+    case NDPI_PROTOCOL_NTP:
+    case NDPI_PROTOCOL_DHCP:
+    case NDPI_PROTOCOL_DHCPV6:
+    case NDPI_PROTOCOL_SNMP:
+      return (true);
+
+    default:
+      return (false);
+  }
 }
 
 /* **************************************************** */
@@ -2358,8 +2444,10 @@ bool ZMQParserInterface::preprocessFlow(ParsedFlow* flow) {
           /* As on the packet interfaces (see Flow::getDirectionByProtocol()):
            * final when the protocol is detected by DPI, also when the default
            * ports tell nothing (the client is the sender of the first packet,
-           * as exported) */
-          decided = (flow->getConfidence() == NDPI_CONFIDENCE_DPI);
+           * as exported), but for the protocols decided there by the payload:
+           * kept as exported, not final (see Flow::isDHCPServerClient()) */
+          decided = (flow->getConfidence() == NDPI_CONFIDENCE_DPI) &&
+                    ((server_first >= 0) || !isDirectionByPayloadProtocol(flow));
         } else
           server_first = (cli_port < srv_port) ? 1 : 0;
 
@@ -2411,9 +2499,15 @@ bool ZMQParserInterface::preprocessFlow(ParsedFlow* flow) {
 
 int ZMQParserInterface::parseSingleJSONFlow(json_object* o) {
   ParsedFlow flow;
-  struct json_object_iterator it = json_object_iter_begin(o);
-  struct json_object_iterator itEnd = json_object_iter_end(o);
+  struct json_object_iterator it, itEnd;
   int ret = 0;
+
+  /* A flow must be a JSON object: anything else (e.g. an array element
+     that is a number or a string) cannot be iterated with json_object_iter_* */
+  if (!json_object_is_type(o, json_type_object)) return -1;
+
+  it = json_object_iter_begin(o);
+  itEnd = json_object_iter_end(o);
 
   flow.direction = UNKNOWN_FLOW_DIRECTION;
 
@@ -2500,8 +2594,10 @@ int ZMQParserInterface::parseSingleJSONFlow(json_object* o) {
       if (!res) {
         switch (key_id) {
           case 0:
-            /* Handle embedded "json" object containing additional fields */
-            if (additional_o != NULL) {
+            /* Handle embedded "json" object containing additional fields
+             * (skip it unless it is actually a JSON object) */
+            if ((additional_o != NULL) &&
+                json_object_is_type(additional_o, json_type_object)) {
               struct json_object_iterator additional_it =
                   json_object_iter_begin(additional_o);
               struct json_object_iterator additional_itEnd =
@@ -2741,7 +2837,9 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
           if (strcmp(key_str, "json") == 0 && value_is_string) {
             json_object* additional_o = json_tokener_parse(vs.str);
 
-            if (additional_o) {
+            /* Only iterate it if it is actually a JSON object */
+            if ((additional_o != NULL) &&
+                json_object_is_type(additional_o, json_type_object)) {
               struct json_object_iterator additional_it =
                   json_object_iter_begin(additional_o);
               struct json_object_iterator additional_itEnd =
@@ -2765,9 +2863,9 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
 
                 json_object_iter_next(&additional_it);
               }
-
-              json_object_put(additional_o);
             }
+
+            if (additional_o) json_object_put(additional_o);
           }
           break;
         case UNKNOWN_FLOW_ELEMENT:
@@ -2950,15 +3048,18 @@ bool ZMQParserInterface::parseContainerInfo(
   /* Keep in sync with ZMQParserInterface::freeContainerInfo and
    * ParsedeBPF::~ParsedeBPF */
 
+  /* Release what a previous occurrence of the container info has set */
+  freeContainerInfo(container_info);
+  memset(container_info, 0, sizeof(*container_info));
+
   if (json_object_object_get_ex(jo, "ID", &obj))
-    container_info->id = strdup((char*)json_object_get_string(obj));
+    replaceString(&container_info->id, json_object_get_string(obj));
 
   if (json_object_object_get_ex(jo, "K8S", &obj)) {
     if (json_object_object_get_ex(obj, "POD", &obj2))
-      container_info->data.k8s.pod =
-          strdup((char*)json_object_get_string(obj2));
+      replaceString(&container_info->data.k8s.pod, json_object_get_string(obj2));
     if (json_object_object_get_ex(obj, "NS", &obj2))
-      container_info->data.k8s.ns = strdup((char*)json_object_get_string(obj2));
+      replaceString(&container_info->data.k8s.ns, json_object_get_string(obj2));
     container_info->data_type = container_info_data_type_k8s;
   } else if (json_object_object_get_ex(jo, "DOCKER", &obj)) {
     container_info->data_type = container_info_data_type_k8s;
@@ -2967,7 +3068,7 @@ bool ZMQParserInterface::parseContainerInfo(
 
   if (obj) {
     if (json_object_object_get_ex(obj, "NAME", &obj2))
-      container_info->name = strdup((char*)json_object_get_string(obj2));
+      replaceString(&container_info->name, json_object_get_string(obj2));
   }
 
   return true;
@@ -2995,6 +3096,12 @@ u_int8_t ZMQParserInterface::parseJSONCounter(const char* payload,
 
   memset(&stats, 0, sizeof(stats));
   o = json_tokener_parse_verbose(payload, &jerr);
+
+  if ((o != NULL) && !json_object_is_type(o, json_type_object)) {
+    /* Valid JSON but not an object: it cannot be iterated */
+    json_object_put(o);
+    o = NULL;
+  }
 
   if (o != NULL) {
     struct json_object_iterator it = json_object_iter_begin(o);
@@ -3229,7 +3336,8 @@ u_int8_t ZMQParserInterface::parseTLVCounter(const char* payload,
         stats.ifIndex = (u_int32_t)value.int_num;
         break;
       case SFLOW_IF_NAME:
-        stats.ifName = strdup((char*)value.string);
+        /* value.string is NULL when the item carries an integer */
+        if (value_is_string) replaceString(&stats.ifName, value.string);
         break;
       case SFLOW_IF_TYPE:
         stats.ifType = (u_int32_t)value.int_num;
@@ -3238,13 +3346,13 @@ u_int8_t ZMQParserInterface::parseTLVCounter(const char* payload,
         stats.ifSpeed = (u_int32_t)value.int_num;
         break;
       case SFLOW_IF_DIRECTION:
-        stats.ifFullDuplex = (!strcmp(value.string, "Full")) ? true : false;
+        stats.ifFullDuplex = value_is_string && !strcmp(value.string, "Full");
         break;
       case SFLOW_IF_ADMIN_STATUS:
-        stats.ifAdminStatus = (!strcmp(value.string, "Up")) ? true : false;
+        stats.ifAdminStatus = value_is_string && !strcmp(value.string, "Up");
         break;
       case SFLOW_IF_OPER_STATUS:
-        stats.ifOperStatus = (!strcmp(value.string, "Up")) ? true : false;
+        stats.ifOperStatus = value_is_string && !strcmp(value.string, "Up");
         break;
       case SFLOW_IF_IN_OCTETS:
         stats.ifInOctets = value.int_num;
@@ -3512,37 +3620,44 @@ u_int8_t ZMQParserInterface::parseListeningPorts(const char* payload,
 
   if (o != NULL) {
     json_object* z;
-    ListeningPorts pinfo;
+    /* Parsed once and shared, not copied, by all the hosts of the message */
+    std::shared_ptr<ListeningPorts> pinfo = std::make_shared<ListeningPorts>();
     u_int16_t vlan_id = 0;
 
     /* Parse port information */
     if (json_object_object_get_ex(o, "listening-ports", &z)) {
       enum json_type o_type = json_object_get_type(z);
       if (o_type == json_type_object) {
-        pinfo.parsePorts(z);
+        pinfo->parsePorts(z);
 
         /* Parse list of IP addresses */
         if (json_object_object_get_ex(o, "ip-addresses", &z)) {
           enum json_type o_type = json_object_get_type(z);
 
           if (o_type == json_type_array) {
-            time_t now = time(NULL);
-
             for (u_int i = 0; i < (u_int)json_object_array_length(z); i++) {
               Host* h = NULL;
               json_object* host = json_object_array_get_idx(z, i);
               const char* ip_addr = json_object_get_string(host);
+              IpAddress ip;
 
               // ntop->getTrace()->traceEvent(TRACE_NORMAL, "Received listening
               // ports for %s", ip_addr);
               // ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s", payload);
 
+              /* Only IP addresses are expected here: do not use getHost() as
+                 it handles anything else as a symbolic name, searched by
+                 walking all the active hosts (too expensive for untrusted
+                 input on the collector thread) */
+              if (!Utils::isIPAddress(ip_addr)) continue;
+
               /* Assign list of ports to the host */
 
-              h = getHost((char*)ip_addr, vlan_id, 0 /* observationPointId */,
-                          true /* inline */);
+              ip.set(ip_addr);
+              h = getHostByIP(&ip, vlan_id, 0 /* observationPointId */,
+                              true /* inline */);
               if (h) {
-                h->setListeningPorts(pinfo, now);
+                h->setListeningPorts(pinfo);
               } else {
                 // ntop->getTrace()->traceEvent(TRACE_INFO, "Unable to find host
                 // %s", (char *)ip_addr);
@@ -3565,6 +3680,12 @@ u_int8_t ZMQParserInterface::parseSNMPIntefaces(const char* payload,
                                                 int payload_size, void* data) {
   enum json_tokener_error jerr = json_tokener_success;
   json_object* f = json_tokener_parse_verbose(payload, &jerr);
+
+  if ((f != NULL) && !json_object_is_type(f, json_type_object)) {
+    /* Valid JSON but not an object: it cannot be iterated */
+    json_object_put(f);
+    f = NULL;
+  }
 
   if (f != NULL) {
     struct json_object_iterator it = json_object_iter_begin(f);

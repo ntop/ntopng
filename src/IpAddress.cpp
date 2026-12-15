@@ -168,9 +168,8 @@ void IpAddress::checkIP() {
     else if (ntop->isLocalAddress(AF_INET, &addr.ipType.ipv4, &local_network_id,
                                   &nmask_bits)) {
       addr.localIP = true;
-      if (!ntop->isBroadcastIPDisabled() && nmask_bits > 0 &&
-          nmask_bits < 31) { /* /0 no mask, /32 is just an host, /31 is a
-                                point-to-point */
+      /* /0 no mask, /32 is just an host, /31 is a point-to-point */
+      if (nmask_bits > 0 && nmask_bits < 31) {
         nmask = ~(((u_int32_t)1 << (32 - nmask_bits)) - 1);
         if (a == (a |
                   ~nmask) /* e.g., 10.0.0.0/8 -> matches 10.255.255.255.255 */

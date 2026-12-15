@@ -311,8 +311,13 @@ local function isUserAccessAllowed(tags, schema_name)
 		return false
 	end
 
-	-- Note: tags.host can contain a MAC address for local broadcast domain hosts
-	local host = tags.host_ip or tags.host
+	-- Note: tags.host is what selects the timeseries, so that is the host to check.
+	-- Only for local broadcast domain hosts serialized by MAC it is a <mac>_v4/_v6 key,
+	-- with the IP address set by ts_data in tags.host_ip
+	local host = tags.host
+	if host and tags.host_ip and string.match(host, "^%x%x:%x%x:%x%x:%x%x:%x%x:%x%x_v[46]$") then
+		host = tags.host_ip
+	end
 	if host and not ntop.isAllowedNetwork(host) then
 		traceError(TRACE_ERROR, TRACE_CONSOLE, "User: " .. user .. " is not allowed to access host " .. host)
 		return false
