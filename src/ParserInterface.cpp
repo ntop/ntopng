@@ -350,6 +350,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     } else {
       /* Existing flow */
       bool exporter_found = false, duplicated_flow = false;
+      /* Compute what is the exporter per direction */
       struct ndpi_in6_addr addr = src2dst_direction ? flow->getOriginalExporterIP(&exporter_found) : flow->getOriginalReverseExporterIP(&exporter_found);
 
 #if defined(NTOPNG_PRO)
@@ -358,7 +359,9 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
       if (ntop->getPrefs()->isFlowDedupEnabled()
 	  && exporter_found
-          && (memcmp(&addr, &zflow->exporter_device_ip, sizeof(struct ndpi_in6_addr)) == 0)
+/* If this is not the previous per-direction exporter, it is a duplicated flow exporter
+   hence this flow is considered as duplicated */
+          && (memcmp(&addr, &zflow->exporter_device_ip, sizeof(struct ndpi_in6_addr)) != 0)
 	 )
 	duplicated_flow = true;
 
