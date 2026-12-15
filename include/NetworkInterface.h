@@ -391,6 +391,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
       next_idle_flow_purge, next_idle_host_purge, next_idle_other_purge;
   bool running, shutting_down, is_idle;
   NetworkStats** networkStats; /* One stats entry per network defined (-m) */
+  u_int32_t num_network_stats; /* Entries of networkStats: the networks defined when it was allocated */
   InterfaceStatsHash* interfaceStats;
   dhcp_range *dhcp_ranges, *dhcp_ranges_shadow;
 

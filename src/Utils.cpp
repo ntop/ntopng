@@ -1903,7 +1903,7 @@ bool Utils::postHTTPJsonData(char* bearer_token, char* username, char* password,
 
     if (connect_timeout) {
 #ifdef HAVE_CURLOPT_CONNECTTIMEOUT_MS
-      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, connect_timeout * 1000);
+      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, connect_timeout * 1000L);
 #else
       curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, connect_timeout);
 #endif
@@ -2012,7 +2012,7 @@ bool Utils::postHTTPJsonData(char* bearer_token, char* username, char* password,
 
     if (connect_timeout) {
 #ifdef HAVE_CURLOPT_CONNECTTIMEOUT_MS
-      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, connect_timeout * 1000);
+      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, connect_timeout * 1000L);
 #else
       curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, connect_timeout);
 #endif
@@ -2117,7 +2117,7 @@ bool Utils::postHTTPTextFile(lua_State* vm, char* username, char* password,
 
     if (connect_timeout > 0) {
 #ifdef HAVE_CURLOPT_CONNECTTIMEOUT_MS
-      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, connect_timeout * 1000);
+      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, connect_timeout * 1000L);
 #else
       curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, connect_timeout);
 #endif
@@ -2750,7 +2750,7 @@ bool Utils::httpGetPostPutPatch(lua_State* vm, char* url, HttpMethod method,
 
     if (opts.connect_timeout > 0) {
 #ifdef HAVE_CURLOPT_CONNECTTIMEOUT_MS
-      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, opts.connect_timeout * 1000);
+      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, opts.connect_timeout * 1000L);
 #else
       curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, opts.connect_timeout);
 #endif
@@ -2922,7 +2922,7 @@ long Utils::httpGet(const char* url,
 
     if (connect_timeout > 0) {
 #ifdef HAVE_CURLOPT_CONNECTTIMEOUT_MS
-      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, connect_timeout * 1000);
+      curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT_MS, connect_timeout * 1000L);
 #else
       curl_easy_setopt(curl, CURLOPT_CONNECTTIMEOUT, connect_timeout);
 #endif

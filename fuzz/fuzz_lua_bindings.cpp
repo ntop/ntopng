@@ -174,6 +174,14 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv) {
   // Final cleanup
   atexit(cleanup);
 
+  /* No network: the HTTP bindings (ntop.httpGet() and the like) send their
+   * requests to the HTTP_PROXY proxy, a closed local port, so they fail at
+   * once instead of waiting for a remote server until the fuzzer timeout */
+  setenv("HTTP_PROXY", "http://127.0.0.1:1", 1);
+  unsetenv("HTTP_PROXY_PORT");
+  unsetenv("NO_PROXY");
+  unsetenv("no_proxy");
+
   Prefs *prefs = NULL;
 
   if ((ntop = new (std::nothrow) Ntop(PROG_NAME)) == NULL) _exit(1);
@@ -308,6 +316,9 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   if (count == 0) return 0;
 
   func_idx = method_idx % count;
+
+  /* ntop.msleep() only waits (up to 1 minute): longer than the fuzzer timeout */
+  if (strcmp(reg[func_idx].name, "msleep") == 0) return 0;
 
   reset_context();
 

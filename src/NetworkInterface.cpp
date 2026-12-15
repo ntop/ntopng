@@ -204,7 +204,7 @@ NetworkInterface::NetworkInterface(const char* name,
     ifSpeed = 0;
   }
 
-  networkStats = NULL;
+  networkStats = NULL, num_network_stats = 0;
 
 #ifdef NTOPNG_PRO
 #ifdef HAVE_NEDGE
@@ -322,7 +322,7 @@ void NetworkInterface::init(const char* interface_name) {
   hosts_bcast_domain_last_update = 0;
 
   ip_addresses = "";
-  networkStats = NULL;
+  networkStats = NULL, num_network_stats = 0;
   cpu_affinity = -1;
 
   gettimeofday(&last_periodic_stats_update, NULL);
@@ -1183,9 +1183,7 @@ NetworkInterface::~NetworkInterface() {
   if (ndpiStats) delete ndpiStats;
   if (dscpStats) delete dscpStats;
   if (networkStats) {
-    u_int32_t numNetworks = (u_int32_t)(ntop->getMaxLocalNetworksID() + 1);
-
-    for (u_int32_t i = 0; i < numNetworks; i++) delete networkStats[i];
+    for (u_int32_t i = 0; i < num_network_stats; i++) delete networkStats[i];
 
     delete[] networkStats;
   }
@@ -10133,6 +10131,7 @@ void NetworkInterface::allocateStructures(bool disable_dump) {
 
     for (u_int32_t i = 0; i < numNetworks; i++)
       networkStats[i] = new NetworkStats(this, i);
+    num_network_stats = numNetworks;
   } catch (std::bad_alloc& ba) {
     static bool oom_warning_sent = false;
 
@@ -10230,7 +10229,8 @@ void NetworkInterface::getSiteNetworks(u_int16_t site_id, lua_State* vm) const {
 /* **************************************** */
 
 NetworkStats* NetworkInterface::getNetworkStats(u_int32_t networkId) const {
-  if ((networkStats == NULL) || (networkId >= (u_int32_t)(ntop->getMaxLocalNetworksID() + 1)))
+  /* Networks added after the allocation (ntop.addLocalNetwork()) have no stats */
+  if ((networkStats == NULL) || (networkId >= num_network_stats))
     return (NULL);
   else
     return (networkStats[networkId]);

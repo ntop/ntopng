@@ -51,6 +51,22 @@ Prefs::Prefs(Ntop* _ntop) {
   local_networks_set = false, shutdown_when_done = false;
   local_networks_vlans = NULL;
   enable_users_login = true, disable_localhost_login = false;
+
+#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+  /* Set by reloadPrefsFromRedis(), that the fuzzers do not call: the same
+   * defaults here */
+  disable_alerts = enable_flow_device_port_rrd_creation =
+    enable_observation_points_rrd_creation = false;
+  local_host_cache_duration = LOCAL_HOSTS_CACHE_DURATION,
+    max_ui_strlen = CONST_DEFAULT_MAX_UI_STRLEN;
+  max_entity_alerts = ALERTS_MANAGER_MAX_ENTITY_ALERTS,
+    max_num_secs_before_delete_alert = ALERTS_MAX_SECS_BEFORE_PURGE,
+    alert_page_refresh_rate = ALERTS_PAGE_REFRESH_RATE;
+  safe_search_dns_ip = Utils::inet_addr(DEFAULT_SAFE_SEARCH_DNS);
+  global_primary_dns_ip = global_secondary_dns_ip =
+    Utils::inet_addr(DEFAULT_GLOBAL_DNS);
+#endif
+
   enable_dns_resolution = sniff_dns_responses = sniff_name_responses =
     sniff_local_name_responses = true,
     limited_resources_mode = false;

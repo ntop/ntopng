@@ -7564,31 +7564,23 @@ static const char** make_argv(lua_State* vm, int* argc_out, u_int offset,
   int i;
   int argc = lua_gettop(vm) + 1 - offset + extra_args;
 
+  /* Check the arguments before allocating the array: luaL_error() never
+   * returns, so an array allocated before it would leak */
+  for (i = extra_args; i < argc; i++) {
+    /* accepts string or number */
+    if (!lua_isstring(vm, (i - extra_args) + offset))
+      luaL_error(vm, "Invalid arg #%d: args must be strings or numbers", i);
+  }
+
   if (!(argv = (const char**)calloc(argc, sizeof(char*))))
     /* raise an error and never return */
     luaL_error(vm, "Can't allocate memory for arguments array");
 
-  /* fprintf(stderr, "%s\n", argv[0]); */
   for (i = 0; i < argc; i++) {
-    if (i < extra_args) {
+    if (i < extra_args)
       argv[i] = ""; /* put an empty extra argument */
-    } else {
-      int idx = (i - extra_args) + offset;
-
-      /* accepts string or number */
-      if (lua_isstring(vm, idx) || lua_isnumber(vm, idx)) {
-        if (!(argv[i] = (char*)lua_tostring(vm, idx))) {
-          /* raise an error and never return */
-          luaL_error(vm, "Error duplicating string area for arg #%d", i);
-        }
-        // printf("@%u: %s\n", i, argv[i]);
-      } else {
-        /* raise an error and never return */
-        luaL_error(vm, "Invalid arg #%d: args must be strings or numbers", i);
-      }
-    }
-
-    // ntop->getTrace()->traceEvent(TRACE_NORMAL, "[%d] %s", i, argv[i]);
+    else
+      argv[i] = lua_tostring(vm, (i - extra_args) + offset);
   }
 
   *argc_out = argc;
