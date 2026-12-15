@@ -32,6 +32,10 @@ local function is_l7_timeseries_available()
    return areInterfaceL7TimeseriesEnabled()
 end
 
+local function is_asn_timeseries_available()
+   return ntop.getPref("ntopng.prefs.asn_rrd_creation") == "1"
+end
+
 -- Issues (Enterprise XXL+, Issues preference on), for users allowed to see the alerts
 local function is_issues_available()
    if not (ntop.issuesIsEnabled and ntop.issuesIsEnabled()) then
@@ -49,6 +53,7 @@ dashboard_utils.module_available = {
    ['historical_flows']   = is_clickhouse_available,
    ['active_scan'] = ascan_status_utils.is_available,
    ['l7_timeseries'] = is_l7_timeseries_available,
+   ['asn_timeseries'] = is_asn_timeseries_available,
    ['packet_interface'] = interface.isPacketInterface,
    ['zmq_interface'] = interface.isZMQInterface,
    ['issues'] = is_issues_available,
@@ -125,6 +130,10 @@ local function get_templates_from_dir(templates_dir)
       local filtered_components = {}
       for _, c in ipairs(template.components) do
          if check_requires(c.requires) then
+            filtered_components[#filtered_components+1] = c
+         elseif c.requires.unavailable_i18n then
+            -- Keep the component and tell the user why it has no data
+            c.unavailable_i18n = c.requires.unavailable_i18n
             filtered_components[#filtered_components+1] = c
          end
       end

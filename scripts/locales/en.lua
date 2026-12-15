@@ -3235,6 +3235,7 @@ local lang = {
     ["updated_at"] = "Updated %{time}",
     ["waiting_assets_discovery"] = "Waiting for assets to be detected on your network...",
     ["asn_dashboard"] = {
+      ["asn_timeseries_disabled"] = "Autonomous Systems timeseries are disabled: enable them in the Timeseries preferences",
       ["top_ix_exporter_interfaces"] = "Top IX Exporter Interfaces",
       ["top_peering_exporter_interfaces"] = "Top Peering Exporter Interfaces",
       ["top_transit_exporter_interfaces"] = "Top Transit Exporter Interfaces",

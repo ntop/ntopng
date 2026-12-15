@@ -72,7 +72,7 @@ function ts_all_asn.listASNs(tags)
 end
 
 function ts_all_asn.getTimeseries(tags, tsOptions)
-    if (not ntop.getCache("ntopng.prefs.asn_rrd_creation")) or (not tags.epoch_begin) or (not tags.epoch_end) then
+    if (ntop.getPref("ntopng.prefs.asn_rrd_creation") ~= "1") or (not tags.epoch_begin) or (not tags.epoch_end) then
         return {}
     end
 

@@ -175,6 +175,10 @@
 		    "time_offset" : "",
 			"width" : 12,
 			"height" : 4,
+			"requires" : {
+				"modules" : [ "asn_timeseries" ],
+				"unavailable_i18n" : "dashboard.asn_dashboard.asn_timeseries_disabled"
+			},
 			"params" : {
 				"url" : "/lua/rest/v2/get/asn/get_top_asn.lua",
 				"url_params" : { 

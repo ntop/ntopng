@@ -205,7 +205,7 @@ local timeseries_list = {{
 local function addTopTimeseries(tags, tsOptions)
     require "lua_utils_gui"
     local timeseries = {}
-    local asn_ts_enabled = ntop.getCache("ntopng.prefs.asn_rrd_creation")
+    local asn_ts_enabled = ntop.getPref("ntopng.prefs.asn_rrd_creation") == "1"
 
     -- Top Exporters - ASN
     -- Note: a single grouped query, series with no data are not returned
