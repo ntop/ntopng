@@ -86,6 +86,22 @@ static void cleanup() {
   if (ntop) delete ntop;
 }
 
+/*
+ * A fresh context for each input, as LuaEngine creates one per script: the
+ * bindings change it (e.g. interface.select() of a missing interface sets a
+ * NULL interface), and a change left by an input must not affect the next
+ * ones, or their crashes cannot be reproduced from the input alone.
+ */
+static void reset_context() {
+  if (ctx) delete ctx;
+
+  if ((ctx = new (std::nothrow) NtopngLuaContext()) == NULL) _exit(1);
+  ctx->iface = iface;
+
+  lua_pushlightuserdata(vm, ctx);
+  lua_setglobal(vm, "userdata");
+}
+
 /**
  * Set the CLI args for prefs.
  *
@@ -177,16 +193,11 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv) {
   iface = new NetworkInterface("custom");
   iface->allocateStructures();
 
-  /* A raw Lua state plus the context the bindings read back through
-   * getUserdata() (the global "userdata" light userdata), mirroring what
-   * LuaEngine does before running a script. */
+  /* A raw Lua state; the context the bindings read back through
+   * getUserdata() (the global "userdata" light userdata) is set for each
+   * input by reset_context(), mirroring what LuaEngine does before running
+   * a script. */
   if ((vm = luaL_newstate()) == NULL) _exit(1);
-
-  if ((ctx = new (std::nothrow) NtopngLuaContext()) == NULL) _exit(1);
-  ctx->iface = iface;
-
-  lua_pushlightuserdata(vm, ctx);
-  lua_setglobal(vm, "userdata");
 
   tables[0] = ntop_interface_reg;
   tables[1] = ntop_reg;
@@ -297,6 +308,8 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   if (count == 0) return 0;
 
   func_idx = method_idx % count;
+
+  reset_context();
 
   lua_settop(vm, 0);
   lua_pushcfunction(vm, reg[func_idx].func);
