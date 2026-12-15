@@ -62,8 +62,11 @@ return function(f)
             i18n = "active_monitoring_stats.active_monitoring",
             icon = "fas fa-heartbeat",
             url = "/lua/active_monitoring.lua",
-            hidden = f.is_windows,
-            reason = { reason("platform", "menu.reason.is_windows", "menu.suggestion.is_windows") }
+            hidden = f.is_windows or f.is_asn_mode_pref,
+            reason = {
+                f.is_windows and reason("platform", "menu.reason.is_windows", "menu.suggestion.is_windows") or nil,
+                f.is_asn_mode_pref and reason("feature", "menu.reason.is_asn_mode_enabled", "menu.suggestion.is_asn_mode_enabled") or nil,
+            }
         }, {
             key = "network_discovery",
             i18n = "discover.network_discovery",

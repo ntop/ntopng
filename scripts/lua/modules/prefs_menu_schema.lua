@@ -145,7 +145,9 @@ function M.get_sections(flags)
                 description = i18n("prefs.toggle_active_monitoring_description"),
                 type = "toggle",
                 redis_key = "ntopng.prefs.active_monitoring",
-                default = "0"
+                default = "0",
+                locked = lock_asn_mode,
+                forced_value = off_in_asn_mode
             }}
         },
 
