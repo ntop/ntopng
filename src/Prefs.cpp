@@ -545,16 +545,15 @@ void usage() {
 	 "or a path to a file\n"
 	 "                                    | of <network>=<VLAN id> entries. "
 	 "Packets whose source\n"
-	 "                                    | IP (or destination IP, when the "
-	 "source is not listed)\n"
-	 "                                    | belongs to a listed network "
+	 "                                    | IP belongs to a listed network "
 	 "with a different VLAN\n"
 	 "                                    | are discarded (duplicated traffic). "
-	 "IPs not in a listed\n"
+	 "Sources not in a listed\n"
 	 "                                    | network are remote: "
 	 "use 0.0.0.0/0=<VLAN id>\n"
 	 "                                    | (::/0 for IPv6) to check them "
 	 "(0 = untagged).\n"
+	 "                                    | Implies --ignore-vlans.\n"
 	 "                                    | Example:\n"
 	 "                                    | -M "
 	 "\"192.168.1.0/24=5,10.0.0.0/8=27,0.0.0.0/0=30\"\n"
@@ -1823,6 +1822,9 @@ int Prefs::setOption(int optkey, char* optarg) {
     char* cur_vlans = parseLocalNetworks(optarg);
 
     if (cur_vlans) {
+      /* The VLAN is only used to discard duplicated traffic: not shown */
+      ignore_vlans = true;
+
       if (local_networks_vlans == NULL)
 	local_networks_vlans = cur_vlans;
       else {

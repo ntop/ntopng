@@ -49,7 +49,7 @@ Then make sure that the configuration file /etc/ntopng/localnetworks.txt is read
 
 ### Expected VLAN of Local Networks {#local-networks-vlans}
 
-When the same traffic is captured more than once on different VLANs (e.g. a SPAN port mirroring several VLANs a packet crosses), ntopng can be told on which VLAN the packets of each network are expected with the `--local-networks-vlans` (`-M`) option. A packet whose source IP belongs to a configured network, and whose VLAN is not the expected one, is discarded without updating any statistics. When the source IP has no expected VLAN, the destination IP is checked the same way, so that traffic from an unlisted network towards a listed one is also counted once. IPs not belonging to any listed network are considered remote: they are checked only when the `0.0.0.0/0` (IPv4) or `::/0` (IPv6) network is configured, with VLAN 0 meaning untagged traffic. The local networks of `--local-networks` are not taken into account.
+When the same traffic is captured more than once on different VLANs (e.g. a SPAN port mirroring several VLANs a packet crosses), ntopng can be told on which VLAN the packets of each network are expected with the `--local-networks-vlans` (`-M`) option. A packet whose source IP belongs to a configured network, and whose VLAN is not the expected one, is discarded without updating any statistics: the destination IP is not checked. Sources not belonging to any listed network are considered remote: they are checked only when the `0.0.0.0/0` (IPv4) or `::/0` (IPv6) network is configured, with VLAN 0 meaning untagged traffic. The local networks of `--local-networks` are not taken into account.
 
 ```bash
 ntopng --local-networks 10.0.0.0/8,192.168.2.0/24 --local-networks-vlans 10.0.0.0/8=5,192.168.2.0/24=27,0.0.0.0/0=0 <plus other options>
@@ -57,8 +57,9 @@ ntopng --local-networks 10.0.0.0/8,192.168.2.0/24 --local-networks-vlans 10.0.0.
 
 Like `--local-networks`, the option also accepts the path of a file with one or more `<network>=<VLAN id>` entries per line. Notes:
 
-- The source IP of each packet is checked first, against the most specific listed network; the destination IP is checked only when the source matches no listed network (i.e. when `0.0.0.0/0` / `::/0` is not configured and the source is remote).
+- Only the source IP of each packet is checked, against the most specific listed network.
 - With QinQ (stacked VLAN tags) the outer VLAN is checked. Untagged packets have VLAN 0.
+- The VLAN is only used to discard the duplicated packets: the option implies `--ignore-vlans`, so the accepted packets are accounted without VLAN (hosts and flows are not split by VLAN).
 - The check applies to captured packets only (not to flows collected from nProbe).
 - The number of discarded packets is reported as `vlan_mismatch_discards` by the interface data REST API (`/lua/rest/v2/get/interface/data.lua`) and in the interface overview page. On a view interface it is the sum of the viewed interfaces.
 
