@@ -6197,7 +6197,7 @@ static bool flow_matches(Flow* f, struct flowHostRetriever* retriever) {
     if (retriever->pag &&
         retriever->pag->unidirectionalTraffic(&unidirectional) &&
         ((unidirectional && !f->isOneWay()) ||
-         (!unidirectional && f->isBidirectional())))
+         (!unidirectional && !f->isBidirectional())))
       return (false);
 
     /* Unicast: at least one between client and server is unicast address */

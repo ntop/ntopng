@@ -2264,7 +2264,9 @@ function printActiveFlowsDropdown(base_url, page_params, ifstats, flowstats, is_
         printDropdownEntries({{"unicast", i18n("flows_page.non_multicast")},
                               {"broadcast_multicast", i18n("flows_page.multicast")},
                               {"one_way_unicast", i18n("flows_page.one_way_non_multicast")},
-                              {"one_way_broadcast_multicast", i18n("flows_page.one_way_multicast")}}, base_url,
+                              {"one_way_broadcast_multicast", i18n("flows_page.one_way_multicast")},
+                              {"bidirectional_unicast", i18n("flows_page.bidirectional_non_multicast")},
+                              {"bidirectional_broadcast_multicast", i18n("flows_page.bidirectional_multicast")}}, base_url,
             traffic_type_params, "traffic_type", page_params.traffic_type)
         print [[\
 	      </ul>\

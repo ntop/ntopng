@@ -183,6 +183,8 @@ function getFlowsFilter()
 
         if traffic_type:contains("one_way") then
             pageinfo["unidirectional"] = true
+        elseif traffic_type:contains("bidirectional") then
+            pageinfo["unidirectional"] = false
         end
     end
 

@@ -453,6 +453,16 @@ local traffic_filters = {
 		value = "one_way_broadcast_multicast",
 		label = i18n("flows_page.one_way_multicast"),
 	},
+	{
+		key = "traffic_type",
+		value = "bidirectional_unicast",
+		label = i18n("flows_page.bidirectional_non_multicast"),
+	},
+	{
+		key = "traffic_type",
+		value = "bidirectional_broadcast_multicast",
+		label = i18n("flows_page.bidirectional_multicast"),
+	},
 }
 
 rsp[#rsp + 1] = {
