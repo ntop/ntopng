@@ -272,10 +272,15 @@ void Paginator::readOptions(lua_State* L, int index) {
           alert_type_filter = lua_tointeger(L, -1);
         else if (!strcmp(key, "riskFilter"))
           risk_filter = lua_tointeger(L, -1);
-        else if (!strcmp(key, "statusSeverityFilter"))
-          alert_type_severity_filter = (AlertLevelGroup)lua_tointeger(L, -1);
-        else if (!strcmp(key, "interfaceRole"))
-          interface_role = (SNMPInterfaceRole)lua_tointeger(L, -1);
+        else if (!strcmp(key, "statusSeverityFilter")) {
+          if (ntop_lua_check_range(L, __FUNCTION__, -1, alert_level_group_none,
+                                   ALERT_LEVEL_GROUP_MAX_LEVEL) == CONST_LUA_OK)
+            alert_type_severity_filter = (AlertLevelGroup)lua_tointeger(L, -1);
+        } else if (!strcmp(key, "interfaceRole")) {
+          if (ntop_lua_check_range(L, __FUNCTION__, -1, role_other,
+                                   role_max_value) == CONST_LUA_OK)
+            interface_role = (SNMPInterfaceRole)lua_tointeger(L, -1);
+        }
         // else
         // ntop->getTrace()->traceEvent(TRACE_ERROR, "Invalid int type (%d) for
         // option %s", lua_tointeger(L, -1), key);

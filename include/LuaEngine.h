@@ -234,6 +234,11 @@ extern void lua_push_bool_table_entry(lua_State* L, const char* key,
 
 int ntop_lua_check(lua_State* vm, const char* func, int pos, int expected_type);
 
+/* Checks that the value at pos is a number in [min, max): use it before
+   casting a Lua number to an enum, as out-of-range enum values are undefined */
+int ntop_lua_check_range(lua_State* vm, const char* func, int pos,
+                         lua_Integer min, lua_Integer max);
+
 /**
  * @brief Checks the lua stack after a C function is called
  *

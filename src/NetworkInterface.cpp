@@ -2997,13 +2997,14 @@ bool NetworkInterface::dissectPacket(
 
   /* Sanity check on the timestamp: time_t is (almost always) a signed 64-bit integer,
      so arithmetic on it can trigger undefined behavior when the value is close
-     to the max representable value. This surfaced during fuzzing under UBSan,
+     to the max representable value, or negative (the difference with a later
+     packet overflows). This surfaced during fuzzing under UBSan,
      using extremely pathological inputs.
      Rather than adding checks throughout the codebase, we drop packets with
      unrealistic timestamps here instead. */
   /* TODO: should we enable this check unconditionally? */
 #ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
-  if(h->ts.tv_sec > TIME_T_MAX - 3600 * 24 /* Some random value */) {
+  if((h->ts.tv_sec < 0) || (h->ts.tv_sec > TIME_T_MAX - 3600 * 24 /* Some random value */)) {
     /* We can't safely call incStats here because it uses the very
        timestamp that we want to ignore... */
     if (!shown) {
@@ -14080,7 +14081,7 @@ void NetworkInterface::sort_and_filter_flow_stats(
 void NetworkInterface::getFilteredLiveFlowsStats(lua_State* vm) {
   u_int32_t begin_slot = 0;
   struct aggregated_stats stats;
-  AnalysisCriteria filter_type = (AnalysisCriteria)lua_tonumber(vm, 1);
+  AnalysisCriteria filter_type = (AnalysisCriteria)lua_tointeger(vm, 1);
   char* host_ip = NULL;
   char* flow_device_ip = NULL;
   u_int16_t vlan_id = NO_VLAN /* Any VLAN */;
