@@ -69,7 +69,7 @@ void ProtoCounter::print(u_int16_t proto_id, NetworkInterface* iface) {
            (long long unsigned)packets.getSent(),
            (long long unsigned)packets.getRcvd(),
            (long long unsigned)bytes.getSent(),
-           (long long unsigned)bytes.getRcvd(), duration);
+           (long long unsigned)bytes.getRcvd(), (u_int32_t)duration);
 }
 
 /* *************************************************/
@@ -119,7 +119,7 @@ void ProtoCounter::lua(lua_State* vm, NetworkInterface* iface, bool tsLua,
 
         snprintf(buf, sizeof(buf), "%llu|%llu|%u",
                  (unsigned long long)bytes.getSent(),
-                 (unsigned long long)bytes.getRcvd(), total_flows);
+                 (unsigned long long)bytes.getRcvd(), (u_int32_t)total_flows);
 
         lua_push_str_table_entry(vm, name, buf);
       }

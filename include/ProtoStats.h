@@ -26,7 +26,7 @@
 
 class ProtoStats {
  private:
-  u_int64_t volatile numPkts, numBytes;
+  SingleWriterCounter<u_int64_t> numPkts, numBytes;
 
  public:
   ProtoStats();

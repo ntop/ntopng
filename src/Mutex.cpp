@@ -161,6 +161,8 @@ void Mutex::unlock(const char* filename, const int line, bool trace_errors) {
   errno = 0;
   //~ printf("UNLOCK %s:%d\n", filename, line);
 
+  locked = false; /* Always unlock; written while still holding the mutex */
+
   rc = pthread_mutex_unlock(&the_mutex);
 
   if (rc != 0) {
@@ -169,7 +171,6 @@ void Mutex::unlock(const char* filename, const int line, bool trace_errors) {
           TRACE_WARNING, "pthread_mutex_unlock() returned %d [%s][errno=%d]",
           rc, strerror(rc), errno);
   }
-  locked = false; /* Always unlock */
 
 #ifdef MUTEX_DEBUG
   snprintf(last_unlock_file, sizeof(last_unlock_file), "%s", filename);

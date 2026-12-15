@@ -26,7 +26,7 @@
 
 class TrafficCounter {
  private:
-  u_int64_t sent, rcvd;
+  SingleWriterCounter<u_int64_t> sent, rcvd;
 
  public:
   TrafficCounter() { resetStats(); }

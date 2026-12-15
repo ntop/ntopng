@@ -26,7 +26,8 @@
 
 class RoundTripStats {
  private:
-  u_int32_t stats[ROUND_TRIP_LENGTH];
+  SingleWriterCounter<u_int32_t> stats[ROUND_TRIP_LENGTH];
+  /* Written with release after the point, read with acquire */
   u_int8_t stats_it;
 
  public:
@@ -36,7 +37,7 @@ class RoundTripStats {
   void addPoint(u_int32_t thpt);
   void sum(RoundTripStats* _stats);
   void luaRTStats(lua_State* vm, const char* stats_name);
-  inline u_int32_t* getStats() { return (stats); };
+  inline SingleWriterCounter<u_int32_t>* getStats() { return (stats); };
 };
 
 #endif /* _ROUND_TRIP_STATS_H_ */

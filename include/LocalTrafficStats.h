@@ -25,7 +25,8 @@
 #include "ntop_includes.h"
 
 typedef struct localStats {
-  u_int64_t local2remote, remote2local, local2local, remote2remote;
+  SingleWriterCounter<u_int64_t> local2remote, remote2local, local2local,
+      remote2remote;
 } LocalStats;
 
 class LocalTrafficStats {

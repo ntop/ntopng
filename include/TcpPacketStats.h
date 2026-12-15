@@ -26,7 +26,7 @@
 
 class TcpPacketStats {
  private:
-  u_int64_t pktRetr, pktOOO, pktLost, pktKeepAlive;
+  SingleWriterCounter<u_int64_t> pktRetr, pktOOO, pktLost, pktKeepAlive;
 
  public:
   TcpPacketStats();

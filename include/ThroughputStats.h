@@ -27,8 +27,9 @@
 class ThroughputStats {
  private:
   u_int64_t last_val;
-  float thpt, last_thpt;
-  ValueTrend thpt_trend;
+  SingleWriterCounter<float> thpt;
+  float last_thpt;
+  SingleWriterCounter<ValueTrend> thpt_trend;
   struct timeval last_update_time;
 
  public:

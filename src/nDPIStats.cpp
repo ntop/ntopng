@@ -78,10 +78,8 @@ nDPIStats::nDPIStats(nDPIStats& stats) {
 
   std::unordered_map<u_int16_t, CategoryCounter>::iterator c_it;
   for (c_it = stats.cat_counters.begin(); c_it != stats.cat_counters.end();
-       ++c_it) {
-    u_int16_t cat_id = c_it->first;
-    cat_counters[cat_id] = c_it->second;
-  }
+       ++c_it)
+    cat_counters.emplace(c_it->first, c_it->second); /* Copy constructor */
 
   stats.lock().unlock(__FILE__, __LINE__);
 }
@@ -129,12 +127,8 @@ void nDPIStats::sum(nDPIStats* stats) {
 
   std::unordered_map<u_int16_t, CategoryCounter>::iterator c_it;
   for (c_it = cat_counters.begin(); c_it != cat_counters.end(); ++c_it) {
-    u_int16_t cat_id = c_it->first;
-
-    if (stats->cat_counters.find(cat_id) == stats->cat_counters.end())
-      stats->cat_counters[cat_id] = c_it->second;
-    else
-      stats->cat_counters[cat_id].sum(c_it->second);
+    /* A missing category is created zeroed by operator[] */
+    stats->cat_counters[c_it->first].sum(c_it->second);
   }
 
   lock().unlock(__FILE__, __LINE__);

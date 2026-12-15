@@ -27,15 +27,15 @@
 class CategoryCounter {
  private:
   TrafficCounter bytes;
-  u_int32_t duration /* sec */,
-      last_epoch_update; /* useful to avoid multiple updates */
+  SingleWriterCounter<u_int32_t> duration /* sec */;
+  u_int32_t last_epoch_update; /* useful to avoid multiple updates */
 
  public:
   CategoryCounter();
   CategoryCounter(const CategoryCounter& c);
 
   void incStats(u_int32_t when, u_int64_t sent_bytes, u_int64_t rcvd_bytes);
-  inline void sum(CategoryCounter c) {
+  inline void sum(const CategoryCounter& c) {
     bytes.sum(c.bytes);
     duration += c.duration;
   };

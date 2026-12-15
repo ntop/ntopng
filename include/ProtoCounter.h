@@ -32,9 +32,9 @@ class ProtoCounter {
 #endif
   ThroughputStats* bytes_thpt;
   TrafficCounter packets, bytes;
-  u_int32_t duration /* sec */,
-      last_epoch_update; /* useful to avoid multiple updates */
-  u_int32_t total_flows;
+  SingleWriterCounter<u_int32_t> duration /* sec */;
+  u_int32_t last_epoch_update; /* useful to avoid multiple updates */
+  SingleWriterCounter<u_int32_t> total_flows;
 
  public:
   ProtoCounter(u_int16_t _proto_id, bool enable_throughput_stats,

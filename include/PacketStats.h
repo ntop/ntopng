@@ -26,9 +26,9 @@
 
 class PacketStats {
  private:
-  u_int64_t upTo64, upTo128, upTo256, upTo512, upTo1024, upTo1518, upTo2500,
-      upTo6500, upTo9000, above9000;
-  u_int64_t syn, synack, finack, rst;
+  SingleWriterCounter<u_int64_t> upTo64, upTo128, upTo256, upTo512, upTo1024,
+      upTo1518, upTo2500, upTo6500, upTo9000, above9000;
+  SingleWriterCounter<u_int64_t> syn, synack, finack, rst;
 
   /* Function to increase TCP flag stats when the flags are
      read from a single TCP segment. Call this for packet interfaces */
@@ -54,12 +54,11 @@ class PacketStats {
   inline u_int64_t getNumRST() { return (rst); }
 
   inline void sum(PacketStats* s) const {
-    s->upTo64 += upTo64, s->upTo128 += upTo128, s->upTo128 += upTo128,
-        s->upTo256 += upTo256, s->upTo512 += upTo512, s->upTo1024 += upTo1024,
-        s->upTo1518 += upTo1518, s->upTo2500 += upTo2500,
-        s->upTo6500 += upTo6500, s->upTo9000 += upTo9000,
-        s->above9000 += above9000, s->syn += syn, s->synack += synack,
-        s->finack += finack, s->rst += rst;
+    s->upTo64 += upTo64, s->upTo128 += upTo128, s->upTo256 += upTo256,
+        s->upTo512 += upTo512, s->upTo1024 += upTo1024, s->upTo1518 += upTo1518,
+        s->upTo2500 += upTo2500, s->upTo6500 += upTo6500,
+        s->upTo9000 += upTo9000, s->above9000 += above9000, s->syn += syn,
+        s->synack += synack, s->finack += finack, s->rst += rst;
   };
 };
 

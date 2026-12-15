@@ -5,7 +5,7 @@ AC_CONFIG_MACRO_DIR([m4])
 HERE=`pwd`
 SYSTEM=`uname -s`
 
-if test "${with_debug+set}" = set || test "${with_sanitizer+set}" = set || test "${with_leak_sanitizer+set}" = set; then
+if test "${with_debug+set}" = set || test "${with_sanitizer+set}" = set || test "${with_leak_sanitizer+set}" = set || test "${with_thread_sanitizer+set}" = set; then
   # Setting debug flags in CFLAGS/CXXFLAGS to avoid AC_PROG_CPP add -O2
   CFLAGS="-g -O0 -DDEBUG_NTOPNG"
   CXXFLAGS="-g -O0 -DDEBUG_NTOPNG"
@@ -40,6 +40,17 @@ AS_IF([test "${with_sanitizer+set}" = set],[
     CFLAGS="${CFLAGS} -Wall -Wno-unused-value -fsanitize=address -fsanitize=undefined -fno-sanitize=alignment -fno-omit-frame-pointer"
     CXXFLAGS="${CXXFLAGS} -Wall -Wno-unused-value -fsanitize=address -fsanitize=undefined -fno-sanitize=alignment -fno-omit-frame-pointer"
     LDFLAGS="${LDFLAGS} -fsanitize=address -fsanitize=undefined -fno-sanitize=alignment"
+    USE_CLANG=yes
+])
+
+dnl> Data races and lock-order inversions: it cannot be combined with the address sanitizer
+AC_ARG_WITH(thread-sanitizer,     [  --with-thread-sanitizer   Build with support for the LLVM thread sanitizer])
+AS_IF([test "${with_thread_sanitizer+set}" = set],[
+    AS_IF([test "${with_sanitizer+set}" = set || test "${with_leak_sanitizer+set}" = set],
+          [AC_MSG_ERROR([--with-thread-sanitizer cannot be combined with --with-sanitizer or --with-leak-sanitizer])])
+    CFLAGS="${CFLAGS} -Wall -Wno-unused-value -fsanitize=thread -fno-omit-frame-pointer"
+    CXXFLAGS="${CXXFLAGS} -Wall -Wno-unused-value -fsanitize=thread -fno-omit-frame-pointer"
+    LDFLAGS="${LDFLAGS} -fsanitize=thread"
     USE_CLANG=yes
 ])
 

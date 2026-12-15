@@ -70,13 +70,13 @@ u_int8_t DSCPStats::ds2Precedence(u_int8_t ds_id) {
 DSCPStats::DSCPStats() {
   //   if(trace_new_delete) ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new]
   //   %s", __FILE__);
-  memset(counters, 0, sizeof(counters));
 }
 
 /* *************************************** */
 
 DSCPStats::DSCPStats(const DSCPStats& stats) {
-  memcpy(counters, stats.counters, sizeof(counters));
+  for (int i = 0; i < DS_PRECEDENCE_GROUPS; i++)
+    counters[i] = stats.counters[i];
 }
 
 /* *************************************** */
@@ -171,6 +171,8 @@ char* DSCPStats::precedence2Name(u_int8_t p, char* buf, size_t buf_size) {
 
 /* *************************************** */
 
-void DSCPStats::resetStats() { memset(counters, 0, sizeof(counters)); }
+void DSCPStats::resetStats() {
+  for (int i = 0; i < DS_PRECEDENCE_GROUPS; i++) counters[i] = DSCPCounter();
+}
 
 /* *************************************** */

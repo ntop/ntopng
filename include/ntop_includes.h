@@ -220,6 +220,7 @@ using namespace std;
 #include <openssl/rand.h>
 #endif
 #include "ntop_defines.h"
+#include "SingleWriterCounter.h"
 #include "Mutex.h"
 #include "RwLock.h"
 #include "Bitmask.h"
