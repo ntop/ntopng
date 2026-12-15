@@ -6240,8 +6240,12 @@ void Ntop::initPing() {
 void Ntop::collectResponses(lua_State* vm) {
   lua_newtable(vm);
 
-  default_ping->collectResponses(vm, false /* IPv4 */);
-  default_ping->collectResponses(vm, true /* IPv6 */);
+  /* No pingers when initPing() did not create them (e.g. no ICMP privileges,
+     active monitoring disabled, fuzzing) */
+  if (default_ping) {
+    default_ping->collectResponses(vm, false /* IPv4 */);
+    default_ping->collectResponses(vm, true /* IPv6 */);
+  }
 
   for (std::map<std::string /* ifname */, Ping*>::iterator it = ping.begin();
        it != ping.end(); ++it) {
@@ -6255,8 +6259,11 @@ void Ntop::collectResponses(lua_State* vm) {
 void Ntop::collectContinuousResponses(lua_State* vm) {
   lua_newtable(vm);
 
-  cping->collectResponses(vm, false /* IPv4 */);
-  cping->collectResponses(vm, true /* IPv6 */);
+  /* See collectResponses() */
+  if (cping) {
+    cping->collectResponses(vm, false /* IPv4 */);
+    cping->collectResponses(vm, true /* IPv6 */);
+  }
 }
 
 #endif
