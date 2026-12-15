@@ -5818,7 +5818,7 @@ bool Ntop::addLocalNetwork(char* _net) {
       // "=" indicator is present inside the string
       // Separating the alias from the network
       net = strndup(_net, pos);
-      memcpy(alias, position_ptr + 1, strlen(_net) - pos - 1);
+      snprintf(alias, sizeof(alias), "%s", position_ptr + 1);
     } else {
       net = strdup(_net);
     }
@@ -5845,13 +5845,21 @@ bool Ntop::addLocalNetwork(char* _net) {
      * First time the next sequential id is used. On subsequent runs the stored ID is returned,
      * regardless of the order of the -m options.
      */
-    u_int32_t id;
+    u_int32_t id = CONST_MAX_NUM_NETWORKS; /* Invalid */
     char rsp[16], netidx[16];
-    if (ntop->getRedis() && ntop->getRedis()->hashGet((char*)CONST_LOCAL_NETS_ID_PREFS, net, rsp, sizeof(rsp)) == 0) {
+    if (ntop->getRedis() && ntop->getRedis()->hashGet((char*)CONST_LOCAL_NETS_ID_PREFS, net, rsp, sizeof(rsp)) == 0)
       id = (u_int32_t)atoi(rsp);
-    } else {
-      u_int32_t fresh_id = (u_int32_t)(getMaxLocalNetworksID() + 1);
-      id = fresh_id;
+
+    /* The stored ID must be a free slot of the array, otherwise a new one is used */
+    if (id >= CONST_MAX_NUM_NETWORKS || local_network_names[id] != NULL) {
+      id = (u_int32_t)(getMaxLocalNetworksID() + 1);
+
+      if (id >= CONST_MAX_NUM_NETWORKS) {
+        ntop->getTrace()->traceEvent(TRACE_ERROR, "No free network ID: ignored %s", net);
+        free(net);
+        return (false);
+      }
+
       if (ntop->getRedis()) {
         snprintf(netidx, sizeof(netidx), "%u", id);
         ntop->getRedis()->hashSet((char*)CONST_LOCAL_NETS_ID_PREFS, net, netidx);

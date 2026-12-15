@@ -308,6 +308,8 @@ int Redis::srem(const char *set_name, char *item) {
 }
 
 int Redis::smembers(lua_State *vm, char *setName) {
+  lua_newtable(vm); /* As the real Redis::smembers(), also when the set is missing */
+
   stats.num_other++;
   std::string strKey(setName);
   if (!this->checkSet(strKey)) return -1;
