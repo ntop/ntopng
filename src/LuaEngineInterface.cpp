@@ -5744,6 +5744,7 @@ static int ntop_interface_service_map_set_status(lua_State* vm) {
   }
 #endif
 
+  lua_pushnil(vm);
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
 
@@ -5762,7 +5763,7 @@ static int ntop_interface_service_map_set_multiple_status(lua_State* vm) {
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
 #if defined(NTOPNG_PRO)
-  if (curr_iface) {
+  if (curr_iface && curr_iface->getServiceMap()) {
     if (lua_type(vm, 1) == LUA_TSTRING) l7_proto = (char*)lua_tostring(vm, 1);
     if ((lua_type(vm, 2) == LUA_TNUMBER) &&
         (ntop_lua_check_range(vm, __FUNCTION__, 2, service_allowed, service_acceptance_max) == CONST_LUA_OK))
@@ -5777,9 +5778,12 @@ static int ntop_interface_service_map_set_multiple_status(lua_State* vm) {
 
     curr_iface->getServiceMap()->setBatchStatus(proto_id, current_status,
                                                 new_status);
+    lua_pushboolean(vm, true);
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
   }
 #endif
 
+  lua_pushboolean(vm, false);
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
 
@@ -5798,6 +5802,8 @@ static int ntop_interface_service_map_learning_status(lua_State* vm) {
     curr_iface->luaServiceMapStatus(vm);
   else
     lua_pushnil(vm);
+#else
+  lua_pushnil(vm);
 #endif
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
@@ -6441,6 +6447,9 @@ static int ntop_update_ranking(lua_State* vm) {
   char *key, *values;
   NetworkInterface* curr_iface = getCurrentInterface(vm);
 
+  if (!curr_iface)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
   if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TNUMBER) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   else
@@ -6457,6 +6466,8 @@ static int ntop_update_ranking(lua_State* vm) {
     values = (char*)lua_tostring(vm, 3);
 
   curr_iface->updateRanking(vm, epoch, key, values);
+#else
+  lua_pushnil(vm);
 #endif
 
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
