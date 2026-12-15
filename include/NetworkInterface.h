@@ -1135,10 +1135,17 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 
   inline int execSQLQuery(lua_State* vm, const char* sql, bool limit_rows,
                           bool wait_for_db_created = false) {
-    DB* actual_db = db ? db : clickhouse_db;
-    return (actual_db ? actual_db->execSQLQuery(vm, sql, limit_rows,
-                                                wait_for_db_created)
-                      : -1);
+    DB* actual_db = getDB();
+
+    if (actual_db == NULL) {
+      /* No database on this interface (e.g. pcap uploaded from the GUI, viewed
+       * interface without ClickHouse): the result must still be [nil, error] */
+      lua_pushnil(vm);
+      lua_pushstring(vm, "no database on this interface");
+      return (-1);
+    }
+
+    return (actual_db->execSQLQuery(vm, sql, limit_rows, wait_for_db_created));
   };
   inline int execSQLQuery2CSV(const char* sql, const char* delimiter,
                               const char* null_value, bool remove_headers,
