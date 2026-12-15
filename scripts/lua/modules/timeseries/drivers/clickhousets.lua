@@ -259,7 +259,10 @@ function driver:append(schema, timestamp, tags, metrics)
       entity = table.concat(entity_values, ENTITY_SEPARATOR, 1, #schema_entity_tags)
    end
 
-   local ret = interface.chTsEnqueue(schema.name, timestamp, tags, metrics, tonumber(tags.ifid), entity)
+   -- The ifid tag is not always numeric (e.g. nEdge iface:nedge_traffic_* use the lan/wan
+   -- interface name): the column gets 0 (as toInt16OrZero in the migration), queries
+   -- match it on tags['ifid'] (see tags_where)
+   local ret = interface.chTsEnqueue(schema.name, timestamp, tags, metrics, tonumber(tags.ifid) or 0, entity)
 
    if ret == false then
       ntop.ts_inc_num_drops()
