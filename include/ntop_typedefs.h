@@ -173,6 +173,7 @@ typedef enum {
   traffic_type_all = 0,
   traffic_type_unidirectional = 1,
   traffic_type_bidirectional = 2,
+  traffic_type_max /* Leave it as last member */
 } TrafficType;
 
 /* keep in sync with Utils::policySource */
@@ -226,6 +227,7 @@ typedef enum {
   alert_role_is_client = 3,
   alert_role_is_server = 4,
   alert_role_is_none = 5,
+  alert_role_max /* Leave it as last member */
 } AlertRole;
 
 /*
@@ -1013,6 +1015,7 @@ typedef enum {
   SCORE = 11,
   BLACKLISTED_FLOWS_HOSTS = 12,
   HOSTS_TCP_FLOWS_UNIDIRECTIONAL = 13,
+  MAX_HOST_WALK_MODE /* Leave it as last member */
 } HostWalkMode;
 
 /* Action to be performed after ntopng shutdown*/
@@ -1126,7 +1129,8 @@ typedef enum {
   service_allowed = 0,
   service_denied,
   service_undecided,
-  service_unknown
+  service_unknown,
+  service_acceptance_max /* Leave it as last member */
 } ServiceAcceptance;
 
 typedef enum {
@@ -1151,10 +1155,15 @@ typedef enum {
   map_column_out_edges,
   map_column_total_edges,
   map_column_host,
-  map_column_rank
+  map_column_rank,
+  map_column_max /* Leave it as last member */
 } mapSortingColumn;
 
-typedef enum { asc = 0, desc } sortingOrder;
+typedef enum {
+  asc = 0,
+  desc,
+  sorting_order_max /* Leave it as last member */
+} sortingOrder;
 
 typedef struct _MapsFilters {
   bool periodicity_or_service;
@@ -1236,7 +1245,8 @@ typedef enum {
   client_server_srv_port_app_proto,
   src_as_dst_as_criteria,
   src_as_peer_as_dst_as_criteria,
-  host
+  host,
+  max_analysis_criteria /* Leave it as last member */
 } AnalysisCriteria;
 
 typedef enum {
@@ -1349,6 +1359,7 @@ typedef enum {
   customer_asn,
   sub_customer_asn,
   remote_asn,
+  as_type_max /* Leave it as last member */
 } ASType;
 
 /* snmp_utils.get_snmp_interface_role_options() */

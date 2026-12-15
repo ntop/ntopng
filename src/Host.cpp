@@ -3064,6 +3064,9 @@ void Host::visit(std::vector<ActiveHostWalkerInfo>* v, HostWalkMode mode) {
             key, label, unidirectionalTCPUDPFlows.numEgressFlows,
             unidirectionalTCPUDPFlows.numIngressFlows, tot));
       break;
+
+    case MAX_HOST_WALK_MODE: /* Not a mode: Lua values are checked against it */
+      break;
   }
 }
 

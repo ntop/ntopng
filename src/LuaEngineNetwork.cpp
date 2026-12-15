@@ -125,11 +125,9 @@ static int ntop_network_get_cached_alert_value(lua_State* vm) {
   if ((key = (char*)lua_tostring(vm, 1)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 2, aperiodic_script, MAX_NUM_PERIODIC_SCRIPTS) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  if ((periodicity = (ScriptPeriodicity)lua_tointeger(vm, 2)) >=
-      MAX_NUM_PERIODIC_SCRIPTS)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  periodicity = (ScriptPeriodicity)lua_tointeger(vm, 2);
 
   val = ns->getAlertCachedValue(std::string(key), periodicity);
   lua_pushstring(vm, val.c_str());
@@ -161,12 +159,9 @@ static int ntop_network_set_cached_alert_value(lua_State* vm) {
   if ((value = (char*)lua_tostring(vm, 2)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (ntop_lua_check(vm, __FUNCTION__, 3, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 3, aperiodic_script, MAX_NUM_PERIODIC_SCRIPTS) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  
-  if ((periodicity = (ScriptPeriodicity)lua_tointeger(vm, 3)) >=
-      MAX_NUM_PERIODIC_SCRIPTS)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  periodicity = (ScriptPeriodicity)lua_tointeger(vm, 3);
 
   if ((!key) || (!value))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));

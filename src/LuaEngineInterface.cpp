@@ -1154,7 +1154,8 @@ int ntop_get_alerts(lua_State* vm, AlertableEntity* entity) {
   if (!entity)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (lua_type(vm, 1) == LUA_TNUMBER)
+  if ((lua_type(vm, 1) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 1, no_periodicity, MAX_NUM_PERIODIC_SCRIPTS) == CONST_LUA_OK))
     periodicity = (ScriptPeriodicity)lua_tointeger(vm, 1);
 
   lua_newtable(vm);
@@ -1185,7 +1186,7 @@ static int ntop_interface_store_external_alert(lua_State* vm) {
 
   if (!iface) return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (ntop_lua_check(vm, __FUNCTION__, idx, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, idx, alert_entity_none, ALERT_ENTITY_MAX_NUM_ENTITIES) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   entity = (AlertEntity)lua_tointeger(vm, idx++);
 
@@ -1227,7 +1228,7 @@ static int ntop_interface_release_external_alert(lua_State* vm) {
 
   if (!iface) return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (ntop_lua_check(vm, __FUNCTION__, idx, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, idx, alert_entity_none, ALERT_ENTITY_MAX_NUM_ENTITIES) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   entity = (AlertEntity)lua_tointeger(vm, idx++);
 
@@ -1260,14 +1261,17 @@ static int ntop_interface_get_engaged_alerts(lua_State* vm) {
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
   if (!iface) return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (lua_type(vm, 1) == LUA_TNUMBER)
+  if ((lua_type(vm, 1) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 1, alert_entity_none, ALERT_ENTITY_MAX_NUM_ENTITIES) == CONST_LUA_OK))
     entity_type = (AlertEntity)lua_tointeger(vm, 1);
   if (lua_type(vm, 2) == LUA_TSTRING) entity_value = (char*)lua_tostring(vm, 2);
   if (lua_type(vm, 3) == LUA_TNUMBER)
     alert_type = (AlertType)lua_tointeger(vm, 3);
-  if (lua_type(vm, 4) == LUA_TNUMBER)
+  if ((lua_type(vm, 4) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 4, alert_level_none, ALERT_LEVEL_MAX_LEVEL) == CONST_LUA_OK))
     alert_severity = (AlertLevel)lua_tointeger(vm, 4);
-  if (lua_type(vm, 5) == LUA_TNUMBER)
+  if ((lua_type(vm, 5) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 5, alert_role_is_any, alert_role_max) == CONST_LUA_OK))
     role_filter = (AlertRole)lua_tointeger(vm, 5);
 
   iface->getEngagedAlerts(vm, entity_type, entity_value, alert_type,
@@ -1736,14 +1740,13 @@ static int ntop_get_ndpi_category_id(lua_State* vm) {
 /* @brief Returns the human-readable name for an nDPI category ID.  Lua: interface.getnDPICategoryName(category_id) → string */
 static int ntop_get_ndpi_category_name(lua_State* vm) {
   NetworkInterface* curr_iface = getCurrentInterface(vm);
-  nDPIStats stats;
   ndpi_protocol_category_t category;
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
-  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 1, 0, NDPI_PROTOCOL_NUM_CATEGORIES) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  category = (ndpi_protocol_category_t)((int)lua_tonumber(vm, 1));
+  category = (ndpi_protocol_category_t)lua_tointeger(vm, 1);
 
   if (curr_iface)
     lua_pushstring(vm, curr_iface->get_ndpi_category_name(category));
@@ -1798,8 +1801,9 @@ static int ntop_get_interface_hosts(lua_State* vm) {
   bool localHostsOnly = true, treeMapMode = false;
   int32_t networkIdFilter = -1 /* All networks */;
 
-  if (lua_type(vm, 1) == LUA_TNUMBER)
-    host_walk_mode = (HostWalkMode)lua_tonumber(vm, 1);
+  if ((lua_type(vm, 1) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 1, ALL_FLOWS, MAX_HOST_WALK_MODE) == CONST_LUA_OK))
+    host_walk_mode = (HostWalkMode)lua_tointeger(vm, 1);
   if (lua_type(vm, 2) == LUA_TNUMBER) maxHits = (u_int32_t)lua_tonumber(vm, 2);
   if (lua_type(vm, 3) == LUA_TNUMBER)
     networkIdFilter = (int32_t)lua_tonumber(vm, 3);
@@ -1929,7 +1933,9 @@ static int ntop_get_interface_hosts_criteria(lua_State* vm,
   if (lua_type(vm, 5) == LUA_TBOOLEAN)
     a2zSortOrder = lua_toboolean(vm, 5) ? true : false;
   if (lua_type(vm, 6) == LUA_TSTRING) country = (char*)lua_tostring(vm, 6);
-  if (lua_type(vm, 7) == LUA_TNUMBER) os_filter = (ndpi_os)lua_tointeger(vm, 7);
+  if ((lua_type(vm, 7) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 7, ndpi_os_unknown, ndpi_os_MAX_OS + 1 /* MAX_OS: no filter */) == CONST_LUA_OK))
+    os_filter = (ndpi_os)lua_tointeger(vm, 7);
   if (lua_type(vm, 8) == LUA_TNUMBER)
     vlan_filter = (u_int16_t)lua_tonumber(vm, 8);
   if (lua_type(vm, 9) == LUA_TNUMBER)
@@ -1942,7 +1948,8 @@ static int ntop_get_interface_hosts_criteria(lua_State* vm,
   if (lua_type(vm, 13) == LUA_TNUMBER)
     ipver_filter = (u_int8_t)lua_tonumber(vm, 13);
   if (lua_type(vm, 14) == LUA_TNUMBER) proto_filter = (int)lua_tonumber(vm, 14);
-  if (lua_type(vm, 15) == LUA_TNUMBER)
+  if ((lua_type(vm, 15) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 15, traffic_type_all, traffic_type_max) == CONST_LUA_OK))
     traffic_type_filter = (TrafficType)lua_tointeger(vm, 15);
   if (lua_type(vm, 16) == LUA_TBOOLEAN) filtered_hosts = lua_toboolean(vm, 16);
   if (lua_type(vm, 17) == LUA_TBOOLEAN)
@@ -2200,7 +2207,7 @@ static int ntop_set_host_operating_system(lua_State* vm) {
   get_host_vlan_info((char*)lua_tostring(vm, 1), &host_ip, &vlan_id, buf,
                      sizeof(buf));
 
-  if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 2, ndpi_os_unknown, ndpi_os_MAX_OS) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   os = (ndpi_os)lua_tointeger(vm, 2);
 
@@ -2361,7 +2368,9 @@ static int ntop_get_interface_ases_info(lua_State* vm) {
   if (lua_type(vm, 2) == LUA_TBOOLEAN)
     diff = lua_toboolean(vm, 2) ? true : false;
 
-  if (lua_type(vm, 3) == LUA_TNUMBER) as_type = (ASType)lua_tointeger(vm, 3);
+  if ((lua_type(vm, 3) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 3, all, as_type_max) == CONST_LUA_OK))
+    as_type = (ASType)lua_tointeger(vm, 3);
 
   if (curr_iface->getActiveASList(vm, p, diff, as_type) < 0) {
     if (p) delete (p);
@@ -2611,6 +2620,10 @@ static int ntop_get_protocol_flows_stats(lua_State* vm) {
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
   if (!curr_iface)
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+
+  /* Analysis criteria, read by getFilteredLiveFlowsStats() */
+  if (ntop_lua_check_range(vm, __FUNCTION__, 1, unknown_criteria, max_analysis_criteria) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   curr_iface->getFilteredLiveFlowsStats(vm);
@@ -4247,12 +4260,12 @@ static int ntop_get_ndpi_protocols(lua_State* vm) {
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
   if ((lua_type(vm, 1) == LUA_TNUMBER)) {
-    category_filter = (ndpi_protocol_category_t)lua_tointeger(vm, 1);
-
-    if (category_filter >= NDPI_PROTOCOL_NUM_CATEGORIES) {
+    if (ntop_lua_check_range(vm, __FUNCTION__, 1, 0, NDPI_PROTOCOL_NUM_CATEGORIES) != CONST_LUA_OK) {
       lua_pushnil(vm);
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
     }
+
+    category_filter = (ndpi_protocol_category_t)lua_tointeger(vm, 1);
   }
   if ((lua_type(vm, 2) == LUA_TBOOLEAN)) skip_critical = lua_toboolean(vm, 2);
 
@@ -5222,11 +5235,9 @@ static int ntop_interface_get_cached_alert_value(lua_State* vm) {
   if ((key = (char*)lua_tostring(vm, 1)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 2, aperiodic_script, MAX_NUM_PERIODIC_SCRIPTS) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  if ((periodicity = (ScriptPeriodicity)lua_tointeger(vm, 2)) >=
-      MAX_NUM_PERIODIC_SCRIPTS)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  periodicity = (ScriptPeriodicity)lua_tointeger(vm, 2);
 
   val = c->iface->getAlertCachedValue(std::string(key), periodicity);
   lua_pushstring(vm, val.c_str());
@@ -5257,11 +5268,9 @@ static int ntop_interface_set_cached_alert_value(lua_State* vm) {
   if ((value = (char*)lua_tostring(vm, 2)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (ntop_lua_check(vm, __FUNCTION__, 3, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 3, aperiodic_script, MAX_NUM_PERIODIC_SCRIPTS) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  if ((periodicity = (ScriptPeriodicity)lua_tointeger(vm, 3)) >=
-      MAX_NUM_PERIODIC_SCRIPTS)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  periodicity = (ScriptPeriodicity)lua_tointeger(vm, 3);
 
   if ((!key) || (!value))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
@@ -5543,8 +5552,9 @@ static void ntop_get_maps_filters(lua_State* vm, MapsFilters* filters) {
 
   if (lua_type(vm, 7) == LUA_TNUMBER)
     filters->network_id = (int32_t)lua_tonumber(vm, 7);
-  if (lua_type(vm, 8) == LUA_TNUMBER)
-    filters->status = (ServiceAcceptance)lua_tonumber(vm, 8);
+  if ((lua_type(vm, 8) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 8, service_allowed, service_acceptance_max) == CONST_LUA_OK))
+    filters->status = (ServiceAcceptance)lua_tointeger(vm, 8);
   if (lua_type(vm, 9) == LUA_TNUMBER) direction = (u_int8_t)lua_tonumber(vm, 9);
   if (lua_type(vm, 10) == LUA_TSTRING) {
     char* str = (char*)lua_tostring(vm, 10);
@@ -5558,10 +5568,12 @@ static void ntop_get_maps_filters(lua_State* vm, MapsFilters* filters) {
     filters->maxHits = (u_int32_t)lua_tonumber(vm, 11);
   if (lua_type(vm, 12) == LUA_TNUMBER)
     filters->startingHit = (u_int32_t)lua_tonumber(vm, 12);
-  if (lua_type(vm, 13) == LUA_TNUMBER)
-    filters->sort_column = (mapSortingColumn)lua_tonumber(vm, 13);
-  if (lua_type(vm, 14) == LUA_TNUMBER)
-    filters->sort_order = (sortingOrder)lua_tonumber(vm, 14);
+  if ((lua_type(vm, 13) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 13, map_column_l7_protocol, map_column_max) == CONST_LUA_OK))
+    filters->sort_column = (mapSortingColumn)lua_tointeger(vm, 13);
+  if ((lua_type(vm, 14) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 14, asc, sorting_order_max) == CONST_LUA_OK))
+    filters->sort_order = (sortingOrder)lua_tointeger(vm, 14);
   if (lua_type(vm, 15) == LUA_TBOOLEAN)
     filters->standard_view = (bool)lua_toboolean(vm, 15);
 
@@ -5721,9 +5733,9 @@ static int ntop_interface_service_map_set_status(lua_State* vm) {
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
     hash_id = strtoull(buff, NULL, 10);
 
-    if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK)
+    if (ntop_lua_check_range(vm, __FUNCTION__, 2, service_allowed, service_acceptance_max) != CONST_LUA_OK)
       return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-    status = (ServiceAcceptance)lua_tonumber(vm, 2);
+    status = (ServiceAcceptance)lua_tointeger(vm, 2);
 
     if (curr_iface->getServiceMap())
       curr_iface->getServiceMap()->setStatus(hash_id, status);
@@ -5752,10 +5764,12 @@ static int ntop_interface_service_map_set_multiple_status(lua_State* vm) {
 #if defined(NTOPNG_PRO)
   if (curr_iface) {
     if (lua_type(vm, 1) == LUA_TSTRING) l7_proto = (char*)lua_tostring(vm, 1);
-    if (lua_type(vm, 2) == LUA_TNUMBER)
-      current_status = (ServiceAcceptance)lua_tonumber(vm, 2);
-    if (lua_type(vm, 3) == LUA_TNUMBER)
-      new_status = (ServiceAcceptance)lua_tonumber(vm, 3);
+    if ((lua_type(vm, 2) == LUA_TNUMBER) &&
+        (ntop_lua_check_range(vm, __FUNCTION__, 2, service_allowed, service_acceptance_max) == CONST_LUA_OK))
+      current_status = (ServiceAcceptance)lua_tointeger(vm, 2);
+    if ((lua_type(vm, 3) == LUA_TNUMBER) &&
+        (ntop_lua_check_range(vm, __FUNCTION__, 3, service_allowed, service_acceptance_max) == CONST_LUA_OK))
+      new_status = (ServiceAcceptance)lua_tointeger(vm, 3);
 
     if (l7_proto != NULL)
       proto_id =
@@ -5960,7 +5974,7 @@ static int ntop_get_l7_policy_info(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  if (ntop_lua_check(vm, __FUNCTION__, 3, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 3, device_unknown, device_max_type) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   if (ntop_lua_check(vm, __FUNCTION__, 4, LUA_TBOOLEAN) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));

@@ -55,6 +55,7 @@ static Mutex live_extraction_num_lock;
 int ntop_lua_check(lua_State* vm, const char* func, int pos,
                    int expected_type) {
   if (lua_type(vm, pos) != expected_type) {
+#ifndef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
     lua_Debug ar;
 
     ntop->getTrace()->traceEvent(TRACE_ERROR,
@@ -71,7 +72,32 @@ int ntop_lua_check(lua_State* vm, const char* func, int pos,
       ntop->getTrace()->traceEvent(TRACE_ERROR, "%s:%d %s", ar.short_src,
                                    ar.currentline, err_msg ? err_msg : "");
     }
+#endif
 
+    return (CONST_LUA_PARAM_ERROR);
+  }
+
+  return (CONST_LUA_OK);
+}
+
+/* ****************************************** */
+
+int ntop_lua_check_range(lua_State* vm, const char* func, int pos,
+                         lua_Integer min, lua_Integer max) {
+  lua_Integer value;
+
+  if (ntop_lua_check(vm, func, pos, LUA_TNUMBER) != CONST_LUA_OK)
+    return (CONST_LUA_PARAM_ERROR);
+
+  value = lua_tointeger(vm, pos);
+
+  if ((value < min) || (value >= max)) {
+#ifndef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+    ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                 "%s : expected value in [%lld, %lld)[@pos %d], got %lld",
+                                 func, (long long)min, (long long)max, pos,
+                                 (long long)value);
+#endif
     return (CONST_LUA_PARAM_ERROR);
   }
 
@@ -366,8 +392,9 @@ static int ntop_set_mac_device_type(lua_State* vm) {
 
   if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  dtype = (DeviceType)lua_tonumber(vm, 2);
-  if (dtype >= device_max_type) dtype = device_unknown;
+  dtype = device_unknown;
+  if (ntop_lua_check_range(vm, __FUNCTION__, 2, device_unknown, device_max_type) == CONST_LUA_OK)
+    dtype = (DeviceType)lua_tointeger(vm, 2);
 
   if (ntop_lua_check(vm, __FUNCTION__, 3, LUA_TBOOLEAN) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
@@ -549,11 +576,9 @@ int ntop_release_triggered_alert(lua_State* vm, OtherAlertableEntity* alertable,
   if ((key = (char*)lua_tostring(vm, idx++)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (ntop_lua_check(vm, __FUNCTION__, idx, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, idx, aperiodic_script, MAX_NUM_PERIODIC_SCRIPTS) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  if ((periodicity = (ScriptPeriodicity)lua_tointeger(vm, idx++)) >=
-      MAX_NUM_PERIODIC_SCRIPTS)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  periodicity = (ScriptPeriodicity)lua_tointeger(vm, idx++);
 
   if (ntop_lua_check(vm, __FUNCTION__, idx, LUA_TNUMBER) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
@@ -586,11 +611,9 @@ int ntop_store_triggered_alert(lua_State* vm, OtherAlertableEntity* alertable,
   if ((key = (char*)lua_tostring(vm, idx++)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (ntop_lua_check(vm, __FUNCTION__, idx, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, idx, aperiodic_script, MAX_NUM_PERIODIC_SCRIPTS) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  if ((periodicity = (ScriptPeriodicity)lua_tointeger(vm, idx++)) >=
-      MAX_NUM_PERIODIC_SCRIPTS)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  periodicity = (ScriptPeriodicity)lua_tointeger(vm, idx++);
 
   if (ntop_lua_check(vm, __FUNCTION__, idx, LUA_TNUMBER) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
@@ -788,7 +811,7 @@ static int ntop_loadCustomCategoryIp(lua_State* vm) {
   }
   net = (char*)lua_tostring(vm, 1);
 
-  if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK) {
+  if (ntop_lua_check_range(vm, __FUNCTION__, 2, 0, NDPI_PROTOCOL_NUM_CATEGORIES) != CONST_LUA_OK) {
     lua_pushboolean(vm, false);
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
@@ -822,7 +845,7 @@ static int ntop_loadCustomCategoryHost(lua_State* vm) {
   }
   host = (char*)lua_tostring(vm, 1);
 
-  if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK) {
+  if (ntop_lua_check_range(vm, __FUNCTION__, 2, 0, NDPI_PROTOCOL_NUM_CATEGORIES) != CONST_LUA_OK) {
     lua_pushboolean(vm, false);
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
@@ -929,18 +952,13 @@ static int ntop_loadCustomCategoryFile(lua_State* vm) {
   }
   path = (char*)lua_tostring(vm, 1);
 
-  if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK) {
+  if (ntop_lua_check_range(vm, __FUNCTION__, 2, 0, list_type_max) != CONST_LUA_OK) {
     lua_pushinteger(vm, (int)num_lines_loaded);
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
   list_type = (enum list_file_type)lua_tointeger(vm, 2);
 
-  if (list_type >= list_type_max) {
-    lua_pushinteger(vm, (int)num_lines_loaded);
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  }
-
-  if (ntop_lua_check(vm, __FUNCTION__, 3, LUA_TNUMBER) != CONST_LUA_OK) {
+  if (ntop_lua_check_range(vm, __FUNCTION__, 3, 0, NDPI_PROTOCOL_NUM_CATEGORIES) != CONST_LUA_OK) {
     lua_pushinteger(vm, (int)num_lines_loaded);
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   }
@@ -1265,9 +1283,9 @@ static int ntop_reload_host_checks(lua_State* vm) {
 static int ntop_get_flow_alert_score(lua_State* vm) {
   FlowAlertTypeEnum alert_id;
 
-  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 1, flow_alert_normal, MAX_FLOW_ALERT_TYPE) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  alert_id = (FlowAlertTypeEnum)lua_tonumber(vm, 1);
+  alert_id = (FlowAlertTypeEnum)lua_tointeger(vm, 1);
 
   lua_pushinteger(vm, ntop->getFlowAlertScore(alert_id));
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
@@ -1470,13 +1488,18 @@ free:
 
 /* @brief Returns the human-readable name string for a flow risk id.  Lua: ntop.getRiskStr(risk_id) → string */
 static int ntop_get_risk_str(lua_State* vm) {
-  ndpi_risk_enum risk_id;
+  lua_Integer risk_id;
 
   if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TNUMBER) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  risk_id = (ndpi_risk_enum)lua_tonumber(vm, 1);
+  risk_id = lua_tointeger(vm, 1);
 
-  lua_pushstring(vm, ntop->getRiskStr(risk_id));
+  /* Unknown ids return the id as a string, as ndpi_risk2str() does:
+     flow_risk_utils.get_risks_info() stops on it */
+  if ((risk_id >= NDPI_NO_RISK) && (risk_id < NDPI_MAX_RISK))
+    lua_pushstring(vm, ntop->getRiskStr((ndpi_risk_enum)risk_id));
+  else
+    lua_pushfstring(vm, "%I", risk_id);
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
 }
 
@@ -1486,9 +1509,9 @@ static int ntop_get_risk_str(lua_State* vm) {
 static int ntop_get_flow_alert_risk(lua_State* vm) {
   FlowAlertTypeEnum alert_id;
 
-  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 1, flow_alert_normal, MAX_FLOW_ALERT_TYPE) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  alert_id = (FlowAlertTypeEnum)lua_tonumber(vm, 1);
+  alert_id = (FlowAlertTypeEnum)lua_tointeger(vm, 1);
 
   lua_pushinteger(vm, ntop->getFlowAlertRisk(alert_id));
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
@@ -4751,7 +4774,7 @@ static int ntop_map_score_to_severity(lua_State* vm) {
 static int ntop_map_severity_to_score(lua_State* vm) {
   AlertLevel alert_level;
 
-  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 1, alert_level_none, ALERT_LEVEL_MAX_LEVEL) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   alert_level = (AlertLevel)lua_tointeger(vm, 1);
 
@@ -8399,11 +8422,13 @@ static int ntop_recipient_enqueue(lua_State* vm) {
 
   if (lua_type(vm, 4) == LUA_TNUMBER) alert_id = lua_tonumber(vm, 4);
 
-  if (lua_type(vm, 5) == LUA_TNUMBER)
-    alert_entity = (AlertEntity)lua_tonumber(vm, 5);
+  if ((lua_type(vm, 5) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 5, alert_entity_none, ALERT_ENTITY_MAX_NUM_ENTITIES) == CONST_LUA_OK))
+    alert_entity = (AlertEntity)lua_tointeger(vm, 5);
 
-  if (lua_type(vm, 6) == LUA_TNUMBER)
-    alert_category = (AlertCategory)lua_tonumber(vm, 6);
+  if ((lua_type(vm, 6) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 6, alert_category_other, MAX_NUM_ALERT_CATEGORIES) == CONST_LUA_OK))
+    alert_category = (AlertCategory)lua_tointeger(vm, 6);
 
   notification = new AlertFifoItem();
 
@@ -8546,7 +8571,8 @@ static int ntop_recipient_register(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   recipient_id = lua_tointeger(vm, 1);
 
-  if (lua_type(vm, 2) == LUA_TNUMBER)
+  if ((lua_type(vm, 2) == LUA_TNUMBER) &&
+      (ntop_lua_check_range(vm, __FUNCTION__, 2, alert_level_none, ALERT_LEVEL_MAX_LEVEL) == CONST_LUA_OK))
     minimum_severity = (AlertLevel)lua_tointeger(vm, 2);
 
   ntop->recipient_register(recipient_id, minimum_severity);
@@ -8572,7 +8598,7 @@ static int ntop_notification_policy_register(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   policy_id = lua_tointeger(vm, 1);
 
-  if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 2, alert_level_none, ALERT_LEVEL_MAX_LEVEL) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   minimum_severity = (AlertLevel)lua_tointeger(vm, 2);
 
@@ -8719,7 +8745,7 @@ static int ntop_reload_device_protocols(lua_State* vm) {
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
-  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 1, device_unknown, device_max_type) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TSTRING) != CONST_LUA_OK)
@@ -8875,7 +8901,7 @@ static int ntop_set_ndpi_protocol_category(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   proto = (u_int16_t)lua_tonumber(vm, 1);
 
-  if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK)
+  if (ntop_lua_check_range(vm, __FUNCTION__, 2, 0, NDPI_PROTOCOL_NUM_CATEGORIES) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   category = (ndpi_protocol_category_t)lua_tointeger(vm, 2);
 

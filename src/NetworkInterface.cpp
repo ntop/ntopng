@@ -14083,7 +14083,7 @@ void NetworkInterface::sort_and_filter_flow_stats(
 void NetworkInterface::getFilteredLiveFlowsStats(lua_State* vm) {
   u_int32_t begin_slot = 0;
   struct aggregated_stats stats;
-  AnalysisCriteria filter_type = (AnalysisCriteria)lua_tonumber(vm, 1);
+  AnalysisCriteria filter_type = (AnalysisCriteria)lua_tointeger(vm, 1);
   char* host_ip = NULL;
   char* flow_device_ip = NULL;
   u_int16_t vlan_id = NO_VLAN /* Any VLAN */;
