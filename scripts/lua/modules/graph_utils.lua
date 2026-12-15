@@ -213,7 +213,8 @@ function graph_utils.getNewGraphsContext(source_value_object)
 
     -- Interface stats
     local ifstats = interface.getStats()
-    local ifid = (source_value_object.ifid) or (ifstats.id)
+    -- Note: nEdge interface pages pass the interface name as ifid (nedge timeseries tag)
+    local ifid = tonumber(source_value_object.ifid) or ifstats.id
 
     -- Check extraction permissions (handles View interfaces transparently)
     local _, traffic_extraction_permitted = recording_utils.getStats(ifid)
