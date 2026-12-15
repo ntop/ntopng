@@ -172,7 +172,10 @@ void Trace::traceEvent(int eventTraceLevel, const char* _file, const int line,
     else if (eventTraceLevel == 1 /* TRACE_WARNING */)
       extra_msg = "WARNING: ";
 
-    while (buf[strlen(buf) - 1] == '\n') buf[strlen(buf) - 1] = '\0';
+    /* Remove the trailing newlines */
+    size_t len = strlen(buf);
+
+    while ((len > 0) && (buf[len - 1] == '\n')) buf[--len] = '\0';
 
     snprintf(out_buf, sizeof(out_buf) - 1, "%s [%s:%d] %s%s", theDate, file,
              line, extra_msg, buf);
