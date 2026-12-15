@@ -50,6 +50,9 @@ class DB {
 
   virtual int execSQLQuery(lua_State* vm, const char* sql, bool limitRows,
                            bool wait_for_db_created) {
+    /* Same result as the implementations: [nil, error] */
+    lua_pushnil(vm);
+    lua_pushstring(vm, "SQL queries not supported");
     return (-1);
   }
 
