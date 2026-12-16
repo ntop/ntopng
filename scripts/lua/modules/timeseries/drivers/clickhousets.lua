@@ -129,7 +129,7 @@ end
 --! Serialised to line protocol by CHTimeseriesExporter and buffered in the
 --! in-memory C++ queue; flushed to ClickHouse by driver:export().
 function driver:append(schema, timestamp, tags, metrics)
-   local ret = interface.chTsEnqueue(schema.name, timestamp, tags, metrics, tonumber(tags.ifid))
+   local ret = interface.chTsEnqueue(schema.name, timestamp, tags, metrics, tonumber(tags.ifid) or 0)
 
    if ret == false then
       ntop.ts_inc_num_drops()
