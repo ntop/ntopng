@@ -303,8 +303,8 @@ function flow_alert_store:insert(alert)
 		alert.tstamp, -- 10
 		map_score_to_severity(alert.score),
 		alert.ip_version,
-		alert.cli_ip,
-		alert.srv_ip,
+		self:_escape(alert.cli_ip),
+		self:_escape(alert.srv_ip),
 		alert.cli_port,
 		alert.srv_port,
 		alert.vlan_id,
@@ -318,8 +318,8 @@ function flow_alert_store:insert(alert)
 		alert.l7_cat,
 		self:_escape(alert.cli_name),
 		self:_escape(alert.srv_name),
-		alert.cli_country_name,
-		alert.srv_country_name,
+		self:_escape(alert.cli_country_name),
+		self:_escape(alert.srv_country_name),
 		ternary(alert.cli_blacklisted, 1, 0), -- 30
 		ternary(alert.srv_blacklisted, 1, 0),
 		alert.cli_location or 0,
@@ -329,7 +329,7 @@ function flow_alert_store:insert(alert)
 		alert.cli2srv_packets,
 		alert.srv2cli_packets,
 		alert.first_seen,
-		alert.community_id,
+		self:_escape(alert.community_id),
 		alert.score,
 		alert.flow_risk_bitmap or 0, -- 40
 		hex_prefix,
@@ -338,7 +338,7 @@ function flow_alert_store:insert(alert)
 		tonumber(alert.srv_host_pool_id or pools.DEFAULT_POOL_ID),
 		tonumber(alert.cli_network or network_consts.UNKNOWN_NETWORK),
 		tonumber(alert.srv_network or network_consts.UNKNOWN_NETWORK),
-		alert.exporter_ip,
+		self:_escape(alert.exporter_ip),
 		alert.input_snmp,
 		alert.output_snmp,
 		string.format("%x", alert.tags_bitmap or 0), -- 50

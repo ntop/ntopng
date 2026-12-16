@@ -85,14 +85,14 @@ function am_alert_store:_build_insert_query(alert, write_table, alert_status, ex
       alert.score,
       self:_escape(resolved_ip),
       self:_escape(resolved_name),
-      self._escape(measurement),
+      self:_escape(measurement),
       measure_threshold or 0,
       measure_value or 0,
       self:_escape(alert.json))
 
    -- traceError(TRACE_NORMAL, TRACE_CONSOLE, insert_stmt)
 
-   return interface.alert_store_write(insert_stmt)
+   return insert_stmt
 end
 
 -- ##############################################
