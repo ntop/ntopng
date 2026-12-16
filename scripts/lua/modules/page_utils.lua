@@ -1601,10 +1601,19 @@ end
 -- ##############################################
 
 function page_utils.showSyslog()
-    return isAdministrator() and hasClickHouseSupport() and
-      (ntop.isEnterpriseXL and ntop.isEnterpriseXL()) and
-      (ntop.getPref("ntopng.prefs.menu_entries.experimental_features") == "1")
+    local has_syslog = false
+
+    -- check if syslog collection is enabled
+    for _, interface_name in pairsByKeys(interface.getIfNames() or {}) do
+        if string.find(interface_name, "syslog") then
+            has_syslog = true
+            break
+        end
+    end
+
+    return has_syslog and isAdministrator() and hasClickHouseSupport() and
+      (ntop.isEnterpriseXL and ntop.isEnterpriseXL())
 end
 
-return page_utils
 
+return page_utils
