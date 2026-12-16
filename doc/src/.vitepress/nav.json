@@ -241,6 +241,10 @@
         {
          "text": "AI Dashboard",
          "link": "/ui_guide/dashboard/ai_dashboard"
+        },
+        {
+         "text": "PQC Posture",
+         "link": "/ui_guide/dashboard/pqc_posture"
         }
        ],
        "collapsed": true
@@ -499,6 +503,10 @@
         {
          "text": "REST API",
          "link": "/ui_guide/dev/rest_api"
+        },
+        {
+         "text": "MCP",
+         "link": "/ui_guide/dev/mcp"
         },
         {
          "text": "Manage Data",

@@ -93,8 +93,59 @@ A second card, **Wazuh**, appears when the asset was merged with Wazuh data (**M
 
 The history of the changes of this asset in a time range (choose it at the top, then **Apply**): **Event Time**, **Recorded Time**, **Action** (New, Update...), **About** (the field that changed), **Who** and the **Event** text. The table toolbar has rows per page, columns, refresh and search. The tab is disabled, with a tooltip, unless you have Enterprise L and the journal is enabled in **Preferences › Behaviour Analysis**. See also [Assets Journal](/advanced_features/assets_journal.md).
 
+## PQC Status Tab {#tab-pqc}
+
+Since 7.1. The tab shows how this asset uses post-quantum cryptography (PQC): the key exchange of its TLS, QUIC, SSH and IPsec connections, as a client and as a server. It answers "can this device protect its traffic against future quantum computers, and what must I upgrade?". The network-wide view is the [PQC Posture](/ui_guide/dashboard/pqc_posture.md) dashboard.
+
+The tab appears only for assets tagged **Non-PQC Compliant** (they have at least one flow without post-quantum key exchange) and needs flows stored in ClickHouse.
+
+![PQC Status](../../img/ui_guide/ui-asset_details-pqc.png "PQC Status tab")
+
+**Toolbar.** A time range (preset or two dates, then **Apply**; the default is **Last Month**) and the **Acknowledge** button.
+
+Acknowledge
+: Administrators only. Marks the PQC status of the asset as known, for example when the device cannot be upgraded. It adds the tag **PQC_Acknowledged** to the asset; the red tiles turn green. Click again (**Acknowledged**) to remove it. Other users only see a green **Acknowledged** badge.
+
+**Tiles.** **Non-PQ Flows As Client** and **Non-PQ Flows As Server** count the flows of the asset without post-quantum key exchange in the time range. Red with a triangle when above zero (and not acknowledged), green with a tick otherwise. Click a tile to open the [Historical Flows](/flow_dump/clickhouse/historical_flows.md) of those flows in a new tab.
+
+**Charts.**
+
+Top Non-PQ Processes
+: The programs on the asset behind the non-PQ flows (for example `node` or `python3.12`). The process to upgrade is the biggest slice. "Unknown process" means the process is not known.
+
+Negotiated Groups
+: The key exchange algorithms in use (for example `X25519MLKEM768` is hybrid post-quantum, `x25519` is classical).
+
+**Tables: As Client and As Server.**
+
+![PQC tables](../../img/ui_guide/ui-asset_details-pqc-tables.png "The As Client and As Server tables")
+
+- **As Client**: connections started by the asset. The client software decides if a post-quantum key exchange is offered.
+- **As Server**: connections accepted by the asset. The server software decides if one is chosen. It also shows the **Server Port**.
+
+Each row is a group of similar flows:
+
+| Column | Meaning |
+|---|---|
+| **Actions** | The magnifier opens the historical flows of the row in a new tab. |
+| **Protocol** | TLS, QUIC, SSH or IPSec. |
+| **Process** | The program, with a **G** link to ask Google what it is. |
+| **SNI** | The server name asked by the client (TLS and QUIC). |
+| **Version** | The protocol version, with a lock: green is current, yellow is current but not post-quantum, red is outdated. |
+| **Negotiated Group** | The key exchange algorithm, with the same colored lock. |
+| **State** | The post-quantum state of the flows, see [PQC Posture](/ui_guide/dashboard/pqc_posture.md#states). |
+| **Server Port** | The port of the server (As Server table only). |
+| **Flows**, **Peers** | How many flows and how many different remote hosts. |
+| **Sent**, **Received** | Traffic in the two directions. |
+| **Last Seen** | When the last flow of the group ended. |
+
+![State filter](../../img/ui_guide/ui-asset_details-pqc-state.png "Filtering by Post-Quantum State")
+
+Above each table, **State** and **Process** filters narrow the rows (the charts follow). A non-PQ row tells what to do: not encrypted, enable TLS, SSH or IPsec; client or server to fix, upgrade the software or library of the asset (for example OpenSSL 3.5 or OpenSSH 9.0 or newer) and enable a hybrid group; or nothing to fix on this asset when the other end does not support post-quantum.
+
 ## Related Pages {#related-pages}
 
 - [Assets Inventory](/ui_guide/if_stats/assets.md): the list of all assets.
+- [PQC Posture](/ui_guide/dashboard/pqc_posture.md): post-quantum readiness of the whole network.
 - [Host Details](/ui_guide/details/host_details.md): the live host of an online asset.
 - [MAC Details](/ui_guide/details/mac_details.md): the layer 2 device behind the asset.
