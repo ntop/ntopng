@@ -123,8 +123,6 @@ void PeriodicActivities::run() {
     sleep(1);
   }
 
-  thread_running = false;
-
   ntop->getTrace()->traceEvent(TRACE_NORMAL,
                                "Terminated periodic activites...");
 }

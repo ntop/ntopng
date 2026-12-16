@@ -28,7 +28,6 @@ ticks ThreadedActivityStats::tickspersec = Utils::gettickspersec();
 ThreadedActivityStats::ThreadedActivityStats(const ThreadedActivity* ta) {
   // if(trace_new_delete) ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s",
   // __FILE__);
-  memset(&ta_stats, 0, sizeof(ta_stats));
   last_start_time = in_progress_since = 0;
   last_queued_time = deadline = scheduled_time = 0;
   last_duration_ms = max_duration_ms = 0;
@@ -98,8 +97,7 @@ void ThreadedActivityStats::updateStatsBegin(struct timeval* begin) {
   in_progress_since = last_start_time = begin->tv_sec;
 
   /* Start over */
-  memset(&ta_stats.timeseries.write.last, 0,
-         sizeof(ta_stats.timeseries.write.last));
+  ta_stats.timeseries.write.last = threaded_activity_timeseries_delta_stats_t();
   ta_stats.alerts.has_drops = false;
 }
 

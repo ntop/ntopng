@@ -26,24 +26,29 @@
 
 class ThreadedActivity;
 
+/* The fields below are RelaxedValue: written by the thread running the
+ * activity (or scheduling it), read by ThreadedActivity::lua() for the GUI */
 typedef struct {
-  ticks tot_ticks, max_ticks;
-  u_long tot_calls;                           /* Total number of calls */
+  RelaxedValue<ticks> tot_ticks, max_ticks;
+  RelaxedValue<u_long> tot_calls;             /* Total number of calls */
 } threaded_activity_timeseries_delta_stats_t; /* Stats periodically reset to
                                                  keep a most-recent view */
 
 typedef struct {
   /* Overall totals */
-  u_long tot_calls; /* Total number of calls */
-  u_long tot_drops; /* Total number of times timeseries haven't been called
-                       because writes are detected to be slow */
+  RelaxedValue<u_long> tot_calls; /* Total number of calls */
+  RelaxedValue<u_long> tot_drops; /* Total number of times timeseries haven't
+                                     been called because writes are detected
+                                     to be slow */
   /* Stats for the last run */
-  float last_max_call_duration_ms; /* Maximum time taken to perform a call
-                                      during the last run */
-  float last_avg_call_duration_ms; /* Average time taken to perform a call
-                                      during the last run */
-  bool last_slow; /* True if slow timeseries updates have been detected during
-                     the last run */
+  RelaxedValue<float> last_max_call_duration_ms; /* Maximum time taken to
+                                                    perform a call during the
+                                                    last run */
+  RelaxedValue<float> last_avg_call_duration_ms; /* Average time taken to
+                                                    perform a call during the
+                                                    last run */
+  RelaxedValue<bool> last_slow; /* True if slow timeseries updates have been
+                                   detected during the last run */
   threaded_activity_timeseries_delta_stats_t last; /* Keep stats for the last run */
 } threaded_activity_timeseries_stats_t;
 
@@ -53,26 +58,27 @@ typedef struct {
   } timeseries;
 
   struct {
-    bool has_drops;
+    RelaxedValue<bool> has_drops;
   } alerts;
 
   struct {
-    u_int32_t num_polled_hosts_counters_only, num_polled_hosts_all_mibs;
+    RelaxedValue<u_int32_t> num_polled_hosts_counters_only,
+        num_polled_hosts_all_mibs;
   } snmp;
 } threaded_activity_stats_t;
 
 class ThreadedActivityStats {
  private:
   threaded_activity_stats_t ta_stats;
-  time_t last_start_time, in_progress_since, last_queued_time;
+  RelaxedValue<time_t> last_start_time, in_progress_since, last_queued_time;
   const ThreadedActivity* threaded_activity;
-  u_long num_not_executed, num_is_slow;
-  u_long max_duration_ms, last_duration_ms;
-  int progress;
-  time_t scheduled_time, deadline;
+  RelaxedValue<u_long> num_not_executed, num_is_slow;
+  RelaxedValue<u_long> max_duration_ms, last_duration_ms;
+  RelaxedValue<int> progress;
+  RelaxedValue<time_t> scheduled_time, deadline;
   static ticks tickspersec;
-  bool not_executed, is_slow;
-  ThreadedActivityState state;
+  RelaxedValue<bool> not_executed, is_slow;
+  RelaxedValue<ThreadedActivityState> state;
 
   void updateTimeseriesStats(bool write, ticks cur_ticks);
 

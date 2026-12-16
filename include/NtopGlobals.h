@@ -25,7 +25,8 @@
 #include "ntop_includes.h"
 
 class NtopGlobals {
-  bool is_shutdown, shutdown_requested, do_decode_tunnels, is_initialized;
+  RelaxedValue<bool> is_shutdown, shutdown_requested; /* Polled by all threads */
+  bool do_decode_tunnels, is_initialized;
   time_t start_time;
   Trace* trace;
   u_int16_t file_id;

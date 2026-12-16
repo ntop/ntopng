@@ -208,6 +208,11 @@ ThreadedActivityStats* ThreadedActivity::getThreadedActivityStats(NetworkInterfa
 
   if (!isTerminating() && iface) {
     std::string key = std::to_string(iface->get_id()) + "/" + std::string(script_name);
+
+    /* Scheduler and workers insert while lua() walks the map. The entries are
+     * never removed (until the destructor): the pointer is valid after unlock */
+    m.lock(__FILE__, __LINE__);
+
     std::map<std::string, ThreadedActivityStats*>::iterator it = threaded_activity_stats.find(key);
 
 #ifdef THREAD_DEBUG
@@ -215,22 +220,16 @@ ThreadedActivityStats* ThreadedActivity::getThreadedActivityStats(NetworkInterfa
     // key.c_str());
 #endif
 
-    if (it == threaded_activity_stats.end()) {
+    if (it != threaded_activity_stats.end())
+      ta = it->second;
+    else if (allocate_if_missing) {
       /* Not found */
-      if (allocate_if_missing) {
-        try {
-          ta = new ThreadedActivityStats(this);
-        } catch (std::bad_alloc& ba) {
-          return NULL;
-        }
+      ta = new (std::nothrow) ThreadedActivityStats(this);
 
-        threaded_activity_stats[key] = ta;
-      }
-
-      return (ta);
-    } else {
-      return (it->second);
+      if (ta) threaded_activity_stats[key] = ta;
     }
+
+    m.unlock(__FILE__, __LINE__);
   }
 
   return ta;
@@ -607,6 +606,8 @@ void ThreadedActivity::lua(NetworkInterface* iface, lua_State* vm) {
     std::map<std::string, ThreadedActivityStats*>::iterator it;
     std::string prefix = std::to_string(iface->get_id()) + "/";
 
+    m.lock(__FILE__, __LINE__); /* See getThreadedActivityStats() */
+
     /* Sum TS write stats from all scripts belonging to this interface */
     for (it = threaded_activity_stats.begin();
          it != threaded_activity_stats.end(); ++it) {
@@ -616,6 +617,8 @@ void ThreadedActivity::lua(NetworkInterface* iface, lua_State* vm) {
 
       if (!ta) ta = it->second;
     }
+
+    m.unlock(__FILE__, __LINE__);
   }
 
   if (ta) {

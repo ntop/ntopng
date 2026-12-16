@@ -5234,7 +5234,7 @@ void Ntop::checkShutdownWhenDone() {
 
 void Ntop::shutdownPeriodicActivities() {
   if (pa) {
-    while (pa->isRunning()) sleep(1);
+    pa->joinLoop();
 
     delete pa;
     pa = NULL;

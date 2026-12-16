@@ -27,7 +27,7 @@
 class ThreadPool {
  private:
   u_int16_t num_threads;
-  bool terminating;
+  RelaxedValue<bool> terminating; /* Written under m, polled without it */
   pthread_cond_t condvar;
   Mutex* m;
 #ifdef __linux__

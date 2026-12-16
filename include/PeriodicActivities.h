@@ -32,7 +32,7 @@ class PeriodicActivities {
   u_int16_t num_sec_min_activities, num_hour_day_activities, num_oneshot_activities;
   ThreadPool* th_pool;
   pthread_t pthreadLoop;
-  bool thread_running;
+  bool thread_running; /* pthreadLoop started: set and read by the creator only */
   std::atomic<u_int16_t> num_running_sec_min_activities,
       num_running_hour_day_activities;
 
@@ -48,7 +48,10 @@ class PeriodicActivities {
   void lua(NetworkInterface* iface, lua_State* vm);
   void run();
 
-  inline bool isRunning() { return (thread_running); }
+  /* Waits for run() to return (on shutdown): the activities can be deleted */
+  inline void joinLoop() {
+    if (thread_running) pthread_join(pthreadLoop, NULL), thread_running = false;
+  }
 
   inline void incRunningTasks(bool hourly_daily_activity) {
     if (hourly_daily_activity)

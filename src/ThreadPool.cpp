@@ -258,6 +258,9 @@ bool ThreadPool::queueJob(ThreadedActivity* ta, char* script_path,
     return (false);
   }
 
+  /* Before reading threads.size(): the workers pop under m */
+  m->lock(__FILE__, __LINE__);
+
   /* With limited resorces we do not spawn new threads */
   if (!ntop->getPrefs()->limitResourcesUsage()) {
     if ((int)threads.size() > (num_threads - 3)) {
@@ -270,7 +273,6 @@ bool ThreadPool::queueJob(ThreadedActivity* ta, char* script_path,
     }
   }
 
-  m->lock(__FILE__, __LINE__);
   if (stats) stats->setScheduledTime(scheduled_time);
 
   ta->set_state_queued(iface, script_path);
