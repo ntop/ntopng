@@ -3131,7 +3131,16 @@ void Flow::updateThroughputStats(float tdiff_msec, u_int32_t diff_sent_packets,
                                  u_int32_t diff_rcvd_packets,
                                  u_int64_t diff_rcvd_bytes,
                                  u_int64_t diff_rcvd_goodput_bytes) {
-  if (tdiff_msec == 0) return;
+#ifdef NTOPNG_PRO
+  Sites *s = getInterface()->getSites();
+
+  if(s) s->incStats(this, diff_sent_bytes, diff_rcvd_bytes, getFlowRTT(true));
+#endif
+
+  /* No interval to compute the throughput on: same time as the previous
+     update, or an earlier one (e.g. the flow end update at last_seen, that
+     has no microseconds, after an update in the same second) */
+  if (tdiff_msec <= 0) return;
 
   /* In order to avoid overestimating the throughput, we scale small intervals
    * to at least one second */
@@ -3234,12 +3243,6 @@ void Flow::updateThroughputStats(float tdiff_msec, u_int32_t diff_sent_packets,
         pkts_msec, tdiff_msec, diff_pkts, get_pkts_thpt());
 #endif
   }
-
-#ifdef NTOPNG_PRO
-  Sites *s = getInterface()->getSites();
-
-  if(s) s->incStats(this, diff_sent_bytes, diff_rcvd_bytes, getFlowRTT(true));
-#endif
 }
 
 /* *************************************** */
