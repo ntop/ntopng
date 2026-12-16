@@ -1347,8 +1347,10 @@ int NetworkInterface::dumpFlow(Flow* f) {
 #endif
   }
 
+  /* Before the enqueue: the dumper may dequeue and complete it right away */
+  f->incUses(), f->set_dump_in_progress(true);
+
   if (queue && queue->enqueue(f, true)) {
-    f->incUses(), f->set_dump_in_progress();
 
     /*
       Signal there's work to do.
@@ -1364,6 +1366,7 @@ int NetworkInterface::dumpFlow(Flow* f) {
 
     rc = 0;
   } else {
+    f->set_dump_in_progress(false), f->decUses();
     incNumQueueDroppedFlows(1);
   }
 

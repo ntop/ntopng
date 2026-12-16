@@ -33,11 +33,14 @@ template <typename T>
 class SPSCQueue {
  private:
   std::string name;
-  u_int32_t num_failed_enqueues; /* Counts the number of times the enqueue has
-                                    failed (queue full) */
+  RelaxedValue<u_int32_t> num_failed_enqueues; /* Counts the number of times
+                                                  the enqueue has failed (queue
+                                                  full) */
   u_int64_t shadow_head;
-  volatile u_int64_t head;
-  volatile u_int64_t tail;
+  /* Shared indexes: stored with release after the slots they cover were
+   * written (head) or read (tail), loaded with acquire by the other side */
+  u_int64_t head;
+  u_int64_t tail;
   u_int64_t shadow_tail;
   Condvar c;
   std::vector<T> queue;
@@ -63,7 +66,7 @@ class SPSCQueue {
   inline bool isNotEmpty() const {
     u_int32_t next_tail = (shadow_tail + 1) & (queue_size - 1);
 
-    return next_tail != head;
+    return next_tail != __atomic_load_n(&head, __ATOMIC_ACQUIRE);
   }
 
   /**
@@ -77,7 +80,7 @@ class SPSCQueue {
   inline bool isFull() {
     u_int32_t next_head = (shadow_head + 1) & (queue_size - 1);
 
-    return tail == next_head;
+    return __atomic_load_n(&tail, __ATOMIC_ACQUIRE) == next_head;
   }
 
   /**
@@ -91,12 +94,13 @@ class SPSCQueue {
     u_int32_t next_tail;
 
     next_tail = (shadow_tail + 1) & (queue_size - 1);
-    if (next_tail == head) throw "Empty queue";
+    if (next_tail == __atomic_load_n(&head, __ATOMIC_ACQUIRE)) throw "Empty queue";
 
     T item = queue[next_tail];
     shadow_tail = next_tail;
 
-    if ((shadow_tail & QUEUE_WATERMARK_MASK) == 0) tail = shadow_tail;
+    if ((shadow_tail & QUEUE_WATERMARK_MASK) == 0)
+      __atomic_store_n(&tail, shadow_tail, __ATOMIC_RELEASE);
 
     return item;
   }
@@ -115,14 +119,14 @@ class SPSCQueue {
 
     next_head = (shadow_head + 1) & (queue_size - 1);
 
-    if (tail != next_head) {
+    if (__atomic_load_n(&tail, __ATOMIC_ACQUIRE) != next_head) {
       queue[shadow_head] = item;
 
       shadow_head = next_head;
       c.signal();
 
       if (flush || (shadow_head & QUEUE_WATERMARK_MASK) == 0)
-        head = shadow_head;
+        __atomic_store_n(&head, shadow_head, __ATOMIC_RELEASE);
 
       return true; /* success */
     }

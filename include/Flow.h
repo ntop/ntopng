@@ -469,7 +469,8 @@ class Flow : public GenericHashEntry {
     PartializableFlowTrafficStats* partial;
     PartializableFlowTrafficStats delta;
     time_t first_seen, last_seen;
-    bool in_progress, /* Set to true when the flow is enqueued to be dumped */
+    /* Set by the packet thread, reset by the dump thread */
+    RelaxedValue<bool> in_progress, /* Set to true when the flow is enqueued to be dumped */
       is_first_dump;
   } last_db_dump;
 
@@ -1130,7 +1131,7 @@ class Flow : public GenericHashEntry {
   inline u_int64_t get_partial_packets_srv2cli() const {
     return last_db_dump.delta.get_srv2cli_packets();
   };
-  inline void set_dump_in_progress() { last_db_dump.in_progress = true; };
+  inline void set_dump_in_progress(bool in_progress) { last_db_dump.in_progress = in_progress; };
   inline void set_dump_done() { last_db_dump.in_progress = false, last_db_dump.is_first_dump = false; };
   bool needsExtraDissection();
   bool hasDissectedTooManyPackets();
