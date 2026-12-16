@@ -1602,14 +1602,19 @@ end
 
 function page_utils.showSyslog()
     local has_syslog = false
+    local selected_ifid = interface.getId()
 
     -- check if syslog collection is enabled
-    for _, interface_name in pairsByKeys(interface.getIfNames() or {}) do
-        if string.find(interface_name, "syslog") then
+    for ifid, interface_name in pairsByKeys(interface.getIfNames() or {}) do
+        interface.select(ifid)
+        --tprint(interface.isSyslogInterface())
+        if interface.isSyslogInterface() then
+            tprint("Found syslog iface: " .. tostring(interface_name))
             has_syslog = true
-            break
         end
     end
+    
+    interface.select(selected_ifid)
 
     return has_syslog and isAdministrator() and hasClickHouseSupport() and
       (ntop.isEnterpriseXL and ntop.isEnterpriseXL())
