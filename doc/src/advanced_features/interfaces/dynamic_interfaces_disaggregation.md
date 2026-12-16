@@ -24,6 +24,9 @@ Here is a summary of the available disaggregation criterion:
 
 - `None`: do not disaggregate
 - `VLAN Id`: create a virtual interface for each VLAN
+- `VLAN Mismatch`: on packet interfaces, available only with [--local-networks-vlans](/basic_concepts/hosts.md#local-networks-vlans)
+  (`-M`) and in place of `VLAN Id` (`-M` ignores the VLANs). Create one virtual interface with the packets discarded
+  by `-M`, analysed with their VLAN Id.
 - `Probe IP`: on ZMQ, create a virtual interface for each %EXPORTER_IPV4_ADDRESS
 - `Interface`: on ZMQ, create a virtual interface for %INPUT_SNMP and another for %OUTPUT_SNMP.
   A single flow will be *duplicated* on two virtual interfaces.

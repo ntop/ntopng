@@ -1080,6 +1080,7 @@ typedef enum {
   "probe_ip_and_ingress_iface_idx" /* Old key, kept for backward compatibility with saved preferences */
 #define DISAGGREGATION_INGRESS_VRF_ID "ingress_vrf_id"
 #define DISAGGREGATION_VLAN "vlan"
+#define DISAGGREGATION_VLAN_MISMATCH "vlan_mismatch"
 #define DISAGGREGATION_NONE "none"
 #define CONST_ACTIVITIES_DEBUG_ENABLED \
   NTOPNG_PREFS_PREFIX ".periodic_activities_stats_to_stdout"

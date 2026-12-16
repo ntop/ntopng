@@ -798,6 +798,7 @@ typedef enum {
   flowhashing_vlan,
   flowhashing_vrfid, /* VRF Id */
   flowhashing_exporter_ip_and_ingress_iface_idx,
+  flowhashing_vlan_mismatch, /* Packets discarded by -M, with their VLAN */
 } FlowHashingEnum;
 
 typedef enum {

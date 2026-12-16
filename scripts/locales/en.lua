@@ -11251,6 +11251,7 @@ local lang = {
     ["user_group_description"] = "Group name to which user has to belong in order to authenticate as unprivileged user. Example: \"staff\"",
     ["user_group_title"] = "LDAP User Group",
     ["vlan"] = "VLAN Id",
+    ["vlan_mismatch"] = "VLAN Mismatch (traffic discarded by -M)",
     ["vs_concurrently_scan_number_descr"] = "Maximum number of scans executed simultaneously (more scans require more resources). Default: 4; Min value: 1; Max value: 16.",
     ["vs_concurrently_scan_number_title"] = "Maximum Concurrent Active Scans",
     ["vs_reports_data_retention_descr"] = "Number of days to keep the scans report. Default: 30 days.",

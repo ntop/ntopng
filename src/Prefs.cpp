@@ -3156,6 +3156,8 @@ void Prefs::lua(lua_State* vm) {
   lua_push_uint64_table_entry(vm, "hosts_limit", MAX_NUM_ACTIVE_HOSTS);
 
   lua_push_bool_table_entry(vm, "is_dump_flows_enabled", do_dump_flows());
+  lua_push_bool_table_entry(vm, "has_local_networks_vlans",
+                            local_networks_vlans != NULL); /* -M */
   lua_push_bool_table_entry(vm, "is_dump_flows_runtime_enabled",
                             is_runtime_flows_dump_enabled());
 #ifdef NTOPNG_PRO

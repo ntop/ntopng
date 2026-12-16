@@ -58,10 +58,11 @@ ntopng --local-networks 10.0.0.0/8,192.168.2.0/24 --local-networks-vlans 10.0.0.
 Like `--local-networks`, the option also accepts the path of a file with one or more `<network>=<VLAN id>` entries per line. Notes:
 
 - Only the source IP of each packet is checked, against the most specific listed network.
-- With QinQ (stacked VLAN tags) the outer VLAN is checked. Untagged packets have VLAN 0.
+- With QinQ (stacked VLAN tags) the inner VLAN is checked. Untagged packets have VLAN 0.
 - The VLAN is only used to discard the duplicated packets: the option implies `--ignore-vlans`, so the accepted packets are accounted without VLAN (hosts and flows are not split by VLAN).
 - The check applies to captured packets only (not to flows collected from nProbe).
 - The number of discarded packets is reported as `vlan_mismatch_discards` by the interface data REST API (`/lua/rest/v2/get/interface/data.lua`) and in the interface overview page. On a view interface it is the sum of the viewed interfaces.
+- The discarded packets can be analysed on an additional interface, with their VLAN, selecting the `VLAN Mismatch` [disaggregation](/advanced_features/interfaces/dynamic_interfaces_disaggregation.md#dynamic-disaggregation) of the packet interface.
 
 All hosts that are non-local are defined as `remote hosts`.
 Below a table showing which pages and the relative statistics, `remote hosts` don't have in comparison with `local hosts`.

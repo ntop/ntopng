@@ -79,7 +79,7 @@ Options:
                                     | list or a path to a file of
                                     | <network>=<VLAN id> entries. Packets whose
                                     | source IP belongs to a listed network with
-                                    | a different (outer) VLAN are discarded
+                                    | a different (inner) VLAN are discarded
                                     | (duplicated traffic). Sources not in a listed
                                     | network are remote: use 0.0.0.0/0=<VLAN id>
                                     | (::/0 for IPv6) to check them too

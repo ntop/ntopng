@@ -855,7 +855,13 @@ void NetworkInterface::checkDisaggregationMode() {
     } else { /* non-ZMQ interface */
       if (!strcmp(rsp, DISAGGREGATION_VLAN))
         flowHashingMode = flowhashing_vlan;
-      else if (strcmp(rsp, DISAGGREGATION_NONE))
+      else if (!strcmp(rsp, DISAGGREGATION_VLAN_MISMATCH)) {
+        if (ntop->hasLocalNetworksVLANs())
+          flowHashingMode = flowhashing_vlan_mismatch;
+        else
+          ntop->getTrace()->traceEvent(TRACE_WARNING,
+              "VLAN mismatch disaggregation requires -M: ignored on %s", get_name());
+      } else if (strcmp(rsp, DISAGGREGATION_NONE))
         ntop->getTrace()->traceEvent(
             TRACE_ERROR, "Unknown aggregation value for interface %s [rsp: %s]",
             get_type(), rsp);
@@ -1762,6 +1768,11 @@ NetworkInterface* NetworkInterface::getDynInterface(u_int64_t criteria,
       vIface_type = CONST_INTERFACE_TYPE_VLAN;
       snprintf(buf, sizeof(buf), "%s [VLAN Id: %u]", ifname,
                (unsigned int)criteria);
+      break;
+
+    case flowhashing_vlan_mismatch:
+      vIface_type = CONST_INTERFACE_TYPE_VLAN;
+      snprintf(buf, sizeof(buf), "%s [VLAN Mismatch]", ifname);
       break;
 
     case flowhashing_exporter_ip:
@@ -2980,8 +2991,6 @@ bool NetworkInterface::dissectPacket(
   u_int64_t time;
   u_int16_t eth_type, ip_offset = 0, vlan_id = 0, eth_offset = 0,
                       encapsulation_overhead = 0;
-  u_int16_t outer_vlan_id = 0;
-  bool vlan_tag_found = false;
   u_int32_t null_type;
   int frame_datalink_type;
   bool pass_verdict = true, new_flow = false;
@@ -3226,7 +3235,6 @@ decode_packet_eth:
       Ether80211q* qType = (Ether80211q*)&packet[ip_offset];
 
       vlan_id = ntohs(qType->vlanId) & 0xFFF;
-      if (!vlan_tag_found) outer_vlan_id = vlan_id, vlan_tag_found = true;
       eth_type = (packet[ip_offset + 2] << 8) + packet[ip_offset + 3];
       ip_offset += 4;
     } else if ((eth_type == 0x8847 /* MPLS */) &&
@@ -3694,18 +3702,27 @@ decode_packet_eth:
             goto decode_packet_eth;
         }
 
+        NetworkInterface* target_iface = this;
+
         /* Source IP not matching the expected VLAN (-M): duplicated traffic,
-           discarded without updating any statistics */
+           discarded without updating any statistics, or analysed with its
+           VLAN on the VLAN mismatch sub-interface */
         if (ntop->hasLocalNetworksVLANs() &&
             ntop->isUnexpectedSrcVLAN(iph ? AF_INET : AF_INET6,
                                       iph ? (void*)&iph->saddr
                                           : (void*)&ip6->ip6_src,
-                                      outer_vlan_id)) {
+                                      vlan_id)) {
           num_vlan_mismatch_discards++;
-          goto dissect_packet_end;
+
+          if ((flowHashingMode != flowhashing_vlan_mismatch) ||
+              ((target_iface = getDynInterface(0, false)) == NULL))
+            goto dissect_packet_end;
+
+          target_iface->setTimeLastPktRcvd(h->ts.tv_sec);
         }
 
-        if (vlan_id && ntop->getPrefs()->do_ignore_vlans()) vlan_id = 0;
+        if (vlan_id && ntop->getPrefs()->do_ignore_vlans() && target_iface == this)
+          vlan_id = 0;
         if ((vlan_id == 0) && ntop->getPrefs()->do_simulate_vlans()) {
           vlan_id = (ip6 ? ip6->ip6_src.u6_addr.u6_addr8[15] +
                                ip6->ip6_dst.u6_addr.u6_addr8[15]
@@ -3728,7 +3745,7 @@ decode_packet_eth:
         }
 
         try {
-          pass_verdict = processPacket(
+          pass_verdict = target_iface->processPacket(
               if_index, bridge_iface_idx, datalink_type, &ingressPacket, &h->ts,
               time, ethernet, vlan_id, iph, ip6, ip_offset,
               encapsulation_overhead, len_on_wire, h, packet, ndpiProtocol,
@@ -3906,18 +3923,27 @@ decode_packet_eth:
             goto decode_packet_eth;
           }
 
+          NetworkInterface* target_iface = this;
+
           /* Source IP not matching the expected VLAN (-M): duplicated
-             traffic, discarded without updating any statistics */
+             traffic, discarded without updating any statistics, or analysed
+             with its VLAN on the VLAN mismatch sub-interface */
           if (ntop->hasLocalNetworksVLANs() &&
               ntop->isUnexpectedSrcVLAN(iph ? AF_INET : AF_INET6,
                                         iph ? (void*)&iph->saddr
                                             : (void*)&ip6->ip6_src,
-                                        outer_vlan_id)) {
+                                        vlan_id)) {
             num_vlan_mismatch_discards++;
-            goto dissect_packet_end;
+
+            if ((flowHashingMode != flowhashing_vlan_mismatch) ||
+                ((target_iface = getDynInterface(0, false)) == NULL))
+              goto dissect_packet_end;
+
+            target_iface->setTimeLastPktRcvd(h->ts.tv_sec);
           }
 
-          if (vlan_id && ntop->getPrefs()->do_ignore_vlans()) vlan_id = 0;
+          if (vlan_id && ntop->getPrefs()->do_ignore_vlans() && target_iface == this)
+            vlan_id = 0;
           if ((vlan_id == 0) && ntop->getPrefs()->do_simulate_vlans())
             vlan_id = (ip6 ? ip6->ip6_src.u6_addr.u6_addr8[15] +
                                  ip6->ip6_dst.u6_addr.u6_addr8[15]
@@ -3927,7 +3953,7 @@ decode_packet_eth:
           if (ntop->getPrefs()->do_ignore_macs()) ethernet = &dummy_ethernet;
 
           try {
-            pass_verdict = processPacket(
+            pass_verdict = target_iface->processPacket(
                 if_index, bridge_iface_idx, datalink_type, &ingressPacket,
                 &h->ts, time, ethernet, vlan_id, iph, ip6, ip_offset,
                 encapsulation_overhead, len_on_wire, h, packet, ndpiProtocol,

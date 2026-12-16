@@ -22,8 +22,10 @@ local interface_config_utils = {}
 local MAX_NAME_LEN = 64
 local NAME_REFUSED = "[<>\"'`]"
 
--- Disaggregation criteria: packet interfaces only by VLAN (old ids kept by older versions)
+-- Disaggregation criteria: packet interfaces only by VLAN, or with -M (VLANs ignored) the packets
+-- it discards, with their VLAN (old ids kept by older versions)
 local DISAGGREGATION_PACKET = { "none", "vlan" }
+local DISAGGREGATION_PACKET_LOCAL_NETWORKS_VLANS = { "none", "vlan_mismatch" }
 local DISAGGREGATION_FLOW = { "none", "vlan", "exporter_ip", "iface_idx", "ingress_iface_idx", "ingress_vrf_id",
                               "exporter_ip_and_ingress_iface_idx" }
 local DISAGGREGATION_OLD = { probe_ip = "exporter_ip", probe_ip_and_ingress_iface_idx = "exporter_ip_and_ingress_iface_idx" }
@@ -73,10 +75,17 @@ local function scope(ifid)
       end
    end
 
+   local disaggregation_modes = DISAGGREGATION_FLOW
+   if is_packet then
+      disaggregation_modes = prefs.has_local_networks_vlans and DISAGGREGATION_PACKET_LOCAL_NETWORKS_VLANS
+         or DISAGGREGATION_PACKET
+   end
+
    return {
       ifstats = ifstats,
       is_nedge = is_nedge,
       is_packet = is_packet,
+      disaggregation_modes = disaggregation_modes,
       is_zmq = interface.isZMQInterface(),
       is_view = is_view,
       is_sub = is_sub,
@@ -162,7 +171,7 @@ function interface_config_utils.read(ifid)
       local mode = ntop.getCache(key(KEYS.disaggregation, ifid))
       mode = DISAGGREGATION_OLD[mode] or (isEmptyString(mode) and "none" or mode)
       res.disaggregation = mode
-      res.disaggregation_modes = s.is_packet and DISAGGREGATION_PACKET or DISAGGREGATION_FLOW
+      res.disaggregation_modes = s.disaggregation_modes
       res.show_dyn_traffic = ntop.getPref(key(KEYS.show_dyn_traffic, ifid)) == "1"
       res.push_host_filters = ntop.getPref(key(KEYS.push_host_filters, ifid)) == "1"
       res.pfring_queue = "pfring." .. ifid .. ".filter.host.queue"
@@ -208,7 +217,7 @@ function interface_config_utils.apply(ifid, post)
       return nil, "scaling_factor"
    end
    if s.has_disaggregation and given("disaggregation_criterion")
-      and not contains(s.is_packet and DISAGGREGATION_PACKET or DISAGGREGATION_FLOW, post["disaggregation_criterion"]) then
+      and not contains(s.disaggregation_modes, post["disaggregation_criterion"]) then
       return nil, "disaggregation_criterion"
    end
    if s.has_recording_provider and given("traffic_recording_provider") and post["traffic_recording_provider"] ~= "ntopng" then
