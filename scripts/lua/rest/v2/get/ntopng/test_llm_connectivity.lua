@@ -38,12 +38,24 @@ end
 -- Infer provider from the entry key (e.g. "anthropic_url" → Anthropic auth headers)
 local is_anthropic = (key:find("anthropic") ~= nil)
 
-local payload = json.encode({
-   model      = (not isEmptyString(model)) and model or "gpt-4o-mini",
-   stream     = false,
-   max_tokens = 1,
-   messages   = {{ role = "user", content = "ping" }},
-})
+-- The token of the provider setup, when the page did not send the one being edited
+if isEmptyString(token) then
+   token = ntop.getPref("ntopng.prefs.llm." .. key:gsub("_url$", "") .. "_token")
+end
+
+-- The model of the provider setup (the field is empty when it was never edited)
+if isEmptyString(model) then
+   model = ntop.getPref("ntopng.prefs.llm." .. key:gsub("_url$", "") .. "_model")
+end
+
+local payload = {
+   model    = (not isEmptyString(model)) and model or (is_anthropic and "claude-opus-5-5" or "gpt-6-luna"),
+   stream   = false,
+   messages = {{ role = "user", content = "ping" }},
+}
+-- OpenAI newer models reject max_tokens (and tiny values of max_completion_tokens)
+if is_anthropic then payload.max_tokens = 1 else payload.max_completion_tokens = 16 end
+payload = json.encode(payload)
 
 local rc = ntop.httpPost(url, payload, {
    timeout        = 10,
@@ -81,9 +93,14 @@ if response_code == 401 or response_code == 403 then
    return
 end
 
-if response_code == 404 then
-   rest_utils.answer(rest_utils.consts.err.bad_content, { message = "Endpoint not found — check the URL" })
-   return
+-- Request rejected (e.g. retired model, bad parameter): report the provider message, not "reachable"
+if response_code == 400 or response_code == 404 or response_code == 422 then
+   local msg = type(response) == "table" and type(response.error) == "table" and response.error.message
+   if not msg and response_code == 404 then msg = "Endpoint not found — check the URL" end
+   if msg then
+      rest_utils.answer(rest_utils.consts.err.bad_content, { message = msg })
+      return
+   end
 end
 
 -- Any 2xx/4xx except 401/403/404 means the API is reachable

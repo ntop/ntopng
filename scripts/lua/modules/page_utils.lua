@@ -814,6 +814,11 @@ page_utils.menu_entries = {
         i18n_title = "swagger_api",
         section = "dev"
     },
+    mcp = {
+        key = "mcp",
+        i18n_title = "mcp_api",
+        section = "dev"
+    },
     clickhouse_explorer = {
         key = "clickhouse_explorer",
         i18n_title = "clickhouse_explorer.clickhouse_explorer",

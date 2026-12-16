@@ -407,6 +407,13 @@ return function(f)
             icon = "fas fa-plug",
             url = "/lua/swagger.lua"
         }, {
+            key = "mcp",
+            i18n = "mcp_api",
+            icon = "fas fa-robot",
+            url = "/lua/mcp.lua",
+            hidden = not f.is_enterprise_m or f.no_ch_support,
+            reason = { reason("pro", "menu.reason.no_enterprise_m", "menu.suggestion.no_enterprise_m") and ch_support_reason(f) },
+        }, {
             key = "analyze_pcap",
             i18n = "upload_pcap",
             icon = "fas fa-file-upload",
