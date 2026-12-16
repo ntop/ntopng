@@ -15,7 +15,7 @@ local auth = require "auth"
 --
 -- Context of the AS overview page (as_overview.lua?asn=, PageAsOverviewRoute) and of the exporter
 -- interface overview (PageExporterRoute): the ASN configuration
--- (customer, sub-customer, remote), its label ("ASN (name)", navbar title) and the first epoch of the
+-- (customer, sub-customer, remote), its label ("ASN <asn> (<name>)", navbar title) and the first epoch of the
 -- ClickHouse ASN data. Internal (page UI)
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/asn/page_context.lua?ifid=1&asn=3"
 --
@@ -47,7 +47,7 @@ end
 
 rest_utils.answer(rest_utils.consts.success.ok, {
    configuration = asn and as_utils.getASNConfiguration(tostring(asn)) or nil,
-   asn_label = asn and format_utils.formatASN(asn) or nil,
+   asn_label = asn and i18n("asn_id", { id = format_utils.formatASN(asn) }) or nil,
    has_clickhouse = has_clickhouse,
    first_date_epoch = first_seen,
 })
