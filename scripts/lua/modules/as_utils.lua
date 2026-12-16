@@ -397,10 +397,9 @@ end
 local cached_asn_category = nil
 
 ---
--- Returns the category of an ASN (an ASN can be in one category only)
--- @param asn The ASN number (string or number)
--- @return string|nil The key of its category in as_utils.asn_lists (e.g. "cdn_asn"), nil if not configured
-function as_utils.getASNCategory(asn)
+-- Returns the categories of the configured ASNs (an ASN can be in one category only)
+-- @return table ASN number (string) -> key of its category in as_utils.asn_lists (e.g. "cdn_asn")
+local function getASNCategories()
     if not cached_asn_category then
         cached_asn_category = {}
         for _, list in ipairs(as_utils.asn_lists) do
@@ -411,7 +410,29 @@ function as_utils.getASNCategory(asn)
             end
         end
     end
-    return cached_asn_category[tostring(asn)]
+    return cached_asn_category
+end
+
+---
+-- Returns the category of an ASN
+-- @param asn The ASN number (string or number)
+-- @return string|nil The key of its category in as_utils.asn_lists (e.g. "cdn_asn"), nil if not configured
+function as_utils.getASNCategory(asn)
+    return getASNCategories()[tostring(asn)]
+end
+
+---
+-- Returns the ASNs configured in a category
+-- @param category The key of the category in as_utils.asn_lists (e.g. "cdn_asn")
+-- @return table Array of the ASN numbers of the category
+function as_utils.getCategoryASNs(category)
+    local asns = {}
+    for asn, asn_category in pairs(getASNCategories()) do
+        if asn_category == category and tonumber(asn) then
+            asns[#asns + 1] = tonumber(asn)
+        end
+    end
+    return asns
 end
 
 ---

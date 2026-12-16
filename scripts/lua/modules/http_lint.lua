@@ -2120,6 +2120,7 @@ local known_parameters = {
    ["qoe_score"] = validateListOfTypeInline(validateFilters(validateNumber)), -- QoE Score
    ["qoe"] = validateNumber, -- QoE Type, e.g. 0, 1 , 2...
    ["chart_id"] = validateUnquoted, -- Chart id
+   ["asn_category"] = validateSingleWord, -- Category of ASN Configuration, e.g. cdn_asn
    ["cli_location"] = validateListOfTypeInline(validateFilters(validateNumber)),
    ["srv_location"] = validateListOfTypeInline(validateFilters(validateNumber)),
    ["host_location"] = validateListOfTypeInline(validateFilters(validateNumber)),

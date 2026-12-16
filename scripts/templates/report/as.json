@@ -70,6 +70,84 @@
 			}
 		},
 		{
+			"component": "pie",
+			"id": "traffic_by_asn_category",
+			"metric": "volume",
+			"i18n_name": "report.traffic_by_asn_category",
+			"width": 4,
+			"height": 4,
+			"params": {
+				"url": "/lua/pro/rest/v2/get/db/charts/top_asn_categories.lua",
+				"url_params": {},
+				"unit": "bytes",
+				"i18n_labels": true
+			}
+		},
+		{
+			"component": "pie",
+			"id": "top_cdn_asn",
+			"metric": "volume",
+			"i18n_name": "report.top_cdn_asn",
+			"width": 4,
+			"height": 4,
+			"params": {
+				"url": "/lua/pro/rest/v2/get/db/charts/top_category_asn.lua",
+				"url_params": {
+					"asn_category": "cdn_asn",
+					"length": 10
+				},
+				"unit": "bytes"
+			}
+		},
+		{
+			"component": "pie",
+			"id": "top_hosting_asn",
+			"metric": "volume",
+			"i18n_name": "report.top_hosting_asn",
+			"width": 4,
+			"height": 4,
+			"params": {
+				"url": "/lua/pro/rest/v2/get/db/charts/top_category_asn.lua",
+				"url_params": {
+					"asn_category": "hosting_asn",
+					"length": 10
+				},
+				"unit": "bytes"
+			}
+		},
+		{
+			"component": "pie",
+			"id": "top_transit_asn",
+			"metric": "volume",
+			"i18n_name": "report.top_transit_asn",
+			"width": 4,
+			"height": 4,
+			"params": {
+				"url": "/lua/pro/rest/v2/get/db/charts/top_category_asn.lua",
+				"url_params": {
+					"asn_category": "transit_asn",
+					"length": 10
+				},
+				"unit": "bytes"
+			}
+		},
+		{
+			"component": "pie",
+			"id": "top_isp_asn",
+			"metric": "volume",
+			"i18n_name": "report.top_isp_asn",
+			"width": 4,
+			"height": 4,
+			"params": {
+				"url": "/lua/pro/rest/v2/get/db/charts/top_category_asn.lua",
+				"url_params": {
+					"asn_category": "isp_asn",
+					"length": 10
+				},
+				"unit": "bytes"
+			}
+		},
+		{
 			"component": "table",
 			"id": "top_asn",
 			"metric": "volume",
