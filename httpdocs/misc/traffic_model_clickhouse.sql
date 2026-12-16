@@ -1032,3 +1032,43 @@ WHERE WHEN = yesterday()
   AND L7_CATEGORY = 31
   AND (SELECT count() FROM server_model_daily_v6 WHERE WHEN = yesterday() AND SERVER_TYPE = 11) = 0
 GROUP BY WHEN, INTERFACE_ID, ADDR, MODEL_TYPE;
+
+@
+
+-- 12 nDPI Remote access category: id 12 - IPv4
+INSERT INTO server_model_daily_v4
+(WHEN, INTERFACE_ID, IPV4_ADDR, MODEL_TYPE, SERVER_TYPE, NUM_FLOWS, TOT_KB)
+SELECT
+    WHEN,
+    INTERFACE_ID,
+    IPV4_DST_ADDR AS ADDR,
+    MODEL_TYPE,
+    toUInt8(12) AS SERVER_TYPE,
+    sum(NUM_FLOWS) AS FLOWS,
+    sum(TOT_KB) AS KB
+FROM traffic_model_daily_v4
+WHERE WHEN = yesterday()
+  AND MODEL_TYPE IN (1, 2)
+  AND L7_CATEGORY = 12
+  AND (SELECT count() FROM server_model_daily_v4 WHERE WHEN = yesterday() AND SERVER_TYPE = 11) = 0
+GROUP BY WHEN, INTERFACE_ID, ADDR, MODEL_TYPE;
+
+@
+
+-- 12 nDPI Remote access category: id 12 - IPv6
+INSERT INTO server_model_daily_v6
+(WHEN, INTERFACE_ID, IPV6_ADDR, MODEL_TYPE, SERVER_TYPE, NUM_FLOWS, TOT_KB)
+SELECT
+    WHEN,
+    INTERFACE_ID,
+    IPV6_DST_ADDR AS ADDR,
+    MODEL_TYPE,
+    toUInt8(12) AS SERVER_TYPE,
+    sum(NUM_FLOWS) AS FLOWS,
+    sum(TOT_KB) AS KB
+FROM traffic_model_daily_v6
+WHERE WHEN = yesterday()
+  AND MODEL_TYPE IN (1, 2)
+  AND L7_CATEGORY = 12
+  AND (SELECT count() FROM server_model_daily_v6 WHERE WHEN = yesterday() AND SERVER_TYPE = 11) = 0
+GROUP BY WHEN, INTERFACE_ID, ADDR, MODEL_TYPE;
