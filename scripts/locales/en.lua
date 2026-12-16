@@ -13512,6 +13512,7 @@ local lang = {
       ["ntp"] = "NTP Server",
       ["ot"] = "OT Server",
       ["powershell"] = "PowerShell Server",
+      ["remote_access"] = "Remote Access Server",
       ["smtp"] = "SMTP Server",
       ["ssh"] = "SSH Server",
       ["windows_domain_controller"] = "Windows Domain Controller",
