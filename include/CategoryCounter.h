@@ -27,7 +27,7 @@
 class CategoryCounter {
  private:
   TrafficCounter bytes;
-  SingleWriterCounter<u_int32_t> duration /* sec */;
+  RelaxedValue<u_int32_t> duration /* sec */;
   u_int32_t last_epoch_update; /* useful to avoid multiple updates */
 
  public:

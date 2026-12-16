@@ -26,7 +26,7 @@
 
 class TcpFlowStats {
  private:
-  SingleWriterCounter<u_int32_t> numSynFlows, numEstablishedFlows,
+  RelaxedValue<u_int32_t> numSynFlows, numEstablishedFlows,
       numResetFlows, numFinFlows;
 
  public:

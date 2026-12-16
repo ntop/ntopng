@@ -68,7 +68,7 @@ void RoundTripStats::luaRTStats(lua_State* vm, const char* stats_name) {
 // Add the points of this ring to _stats, the newest to the newest: each ring has its own last
 // item (stats_it), summing them slot by slot mixed points of different times
 void RoundTripStats::sum(RoundTripStats* _stats) {
-  SingleWriterCounter<u_int32_t>* _viewed_stats = _stats->getStats();
+  RelaxedValue<u_int32_t>* _viewed_stats = _stats->getStats();
   /* Shadow copies: addPoint() may run meanwhile in another thread (as in luaRTStats) */
   u_int8_t src_it = __atomic_load_n(&stats_it, __ATOMIC_ACQUIRE),
            dst_it = _stats->stats_it;

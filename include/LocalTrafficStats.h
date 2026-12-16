@@ -25,7 +25,7 @@
 #include "ntop_includes.h"
 
 typedef struct localStats {
-  SingleWriterCounter<u_int64_t> local2remote, remote2local, local2local,
+  RelaxedValue<u_int64_t> local2remote, remote2local, local2local,
       remote2remote;
 } LocalStats;
 

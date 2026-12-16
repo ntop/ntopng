@@ -19,40 +19,43 @@
  *
  */
 
-#ifndef _SINGLE_WRITER_COUNTER_H_
-#define _SINGLE_WRITER_COUNTER_H_
+#ifndef _RELAXED_VALUE_H_
+#define _RELAXED_VALUE_H_
 
 /*
-  Statistics written by one thread (packet processing or housekeeping) and
-  read by others (Lua, REST). Declare the field as SingleWriterCounter<T> and
-  use it as a plain number: reads and writes are relaxed atomic loads and
+  A value written by one thread and read by others without a lock: statistics
+  updated by packet processing or housekeeping, runtime preferences reloaded
+  from Redis, read by Lua and REST. Declare the field as RelaxedValue<T> and
+  use it as a plain value: reads and writes are relaxed atomic loads and
   stores, so the readers never race with the writer (no torn or cached
   values, ThreadSanitizer clean), copies of a live object included.
   Not std::atomic: '++' and '+=' are a load plus a store, not fetch_add (no
-  lock prefix: clang emits the same 'add mem, reg' of a plain field). Only one
-  thread may write: two writers lose increments, as with a plain field.
+  lock prefix: clang emits the same 'add mem, reg' of a plain field), so only
+  one thread may increment: two would lose increments, as with a plain field.
+  Plain assignments may come from any thread.
   Relaxed orders nothing between different fields: a reader may see one field
-  updated and another one not yet.
-  Same size and layout as T; T up to 8 bytes (integers, float, enum).
+  updated and another one not yet. A pointer to data written before it needs
+  a release store and an acquire load instead (see Prefs::getHttpIndexPage).
+  Same size and layout as T; T up to 8 bytes (integers, bool, float, enum).
 */
 
 template <typename T>
-class SingleWriterCounter {
+class RelaxedValue {
  private:
   T value;
 
   inline void store(T v) { __atomic_store(&value, &v, __ATOMIC_RELAXED); }
 
  public:
-  SingleWriterCounter() : value() {}
-  SingleWriterCounter(T v) { store(v); }
+  RelaxedValue() : value() {}
+  RelaxedValue(T v) { store(v); }
   /* The source may be live: read it atomically */
-  SingleWriterCounter(const SingleWriterCounter& c) { store(c); }
-  inline SingleWriterCounter& operator=(const SingleWriterCounter& c) {
+  RelaxedValue(const RelaxedValue& c) { store(c); }
+  inline RelaxedValue& operator=(const RelaxedValue& c) {
     store(c);
     return (*this);
   }
-  inline SingleWriterCounter& operator=(T v) {
+  inline RelaxedValue& operator=(T v) {
     store(v);
     return (*this);
   }
@@ -66,11 +69,11 @@ class SingleWriterCounter {
   }
 
   /* Write, from the writer thread only: it reads its own value plainly */
-  inline SingleWriterCounter& operator+=(T v) {
+  inline RelaxedValue& operator+=(T v) {
     store(value + v);
     return (*this);
   }
-  inline SingleWriterCounter& operator++() { return (*this += 1); }
+  inline RelaxedValue& operator++() { return (*this += 1); }
   inline T operator++(int) {
     T old = value;
 
@@ -79,4 +82,4 @@ class SingleWriterCounter {
   }
 };
 
-#endif /* _SINGLE_WRITER_COUNTER_H_ */
+#endif /* _RELAXED_VALUE_H_ */

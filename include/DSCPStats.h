@@ -33,7 +33,7 @@
 /* *************************************** */
 
 typedef struct {
-  SingleWriterCounter<u_int64_t> sent, rcvd;
+  RelaxedValue<u_int64_t> sent, rcvd;
 } DSCPDirectionsCounter;
 
 typedef struct {

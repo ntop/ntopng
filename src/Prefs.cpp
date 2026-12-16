@@ -160,7 +160,6 @@ Prefs::Prefs(Ntop* _ntop) {
     NULL;
   message_broker_url = NULL;
   message_broker = NULL;
-  message_broker_url_shadow = message_broker_shadow = http_index_page_shadow = NULL;
   config_file_path = ndpi_proto_path = NULL;
   http_port = 0; // CONST_DEFAULT_NTOP_PORT
   http_port_set = false;
@@ -287,7 +286,6 @@ Prefs::Prefs(Ntop* _ntop) {
   remote_asn = new (std::nothrow) ASNConfiguration();
 #ifdef NTOPNG_PRO
   networks_policy_configuration = NULL;
-  networks_policy_configuration_shadow = NULL;
 #endif
 
 #ifdef HAVE_NEDGE
@@ -394,9 +392,7 @@ Prefs::~Prefs() {
   if (test_post_script_path) free(test_post_script_path);
   if (message_broker_url) free(message_broker_url);
   if (message_broker) free(message_broker);
-  if (message_broker_url_shadow) free(message_broker_url_shadow);
-  if (message_broker_shadow) free(message_broker_shadow);
-  if (http_index_page_shadow) free(http_index_page_shadow);
+  for (char* s : retired_strings) free(s);
 #ifdef NTOPNG_PRO
   if (modbus_allowed_function_codes)
     ndpi_bitmap_free(modbus_allowed_function_codes);
@@ -412,8 +408,7 @@ Prefs::~Prefs() {
 
 #ifdef NTOPNG_PRO
   if (networks_policy_configuration) delete networks_policy_configuration;
-  if (networks_policy_configuration_shadow)
-    delete networks_policy_configuration_shadow;
+  for (AddressTree* t : retired_networks_policy_configurations) delete t;
 #endif
 }
 
@@ -959,6 +954,20 @@ void Prefs::getDefaultStringPrefsValue(const char* pref_key, char** buffer,
 
 /* ******************************************* */
 
+/* Publishes value (malloc-ed, owned from now on) in *dest, with reload_lock
+ * held. The previous value is retired, not freed: a reader may still use it */
+void Prefs::replaceRuntimeString(char** dest, char* value) {
+  if (value && *dest && !strcmp(value, *dest)) {
+    free(value); /* Unchanged */
+    return;
+  }
+
+  if (*dest) retired_strings.push_back(*dest);
+  __atomic_store_n(dest, value, __ATOMIC_RELEASE);
+}
+
+/* ******************************************* */
+
 bool Prefs::getDefaultBoolPrefsValue(const char* pref_key,
                                      const bool default_value) {
   char rsp[8];
@@ -1013,6 +1022,8 @@ static TsDriver str2TsDriver(const char* driver) {
 void Prefs::reloadPrefsFromRedis() {
   char* aux = NULL;
   char* tmp = NULL;
+
+  reload_lock.lock(__FILE__, __LINE__);
 
   // sets to the default value in redis if no key is found
 #ifdef PREFS_RELOAD_DEBUG
@@ -1242,29 +1253,19 @@ void Prefs::reloadPrefsFromRedis() {
 
   getDefaultStringPrefsValue(CONST_PREFS_MESSAGE_BROKER_URL, &tmp,
                              DEFAULT_MESSAGE_BROKER_URL);
-  if (tmp) {
-    free(message_broker_url_shadow);
-    message_broker_url_shadow = message_broker_url;
-    message_broker_url = strdup(tmp);
-    free(tmp);
-  }
+  replaceRuntimeString(&message_broker_url, tmp);
 
   getDefaultStringPrefsValue(CONST_PREFS_MESSAGE_BROKER, &tmp,
                              DEFAULT_MESSAGE_BROKER);
-  free(message_broker_shadow);
-  message_broker_shadow = message_broker;
-  message_broker = tmp;
+  replaceRuntimeString(&message_broker, tmp);
 
   getDefaultStringPrefsValue(CONST_PREFS_HTTP_INDEX_PAGE, &tmp,
                              DEFAULT_HTTP_INDEX_PAGE);
-  free(http_index_page_shadow);
-  http_index_page_shadow = http_index_page;
-
   if (tmp[0] == '\0') {
     free(tmp);
     tmp = strdup(INDEX_URL);
   }
-  http_index_page = tmp;
+  replaceRuntimeString(&http_index_page, tmp);
 
   asn_mode_enabled =
     getDefaultBoolPrefsValue(CONST_PREFS_ASN_MODE_ENABLED, false);
@@ -1341,7 +1342,10 @@ void Prefs::reloadPrefsFromRedis() {
 			 CONST_DEFAULT_NTOPNG_ASSETS_INVENTORY_ENABLED);
 #endif
 
+  reload_lock.unlock(__FILE__, __LINE__);
+
 #if defined(NTOPNG_PRO)
+  /* After the unlock: it takes reload_lock itself, as it is also called alone */
   reloadNetworksPolicyConfiguration();
 #endif
 
@@ -3147,7 +3151,7 @@ void Prefs::lua(lua_State* vm) {
   lua_push_uint64_table_entry(vm, "http_port", http_port);
   /* Issues: the issues resolved within it are loaded at startup (issue_manager.lua) */
   lua_push_uint64_table_entry(vm, "issues_reopen_window", issues_reopen_window);
-  lua_push_str_table_entry(vm, "http_index_page", http_index_page);
+  lua_push_str_table_entry(vm, "http_index_page", getHttpIndexPage());
 
   lua_push_uint64_table_entry(vm, "max_num_hosts", max_num_hosts);
   lua_push_uint64_table_entry(vm, "max_num_flows", max_num_flows);
@@ -3351,10 +3355,11 @@ void Prefs::lua(lua_State* vm) {
   lua_push_str_table_entry(vm, "capture_direction",
                            Utils::captureDirection2Str(captureDirection));
 
-  lua_push_str_table_entry(vm, "message_broker_url",
-                           message_broker_url ? message_broker_url : "");
-  lua_push_str_table_entry(vm, "message_broker",
-                           message_broker ? message_broker : "");
+  const char* broker_url = get_message_broker_url();
+  const char* broker = get_message_broker();
+
+  lua_push_str_table_entry(vm, "message_broker_url", broker_url ? broker_url : "");
+  lua_push_str_table_entry(vm, "message_broker", broker ? broker : "");
   lua_push_bool_table_entry(vm, "toggle_message_broker",
                             message_broker_enabled);
 
@@ -3707,82 +3712,83 @@ void Prefs::reloadASNConfiguration() {
 #ifdef NTOPNG_PRO
 
 bool Prefs::reloadNetworksPolicyConfiguration() {
-  AddressTree* new_tree = NULL;
-  new_tree = new (std::nothrow) AddressTree;
+  static const char* keys[] = {
+    CONST_LOCAL_DEVICES_NETWORKS_CONFIGURATION_REDIS_KEY,
+    CONST_CORPORATE_DEVICES_NETWORKS_CONFIGURATION_REDIS_KEY,
+    CONST_WHITELISTED_NETWORKS_CONFIGURATION_REDIS_KEY,
+    CONST_DYNAMIC_NETWORKS_CONFIGURATION_REDIS_KEY};
+  static const NetworkConfigurationId ids[] = {
+    restricted_host_network_id, core_host_network_id,
+    whitelisted_host_network_id, dynamic_host_network_id};
+  const int num_keys = sizeof(keys) / sizeof(keys[0]);
+  std::string networks[num_keys], source;
+  bool res = true;
 
-  if (new_tree == NULL) {
-    ntop->getTrace()->traceEvent(TRACE_ERROR, "Unable to Load Configuration");
-    return false;
-  }
+  for (int i = 0; i < num_keys; i++) {
+    char* value = ntop->getRedis()->getWithAlloc((char*)keys[i]);
 
-  /* NetworkPolicyCheck */
-  bool res =
-    loadPolicyConfiguration(
-			    new_tree, (char*)CONST_LOCAL_DEVICES_NETWORKS_CONFIGURATION_REDIS_KEY,
-			    restricted_host_network_id) &&
-    loadPolicyConfiguration(
-			    new_tree,
-			    (char*)CONST_CORPORATE_DEVICES_NETWORKS_CONFIGURATION_REDIS_KEY,
-			    core_host_network_id) &&
-    loadPolicyConfiguration(
-			    new_tree, (char*)CONST_WHITELISTED_NETWORKS_CONFIGURATION_REDIS_KEY,
-			    whitelisted_host_network_id) &&
-    loadPolicyConfiguration(
-			    new_tree, (char*)CONST_DYNAMIC_NETWORKS_CONFIGURATION_REDIS_KEY,
-			    dynamic_host_network_id);
-
-  if (new_tree && res) {
-    if (networks_policy_configuration) {
-      if (networks_policy_configuration_shadow)
-        delete networks_policy_configuration_shadow;
-      networks_policy_configuration_shadow = networks_policy_configuration;
+    if (value) {
+      networks[i] = value;
+      free(value);
     }
 
-    networks_policy_configuration = new_tree;
+    source += networks[i] + "\n";
   }
+
+  reload_lock.lock(__FILE__, __LINE__);
+
+  /* Called at every preferences reload: rebuild only when the networks change */
+  if ((networks_policy_configuration == NULL) ||
+      (source != networks_policy_configuration_source)) {
+    AddressTree* new_tree = new (std::nothrow) AddressTree;
+
+    if (new_tree == NULL) {
+      ntop->getTrace()->traceEvent(TRACE_ERROR, "Unable to Load Configuration");
+      res = false;
+    } else {
+      for (int i = 0; res && (i < num_keys); i++)
+        res = loadPolicyConfiguration(new_tree, networks[i], ids[i]);
+
+      if (res) {
+        /* Retired, not deleted: a flow check may still be using it */
+        if (networks_policy_configuration)
+          retired_networks_policy_configurations.push_back(networks_policy_configuration);
+
+        __atomic_store_n(&networks_policy_configuration, new_tree, __ATOMIC_RELEASE);
+        networks_policy_configuration_source = source;
+      } else
+        delete new_tree;
+    }
+  }
+
+  reload_lock.unlock(__FILE__, __LINE__);
 
   return res;
 }
 
 /* *************************************** */
 
-bool Prefs::loadPolicyConfiguration(AddressTree* tree, char* key,
+bool Prefs::loadPolicyConfiguration(AddressTree* tree, std::string networks,
                                     NetworkConfigurationId id) {
-  char* rsp = NULL;
-  Redis* redis = ntop->getRedis();
-  u_int actual_len = redis->len(key);
+  /* A list of networks separated by commas: remove the spaces between them */
+  networks.erase(std::remove(networks.begin(), networks.end(), ' '),
+                 networks.end());
 
-  if ((actual_len++ /* ++ for the \0 */ > 0) &&
-      ((rsp = (char*)malloc(actual_len)) != NULL)) {
-    redis->get(key, rsp, actual_len);
+  std::stringstream ipList(networks);
+  std::string ip;
 
-    /* Get a list of server separated by commas */
-    std::string ipStr(rsp);
-    char charToRemove = ' ';
-
-    /* Remove the spaces between the IPs */
-    ipStr.erase(std::remove(ipStr.begin(), ipStr.end(), charToRemove),
-                ipStr.end());
-
-    /* Now iterate the string */
-    std::stringstream ipList(ipStr);
-    std::string ip;
-
-    while (std::getline(ipList, ip, ',')) {
-      if (!tree->addAddress(ip.c_str(), id)) {
-        ntop->getTrace()->traceEvent(
-				     TRACE_WARNING,
-				     "Unable to add tree node in Policy Configuration [Network: %s]",
-				     (char*)ip.c_str());
-        return false;
-      }
-
-      ntop->getTrace()->traceEvent(TRACE_DEBUG,
-                                   "Added [Network: %s] to Redis %s list",
-                                   (char*)ip.c_str(), key);
+  while (std::getline(ipList, ip, ',')) {
+    if (!tree->addAddress(ip.c_str(), id)) {
+      ntop->getTrace()->traceEvent(
+				   TRACE_WARNING,
+				   "Unable to add tree node in Policy Configuration [Network: %s]",
+				   (char*)ip.c_str());
+      return false;
     }
 
-    if (rsp) free(rsp);
+    ntop->getTrace()->traceEvent(TRACE_DEBUG,
+                                 "Added [Network: %s] to policy configuration %u",
+                                 (char*)ip.c_str(), id);
   }
 
   return true;
@@ -3793,13 +3799,13 @@ bool Prefs::loadPolicyConfiguration(AddressTree* tree, char* key,
 
 #ifdef NTOPNG_PRO
 AddressTree* Prefs::getNetworksPolicyConfiguration() {
-  return networks_policy_configuration;
+  return (getNwPolicyConfig());
 }
 
 /* *************************************** */
 
 bool Prefs::isDynamicNetworkHost(IpAddress* ip) {
-  AddressTree* tree = networks_policy_configuration;
+  AddressTree* tree = getNwPolicyConfig();
   ndpi_patricia_node_t* node;
 
   if ((tree == NULL) || (ip == NULL)) return false;

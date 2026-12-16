@@ -48,111 +48,116 @@ class Prefs {
   char* http_index_page;
   char* influx_internal_db_name;
   bool influx_internal_available;
-  bool enable_client_x509_auth, reproduce_at_original_speed, disable_purge,
-      strict_startup;
+  bool reproduce_at_original_speed, disable_purge, strict_startup;
   char *zmq_publish_events_url, *http_log_path;
   const char *clickhouse_cluster_name;
   Ntop* ntop;
   bool enable_dns_resolution, sniff_dns_responses, sniff_name_responses,
       sniff_local_name_responses, pcap_file_purge_hosts_flows,
       categorization_enabled, resolve_all_host_ip, change_user, daemonize,
-      enable_auto_logout, enable_auto_logout_at_runtime, use_promiscuous_mode,
-      enable_ixia_timestamps, full_stats_enabled, enable_interface_name_only,
+      enable_auto_logout, use_promiscuous_mode, enable_ixia_timestamps,
       enable_users_login, disable_localhost_login, service_license_check,
-      enable_sql_log, enable_access_log, enable_assets_log, log_to_file,
-      asset_tags_ttl_test_mode,
-      enable_mac_ndpi_stats, enable_activities_debug, enable_behaviour_analysis,
-      enable_asn_behaviour_analysis, enable_network_behaviour_analysis,
-      enable_iface_l7_behaviour_analysis, emit_flow_alerts, emit_host_alerts, issues_enabled,
       dump_flows_on_clickhouse, readonly_flows_dump, 
       do_reforge_timestamps, add_vlan_tags_to_cloud_exporters,
-      collect_blacklist_stats, fail_on_invalid_license, limited_resources_mode,
-      fingerprint_stats, tls_quic_hostnaming;
-  u_int8_t issues_min_severity; /* AlertLevel: alerts less severe open no issue */
-  u_int32_t issues_max_open;    /* No issue is opened above it */
-  u_int32_t issues_reopen_window; /* Seconds: a signal within it after the resolution reopens the issue */
+      fail_on_invalid_license, limited_resources_mode;
+  /* Runtime preferences (all the RelaxedValue fields of this class):
+   * reloadPrefsFromRedis() rewrites them while the other threads read them */
+  RelaxedValue<bool> enable_client_x509_auth,
+      enable_auto_logout_at_runtime, full_stats_enabled,
+      enable_interface_name_only, enable_sql_log, enable_access_log,
+      enable_assets_log, log_to_file, asset_tags_ttl_test_mode,
+      enable_mac_ndpi_stats, enable_activities_debug, enable_behaviour_analysis,
+      enable_asn_behaviour_analysis, enable_network_behaviour_analysis,
+      enable_iface_l7_behaviour_analysis, emit_flow_alerts, emit_host_alerts,
+      issues_enabled, collect_blacklist_stats, fingerprint_stats,
+      tls_quic_hostnaming;
+  RelaxedValue<u_int8_t> issues_min_severity; /* AlertLevel: alerts less severe open no issue */
+  RelaxedValue<u_int32_t> issues_max_open;    /* No issue is opened above it */
+  RelaxedValue<u_int32_t> issues_reopen_window; /* Seconds: a signal within it after the resolution reopens the issue */
 #ifndef HAVE_NEDGE
-  bool use_mac_in_flow_key;
+  RelaxedValue<bool> use_mac_in_flow_key;
 #endif
-  u_int32_t behaviour_analysis_learning_period;
-  u_int32_t iec60870_learning_period, modbus_learning_period,
+  RelaxedValue<u_int32_t> behaviour_analysis_learning_period;
+  RelaxedValue<u_int32_t> iec60870_learning_period, modbus_learning_period,
       s7comm_learning_period, devices_learning_period,
       mac_address_cache_duration;
-  u_int32_t host_port_learning_period;
-  bool enable_flow_swap_heuristic;
-  bool skip_dpi_for_collected_flows;
+  RelaxedValue<u_int32_t> host_port_learning_period;
+  RelaxedValue<bool> enable_flow_swap_heuristic;
+  RelaxedValue<bool> skip_dpi_for_collected_flows;
 #ifdef NTOPNG_PRO
   ndpi_bitmap* modbus_allowed_function_codes;
   u_int modbus_too_many_exceptions;
   ndpi_bitmap* s7comm_allowed_function_codes;
   u_int s7comm_too_many_errors;
   u_int profinet_too_many_errors;
-  bool data_archive_before_ttl_delete, asset_inventory_enabled,
+  RelaxedValue<bool> data_archive_before_ttl_delete, asset_inventory_enabled,
       assets_journal_enabled, snmp_trap_enabled;
 #endif
-  ServiceAcceptance behaviour_analysis_learning_status_during_learning,
+  RelaxedValue<ServiceAcceptance>
+      behaviour_analysis_learning_status_during_learning,
       behaviour_analysis_learning_status_post_learning;
-  TsDriver timeseries_driver;
+  RelaxedValue<TsDriver> timeseries_driver;
   bool ch_ts_driver_forced_to_rrd;
   u_int64_t iec104_allowed_typeids[2];
-  u_int32_t auth_session_duration;
-  bool auth_session_midnight_expiration;
+  RelaxedValue<u_int32_t> auth_session_duration;
+  RelaxedValue<bool> auth_session_midnight_expiration;
 
-  u_int32_t non_local_host_max_idle, local_host_cache_duration,
+  RelaxedValue<u_int32_t> non_local_host_max_idle, local_host_cache_duration,
       local_host_max_idle, pkt_ifaces_flow_max_idle;
-  u_int32_t active_local_hosts_cache_interval;
-  u_int32_t intf_rrd_raw_days, intf_rrd_1min_days, intf_rrd_1h_days,
+  RelaxedValue<u_int32_t> active_local_hosts_cache_interval;
+  RelaxedValue<u_int32_t> intf_rrd_raw_days, intf_rrd_1min_days, intf_rrd_1h_days,
       intf_rrd_1d_days;
-  u_int32_t other_rrd_raw_days, other_rrd_1min_days, other_rrd_1h_days,
+  RelaxedValue<u_int32_t> other_rrd_raw_days, other_rrd_1min_days, other_rrd_1h_days,
       other_rrd_1d_days;
   u_int32_t housekeeping_frequency;
-  bool disable_alerts, enable_top_talkers, enable_sites_collection,
+  RelaxedValue<bool> disable_alerts, enable_top_talkers, enable_sites_collection,
       enable_active_local_hosts_cache, enable_dns_cache, split_ts_direction;
-  bool enable_flow_process_lookup; /* Process/user of packet capture flows */
-  bool enable_flow_device_port_rrd_creation,
+  RelaxedValue<bool> enable_flow_process_lookup; /* Process/user of packet capture flows */
+  RelaxedValue<bool> enable_flow_device_port_rrd_creation,
       enable_observation_points_rrd_creation,
       enable_intranet_traffic_rrd_creation;
-  bool enable_tiny_flows_export;
-  bool enable_captive_portal, enable_informative_captive_portal,
+  RelaxedValue<bool> enable_tiny_flows_export;
+  RelaxedValue<bool> enable_captive_portal, enable_informative_captive_portal,
       mac_based_captive_portal, enable_external_auth_captive_portal;
-  bool override_dst_with_post_nat_dst, override_src_with_post_nat_src;
-  bool routing_mode_enabled, global_dns_forging_enabled;
-  bool device_protocol_policies_enabled, enable_vlan_trunk_bridge;
-  bool enable_arp_matrix_generation;
+  RelaxedValue<bool> override_dst_with_post_nat_dst, override_src_with_post_nat_src;
+  bool routing_mode_enabled;
+  RelaxedValue<bool> global_dns_forging_enabled;
+  RelaxedValue<bool> device_protocol_policies_enabled, enable_vlan_trunk_bridge;
+  RelaxedValue<bool> enable_arp_matrix_generation;
   bool enable_zmq_encryption;
   bool disable_zmq_encryption;
-  bool flow_table_time, flow_table_probe_order;
-  bool enable_broadcast_domain_too_large;
-  u_int32_t max_num_secs_before_delete_alert, alert_page_refresh_rate;
-  int32_t max_entity_alerts;
-  u_int32_t safe_search_dns_ip, global_primary_dns_ip, global_secondary_dns_ip;
-  u_int32_t max_num_packets_per_tiny_flow, max_num_bytes_per_tiny_flow,
+  RelaxedValue<bool> flow_table_time, flow_table_probe_order;
+  RelaxedValue<bool> enable_broadcast_domain_too_large;
+  RelaxedValue<u_int32_t> max_num_secs_before_delete_alert, alert_page_refresh_rate;
+  RelaxedValue<int32_t> max_entity_alerts;
+  RelaxedValue<u_int32_t> safe_search_dns_ip, global_primary_dns_ip, global_secondary_dns_ip;
+  RelaxedValue<u_int32_t> max_num_packets_per_tiny_flow, max_num_bytes_per_tiny_flow,
       dump_frequency;
-  u_int32_t max_extracted_pcap_bytes, max_extracted_pcap_files;
-  u_int32_t max_ui_strlen;
-  u_int8_t default_l7policy;
-  HostMask hostMask;
+  RelaxedValue<u_int32_t> max_extracted_pcap_bytes, max_extracted_pcap_files;
+  RelaxedValue<u_int32_t> max_ui_strlen;
+  RelaxedValue<u_int8_t> default_l7policy;
+  RelaxedValue<HostMask> hostMask;
 
   u_int32_t max_num_hosts, max_num_flows;
-  u_int32_t attacker_max_num_flows_per_sec, victim_max_num_flows_per_sec;
-  u_int32_t attacker_max_num_syn_per_sec, victim_max_num_syn_per_sec;
-  u_int8_t ewma_alpha_percent;
+  RelaxedValue<u_int32_t> attacker_max_num_flows_per_sec, victim_max_num_flows_per_sec;
+  RelaxedValue<u_int32_t> attacker_max_num_syn_per_sec, victim_max_num_syn_per_sec;
+  RelaxedValue<u_int8_t> ewma_alpha_percent;
   u_int http_port, https_port;
   bool http_port_set; /* -w provided (0 to disable HTTP) */
   u_int8_t num_interfaces;
-  u_int16_t auto_assigned_pool_id;
-  u_int8_t vs_max_num_scans;
-  bool vs_slow_scan;
+  RelaxedValue<u_int16_t> auto_assigned_pool_id;
+  RelaxedValue<u_int8_t> vs_max_num_scans;
+  RelaxedValue<bool> vs_slow_scan;
   bool dump_flows_on_es, dump_flows_on_syslog, dump_json_flows_on_disk,
       dump_ext_json;
-  bool asn_mode_enabled;
+  RelaxedValue<bool> asn_mode_enabled;
 #ifdef NTOPNG_PRO
   bool dump_flows_direct;
   u_int32_t dump_queue_len, dump_queue_block_size;
-  u_int32_t max_aggregated_flows_upperbound,
+  RelaxedValue<u_int32_t> max_aggregated_flows_upperbound,
       max_aggregated_flows_traffic_upperbound;
 #endif
-  bool enable_runtime_flows_dump; /**< runtime preference to enable/disable
+  RelaxedValue<bool> enable_runtime_flows_dump; /**< runtime preference to enable/disable
                                      flows dump from the UI */
   InterfaceInfo* ifNames;
   char *local_networks, *local_networks_vlans;
@@ -208,7 +213,7 @@ class Prefs {
 #if defined(HAVE_CLICKHOUSE) && defined(NTOPNG_PRO)
   char* clickhouse_cluster_user; /* In case of ch cloud, 2 users are needed,
                     one for mysql and one for ch */
-  bool ntopng_assets_inventory_enabled;
+  RelaxedValue<bool> ntopng_assets_inventory_enabled;
 #endif
 #if !defined(WIN32) && !defined(__APPLE__)
   int flows_syslog_facility;
@@ -227,7 +232,10 @@ class Prefs {
 
 #ifdef NTOPNG_PRO
   AddressTree* networks_policy_configuration;
-  AddressTree* networks_policy_configuration_shadow;
+  /* The Redis values it was built from: rebuilt only when they change */
+  std::string networks_policy_configuration_source;
+  /* Previous trees, deleted at shutdown as the strings in retired_strings */
+  std::vector<AddressTree*> retired_networks_policy_configurations;
 #endif
 
 #ifdef HAVE_PF_RING
@@ -238,22 +246,26 @@ class Prefs {
   char* test_runtime_script_path;
   char* test_post_script_path;
 
+  /* As http_index_page and networks_policy_configuration: stored with release
+   * by reloadPrefsFromRedis(), read with acquire */
   char *message_broker_url, *message_broker;
-  /* Previous values, freed at the next reload (as ndpi_struct_shadow): another
-   * thread may still be reading them through the getters */
-  char *message_broker_url_shadow, *message_broker_shadow, *http_index_page_shadow;
-  bool message_broker_enabled;
+  /* Previous values, freed at shutdown: another thread may still be reading
+   * them through the getters. Replaced only when changed, so it grows only
+   * when an administrator changes them */
+  std::vector<char*> retired_strings;
+  Mutex reload_lock; /* Serializes the reloads, that replace the values above */
+  RelaxedValue<bool> message_broker_enabled;
 #ifdef NTOPNG_PRO
   bool print_maintenance, print_license;
   char* lic_mgr_config_file;
 #endif
   bool print_version, print_version_json;
-  bool snmp_polling;
-  bool active_monitoring, network_discovery, starttls;
-  bool use_host_pools_for_local;
-  bool dump_pcap_to_clickhouse; /* Dump pcap-interface flows to ClickHouse */
-  bool query_performance_log;
-  u_int32_t ch_ts_queue_size; /* ClickHouse timeseries export queue size */
+  RelaxedValue<bool> snmp_polling;
+  RelaxedValue<bool> active_monitoring, network_discovery, starttls;
+  RelaxedValue<bool> use_host_pools_for_local;
+  RelaxedValue<bool> dump_pcap_to_clickhouse; /* Dump pcap-interface flows to ClickHouse */
+  RelaxedValue<bool> query_performance_log;
+  RelaxedValue<u_int32_t> ch_ts_queue_size; /* ClickHouse timeseries export queue size */
 
   InterfacesSet lan_interfaces, wan_interfaces;
 
@@ -274,6 +286,7 @@ class Prefs {
     }
   };
   bool getDefaultBoolPrefsValue(const char* pref_key, const bool default_value);
+  void replaceRuntimeString(char** dest, char* value);
   void refreshBehaviourAnalysis();
 
  public:
@@ -428,8 +441,12 @@ class Prefs {
   inline const char* get_test_post_script_path() {
     return (test_post_script_path);
   };
-  inline const char* get_message_broker_url() { return (message_broker_url); };
-  inline const char* get_message_broker() { return (message_broker); };
+  inline const char* get_message_broker_url() {
+    return (__atomic_load_n(&message_broker_url, __ATOMIC_ACQUIRE));
+  };
+  inline const char* get_message_broker() {
+    return (__atomic_load_n(&message_broker, __ATOMIC_ACQUIRE));
+  };
   inline bool is_message_broker_enabled() { return (message_broker_enabled); };
   inline char* get_categorization_key() { return (categorization_key); };
   inline char* get_http_prefix() { return (http_prefix); };
@@ -644,7 +661,9 @@ class Prefs {
   inline u_int32_t get_pkt_ifaces_flow_max_idle() {
     return (pkt_ifaces_flow_max_idle);
   };
-  inline char* getHttpIndexPage() { return http_index_page; };
+  inline char* getHttpIndexPage() {
+    return (__atomic_load_n(&http_index_page, __ATOMIC_ACQUIRE));
+  };
 
   inline bool isASNModeEnabled() { return asn_mode_enabled; };
   inline bool are_top_talkers_enabled() { return (enable_top_talkers); };
@@ -880,7 +899,7 @@ class Prefs {
   void reloadASNConfiguration();
 #ifdef NTOPNG_PRO
   bool reloadNetworksPolicyConfiguration();
-  bool loadPolicyConfiguration(AddressTree* tree, char* key,
+  bool loadPolicyConfiguration(AddressTree* tree, std::string networks,
                                NetworkConfigurationId id);
   AddressTree* getNetworksPolicyConfiguration();
   /* True if the address is in the dynamic networks of the network policy */
@@ -925,7 +944,7 @@ class Prefs {
   inline void  clearLicMgrConfigFile() { if(lic_mgr_config_file) { free(lic_mgr_config_file); lic_mgr_config_file = NULL; } }
   inline char* getLicMgrConfigFile()   { return (lic_mgr_config_file); }
   inline AddressTree* getNwPolicyConfig() {
-    return (networks_policy_configuration);
+    return (__atomic_load_n(&networks_policy_configuration, __ATOMIC_ACQUIRE));
   }
 #endif
   inline char* getCustomGeoIPDir() { return (custom_geoip_dir); }

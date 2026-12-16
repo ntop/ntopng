@@ -26,7 +26,7 @@
 
 class TrafficStats {
  private:
-  SingleWriterCounter<u_int64_t> numPkts, numBytes;
+  RelaxedValue<u_int64_t> numPkts, numBytes;
 
  public:
   TrafficStats();

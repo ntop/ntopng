@@ -26,9 +26,9 @@
 
 class PacketStats {
  private:
-  SingleWriterCounter<u_int64_t> upTo64, upTo128, upTo256, upTo512, upTo1024,
+  RelaxedValue<u_int64_t> upTo64, upTo128, upTo256, upTo512, upTo1024,
       upTo1518, upTo2500, upTo6500, upTo9000, above9000;
-  SingleWriterCounter<u_int64_t> syn, synack, finack, rst;
+  RelaxedValue<u_int64_t> syn, synack, finack, rst;
 
   /* Function to increase TCP flag stats when the flags are
      read from a single TCP segment. Call this for packet interfaces */
