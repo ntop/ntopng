@@ -876,10 +876,23 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
           it cannot alter the JSON it is added to.
         */
         if (json_object_is_type(o, json_type_object)) {
+          char unidirectional_key[8];
+          const char* unidirectional_info;
+
           json_object_object_foreach(o, risk_id, risk_info) {
             if (!json_object_is_type(risk_info, json_type_string))
               json_object_object_del(o, risk_id);
           }
+
+          /* See Flow::getUnidirectionalTrafficInfo(): the counters include
+           * this record and its direction (see setCollectedDirection()) */
+          snprintf(unidirectional_key, sizeof(unidirectional_key), "%u",
+                   (unsigned)NDPI_UNIDIRECTIONAL_TRAFFIC);
+
+          if (json_object_object_get_ex(o, unidirectional_key, NULL) &&
+              (unidirectional_info = flow->getUnidirectionalTrafficInfo()))
+            json_object_object_add(o, unidirectional_key,
+                                   json_object_new_string(unidirectional_info));
 
           flow->setJSONRiskInfo((char*)json_object_to_json_string_ext(
               o, JSON_C_TO_STRING_PLAIN));

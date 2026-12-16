@@ -1320,6 +1320,18 @@ void Flow::processExtraDissectedInformation() {
     char *out, buf[512];
     struct ndpi_flow_struct* f = get_ndpi_flow();
 
+    const char* unidirectional_info = getUnidirectionalTrafficInfo();
+
+    /* See getUnidirectionalTrafficInfo() */
+    if (unidirectional_info) {
+      for (u_int i = 0; i < f->core.num_risk_infos; i++) {
+        if (f->core.risk_infos[i].id == NDPI_UNIDIRECTIONAL_TRAFFIC) {
+          ndpi_free(f->core.risk_infos[i].info);
+          f->core.risk_infos[i].info = ndpi_strdup(unidirectional_info);
+        }
+      }
+    }
+
     out = ndpi_get_flow_risk_info(f, buf, sizeof(buf), 1 /* JSON */);
 
     if (out != NULL) setJSONRiskInfo(out);
@@ -10158,6 +10170,20 @@ int Flow::getDirectionByPayload(bool src2dst_direction, u_int16_t l7proto,
   return ((get_srv_ip_addr() && get_srv_ip_addr()->isNonEmptyUnicastAddress())
               ? 1
               : -1);
+}
+
+/* *************************************** */
+
+/* Unidirectional traffic description is provided by nDPI, however direction
+ * may not be coherent with the one detected by ntopng (which swaps the flow
+ * with its own logic), thus we let ntopng rewrite the message. */
+const char* Flow::getUnidirectionalTrafficInfo() const {
+  if ((get_packets_cli2srv() > 0) && (get_packets_srv2cli() == 0))
+    return ("No server to client traffic");
+  else if ((get_packets_cli2srv() == 0) && (get_packets_srv2cli() > 0))
+    return ("No client to server traffic");
+  else
+    return (NULL);
 }
 
 /* *************************************** */

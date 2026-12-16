@@ -1811,6 +1811,7 @@ class Flow : public GenericHashEntry {
 
   u_char* getCommunityId(u_char* community_id, u_int community_id_len);
   void setJSONRiskInfo(char* r);
+  const char* getUnidirectionalTrafficInfo() const;
   void setEndReason(char* r);
   char* getEndReason();
   void setSMTPMailFrom(char* r);
