@@ -9,13 +9,18 @@ require "lua_utils"
 local json = require "dkjson"
 local rest_utils = require "rest_utils"
 local lists_utils = require "lists_utils"
-local auth = require "auth"
 
 -- ################################################
 --
 -- Hot reload enabled blacklists in ntopng
 -- Example: curl -X POST -u admin:admin http://localhost:3000/lua/rest/v2/blacklist/reload.lua
 --
+
+if not isAdministrator() then
+    rest_utils.answer(rest_utils.consts.err.not_granted)
+    return
+end
+
 local is_nedge = ntop.isnEdge and ntop.isnEdge()
 
 local rc = rest_utils.consts.success.ok
