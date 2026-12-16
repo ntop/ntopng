@@ -5523,12 +5523,16 @@ void Flow::alert2JSON(FlowAlert* alert, ndpi_serializer* s) {
       s, "proto.ndpi",
       detection_completed ? get_detected_protocol_name(buf, sizeof(buf))
                           : (char*)CONST_TOO_EARLY);
+  /* Not detected yet: Unknown (the columns are unsigned, -1 would be stored
+     as their maximum value) */
   ndpi_serialize_string_int32(
       s, "l7_master_proto",
-      detection_completed ? ndpiDetectedProtocol.proto.master_protocol : -1);
+      detection_completed ? ndpiDetectedProtocol.proto.master_protocol
+                          : NDPI_PROTOCOL_UNKNOWN);
   ndpi_serialize_string_int32(
       s, "l7_proto",
-      detection_completed ? ndpiDetectedProtocol.proto.app_protocol : -1);
+      detection_completed ? ndpiDetectedProtocol.proto.app_protocol
+                          : NDPI_PROTOCOL_UNKNOWN);
   ndpi_serialize_string_int32(s, "l7_cat", get_protocol_category());
 
   if (isDNS()) ndpi_serialize_string_string(s, "dns_last_query", getDNSQuery());
