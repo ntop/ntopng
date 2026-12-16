@@ -3724,6 +3724,9 @@ bool Prefs::reloadNetworksPolicyConfiguration() {
   std::string networks[num_keys], source;
   bool res = true;
 
+  /* Before reading Redis: a concurrent reload must not publish older values */
+  reload_lock.lock(__FILE__, __LINE__);
+
   for (int i = 0; i < num_keys; i++) {
     char* value = ntop->getRedis()->getWithAlloc((char*)keys[i]);
 
@@ -3734,8 +3737,6 @@ bool Prefs::reloadNetworksPolicyConfiguration() {
 
     source += networks[i] + "\n";
   }
-
-  reload_lock.lock(__FILE__, __LINE__);
 
   /* Called at every preferences reload: rebuild only when the networks change */
   if ((networks_policy_configuration == NULL) ||
