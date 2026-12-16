@@ -53,6 +53,17 @@ function M.reason(badge, reason_key, suggestion_key)
    }
 end
 
+-- ---------------------------------------------------------------
+-- ch_support_reason(f)
+--   Reason of f.no_ch_support: ClickHouse is off, or it is on and the user
+--   lacks the historical flows capability (hasClickHouseSupport() checks both)
+function M.ch_support_reason(f)
+   if f.no_hist_flows_cap and not f.ch_disabled then
+      return M.reason("perm", "menu.reason.no_historical_flows_cap", "menu.suggestion.no_historical_flows_cap")
+   end
+   return M.reason("feature", "menu.reason.no_ch_support", "menu.suggestion.no_ch_support")
+end
+
 -- Badge types whose presence means "still show it, just dimmed" instead of
 -- dropping the item outright — the user can plausibly act on these
 -- (upgrade license, log in as admin, flip a preference).
