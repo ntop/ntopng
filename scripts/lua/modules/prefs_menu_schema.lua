@@ -2866,6 +2866,8 @@ function M.get_sections(flags)
             type = "input",
             input_type = "text",
             redis_key = "ntopng.prefs.llm.local_llm_model",
+            models_endpoint = "/lua/rest/v2/get/ntopng/list_llm_models.lua",
+            models_params = { url = "local_llm_url", llm_token = "local_llm_token" },
             default = "Qwen3.5-9B",
             attrs = {
                 spellcheck = "false",
@@ -2929,6 +2931,8 @@ function M.get_sections(flags)
             type = "input",
             input_type = "text",
             redis_key = "ntopng.prefs.llm.qwen_model",
+            models_endpoint = "/lua/rest/v2/get/ntopng/list_llm_models.lua",
+            models_params = { url = "qwen_url", llm_token = "qwen_token" },
             default = "qwen-plus",
             attrs = {
                 spellcheck = "false",
@@ -2992,7 +2996,9 @@ function M.get_sections(flags)
             type = "input",
             input_type = "text",
             redis_key = "ntopng.prefs.llm.anthropic_model",
-            default = "claude-opus-4-5",
+            models_endpoint = "/lua/rest/v2/get/ntopng/list_llm_models.lua",
+            models_params = { url = "anthropic_url", llm_token = "anthropic_token" },
+            default = "claude-opus-5-5",
             attrs = {
                 spellcheck = "false",
                 maxlength = "128"
@@ -3055,7 +3061,9 @@ function M.get_sections(flags)
             type = "input",
             input_type = "text",
             redis_key = "ntopng.prefs.llm.openai_model",
-            default = "gpt-4o",
+            models_endpoint = "/lua/rest/v2/get/ntopng/list_llm_models.lua",
+            models_params = { url = "openai_url", llm_token = "openai_token" },
+            default = "gpt-6-luna",
             attrs = {
                 spellcheck = "false",
                 maxlength = "128"

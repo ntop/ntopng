@@ -2649,9 +2649,9 @@ static int ntop_http_redirect(lua_State* vm) {
 /* ****************************************** */
 
 // *** API ***
-/* @brief Performs an outbound HTTP GET request and optionally returns the response body.  Lua: ntop.httpGet(url[,user,pass,connect_timeout,return_content,use_cookie,follow_redirects,ip_version,bearer,x_api_key,max_duration_timeout]) → string */
+/* @brief Performs an outbound HTTP GET request and optionally returns the response body.  Lua: ntop.httpGet(url[,user,pass,connect_timeout,return_content,use_cookie,follow_redirects,ip_version,bearer,x_api_key,max_duration_timeout,extra_header]) → string */
 static int ntop_http_get(lua_State* vm) {
-  char *url, *username = NULL, *pwd = NULL, *bearer = NULL, *x_api_key = NULL;
+  char *url, *username = NULL, *pwd = NULL, *bearer = NULL, *x_api_key = NULL, *extra_header = NULL;
   int connection_timeout = 30, lifetime_timeout = 0;
   bool return_content = true, use_cookie_authentication = false;
   bool follow_redirects = true;
@@ -2713,12 +2713,17 @@ static int ntop_http_get(lua_State* vm) {
   if (lua_type(vm, 11) == LUA_TNUMBER)
     lifetime_timeout = lua_tointeger(vm, 11);
 
+  /* e.g. "anthropic-version: 2023-06-01" */
+  if (lua_type(vm, 12) == LUA_TSTRING)
+    extra_header = (char*)lua_tostring(vm, 12);
+
   HttpGetPostOptions opts;
   memset(&opts, 0, sizeof(opts));
   opts.username          = username;
   opts.password          = pwd;
   opts.bearer            = bearer;
   opts.x_api_key         = x_api_key;
+  opts.extra_header      = extra_header;
   opts.connect_timeout   = connection_timeout;
   opts.max_duration_timeout = lifetime_timeout;
   opts.return_content    = return_content;
