@@ -2907,7 +2907,14 @@ pre_get_flow:
 
 void NetworkInterface::purgeIdle(time_t when, bool force_idle, bool full_scan) {
   u_int n, m, o;
-  last_pkt_rcvd = when;
+
+  /* The packets of a pcap file set the time (see setTimeLastPktRcvd()): the
+     wall clock time of the caller would compute the flows and hosts
+     throughput over the years between the capture and now */
+  if (read_from_pcap_dump())
+    when = last_pkt_rcvd;
+  else
+    last_pkt_rcvd = when;
 
   bcast_domains->reloadBroadcastDomains(
       full_scan /* Force a reload only if a full scan is requested */);
