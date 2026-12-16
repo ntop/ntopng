@@ -18,6 +18,7 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 | [Assets Inventory](/ui_guide/dashboard/assets_dashboard.md) | Devices discovered on the network, by role, OS and vendor |
 | [Traffic Report](/ui_guide/dashboard/traffic_report.md) | Historical traffic and security reports, PDF export |
 | [Sites](/ui_guide/dashboard/sites_dashboard.md) | Traffic, flows, exporters and assets per site, map and traffic matrix |
+| [PQC Posture](/ui_guide/dashboard/pqc_posture.md) | Post-quantum readiness of TLS, QUIC, SSH and IPsec traffic, hosts to migrate, trends and CBOM export. |
 | [Observability](/ui_guide/dashboard/hr_chart.md) | 15-second traffic charts of stored flows, by application, protocol or ASN |
 | [AI Dashboard](/ui_guide/dashboard/ai_dashboard.md) | Custom dashboards built in plain language with nAnalyst |
 
@@ -109,6 +110,7 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 | [Analyze pcap](/ui_guide/dev/analyze_pcap.md) | Upload a pcap file and analyze its traffic on a new interface (max 25 MB) |
 | [ClickHouse Explorer](/ui_guide/dev/clickhouse_explorer.md) | Run read-only SQL queries on the ClickHouse flows and alerts database |
 | [REST API](/ui_guide/dev/rest_api.md) | List and test the ntopng REST endpoints |
+| [MCP](/ui_guide/dev/mcp.md) | List the tools of the ntopng MCP server with their parameters and annotations. |
 
 ## Help {#about}
 
