@@ -327,6 +327,10 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
    * directories the fuzzer needs at startup next to its binary */
   if ((strcmp(reg[func_idx].name, "rmdir") == 0) || (strcmp(reg[func_idx].name, "unlink") == 0)) return 0;
 
+  /* ntop.execCmd() and ntop.execCmdAsync() run their argument with /bin/sh by design:
+   * a fuzz command is reported as shell corruption */
+  if ((strcmp(reg[func_idx].name, "execCmd") == 0) || (strcmp(reg[func_idx].name, "execCmdAsync") == 0)) return 0;
+
   reset_context();
 
   lua_settop(vm, 0);
