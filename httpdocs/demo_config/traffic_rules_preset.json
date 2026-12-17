@@ -1,0 +1,24 @@
+{
+  "id": "traffic_rules_preset",
+  "version": 1,
+  "title": "demo_tour_messages.traffic_rules_preset_title",
+  "trigger": "new_feature",
+  "visibility_condition": "has_no_traffic_rules",
+  "pages": [
+    {
+      "page_key": "traffic_rules_preset",
+      "url": "/lua/pro/traffic_rules.lua",
+      "steps": [
+        {
+          "id": "traffic_rules_preset_button",
+          "element": ".tr-add-preset",
+          "title": "demo_tour_messages.traffic_rules_preset_button_title",
+          "text": "demo_tour_messages.traffic_rules_preset_button_text",
+          "position": "bottom",
+          "click_on_next": true,
+          "verified": true
+        }
+      ]
+    }
+  ]
+}

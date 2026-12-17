@@ -380,6 +380,63 @@
         }
       }
     },
+    "/lua/pro/rest/v2/add/interface/traffic_rules/preset.lua": {
+      "post": {
+        "tags": [
+          "Traffic Rules"
+        ],
+        "summary": "Add the preset traffic rules",
+        "description": "Adds to the interface the rules of the preset (Traffic Rules > Add Preset): the flows and the traffic (received + sent) of the interface, and the traffic change of every local host. Critical alerts, checked every 5 minutes, tagged Anomalous Traffic (the tag is created if it does not exist). A rule without a threshold, or already present, is not added. Answers the number of rules added. Enterprise and administrators only.",
+        "operationId": "add_interface_traffic_rules_preset",
+        "produces": [
+          "application/json"
+        ],
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "ifid",
+            "in": "formData",
+            "description": "Interface identifier",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "preset_interface_flows",
+            "in": "formData",
+            "description": "Alert when the active flows of the interface are above this number (empty: no rule)",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "name": "preset_interface_traffic",
+            "in": "formData",
+            "description": "Alert when the traffic (received + sent) of the interface is above these bits per second (empty: no rule)",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "name": "preset_host_traffic_change",
+            "in": "formData",
+            "description": "Alert when the traffic (received + sent) of a local host grows more than this percent over the previous 5 minutes (empty: no rule)",
+            "required": false,
+            "type": "number"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK. { added: number of rules added }"
+          },
+          "-3": {
+            "description": "NOT_GRANTED (Enterprise and administrators only)"
+          },
+          "-2": {
+            "description": "INVALID_INTERFACE"
+          }
+        }
+      }
+    },
     "/lua/pro/rest/v2/add/interface/traffic_rules/rule.lua": {
       "post": {
         "tags": [
@@ -564,6 +621,47 @@
           },
           "-1": {
             "description": "NOT_FOUND (row_id of a rule that does not exist)"
+          },
+          "-2": {
+            "description": "INVALID_INTERFACE"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/get/interface/traffic_rules/preset.lua": {
+      "get": {
+        "tags": [
+          "Traffic Rules"
+        ],
+        "summary": "Get the thresholds suggested for the preset",
+        "description": "Thresholds suggested for the preset traffic rules: the peak of the last week of the timeseries of the interface (flows, and traffic in bits per second, received + sent) plus 30%. An entry has no peak and threshold when there is less than a week of history. reminder_due is true when the preset was never added, was not dismissed and a week has passed since the first login. Enterprise and administrators only.",
+        "operationId": "get_interface_traffic_rules_preset",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "Interface identifier",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "with_suggestions",
+            "in": "query",
+            "description": "true: also read the suggested thresholds from the timeseries (suggestions: { interface_flows, interface_traffic }, each { peak, threshold })",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK. { suggestions, reminder_due }"
+          },
+          "-3": {
+            "description": "NOT_GRANTED (Enterprise and administrators only)"
           },
           "-2": {
             "description": "INVALID_INTERFACE"
