@@ -788,14 +788,9 @@ page_utils.menu_entries = {
         i18n_title = "lua_c_api",
         section = "dev"
     },
-    rest_api = {
-        key = "rest_api",
-        i18n_title = "swagger_api",
-        section = "dev"
-    },
-    mcp = {
-        key = "mcp",
-        i18n_title = "mcp_api",
+    documentation = {
+        key = "documentation",
+        i18n_title = "documentation",
         section = "dev"
     },
     clickhouse_explorer = {

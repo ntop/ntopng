@@ -10,8 +10,9 @@ This page lists every REST endpoint (a web address a script can call to read or 
 
 | | |
 |---|---|
-| **Menu** | Developer › REST API |
-| **URL** | `/lua/swagger.lua` |
+| **Menu** | Developer › Documentation › REST API |
+| **Tabs** | **REST API** and [MCP](/ui_guide/dev/mcp.md), switched with the tab bar at the top |
+| **URL** | `/lua/documentation.lua?page=rest_api` |
 | **Available since** | ntopng 6.0 |
 | **License** | Community |
 | **Requirements** | The Developer menu is available to users with the developer capability (hidden in OEM builds) |

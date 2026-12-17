@@ -1143,6 +1143,7 @@ local lang = {
   ["suspicious_payload"] = "Suspicious Payload",
   ["swagger_api"] = "REST API",
   ["mcp_api"] = "MCP Documentation",
+  ["documentation"] = "Documentation",
   ["swapped_flow"] = "Client and server have been swapped by the ntopng direction heuristics",
   ["switch_ip"] = "Switch IP",
   ["switch_new_pcap_interface"] = "View Uploaded pcap",

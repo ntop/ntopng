@@ -10,8 +10,8 @@ This page lists the tools that the ntopng MCP server gives to AI assistants (Cla
 
 | | |
 |---|---|
-| **Menu** | Developer › MCP |
-| **URL** | `/lua/mcp.lua` |
+| **Menu** | Developer › Documentation › MCP |
+| **URL** | `/lua/documentation.lua?page=mcp` |
 | **Available since** | ntopng 7.1 |
 | **License** | Community; the nAnalyst tools need Enterprise M or higher |
 | **Requirements** | The Developer menu is available to users with the developer capability (hidden in OEM builds); the MCP endpoint itself is for administrators |
@@ -20,7 +20,7 @@ This page lists the tools that the ntopng MCP server gives to AI assistants (Cla
 
 ## What You See {#what-you-see}
 
-The page has two columns, like the [REST API](/ui_guide/dev/rest_api.md) page.
+The page is the **MCP** tab of Developer › Documentation (the other tab is [REST API](/ui_guide/dev/rest_api.md); the MCP tab shows only with Enterprise M or higher). It has two columns, like the [REST API](/ui_guide/dev/rest_api.md) page.
 
 **Left: the tool list.**
 
