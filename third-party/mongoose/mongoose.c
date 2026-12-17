@@ -534,7 +534,8 @@ static const char *config_options[] = {
 #define ENTRIES_PER_CONFIG_OPTION 3
 
 struct mg_context {
-  volatile int stop_flag;         // Should we stop event loop
+  int stop_flag; // Should we stop event loop: accessed with __atomic, as
+                 // volatile orders nothing between threads (see mg_stop)
   SSL_CTX *ssl_ctx;               // SSL context
   char *config[NUM_OPTIONS];      // Mongoose configuration parameters
   struct mg_callbacks callbacks;  // User-defined callback function
@@ -1621,7 +1622,7 @@ static int pull(FILE *fp, struct mg_connection *conn, char *buf, int len) {
     nread = recv(conn->client.sock, buf, (size_t) len, 0);
   }
 
-  return conn->ctx->stop_flag ? -1 : nread;
+  return __atomic_load_n(&conn->ctx->stop_flag, __ATOMIC_ACQUIRE) ? -1 : nread;
 }
 
 int64_t mg_get_content_len(struct mg_connection *conn) {
@@ -1690,7 +1691,7 @@ int mg_write(struct mg_connection *conn, const void *buf, size_t len) {
 		      (int64_t) allowed)) == allowed) {
       buf = (char *) buf + total;
       conn->last_throttle_bytes += total;
-      while (total < (int64_t) len && conn->ctx->stop_flag == 0) {
+      while (total < (int64_t) len && __atomic_load_n(&conn->ctx->stop_flag, __ATOMIC_ACQUIRE) == 0) {
 	allowed = conn->throttle > (int64_t) len - total ?
 	  (int64_t) len - total : conn->throttle;
 	if ((n = push(NULL, conn->client.sock, conn->ssl, (const char *) buf,
@@ -5346,7 +5347,7 @@ static void process_new_connection(struct mg_connection *conn) {
     assert(conn->data_len >= 0);
     assert(conn->data_len <= conn->buf_size);
 
-  } while (conn->ctx->stop_flag == 0 &&
+  } while (__atomic_load_n(&conn->ctx->stop_flag, __ATOMIC_ACQUIRE) == 0 &&
 	   keep_alive_enabled &&
 	   conn->content_len >= 0 &&
 	   keep_alive);
@@ -5358,7 +5359,7 @@ static int consume_socket(struct mg_context *ctx, struct socket *sp) {
   DEBUG_TRACE(("going idle"));
 
   // If the queue is empty, wait. We're idle at this point.
-  while (ctx->sq_head == ctx->sq_tail && ctx->stop_flag == 0) {
+  while (ctx->sq_head == ctx->sq_tail && __atomic_load_n(&ctx->stop_flag, __ATOMIC_ACQUIRE) == 0) {
     pthread_cond_wait(&ctx->sq_full, &ctx->mutex);
   }
 
@@ -5379,7 +5380,7 @@ static int consume_socket(struct mg_context *ctx, struct socket *sp) {
   (void) pthread_cond_signal(&ctx->sq_empty);
   (void) pthread_mutex_unlock(&ctx->mutex);
 
-  return !ctx->stop_flag;
+  return !__atomic_load_n(&ctx->stop_flag, __ATOMIC_ACQUIRE);
 }
 
 static void *worker_thread(void *thread_func_param) {
@@ -5441,7 +5442,7 @@ static void produce_socket(struct mg_context *ctx, const struct socket *sp) {
   (void) pthread_mutex_lock(&ctx->mutex);
 
   // If the queue is full, wait
-  while (ctx->stop_flag == 0 &&
+  while (__atomic_load_n(&ctx->stop_flag, __ATOMIC_ACQUIRE) == 0 &&
 	 ctx->sq_head - ctx->sq_tail >= (int) ARRAY_SIZE(ctx->queue)) {
     (void) pthread_cond_wait(&ctx->sq_empty, &ctx->mutex);
   }
@@ -5536,7 +5537,7 @@ static void *master_thread(void *thread_func_param) {
 #endif
 
   pfd = (pollfd*)calloc(ctx->num_listening_sockets, sizeof(pfd[0]));
-  while (ctx->stop_flag == 0) {
+  while (__atomic_load_n(&ctx->stop_flag, __ATOMIC_ACQUIRE) == 0) {
     for (i = 0; i < ctx->num_listening_sockets; i++) {
       pfd[i].fd = ctx->listening_sockets[i].sock;
       pfd[i].events = POLLIN;
@@ -5544,7 +5545,7 @@ static void *master_thread(void *thread_func_param) {
 
     if (poll(pfd, ctx->num_listening_sockets, 200) > 0) {
       for (i = 0; i < ctx->num_listening_sockets; i++) {
-	if (ctx->stop_flag == 0 && pfd[i].revents == POLLIN) {
+	if (__atomic_load_n(&ctx->stop_flag, __ATOMIC_ACQUIRE) == 0 && pfd[i].revents == POLLIN) {
 	  accept_new_connection(&ctx->listening_sockets[i], ctx);
 	}
       }
@@ -5580,7 +5581,8 @@ static void *master_thread(void *thread_func_param) {
   // Signal mg_stop() that we're done.
   // WARNING: This must be the very last thing this
   // thread does, as ctx becomes invalid after this line.
-  ctx->stop_flag = 2;
+  // Release: everything done on ctx before is visible to mg_stop()
+  __atomic_store_n(&ctx->stop_flag, 2, __ATOMIC_RELEASE);
   return NULL;
 }
 
@@ -5609,10 +5611,10 @@ static void free_context(struct mg_context *ctx) {
 }
 
 void mg_stop(struct mg_context *ctx) {
-  ctx->stop_flag = 1;
+  __atomic_store_n(&ctx->stop_flag, 1, __ATOMIC_RELEASE);
 
-  // Wait until mg_fini() stops
-  while (ctx->stop_flag != 2) {
+  // Wait until mg_fini() stops (acquire: see master_thread)
+  while (__atomic_load_n(&ctx->stop_flag, __ATOMIC_ACQUIRE) != 2) {
     (void) mg_sleep(10);
   }
   free_context(ctx);
