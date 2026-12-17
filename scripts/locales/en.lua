@@ -13239,6 +13239,13 @@ local lang = {
         ["analyze_host"] = "Show the anomalies of %{host}",
         ["no_issues"] = "%{host} has no anomaly on this day",
       },
+      ["ignore"] = {
+        ["button"] = "Ignore in future runs",
+        ["tooltip"] = "Adds a rule to Client Rules (pass) for the traffic behind this issue: the next run of the detectors will not report it again",
+        ["done"] = "%{n} rule(s) added to Client Rules. The next run of the detectors ignores this traffic.",
+        ["exists"] = "The rules for this traffic are already in Client Rules.",
+        ["note"] = "Ignored from the Anomalies tab: %{signal} of %{host} on %{day}",
+      },
       ["flows_col"] = {
         ["first_seen"] = "First seen",
         ["client"] = "Client",
