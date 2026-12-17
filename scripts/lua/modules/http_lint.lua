@@ -2026,7 +2026,7 @@ local known_parameters = {
    ["ts_unify"] = validateBool, -- timeseries name
    ["peer1"] = validateHost, -- a Peer in a connection
    ["peer2"] = validateHost, -- another Peer in a connection
-   ["origin"] = validateUnquoted, -- the source of the alert (validateHost) or URL in case of passkey
+   ["origin"] = validateUnquoted, -- the source of the alert (validateHost)
    ["target"] = validateHost, -- the target of the alert
    ["member"] = validateMember, -- an IPv4 (optional @vlan, optional /suffix), IPv6 (optional @vlan, optional /suffix), or MAC address
    ["old_member"] = validateMember,
@@ -3143,7 +3143,6 @@ local known_parameters = {
    ["client_data"] = validateSingleWord,
    ["cred_name"] = validateSingleWord,
    ["rd_id"] = validateSingleWord,
-   ["rp_id"] = validateSingleWord,
    ["att_obj"] = validateSingleWord,
    
    -- Other

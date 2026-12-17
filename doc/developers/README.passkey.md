@@ -289,7 +289,7 @@ Registered in `src/LuaEngineNtop.cpp`:
 | Lua function | C++ handler |
 |---|---|
 | `ntop.generateWebAuthnRegistrationOptions(username)` | `ntop_generate_webauthn_registration_options` |
-| `ntop.completeWebAuthnRegistration(username, name, cred_id, cdj, attobj, challenge, origin, rp_id)` | `ntop_complete_webauthn_registration` |
+| `ntop.completeWebAuthnRegistration(username, name, cred_id, cdj, attobj, challenge)` | `ntop_complete_webauthn_registration` |
 | `ntop.getWebAuthnCredentials(username)` | `ntop_get_webauthn_credentials` |
 | `ntop.deleteWebAuthnCredential(username, cred_id)` | `ntop_delete_webauthn_credential` |
 | `ntop.isWebAuthnEnabled(username)` | `ntop_is_webauthn_enabled` |
@@ -321,7 +321,8 @@ deleted on first use to prevent replay.
    - `type` must be `"webauthn.create"`.
    - `challenge` must match the stored registration challenge (byte-for-byte
      after decoding both from base64url).
-   - `origin` must match `expected_origin`.
+   - `origin` must match `expected_origin`: `scheme://Host` of the request,
+     as at login (`HTTPserver::getWebAuthnOrigin()`).
 3. **Parse `attestationObject`**: minimal CBOR decoder extracts the `authData`
    byte array from the `"none"` attestation format (the only format requested).
 4. **Parse `authData`** binary structure:

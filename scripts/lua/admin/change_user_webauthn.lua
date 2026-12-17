@@ -66,18 +66,15 @@ elseif action == "complete_registration" then
    local client_data = _POST["client_data"]
    local att_obj     = _POST["att_obj"]
    local challenge   = _POST["challenge"]
-   local origin      = _POST["origin"]
-   local rp_id       = _POST["rp_id"]
 
    if isEmptyString(cred_id) or isEmptyString(client_data) or
-      isEmptyString(att_obj) or isEmptyString(challenge) or
-      isEmptyString(origin) or isEmptyString(rp_id) then
+      isEmptyString(att_obj) or isEmptyString(challenge) then
       print(json.encode({ result = -1, message = "Missing registration data" }))
       return
    end
 
    local ok = ntop.completeWebAuthnRegistration(
-      username, cred_name, cred_id, client_data, att_obj, challenge, origin, rp_id
+      username, cred_name, cred_id, client_data, att_obj, challenge
    )
    if ok then
       print(json.encode({ result = 0, message = "Passkey registered successfully" }))

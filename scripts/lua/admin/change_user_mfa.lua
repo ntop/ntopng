@@ -33,6 +33,14 @@ if (not isAdministrator()) and (curr_user ~= username) then
    return
 end
 
+-- A passkey takes precedence over TOTP at login: MFA enabled while a passkey is
+-- registered would never be asked (the reverse of change_user_webauthn.lua)
+if (action == "generate_secret" or action == "enable")
+   and ntop.isWebAuthnEnabled(username) then
+   print(json.encode({ result = -1, message = "MFA cannot be enabled while a Passkey is registered" }))
+   return
+end
+
 if action == "generate_secret" then
    -- Only while MFA is off: replacing the secret of an active MFA would skip the
    -- current code (required to disable it) and lock the user out if the setup

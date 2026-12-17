@@ -258,6 +258,22 @@ static void generate_csrf_token(char* csrf) {
 
 /* ****************************************** */
 
+/* The origin (scheme://Host) and the RP ID (Host without the port) a passkey is
+   bound to, from the request: the same for the registration and the login */
+void HTTPserver::getWebAuthnOrigin(struct mg_connection* conn, char* origin,
+                                   size_t origin_len, char* rp_id,
+                                   size_t rp_id_len) {
+  const char* host = mg_get_header(conn, "Host");
+
+  if (!host) host = "localhost";
+
+  snprintf(origin, origin_len, "%s://%s",
+           mg_get_request_info(conn)->is_ssl ? "https" : "http", host);
+  snprintf(rp_id, rp_id_len, "%.*s", (int)strcspn(host, ":"), host);
+}
+
+/* ****************************************** */
+
 bool HTTPserver::authorized_localhost_user_login(
     const struct mg_connection* conn) {
   if (ntop->getPrefs()->is_localhost_users_login_disabled() &&
@@ -1557,22 +1573,9 @@ static void webauthn_authorize(struct mg_connection* conn,
     return;
   }
 
-  /* Build origin from request (scheme + host) */
-  char origin[256] = {'\0'};
-  const char* host_hdr = mg_get_header(conn, "Host");
-  snprintf(origin, sizeof(origin), "%s://%s",
-           request_info->is_ssl ? "https" : "http",
-           host_hdr ? host_hdr : "localhost");
-
-  /* Extract rp_id (hostname only, no port) */
-  char rp_id[256] = {'\0'};
-  if (host_hdr) {
-    strncpy(rp_id, host_hdr, sizeof(rp_id) - 1);
-    char* colon = strchr(rp_id, ':');
-    if (colon) *colon = '\0'; /* strip port */
-  } else {
-    strncpy(rp_id, "localhost", sizeof(rp_id) - 1);
-  }
+  char origin[256], rp_id[256];
+  HTTPserver::getWebAuthnOrigin(conn, origin, sizeof(origin), rp_id,
+                                sizeof(rp_id));
 
   if (!ntop->verifyWebAuthnAssertion(user, cred_id, cdj_b64, ad_b64,
                                       sig_b64, challenge, origin, rp_id)) {

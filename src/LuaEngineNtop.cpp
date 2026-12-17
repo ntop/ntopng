@@ -3090,6 +3090,35 @@ static bool allowLocalUserManagement(lua_State* vm) {
   return (true);
 }
 
+/* The session id of the HTTP request running the script, empty if none */
+static void getRequestSessionId(lua_State* vm, char* session_id, size_t len) {
+  session_id[0] = '\0';
+
+  if (getLuaVMContext(vm) && getLuaVMUservalue(vm, conn)) {
+    char session_key[32];
+
+    Utils::make_session_key(session_key, sizeof(session_key));
+    mg_get_cookie(getLuaVMUservalue(vm, conn), session_key, session_id, len);
+  }
+}
+
+/* ****************************************** */
+
+/* A second factor was added to `username`: its other sessions (e.g. opened
+   before, without it) must log in again, with it. The session of the request
+   is kept when it is one of the user (self-service) */
+static void invalidateSessionsOnNewFactor(lua_State* vm, const char* username) {
+  char session_id[NTOP_SESSION_ID_LENGTH] = "";
+  char* session_user = getLuaVMUserdata(vm, user);
+
+  if (session_user && (strcmp(session_user, username) == 0))
+    getRequestSessionId(vm, session_id, sizeof(session_id));
+
+  ntop->invalidateUserSessions(username, session_id);
+}
+
+/* ****************************************** */
+
 /* Returns true if the caller is admin OR is managing their own account.
    An external user (HTTP, RADIUS, LDAP) is not the local user with the same
    name: with local_only it can't manage it (e.g. its second factor) */
@@ -3148,11 +3177,8 @@ static int ntop_reset_user_password(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   /* on password change, invalidate all the other sessions of the same user, keep the current one only */
-  if ((strcmp(who, username) == 0) && getLuaVMContext(vm) && getLuaVMUservalue(vm, conn)) {
-    char session_key[32];
-    Utils::make_session_key(session_key, sizeof(session_key));
-    mg_get_cookie(getLuaVMUservalue(vm, conn), session_key, session_id, sizeof(session_id));
-  }
+  if (strcmp(who, username) == 0)
+    getRequestSessionId(vm, session_id, sizeof(session_id));
 
   ret = ntop->resetUserPassword(username, old_password, new_password, session_id);
 
@@ -4103,7 +4129,9 @@ static int ntop_set_user_totp_enabled(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   enabled = lua_toboolean(vm, 2);
 
-  lua_pushboolean(vm, ntop->setUserTOTPEnabled(username, enabled));
+  bool ok = ntop->setUserTOTPEnabled(username, enabled);
+  if (ok && enabled) invalidateSessionsOnNewFactor(vm, username);
+  lua_pushboolean(vm, ok);
   return CONST_LUA_OK;
 }
 
@@ -4185,10 +4213,12 @@ static int ntop_generate_webauthn_registration_options(lua_State* vm) {
 
 /* ****************************************** */
 
-/* @brief Complete WebAuthn registration. Lua: ntop.completeWebAuthnRegistration(username, cred_name, cred_id, cdj_b64, att_obj_b64, challenge, origin, rp_id) -> boolean */
+/* @brief Complete WebAuthn registration. Lua: ntop.completeWebAuthnRegistration(username, cred_name, cred_id, cdj_b64, att_obj_b64, challenge) -> boolean */
 static int ntop_complete_webauthn_registration(lua_State* vm) {
-  char *username, *cred_name, *cred_id, *cdj_b64, *att_obj_b64, *challenge, *origin, *rp_id;
-  
+  char *username, *cred_name, *cred_id, *cdj_b64, *att_obj_b64, *challenge;
+  char origin[256], rp_id[256];
+  struct mg_connection* conn;
+
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
   if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
@@ -4223,15 +4253,12 @@ static int ntop_complete_webauthn_registration(lua_State* vm) {
   if ((challenge = (char*)lua_tostring(vm, 6)) == NULL)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
-  if (ntop_lua_check(vm, __FUNCTION__, 7, LUA_TSTRING) != CONST_LUA_OK)
+  /* Origin and RP ID of the request, as at login (webauthn_authorize): a
+     passkey that could not be used to log in is refused */
+  if (!(conn = getLuaVMUserdata(vm, conn)))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  if ((origin = (char*)lua_tostring(vm, 7)) == NULL)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-
-  if (ntop_lua_check(vm, __FUNCTION__, 8, LUA_TSTRING) != CONST_LUA_OK)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  if ((rp_id = (char*)lua_tostring(vm, 8)) == NULL)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  HTTPserver::getWebAuthnOrigin(conn, origin, sizeof(origin), rp_id,
+                                sizeof(rp_id));
 
   /* Verify the registration challenge is valid */
   char key[256], stored_user[64];
@@ -4245,6 +4272,7 @@ static int ntop_complete_webauthn_registration(lua_State* vm) {
 
   bool ok = ntop->verifyAndStoreWebAuthnRegistration(
       username, cred_name, cred_id, cdj_b64, att_obj_b64, challenge, origin, rp_id);
+  if (ok) invalidateSessionsOnNewFactor(vm, username);
   lua_pushboolean(vm, ok);
   return CONST_LUA_OK;
 }

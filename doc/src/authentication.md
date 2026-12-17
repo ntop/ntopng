@@ -69,6 +69,10 @@ As no OTP can be asked when username and password are sent along with a request 
 MFA and Passkey cannot be enable at the same time. So if you enable MFA, you cannot enable Passkey and vice-versa.
 :::
 
+::: info
+When MFA is enabled or a Passkey is added, the other sessions of the user are closed: they have to log in again, with the new factor. The session used to make the change is kept.
+:::
+
 
 <a id="oidc-passkey"></a>
 
