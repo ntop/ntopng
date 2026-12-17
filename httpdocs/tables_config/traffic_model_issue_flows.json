@@ -10,7 +10,7 @@
 		{
 			"id": "first_seen",
 			"data_field": "first_seen",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "150px",
 			"class": [
 				"text-nowrap"
@@ -20,7 +20,7 @@
 		{
 			"id": "client",
 			"data_field": "client",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "130px",
 			"class": [
 				"text-nowrap"
@@ -30,7 +30,7 @@
 		{
 			"id": "client_port",
 			"data_field": "client_port",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "80px",
 			"class": [
 				"text-end"
@@ -40,7 +40,7 @@
 		{
 			"id": "server",
 			"data_field": "server",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "130px",
 			"class": [
 				"text-nowrap"
@@ -50,7 +50,7 @@
 		{
 			"id": "server_port",
 			"data_field": "server_port",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "80px",
 			"class": [
 				"text-end"
@@ -60,7 +60,7 @@
 		{
 			"id": "l4",
 			"data_field": "l4",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "70px",
 			"class": [
 				"text-nowrap"
@@ -70,7 +70,7 @@
 		{
 			"id": "l7",
 			"data_field": "l7",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "110px",
 			"class": [
 				"text-nowrap"
@@ -80,7 +80,7 @@
 		{
 			"id": "sent",
 			"data_field": "sent",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "100px",
 			"class": [
 				"text-end",
@@ -92,7 +92,7 @@
 		{
 			"id": "received",
 			"data_field": "received",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "100px",
 			"class": [
 				"text-end",
@@ -104,7 +104,7 @@
 		{
 			"id": "info",
 			"data_field": "info",
-			"sortable": false,
+			"sortable": true,
 			"min-width": "200px",
 			"class": [],
 			"title_i18n": "traffic_model.anomalies.flows_col.info"

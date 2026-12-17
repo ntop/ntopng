@@ -13238,6 +13238,8 @@ local lang = {
         ["flows"] = "Flows of this issue",
         ["flows_note"] = "Only the flows that match this issue on %{day} are listed (the biggest first), not all the flows of the host.",
         ["open_flows"] = "Open in the historical flows",
+        ["analyze_host"] = "Show the anomalies of %{host}",
+        ["no_issues"] = "%{host} has no anomaly on this day",
       },
       ["flows_col"] = {
         ["first_seen"] = "First seen",
