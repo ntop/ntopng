@@ -345,7 +345,7 @@ changelog:
 # only available to ntop developers; community-only checkouts ship the
 # prebuilt httpdocs/dist and cannot rebuild the frontend.
 dist:
-	if [ -d pro ]; then cd pro && npm install && npm run build; else echo "pro/ not found: frontend source is not available in community-only checkouts, httpdocs/dist is prebuilt"; fi
+	if [ -d pro ]; then cd pro && npm ci && npm run build; else echo "pro/ not found: frontend source is not available in community-only checkouts, httpdocs/dist is prebuilt"; fi
 
 pull-deps:
 	echo "Pulling dependencies.."
