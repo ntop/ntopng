@@ -59,10 +59,7 @@ bool RRDTimeseriesExporter::enqueueData(lua_State* vm, bool do_lock) {
 /* ******************************************************* */
 
 char* RRDTimeseriesExporter::dequeueData() {
-  if (ts_queue->empty())
-    return (NULL);
-  else
-    return (ts_queue->dequeue());
+  return (ts_queue->dequeue()); /* NULL when empty, checked under its lock */
 }
 
 /* ******************************************************* */

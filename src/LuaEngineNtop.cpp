@@ -6468,10 +6468,12 @@ static int ntop_stats_get_samplings_of_days_from_epoch(lua_State* vm) {
 */
 
 static void reset_rrd_state(void) {
-  optind = 0;
-  opterr = 0;
+  /* The error is per thread: the *_r calls do not use getopt (see rrd_tune) */
   rrd_clear_error();
 }
+
+/* rrd_tune() parses its arguments with getopt(), whose state is global */
+static Mutex rrd_getopt_lock;
 
 /* ****************************************** */
 
@@ -7837,10 +7839,13 @@ static int ntop_rrd_tune(lua_State* vm) {
   filename = argv[1];
 
   reset_rrd_state();
+  rrd_getopt_lock.lock(__FILE__, __LINE__);
+  optind = 0, opterr = 0;
   status = rrd_tune(
       argc, (std::conditional<
                 std::is_same<decltype(rrd_tune), int(int, const char**)>::value,
                 const char**, char**>::type)argv);
+  rrd_getopt_lock.unlock(__FILE__, __LINE__);
 
   if (status != 0) {
     char* err = rrd_get_error();

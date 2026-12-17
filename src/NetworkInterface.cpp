@@ -11120,20 +11120,37 @@ TimeseriesExporter* NetworkInterface::getInfluxDBTSExporter() {
 
 /* *************************************** */
 
-TimeseriesExporter* NetworkInterface::getRRDTSExporter() {
-  if (!rrd_ts_exporter)
-    rrd_ts_exporter = new (nothrow) RRDTimeseriesExporter(this);
+/* Lazily creates the exporter, that Lua VMs can request concurrently: the
+ * first one to publish it wins, the others delete theirs */
+template <class E>
+static TimeseriesExporter* getOrCreateTSExporter(TimeseriesExporter** exporter,
+                                                 NetworkInterface* iface) {
+  TimeseriesExporter* cur = __atomic_load_n(exporter, __ATOMIC_ACQUIRE);
 
-  return (rrd_ts_exporter);
+  if (cur == NULL) {
+    TimeseriesExporter* created = new (nothrow) E(iface);
+
+    if (created &&
+        !__atomic_compare_exchange_n(exporter, &cur, created, false,
+                                     __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE))
+      delete created; /* cur is now the exporter of the winner */
+    else
+      cur = created;
+  }
+
+  return (cur);
+}
+
+/* *************************************** */
+
+TimeseriesExporter* NetworkInterface::getRRDTSExporter() {
+  return (getOrCreateTSExporter<RRDTimeseriesExporter>(&rrd_ts_exporter, this));
 }
 
 /* *************************************** */
 
 TimeseriesExporter* NetworkInterface::getCHTSExporter() {
-  if (!ch_ts_exporter)
-    ch_ts_exporter = new (nothrow) CHTimeseriesExporter(this);
-
-  return (ch_ts_exporter);
+  return (getOrCreateTSExporter<CHTimeseriesExporter>(&ch_ts_exporter, this));
 }
 
 /* *************************************** */

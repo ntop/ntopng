@@ -30,7 +30,8 @@ class FifoQueue {
   Mutex m;
   std::queue<T> q;
   u_int32_t max_size;
-  u_int64_t num_enqueued, num_not_enqueued, num_dequeued;
+  /* Updated with m held, read without it (getLength(), empty(), lua()) */
+  RelaxedValue<u_int64_t> num_enqueued, num_not_enqueued, num_dequeued;
 
  public:
   FifoQueue(u_int32_t queue_size) {
@@ -81,9 +82,10 @@ class FifoQueue {
     return (rv);
   }
 
-  inline bool canEnqueue() { return (getLength() < max_size); }
-  inline u_int32_t getLength() { return (q.size()); }
-  inline bool empty() { return (q.empty()); }
+  inline bool canEnqueue() { return (q.size() < max_size); } /* With m held */
+  /* From the counters: callable without m, unlike q.size() */
+  inline u_int32_t getLength() { return (num_enqueued - num_dequeued); }
+  inline bool empty() { return (getLength() == 0); }
   inline float fillPct() {
     u_int64_t pending = num_enqueued - num_dequeued;
     if (pending == 0) return 0;
