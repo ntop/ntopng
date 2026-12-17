@@ -167,8 +167,10 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
     u_int64_t peering_bytes, transit_bytes, ix_bytes, other_bytes;
   } roleStats; /* AS mode only */
 
+  /* ndpi_struct is swapped by finalizenDPIReload(): stored with release, read
+   * with acquire through get_ndpi_struct() */
   struct ndpi_detection_module_struct *ndpi_struct, *ndpi_struct_shadow;
-  bool ndpiReloadInProgress;
+  RelaxedValue<bool> ndpiReloadInProgress;
 
   /* The executor is per-interfaces, and uses the loader to configure itself and
    * execute flow checks */
@@ -252,7 +254,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 
   /* Live Capture */
   Mutex active_captures_lock;
-  u_int8_t num_live_captures;
+  RelaxedValue<u_int8_t> num_live_captures; /* Changed under active_captures_lock */
   u_int64_t num_vlan_mismatch_discards; /* Packets discarded by -M */
   NtopngLuaContext* live_captures[MAX_NUM_PCAP_CAPTURES];
   static bool matchLiveCapture(NtopngLuaContext* const luactx,
@@ -393,8 +395,9 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   RelaxedValue<time_t> last_pkt_rcvd,
       last_pkt_rcvd_remote; /* Meaningful only for ZMQ interfaces */
   time_t next_idle_flow_purge, next_idle_host_purge, next_idle_other_purge;
-  bool running, shutting_down, is_idle;
-  bool input_processing_done; /* See endOfInputHousekeeping() */
+  RelaxedValue<bool> running, shutting_down, is_idle; /* Polled by all the
+                                                         interface threads */
+  RelaxedValue<bool> input_processing_done; /* See endOfInputHousekeeping() */
   NetworkStats** networkStats; /* One stats entry per network defined (-m) */
   u_int32_t num_network_stats; /* Entries of networkStats: the networks defined when it was allocated */
   InterfaceStatsHash* interfaceStats;
@@ -1498,7 +1501,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   void cleanShadownDPI();
   inline bool isnDPIReloadInProgress() { return (ndpiReloadInProgress); }
   inline struct ndpi_detection_module_struct* get_ndpi_struct() const {
-    return (ndpi_struct);
+    return (__atomic_load_n(&ndpi_struct, __ATOMIC_ACQUIRE));
   };
   inline ndpi_protocol_category_t get_ndpi_proto_category(ndpi_protocol proto) {
     return (ndpi_get_proto_category(get_ndpi_struct(), proto));
@@ -1607,11 +1610,14 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 
   void resetBroacastDomains();
   inline u_int getNumDPIProtocols() {
-    return (ndpi_struct ? ndpi_get_num_protocols(ndpi_struct) : 0);
+    struct ndpi_detection_module_struct* ndpi = get_ndpi_struct();
+
+    return (ndpi ? ndpi_get_num_protocols(ndpi) : 0);
   }
   inline bool isCustomDPIProtocol(u_int16_t proto_id) {
-    return (ndpi_struct ? ndpi_is_custom_protocol(ndpi_struct, proto_id)
-                        : false);
+    struct ndpi_detection_module_struct* ndpi = get_ndpi_struct();
+
+    return (ndpi ? ndpi_is_custom_protocol(ndpi, proto_id) : false);
   }
   bool aggregateASNModeFlows(lua_State* vm);
 #ifdef NTOPNG_PRO

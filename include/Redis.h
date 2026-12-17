@@ -43,12 +43,15 @@ class Redis {
 #ifdef __linux__
   bool is_socket_connection;
 #endif
+  /* Incremented by any thread, also outside of the lock: atomic. The cost is
+   * negligible next to the Redis round trip of each operation */
   struct {
-    u_int32_t num_expire, num_get, num_ttl, num_del, num_hget, num_hset,
-        num_hdel, num_set, num_keys, num_hkeys, num_llen, num_other,
-        num_hgetall, num_trim, num_lpush_rpush, num_lpop_rpop, num_strlen,
-        num_saved_lookups, num_get_address, num_set_resolved_address;
-    u_int32_t num_reconnections;
+    std::atomic<u_int32_t> num_expire{0}, num_get{0}, num_ttl{0}, num_del{0},
+        num_hget{0}, num_hset{0}, num_hdel{0}, num_set{0}, num_keys{0},
+        num_hkeys{0}, num_llen{0}, num_other{0}, num_hgetall{0}, num_trim{0},
+        num_lpush_rpush{0}, num_lpop_rpop{0}, num_strlen{0},
+        num_saved_lookups{0}, num_get_address{0}, num_set_resolved_address{0};
+    std::atomic<u_int32_t> num_reconnections{0};
   } stats;
   u_int32_t num_redis_version;
   u_int16_t redis_port;

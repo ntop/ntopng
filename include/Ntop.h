@@ -766,7 +766,10 @@ class Ntop {
   }
   inline int getUdpSock() { return (udp_socket); }
 #ifdef NTOPNG_PRO
-  inline AlertExclusions* getAlertExclusions() { return alert_exclusions; }
+  /* Stored with release by checkReloadAlertExclusions() */
+  inline AlertExclusions* getAlertExclusions() {
+    return (__atomic_load_n(&alert_exclusions, __ATOMIC_ACQUIRE));
+  }
   u_int32_t getMaxNumFlowExporters();
   u_int32_t getMaxNumFlowExportersInterfaces();
 #endif
@@ -1005,11 +1008,12 @@ class Ntop {
   bool initPublisher();
   bool broadcastControlMessage(char* msg);
   bool broadcastIPSMessage(char* msg);
-  inline void askToRefreshIPSRules() { refresh_ips_rules = true; }
+  inline void askToRefreshIPSRules() {
+    __atomic_store_n(&refresh_ips_rules, true, __ATOMIC_RELAXED);
+  }
+  /* Test and reset in one step: Lua VMs can call it concurrently */
   inline bool timeToRefreshIPSRules() {
-    bool rc = refresh_ips_rules;
-    refresh_ips_rules = false;
-    return (rc);
+    return (__atomic_exchange_n(&refresh_ips_rules, false, __ATOMIC_RELAXED));
   }
 #endif
 

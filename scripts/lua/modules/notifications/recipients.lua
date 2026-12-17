@@ -1177,7 +1177,8 @@ local function process_notifications(ready_recipients, now, deadline, periodic_f
                     end
                 end
 
-		num_processed = num_processed + 1
+		-- Only the real work: an empty queue must let notifications.lua sleep
+		num_processed = num_processed + delivered + discarded + failures
             end
         end
 

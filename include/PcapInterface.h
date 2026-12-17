@@ -35,9 +35,10 @@ class PcapInterface : public NetworkInterface {
   unsigned int ifname_indexes[MAX_NUM_PCAP_INTERFACES];
   int iface_datalink[MAX_NUM_PCAP_INTERFACES];
   char* pcap_path;
-  bool read_pkts_from_pcap_dump, read_pkts_from_pcap_dump_done,
-      read_pkts_from_directory,
+  bool read_pkts_from_pcap_dump, read_pkts_from_directory,
       emulate_traffic_directions, read_from_stdin_pipe, delete_pcap_when_done;
+  /* Set by the capture thread, polled by the dump and check threads */
+  RelaxedValue<bool> read_pkts_from_pcap_dump_done;
   ProtoStats prev_stats_in, prev_stats_out;
   FILE* pcap_list;
   struct timeval startTS, firstPktTS;

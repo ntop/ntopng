@@ -63,7 +63,6 @@ Redis::Redis(const char* _redis_host, const char* _redis_password,
   }
 #endif
 
-  memset(&stats, 0, sizeof(stats));
 
   redis = NULL, operational = false;
   redis_version = NULL;

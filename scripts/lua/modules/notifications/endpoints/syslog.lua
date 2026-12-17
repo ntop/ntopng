@@ -3,6 +3,8 @@
 --
 
 local dirs = ntop.getDirs()
+-- Once per VM, not per alert: ecs_format, checkmk_format and cef_utils
+require("lua_path_utils").package_path_prepend(dirs.installdir .. "/pro/scripts/lua/modules")
 
 require "lua_utils"
 local json = require "dkjson"
@@ -103,7 +105,6 @@ function syslog.sendMessage(settings, notif, severity)
       msg = notif
    elseif syslog_format and syslog_format == "ecs" then
      if ntop.isEnterpriseM and ntop.isEnterpriseM() then
-        package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
         local ecs_format = require "ecs_format"
         msg = json.encode(ecs_format.format(ntop.jsonDecode(notif)))
      else
@@ -111,7 +112,6 @@ function syslog.sendMessage(settings, notif, severity)
      end
    elseif syslog_format and syslog_format == "checkmk" then
       if ntop.isEnterpriseM and ntop.isEnterpriseM() then
-         package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
          local checkmk_format = require "checkmk_format"
          msg = checkmk_format.format(ntop.jsonDecode(notif))
       else 
@@ -119,7 +119,6 @@ function syslog.sendMessage(settings, notif, severity)
       end
    elseif syslog_format and syslog_format == "cef" then
       if ntop.isEnterpriseXL and ntop.isEnterpriseXL() then
-         package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
          local cef_utils = require "cef_utils"
          msg = cef_utils.format(ntop.jsonDecode(notif))
       else

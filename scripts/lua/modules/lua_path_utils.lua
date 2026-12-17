@@ -14,10 +14,14 @@ end
 
 function lua_path_utils.package_path_prepend(path)
    local include_path = path.."/?.lua;"
+   -- Plain search: the path contains pattern characters (? . -)
+   local pos = package.path:find(include_path, 1, true)
+
+   if pos == 1 then return end -- Already first
 
    -- If the path is already inside package.path, we remove it, before prepending it
-   if not string.starts(package.path, include_path) and package.path:gmatch(include_path) then
-      package.path = package.path:gsub(include_path, '')
+   if pos then
+      package.path = package.path:sub(1, pos - 1)..package.path:sub(pos + #include_path)
    end
 
    package.path = include_path..package.path

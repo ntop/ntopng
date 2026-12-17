@@ -32,7 +32,7 @@ class DB {
  private:
  protected:
   NetworkInterface* iface;
-  bool running;
+  RelaxedValue<bool> running; /* Set by the starter, polled by the dump thread */
 
  public:
   DB(NetworkInterface* _iface);
@@ -76,7 +76,9 @@ class DB {
 
   inline NetworkInterface* getNetworkInterface() { return iface; };
   inline void startDBLoop() {
-    if (startDumpLoop()) running = true;
+    /* Before starting it: the dump thread exits as soon as it sees it false */
+    running = true;
+    if (!startDumpLoop()) running = false;
   };
   inline int isRunning() { return (running); };
   virtual bool isDbCreated() { return (true); };

@@ -618,7 +618,7 @@ void NetworkInterface::finalizenDPIReload() {
     ntop->getTrace()->traceEvent(TRACE_INFO, "nDPI finalizing reload...");
 
     old_struct = ndpi_struct;
-    ndpi_struct = ndpi_struct_shadow;
+    __atomic_store_n(&ndpi_struct, ndpi_struct_shadow, __ATOMIC_RELEASE);
     ndpi_struct_shadow = old_struct;
 
     /* Update hosts policies based on nDPI configuration */
@@ -15471,7 +15471,7 @@ static void hash_walker(char* key, u_int64_t value, void* data) {
 /* Dumps protocolId of nDPI protocols defined with hostnames */
 void NetworkInterface::nDPIDumpHostBasedProtocols(
     struct mg_connection* mg_conn) {
-  ndpi_dump_host_based_protocol_id(ndpi_struct, hash_walker, (void*)mg_conn);
+  ndpi_dump_host_based_protocol_id(get_ndpi_struct(), hash_walker, (void*)mg_conn);
 }
 
 /* **************************************************** */
@@ -15479,7 +15479,7 @@ void NetworkInterface::nDPIDumpHostBasedProtocols(
 /* Dumps categoryId of nDPI protocols defined with hostnames */
 void NetworkInterface::nDPIDumpHostBasedCategories(
     struct mg_connection* mg_conn) {
-  ndpi_dump_host_based_category_id(ndpi_struct, hash_walker, (void*)mg_conn);
+  ndpi_dump_host_based_category_id(get_ndpi_struct(), hash_walker, (void*)mg_conn);
 }
 
 /* **************************************************** */

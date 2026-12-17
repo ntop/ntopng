@@ -4863,8 +4863,9 @@ void Ntop::checkReloadAlertExclusions() {
                   guarantee changes are always seen */
 
     alert_exclusions_shadow = alert_exclusions; /* Save the existing instance */
-    alert_exclusions =
-        new (std::nothrow) AlertExclusions(); /* Allocate a new instance */
+    __atomic_store_n(&alert_exclusions,
+                     new (std::nothrow) AlertExclusions(), /* Allocate a new instance */
+                     __ATOMIC_RELEASE);
 
     if (!alert_exclusions)
       ntop->getTrace()->traceEvent(
