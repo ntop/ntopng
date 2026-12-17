@@ -320,6 +320,9 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   /* ntop.msleep() only waits (up to 1 minute): longer than the fuzzer timeout */
   if (strcmp(reg[func_idx].name, "msleep") == 0) return 0;
 
+  /* ntop.getAllPaths() walks the whole tree under the path (e.g. "/"): longer than the fuzzer timeout */
+  if (strcmp(reg[func_idx].name, "getAllPaths") == 0) return 0;
+
   reset_context();
 
   lua_settop(vm, 0);
