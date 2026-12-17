@@ -251,9 +251,10 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   u_int16_t next_compq_insert_idx;
   u_int16_t next_compq_remove_idx;
   ParsedFlow** companionQueue;
-  /* Flow::json_info is replaced (and the old one freed) by the thread that
-   * processes flows/companion events while other threads (GUI, flow dump,
-   * checks) read it. A lock is necessary to avoid a use-after-free. */
+  /* Flow::json_info and Flow::alerts_json are replaced (and the old ones
+   * freed) by the thread that processes flows/companion events or runs the
+   * flow checks while other threads (GUI, flow dump, checks) read them. A
+   * lock is necessary to avoid a use-after-free. */
   Mutex flow_json_info_lock;
   bool ip_reassignment_alerts_enabled;
 

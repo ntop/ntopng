@@ -235,8 +235,10 @@ class Flow : public GenericHashEntry {
   ExporterFlowInfo *primary_forward_exporter, /* First exporter in exporterStats (do not use begin() as it is not ordered) */
     *primary_reverse_exporter; /* Same as the other but for the reverse path */
   std::map<FlowAlertTypeEnum, FlowAlert*> triggered_alerts;
-  FlowAlertType predominant_alert;   /* This is the predominant alert */
-  u_int16_t predominant_alert_score; /* The score associated to the predominant
+  FlowAlertType predominant_alert;   /* This is the predominant alert: written
+                                        field by field with relaxed atomics, as
+                                        read by the flow dump and Lua */
+  RelaxedValue<u_int16_t> predominant_alert_score; /* The score associated to the predominant
                                         alert */
   bool pending_alerts; /* alerts triggered with triggerAlert but waiting to be
                           enqueued */
@@ -245,12 +247,18 @@ class Flow : public GenericHashEntry {
                                       (including flow-end checks) before shutting down and purging */
   FlowSource flow_source;
 
-  struct {
-    u_int8_t is_cli_attacker : 1, is_cli_victim : 1, is_srv_attacker : 1,
-        is_srv_victim : 1, auto_acknowledge : 1;
-  } alert_info;
+  /* alert_info flags: a byte, not a bitfield, as it is written by the packet
+   * thread and read by the flow dump and Lua */
+  enum {
+    alert_info_cli_attacker = 0x01, alert_info_cli_victim = 0x02,
+    alert_info_srv_attacker = 0x04, alert_info_srv_victim = 0x08,
+    alert_info_auto_ack = 0x10
+  };
+  RelaxedValue<u_int8_t> alert_info;
 
-  char *json_protocol_info, *alerts_json, *alerts_json_shadow, *riskInfo,
+  /* alerts_json is replaced and freed by updateAlertsJSON(): read it under
+   * iface->getFlowJSONInfoLock() */
+  char *json_protocol_info, *alerts_json, *riskInfo,
       *end_reason, *end_reason_shadow;
   time_t end_reason_update_time;
 
@@ -657,7 +665,12 @@ class Flow : public GenericHashEntry {
 
   inline void setPredominantAlert(FlowAlertType alert_type, u_int16_t score);
   inline FlowAlertType getPredominantAlert() const {
-    return predominant_alert;
+    FlowAlertType t;
+
+    __atomic_load(&predominant_alert.ndpi_risk_id, &t.ndpi_risk_id, __ATOMIC_RELAXED);
+    __atomic_load(&predominant_alert.id, &t.id, __ATOMIC_RELAXED);
+    __atomic_load(&predominant_alert.category, &t.category, __ATOMIC_RELAXED);
+    return t;
   };
   inline u_int16_t getPredominantAlertScore() const {
     return predominant_alert_score;
@@ -666,7 +679,10 @@ class Flow : public GenericHashEntry {
     return Utils::mapScoreToSeverity(predominant_alert_score);
   };
   inline bool isFlowAlerted() const {
-    return (predominant_alert.id != flow_alert_normal);
+    FlowAlertTypeEnum id;
+
+    __atomic_load(&predominant_alert.id, &id, __ATOMIC_RELAXED);
+    return (id != flow_alert_normal);
   };
 
 #if defined(NTOPNG_PRO)
@@ -677,13 +693,14 @@ class Flow : public GenericHashEntry {
   inline u_int32_t getDstPeerAS() const { return dstPeerAS; }
 
   void setAlertInfo(FlowAlert* alert);
-  inline bool isAlertAutoAck() { return !!alert_info.auto_acknowledge; };
-  inline u_int8_t isClientAttacker() { return alert_info.is_cli_attacker; };
-  inline u_int8_t isClientVictim() { return alert_info.is_cli_victim; };
-  inline u_int8_t isServerAttacker() { return alert_info.is_srv_attacker; };
-  inline u_int8_t isServerVictim() { return alert_info.is_srv_victim; };
+  inline bool isAlertAutoAck() const { return ((alert_info & alert_info_auto_ack) != 0); };
+  inline u_int8_t isClientAttacker() const { return ((alert_info & alert_info_cli_attacker) ? 1 : 0); };
+  inline u_int8_t isClientVictim() const { return ((alert_info & alert_info_cli_victim) ? 1 : 0); };
+  inline u_int8_t isServerAttacker() const { return ((alert_info & alert_info_srv_attacker) ? 1 : 0); };
+  inline u_int8_t isServerVictim() const { return ((alert_info & alert_info_srv_victim) ? 1 : 0); };
   inline char* getProtocolInfo() { return json_protocol_info; };
   void updateAlertsJSON();
+  /* Call with iface->getFlowJSONInfoLock() held */
   inline char* getAlertJSON() { return alerts_json; };
   char *getRequestedServerName();
 #ifdef NTOPNG_PRO

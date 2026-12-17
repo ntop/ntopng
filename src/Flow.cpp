@@ -80,9 +80,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   predominant_alert.id = flow_alert_normal,
   predominant_alert.category = alert_category_other,
   predominant_alert_score = 0;
-  alert_info.is_cli_attacker = alert_info.is_cli_victim =
-      alert_info.is_srv_attacker = alert_info.is_srv_victim = 0;
-  alert_info.auto_acknowledge = 1;
+  alert_info = alert_info_auto_ack;
   pending_alerts = refresh_triggered_alerts = false;
   flow_end_housekeeping_done = false;
   category_list_name_shared_pointer = NULL;
@@ -134,7 +132,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   tls_negotiation = NULL;
   ssh_ciphers = NULL;
 #endif
-  alerts_json = NULL, alerts_json_shadow = NULL;
+  alerts_json = NULL;
   end_reason = NULL, end_reason_shadow = NULL, end_reason_update_time = 0;
   l7_json = NULL, l7_json_shadow = NULL, l7_json_update_time = 0;
   ndpiFlowRiskName = NULL;
@@ -846,7 +844,6 @@ Flow::~Flow() {
   if (ssh_ciphers) delete ssh_ciphers;
 #endif
   if (alerts_json) free(alerts_json);
-  if (alerts_json_shadow) free(alerts_json_shadow);
   if (external_alert.json) json_object_put(external_alert.json);
   if (external_alert.source) free(external_alert.source);
 
@@ -3720,9 +3717,11 @@ void Flow::lua(lua_State* vm, AddressTree* allowed_nets,
   if (json_protocol_info)
     lua_push_str_table_entry(vm, "json_protocol_info", json_protocol_info);
 
-  char* json =
-      alerts_json; /* Copying ref as it may be moved to the shadow meantime */
-  if (json) lua_push_str_table_entry(vm, "json_alert", json);
+  if (isFlowAlerted()) {
+    iface->getFlowJSONInfoLock()->lock(__FILE__, __LINE__);
+    if (alerts_json) lua_push_str_table_entry(vm, "json_alert", alerts_json);
+    iface->getFlowJSONInfoLock()->unlock(__FILE__, __LINE__);
+  }
 
   getSrcAS(&asn, &asname);
   lua_push_uint32_table_entry(vm, "src_as", asn);
@@ -5634,9 +5633,9 @@ void Flow::alert2JSON(FlowAlert* alert, ndpi_serializer* s) {
    * gets these and the ones of its check (in the type info), not the ones of the other types */
   ndpi_serialize_string_int64(s, "flow_tags_bitmap", (int64_t)user_tags_bitmap);
 
-  char* json =
-      alerts_json; /* Copying ref as it may be moved to the shadow meantime */
-  ndpi_serialize_string_string(s, "json", json ? json : "");
+  iface->getFlowJSONInfoLock()->lock(__FILE__, __LINE__);
+  ndpi_serialize_string_string(s, "json", alerts_json ? alerts_json : "");
+  iface->getFlowJSONInfoLock()->unlock(__FILE__, __LINE__);
 }
 
 /* *************************************** */
@@ -8061,7 +8060,7 @@ void Flow::lua_get_status(lua_State* vm) const {
     lua_push_uint64_table_entry(vm, "predominant_alert_category",
                                 getPredominantAlert().category);
     lua_push_bool_table_entry(vm, "predominant_alert_auto_ack",
-                              alert_info.auto_acknowledge ? true : false);
+                              isAlertAutoAck());
   }
 
   lua_push_bool_table_entry(vm, "has_hr_counters",
@@ -9464,19 +9463,22 @@ void Flow::serializeProtocolJSONInfo(ndpi_serializer* serializer) {
 void Flow::setAlertInfo(FlowAlert* alert) {
   if (!alert) return;
 
-  alert_info.is_cli_attacker |= alert->isCliAttacker();
-  alert_info.is_cli_victim |= alert->isCliVictim();
-  alert_info.is_srv_attacker |= alert->isSrvAttacker();
-  alert_info.is_srv_victim |= alert->isSrvVictim();
+  u_int8_t info = alert_info;
 
-  if (!alert->autoAck()) alert_info.auto_acknowledge = 0;
+  if (alert->isCliAttacker()) info |= alert_info_cli_attacker;
+  if (alert->isCliVictim()) info |= alert_info_cli_victim;
+  if (alert->isSrvAttacker()) info |= alert_info_srv_attacker;
+  if (alert->isSrvVictim()) info |= alert_info_srv_victim;
+  if (!alert->autoAck()) info &= ~alert_info_auto_ack;
+
+  alert_info = info; /* One store: readers never see a partial update */
 }
 
 /* ***************************************************** */
 
 void Flow::updateAlertsJSON() {
   ndpi_serializer serializer;
-  char* json = NULL;
+  char *json = NULL, *new_alerts_json, *old_alerts_json;
   u_int32_t json_len = 0;
 
   if (ndpi_init_serializer(&serializer, ndpi_serialization_format_json) == -1)
@@ -9516,12 +9518,15 @@ void Flow::updateAlertsJSON() {
 
   json = ndpi_serializer_get_buffer(&serializer, &json_len);
 
-  if (alerts_json) {
-    /* Moving to shadow as it may be in use by alert2JSON() or lua() */
-    if (alerts_json_shadow) free(alerts_json_shadow);
-    alerts_json_shadow = alerts_json;
-  }
-  alerts_json = strdup(json ? json : "");
+  new_alerts_json = strdup(json ? json : "");
+
+  /* Readers (lua(), alert2JSON(), flow dump) copy it under the lock */
+  iface->getFlowJSONInfoLock()->lock(__FILE__, __LINE__);
+  old_alerts_json = alerts_json;
+  alerts_json = new_alerts_json;
+  iface->getFlowJSONInfoLock()->unlock(__FILE__, __LINE__);
+
+  if (old_alerts_json) free(old_alerts_json);
 
   ndpi_term_serializer(&serializer);
 }
@@ -9540,7 +9545,9 @@ void Flow::setPredominantAlert(FlowAlertType alert_type, u_int16_t score) {
   iface->incNumAlertedFlows(this, Utils::mapScoreToSeverity(score));
 
   /* Update the current predominant alert and score */
-  predominant_alert = alert_type;
+  __atomic_store(&predominant_alert.ndpi_risk_id, &alert_type.ndpi_risk_id, __ATOMIC_RELAXED);
+  __atomic_store(&predominant_alert.id, &alert_type.id, __ATOMIC_RELAXED);
+  __atomic_store(&predominant_alert.category, &alert_type.category, __ATOMIC_RELAXED);
   predominant_alert_score = score;
 }
 
@@ -10551,8 +10558,6 @@ void Flow::performPendingSwap() {
 void Flow::swap() {
   IpAddress* i = cli_ip_addr;
   u_int8_t m[6];
-  u_int8_t f1 = alert_info.is_cli_attacker;
-  u_int8_t f2 = alert_info.is_cli_victim;
   TCPSeqNum ts;
   InterarrivalStats* is = cli2srvPktTime;
   ExporterFlowInfo *ei = primary_forward_exporter;
@@ -10625,9 +10630,11 @@ void Flow::swap() {
 
   stats.swap();
 
-  alert_info.is_cli_attacker = alert_info.is_srv_attacker,
-  alert_info.is_cli_victim = alert_info.is_srv_victim;
-  alert_info.is_srv_attacker = f1, alert_info.is_srv_victim = f2;
+  u_int8_t info = alert_info;
+  /* Swap the client and the server attacker/victim flags */
+  alert_info = (info & alert_info_auto_ack) |
+               ((info & (alert_info_cli_attacker | alert_info_cli_victim)) << 2) |
+               ((info & (alert_info_srv_attacker | alert_info_srv_victim)) >> 2);
 
   Utils::swap8(&cli2srv_tos, &srv2cli_tos);
 
