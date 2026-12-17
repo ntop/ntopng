@@ -24,10 +24,6 @@ In the Authonomous Systems page under the Interface Menu, it is possible to list
 
 Since information is now centered around Autonomous Systems, it will be possible to view not only the Source and Destination Autonomous Systems, but also the Transit AS.
 
-::: info
-Flows information are moved to the Views menu entry in AS Mode.
-:::
-
 ![as mode flows](../img/as_mode_flows.png)
 
 By opening the Details of a flow, it will also be possible to see the AS Transit for each Source and Destination.
@@ -42,7 +38,7 @@ The BGP routing information provided by the bgp_server (see the nProbe user's gu
 
 ![bgp info](../img/bgp_info.png)
 
-- You can query the RIB (Routing Information base) living inside the bgp_server and see arbitrary routes, including RPKI validation. This can be accessed from the left sidebar Views -> Routing Information base and query the RIB. The best route (according to the BGP protocol) is reported with a badge, and the route is validated via RPKI.
+- You can query the RIB (Routing Information base) living inside the bgp_server and see arbitrary routes, including RPKI validation. This can be accessed from the left sidebar Flows -> Routing -> BGP Looking Glass to query the RIB. The best route (according to the BGP protocol) is reported with a badge, and the route is validated via RPKI.
 
 ![looking glass](../img/looking_glass.png)
 

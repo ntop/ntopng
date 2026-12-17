@@ -12,7 +12,7 @@ probes healthy and losing nothing?".
 
 | | |
 |---|---|
-| **Menu** | Network › nProbe (under Flow Exp.) |
+| **Menu** | Flows › Flow Exporters › nProbe |
 | **URL** | `/lua/pro/enterprise/nprobe.lua` |
 | **Available since** | ntopng 6.2 |
 | **License** | Enterprise M and up |
@@ -109,5 +109,5 @@ described from the code and not shown in a screenshot.
 ## Related Pages {#related-pages}
 
 - [Flow Exporter Historical Data](/ui_guide/details/exporter_details.md): traffic history of one exporter
-- [Exporters/Interfaces Stats](/ui_guide/if_stats/exporters_interfaces_stats.md): all exporter interfaces and their traffic
-- [sFlow Counter Exporters](/ui_guide/if_stats/sflow_exporters.md): switches sending sFlow counters
+- [Exporters/Interfaces Stats](/ui_guide/flows/exporters_interfaces_stats.md): all exporter interfaces and their traffic
+- [sFlow Counter Exporters](/ui_guide/flows/sflow_exporters.md): switches sending sFlow counters

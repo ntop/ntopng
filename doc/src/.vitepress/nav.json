@@ -223,10 +223,6 @@
          "link": "/ui_guide/dashboard/traffic_dashboard"
         },
         {
-         "text": "Assets Inventory",
-         "link": "/ui_guide/dashboard/assets_dashboard"
-        },
-        {
          "text": "Traffic Report",
          "link": "/ui_guide/dashboard/traffic_report"
         },
@@ -235,16 +231,16 @@
          "link": "/ui_guide/dashboard/sites_dashboard"
         },
         {
-         "text": "Observability",
-         "link": "/ui_guide/dashboard/hr_chart"
-        },
-        {
-         "text": "AI Dashboard",
-         "link": "/ui_guide/dashboard/ai_dashboard"
+         "text": "Assets Inventory",
+         "link": "/ui_guide/dashboard/assets_dashboard"
         },
         {
          "text": "PQC Posture",
          "link": "/ui_guide/dashboard/pqc_posture"
+        },
+        {
+         "text": "AI Dashboard",
+         "link": "/ui_guide/dashboard/ai_dashboard"
         }
        ],
        "collapsed": true
@@ -279,8 +275,28 @@
        "text": "Alerts",
        "items": [
         {
+         "text": "Issues",
+         "link": "/ui_guide/alerts/issues"
+        },
+        {
          "text": "Explorer",
          "link": "/ui_guide/alerts/alerts_list"
+        },
+        {
+         "text": "Alerts Graph",
+         "link": "/ui_guide/alerts/alerts_graph"
+        },
+        {
+         "text": "Flow Alerts Analyser",
+         "link": "/ui_guide/alerts/alerts_analysis"
+        },
+        {
+         "text": "Syslog",
+         "link": "/ui_guide/alerts/syslog_config"
+        },
+        {
+         "text": "Wazuh Alerts",
+         "link": "/ui_guide/alerts/wazuh_alerts"
         },
         {
          "text": "Notifications",
@@ -289,22 +305,6 @@
         {
          "text": "Notification Endpoints",
          "link": "/ui_guide/alerts/notification_endpoints"
-        },
-        {
-         "text": "Alerts Graph",
-         "link": "/ui_guide/alerts/alerts_graph"
-        },
-        {
-         "text": "Issues",
-         "link": "/ui_guide/alerts/issues"
-        },
-        {
-         "text": "Flow Alerts Analyser",
-         "link": "/ui_guide/alerts/alerts_analysis"
-        },
-        {
-         "text": "Wazuh Alerts",
-         "link": "/ui_guide/alerts/wazuh_alerts"
         }
        ],
        "collapsed": true
@@ -321,6 +321,34 @@
          "link": "/ui_guide/flows/db_explorer"
         },
         {
+         "text": "High-Resolution Traffic",
+         "link": "/ui_guide/flows/hr_chart"
+        },
+        {
+         "text": "Flow Topology",
+         "link": "/ui_guide/flows/flow_topology"
+        },
+        {
+         "text": "Service Map (and Periodicity Map)",
+         "link": "/ui_guide/flows/analysis_map"
+        },
+        {
+         "text": "nProbe",
+         "link": "/ui_guide/flows/nprobe"
+        },
+        {
+         "text": "sFlow Counter Exporters",
+         "link": "/ui_guide/flows/sflow_exporters"
+        },
+        {
+         "text": "Exporters/Interfaces Stats",
+         "link": "/ui_guide/flows/exporters_interfaces_stats"
+        },
+        {
+         "text": "Observation Points",
+         "link": "/ui_guide/flows/observation_points"
+        },
+        {
          "text": "BGP Looking Glass",
          "link": "/ui_guide/flows/bgp_looking_glass"
         }
@@ -331,10 +359,6 @@
        "text": "Network",
        "items": [
         {
-         "text": "Interface",
-         "link": "/ui_guide/if_stats/interface"
-        },
-        {
          "text": "Hosts",
          "link": "/ui_guide/if_stats/hosts"
         },
@@ -343,12 +367,24 @@
          "link": "/ui_guide/if_stats/devices"
         },
         {
-         "text": "Networks",
-         "link": "/ui_guide/if_stats/networks"
+         "text": "Assets Inventory",
+         "link": "/ui_guide/if_stats/assets"
         },
         {
          "text": "Host Pools",
          "link": "/ui_guide/if_stats/host_pools"
+        },
+        {
+         "text": "Interface",
+         "link": "/ui_guide/if_stats/interface"
+        },
+        {
+         "text": "Analyze pcap",
+         "link": "/ui_guide/if_stats/analyze_pcap"
+        },
+        {
+         "text": "Networks",
+         "link": "/ui_guide/if_stats/networks"
         },
         {
          "text": "Autonomous Systems",
@@ -367,40 +403,8 @@
          "link": "/ui_guide/if_stats/geo_map"
         },
         {
-         "text": "Flow Topology",
-         "link": "/ui_guide/if_stats/flow_topology"
-        },
-        {
-         "text": "Analysis (Service and Periodicity Maps)",
-         "link": "/ui_guide/if_stats/analysis_map"
-        },
-        {
          "text": "Hosts Map",
          "link": "/ui_guide/if_stats/hosts_map"
-        },
-        {
-         "text": "Assets Inventory",
-         "link": "/ui_guide/if_stats/assets"
-        },
-        {
-         "text": "Syslog",
-         "link": "/ui_guide/if_stats/syslog_config"
-        },
-        {
-         "text": "sFlow Counter Exporters",
-         "link": "/ui_guide/if_stats/sflow_exporters"
-        },
-        {
-         "text": "nProbe",
-         "link": "/ui_guide/if_stats/nprobe"
-        },
-        {
-         "text": "Exporters/Interfaces Stats",
-         "link": "/ui_guide/if_stats/exporters_interfaces_stats"
-        },
-        {
-         "text": "Observation Points",
-         "link": "/ui_guide/if_stats/observation_points"
         }
        ],
        "collapsed": true
@@ -443,48 +447,52 @@
          "link": "/ui_guide/admin/preferences"
         },
         {
-         "text": "Tags",
-         "link": "/ui_guide/admin/tags"
-        },
-        {
          "text": "Manage Configurations",
          "link": "/ui_guide/admin/manage_configurations"
         },
         {
-         "text": "Category Lists",
-         "link": "/ui_guide/admin/category_lists"
+         "text": "Manage Data",
+         "link": "/ui_guide/admin/manage_data"
         },
         {
          "text": "Applications and Categories",
          "link": "/ui_guide/admin/categories"
         },
         {
-         "text": "Allowed Applications",
-         "link": "/ui_guide/admin/device_protocols"
+         "text": "Tags",
+         "link": "/ui_guide/admin/tags"
+        },
+        {
+         "text": "Category Lists",
+         "link": "/ui_guide/admin/category_lists"
+        },
+        {
+         "text": "Traffic Profiles",
+         "link": "/ui_guide/admin/profiles"
         },
         {
          "text": "Behavioural Check Exclusions",
          "link": "/ui_guide/admin/alert_exclusions"
         },
         {
-         "text": "Network Configuration",
-         "link": "/ui_guide/admin/network_config"
+         "text": "Access Control List",
+         "link": "/ui_guide/admin/access_control_list"
+        },
+        {
+         "text": "Allowed Applications",
+         "link": "/ui_guide/admin/device_protocols"
         },
         {
          "text": "Device/MAC Address Tracking",
          "link": "/ui_guide/admin/device_exclusions"
         },
         {
-         "text": "Access Control List",
-         "link": "/ui_guide/admin/access_control_list"
+         "text": "Network Configuration",
+         "link": "/ui_guide/admin/network_config"
         },
         {
          "text": "Traffic Rules",
          "link": "/ui_guide/admin/traffic_rules"
-        },
-        {
-         "text": "Traffic Profiles",
-         "link": "/ui_guide/admin/profiles"
         }
        ],
        "collapsed": true
@@ -492,14 +500,6 @@
       {
        "text": "Developer",
        "items": [
-        {
-         "text": "Analyze pcap",
-         "link": "/ui_guide/dev/analyze_pcap"
-        },
-        {
-         "text": "ClickHouse Explorer",
-         "link": "/ui_guide/dev/clickhouse_explorer"
-        },
         {
          "text": "REST API",
          "link": "/ui_guide/dev/rest_api"
@@ -509,12 +509,12 @@
          "link": "/ui_guide/dev/mcp"
         },
         {
-         "text": "Manage Data",
-         "link": "/ui_guide/dev/manage_data"
-        },
-        {
          "text": "Catalog",
          "link": "/ui_guide/dev/catalog"
+        },
+        {
+         "text": "ClickHouse Explorer",
+         "link": "/ui_guide/dev/clickhouse_explorer"
         }
        ],
        "collapsed": true
@@ -1786,9 +1786,9 @@
   "user_interface/shared/developer/alert_and_flow_status_definitions": "ui_guide/dev/catalog#tab-alerts",
   "user_interface/shared/developer/behavioural_checks": "ui_guide/dev/catalog#tab-checks",
   "user_interface/shared/developer/directories": "ui_guide/dev/catalog#tab-directories",
-  "user_interface/shared/developer/analyze_pcap_file": "ui_guide/dev/analyze_pcap",
+  "user_interface/shared/developer/analyze_pcap_file": "ui_guide/if_stats/analyze_pcap",
   "user_interface/shared/developer/clickhouse_explorer": "ui_guide/dev/clickhouse_explorer",
-  "user_interface/shared/developer/manage_data": "ui_guide/dev/manage_data",
+  "user_interface/shared/developer/manage_data": "ui_guide/admin/manage_data",
   "user_interface/shared/developer/rest_api": "ui_guide/dev/rest_api",
   "user_interface/shared/help/about": "ui_guide/about/about",
   "user_interface/shared/help/index": "ui_guide/about/about",
@@ -1836,13 +1836,13 @@
   "user_interface/network_interface/interface/autonomous_systems#ingress-egress-stats": "ui_guide/details/as_details",
   "user_interface/network_interface/interface/operating_systems": "ui_guide/if_stats/hosts",
   "user_interface/network_interface/interface/containers": "ui_guide/details/containers_stats",
-  "user_interface/network_interface/maps/analysis_map": "ui_guide/if_stats/analysis_map",
-  "user_interface/network_interface/maps/analysis_map#service-status-and-learning": "ui_guide/if_stats/analysis_map#learning",
+  "user_interface/network_interface/maps/analysis_map": "ui_guide/flows/analysis_map",
+  "user_interface/network_interface/maps/analysis_map#service-status-and-learning": "ui_guide/flows/analysis_map#learning",
   "user_interface/network_interface/maps/geo_map": "ui_guide/if_stats/geo_map",
   "user_interface/network_interface/maps/host_map": "ui_guide/if_stats/hosts_map",
   "user_interface/network_interface/flow_exporters/index": "flows/exporters",
-  "user_interface/network_interface/flow_exporters/index#nprobe-instances": "ui_guide/if_stats/nprobe",
-  "user_interface/network_interface/flow_exporters/index#sflow-devices": "ui_guide/if_stats/sflow_exporters",
+  "user_interface/network_interface/flow_exporters/index#nprobe-instances": "ui_guide/flows/nprobe",
+  "user_interface/network_interface/flow_exporters/index#sflow-devices": "ui_guide/flows/sflow_exporters",
   "user_interface/network_interface/flow_exporters/index#how-the-flow-snmp-ratio-is-calculated": "flows/exporters#flow-snmp-ratio",
   "user_interface/shared/settings/users": "ui_guide/admin/manage_users",
   "user_interface/shared/settings/users#multitenancy": "ui_guide/admin/manage_users#multitenancy",
@@ -1918,6 +1918,16 @@
   "user_interface/shared/alerts/available_endpoints#webhook": "ui_guide/alerts/notification_endpoints#webhook",
   "user_interface/shared/alerts/available_endpoints#wechat": "ui_guide/alerts/notification_endpoints#wechat",
   "user_interface/shared/alerts/available_endpoints#thehive": "ui_guide/alerts/notification_endpoints#thehive",
-  "third_party_integrations/netbox": "third_party_integrations/index"
+  "third_party_integrations/netbox": "third_party_integrations/index",
+  "ui_guide/dashboard/hr_chart": "ui_guide/flows/hr_chart",
+  "ui_guide/if_stats/flow_topology": "ui_guide/flows/flow_topology",
+  "ui_guide/if_stats/analysis_map": "ui_guide/flows/analysis_map",
+  "ui_guide/if_stats/nprobe": "ui_guide/flows/nprobe",
+  "ui_guide/if_stats/sflow_exporters": "ui_guide/flows/sflow_exporters",
+  "ui_guide/if_stats/exporters_interfaces_stats": "ui_guide/flows/exporters_interfaces_stats",
+  "ui_guide/if_stats/observation_points": "ui_guide/flows/observation_points",
+  "ui_guide/if_stats/syslog_config": "ui_guide/alerts/syslog_config",
+  "ui_guide/dev/analyze_pcap": "ui_guide/if_stats/analyze_pcap",
+  "ui_guide/dev/manage_data": "ui_guide/admin/manage_data"
  }
 }

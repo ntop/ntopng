@@ -10,7 +10,7 @@ An observation point is a place in the network where nProbe collects flows (set 
 
 | | |
 |---|---|
-| **Menu** | Network › Observation Points |
+| **Menu** | Flows › Flow Exporters › Observation Points |
 | **URL** | `/lua/pro/enterprise/observation_points.lua` |
 | **Available since** | ntopng 5.0 |
 | **License** | Enterprise M or higher |
@@ -66,12 +66,12 @@ Pressing the save button stores the alias and shows a confirmation message; disc
 
 ## Exporters Tab {#tab-exporters}
 
-Lists the flow exporters (devices sending flows to nProbe) seen on the chosen observation point, with **Exporter IP** and **Name**. Each row has two buttons: **Exporters Interfaces** opens the [Exporters Interfaces](/ui_guide/if_stats/exporters_interfaces_stats.md) page of that device, and **Historical Data** opens the flow explorer filtered on it (needs ClickHouse). Disabled until an observation point is chosen.
+Lists the flow exporters (devices sending flows to nProbe) seen on the chosen observation point, with **Exporter IP** and **Name**. Each row has two buttons: **Exporters Interfaces** opens the [Exporters Interfaces](/ui_guide/flows/exporters_interfaces_stats.md) page of that device, and **Historical Data** opens the flow explorer filtered on it (needs ClickHouse). Disabled until an observation point is chosen.
 
 ## Historical Data Tab {#tab-historical}
 
 Traffic charts of the chosen observation point. Disabled until a point is chosen and while the timeseries are not enabled.
 
 ## Related Pages {#related-pages}
-- [nProbe](/ui_guide/if_stats/nprobe.md): the probes that collect and send the flows.
-- [Exporters Interfaces](/ui_guide/if_stats/exporters_interfaces_stats.md): interfaces of one exporter.
+- [nProbe](/ui_guide/flows/nprobe.md): the probes that collect and send the flows.
+- [Exporters Interfaces](/ui_guide/flows/exporters_interfaces_stats.md): interfaces of one exporter.

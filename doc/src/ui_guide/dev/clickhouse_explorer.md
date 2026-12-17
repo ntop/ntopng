@@ -90,4 +90,4 @@ Queries on large tables (millions of rows) with many columns can take long and l
 :::
 
 ## Related Pages {#related-pages}
-- [Analyze pcap](/ui_guide/dev/analyze_pcap.md): the other page of the Developer menu.
+- [Catalog](/ui_guide/dev/catalog.md): the other page of the Developer › Internals group.

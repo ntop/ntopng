@@ -18,8 +18,6 @@ end
 local menu = page_utils.menu_entries.active_flows
 if ntop.isnEdge and ntop.isnEdge() then
     menu = page_utils.menu_entries.nedge_flows
-elseif isASNModeEnabled() then
-    menu = page_utils.menu_entries.active_flows_asn_mode
 end
 page_utils.print_header_and_set_active_menu_entry(menu)
 

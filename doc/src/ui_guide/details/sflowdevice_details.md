@@ -10,14 +10,14 @@ The ports (interfaces) of one device (switch, router, firewall: the sFlow agent)
 
 | | |
 |---|---|
-| **Menu** | Network › Exporters › sFlow Counter Exporters, then click the **IP Address** of a device (or its interfaces button) |
+| **Menu** | Flows › Flow Exporters › sFlow Counter Exporters, then click the **IP Address** of a device (or its interfaces button) |
 | **URL** | `/lua/pro/enterprise/sflowdevice_details.lua?ip=<device IP>` |
 | **Available since** | ntopng 4.2 |
 | **License** | Enterprise M or higher |
 | **Requirements** | A network interface selected (not the System interface), the device seen at least once |
 
 ::: info
-Without the device address in the link, ntopng goes back to the [sFlow Exporters](/ui_guide/if_stats/sflow_exporters.md) list. Send the sFlow counters to ntopng with nProbe.
+Without the device address in the link, ntopng goes back to the [sFlow Exporters](/ui_guide/flows/sflow_exporters.md) list. Send the sFlow counters to ntopng with nProbe.
 :::
 
 ::: warning
@@ -71,6 +71,6 @@ Charts of the whole device. It is greyed out, with the message "Enable the flow 
 
 ## Related Pages {#related-pages}
 
-- [sFlow Exporters](/ui_guide/if_stats/sflow_exporters.md): the list of sFlow devices.
+- [sFlow Exporters](/ui_guide/flows/sflow_exporters.md): the list of sFlow devices.
 - [SNMP Interface Details](/ui_guide/details/snmp_interface_details.md): the SNMP view of a port.
 - [SNMP Devices](/ui_guide/monitoring/snmp_monitoring.md): where the device must be defined to get port names and the ratio.

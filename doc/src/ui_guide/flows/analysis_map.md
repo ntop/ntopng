@@ -10,7 +10,7 @@ Two maps that ntopng learns from the flows (connections between two hosts) of th
 
 | | |
 |---|---|
-| **Menu** | Network › Analysis |
+| **Menu** | Flows › Maps › Service Map |
 | **URL** | `/lua/pro/enterprise/network_maps.lua?map=service_map` (Periodicity Map: `?map=periodicity_map`) |
 | **Available since** | ntopng 5.4 |
 | **License** | Enterprise L and up |

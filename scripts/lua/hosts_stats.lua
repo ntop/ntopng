@@ -19,11 +19,7 @@ page_route_context = {
     has_vlans = interface.hasVLANs(),
 }
 
-local menu = page_utils.menu_entries.hosts
-if isASNModeEnabled() then
-    menu = page_utils.menu_entries.hosts_asn_mode
-end
-page_utils.print_header_and_set_active_menu_entry(menu)
+page_utils.print_header_and_set_active_menu_entry(page_utils.menu_entries.hosts)
 
 -- Active hosts and local hosts report are SPA views (page-hosts-list.vue,
 -- page-local-hosts-report.vue), see router.js; the original page is in

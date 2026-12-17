@@ -12,7 +12,7 @@ does each one make, and which ones are risky?".
 
 | | |
 |---|---|
-| **Menu** | Network › Hosts (ASN mode: Views › Hosts) |
+| **Menu** | Network › Hosts |
 | **URL** | `/lua/hosts_stats.lua` |
 | **Available since** | All versions (**Loc. Hosts Activity** tab: ntopng 6.4) |
 | **License** | Community; **Loc. Hosts Activity** needs Enterprise M |

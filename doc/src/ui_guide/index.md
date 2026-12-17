@@ -15,11 +15,10 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 | Page | What it is for |
 |---|---|
 | [Traffic Dashboard](/ui_guide/dashboard/traffic_dashboard.md) | Live overview of traffic, applications, top hosts and alerts |
-| [Assets Inventory](/ui_guide/dashboard/assets_dashboard.md) | Devices discovered on the network, by role, OS and vendor |
 | [Traffic Report](/ui_guide/dashboard/traffic_report.md) | Historical traffic and security reports, PDF export |
 | [Sites](/ui_guide/dashboard/sites_dashboard.md) | Traffic, flows, exporters and assets per site, map and traffic matrix |
+| [Assets Inventory](/ui_guide/dashboard/assets_dashboard.md) | Devices discovered on the network, by role, OS and vendor |
 | [PQC Posture](/ui_guide/dashboard/pqc_posture.md) | Post-quantum readiness of TLS, QUIC, SSH and IPsec traffic, hosts to migrate, trends and CBOM export. |
-| [Observability](/ui_guide/dashboard/hr_chart.md) | 15-second traffic charts of stored flows, by application, protocol or ASN |
 | [AI Dashboard](/ui_guide/dashboard/ai_dashboard.md) | Custom dashboards built in plain language with nAnalyst |
 
 ## Monitoring {#monitoring}
@@ -36,13 +35,14 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 
 | Page | What it is for |
 |---|---|
+| [Issues](/ui_guide/alerts/issues.md) | Alerts grouped into problems to triage, assign and resolve |
 | [Explorer](/ui_guide/alerts/alerts_list.md) | All the alerts by entity, with filters, MITRE mapping and top talkers |
+| [Alerts Graph](/ui_guide/alerts/alerts_graph.md) | Graph of hosts linked by alerts: attackers, victims and pivots |
+| [Flow Alerts Analyser](/ui_guide/alerts/alerts_analysis.md) | Bubble chart of the riskiest hosts and alert types |
+| [Syslog](/ui_guide/alerts/syslog_config.md) | Collected syslog messages: search, filters, ingestion rules |
+| [Wazuh Alerts](/ui_guide/alerts/wazuh_alerts.md) | Wazuh SIEM/XDR endpoint alerts, notification rules and exceptions |
 | [Notifications](/ui_guide/alerts/notifications.md) | Send alerts, issues and reports to email, chat, SIEM, webhook |
 | [Notification Endpoints](/ui_guide/alerts/notification_endpoints.md) | Settings of each channel: email, Slack, Teams, syslog/CEF, webhook, Elasticsearch... |
-| [Alerts Graph](/ui_guide/alerts/alerts_graph.md) | Graph of hosts linked by alerts: attackers, victims and pivots |
-| [Issues](/ui_guide/alerts/issues.md) | Alerts grouped into problems to triage, assign and resolve |
-| [Flow Alerts Analyser](/ui_guide/alerts/alerts_analysis.md) | Bubble chart of the riskiest hosts and alert types |
-| [Wazuh Alerts](/ui_guide/alerts/wazuh_alerts.md) | Wazuh SIEM/XDR endpoint alerts, notification rules and exceptions |
 
 ## Flows {#flows}
 
@@ -50,30 +50,31 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 |---|---|
 | [Live Flows](/ui_guide/flows/active_flows.md) | Active connections with DPI, score, aggregation, geo map, server ports |
 | [Historical Flows](/ui_guide/flows/db_explorer.md) | Search stored flows by any field: forensics and threat hunting |
+| [High-Resolution Traffic](/ui_guide/flows/hr_chart.md) | 15-second traffic charts of stored flows, by application, protocol or ASN |
+| [Flow Topology](/ui_guide/flows/flow_topology.md) | Routers and the hosts behind them, from flow data (experimental) |
+| [Service Map (and Periodicity Map)](/ui_guide/flows/analysis_map.md) | Services and periodic communications learnt from traffic |
+| [nProbe](/ui_guide/flows/nprobe.md) | Health of the nProbe instances: drops, licenses, exporters |
+| [sFlow Counter Exporters](/ui_guide/flows/sflow_exporters.md) | Interface counters of sFlow switches and routers |
+| [Exporters/Interfaces Stats](/ui_guide/flows/exporters_interfaces_stats.md) | Traffic of every flow exporter interface |
+| [Observation Points](/ui_guide/flows/observation_points.md) | Traffic per capture point (observation point ID) |
 | [BGP Looking Glass](/ui_guide/flows/bgp_looking_glass.md) | BGP routes, AS path and RPKI of an IP (ASN mode) |
 
 ## Network {#if-stats}
 
 | Page | What it is for |
 |---|---|
-| [Interface](/ui_guide/if_stats/interface.md) | One interface: traffic, packets, applications, sites, charts, settings |
 | [Hosts](/ui_guide/if_stats/hosts.md) | Active hosts with traffic, score and alerts; local hosts activity |
 | [MAC Addresses](/ui_guide/if_stats/devices.md) | Layer 2 devices: vendor, type, hosts, traffic |
-| [Networks](/ui_guide/if_stats/networks.md) | Traffic, hosts and score per local network (Community) |
+| [Assets Inventory](/ui_guide/if_stats/assets.md) | Every device seen, online or offline: OS, model, switch port, journal |
 | [Host Pools](/ui_guide/if_stats/host_pools.md) | Groups of hosts, networks, MACs: traffic and policies |
+| [Interface](/ui_guide/if_stats/interface.md) | One interface: traffic, packets, applications, sites, charts, settings |
+| [Analyze pcap](/ui_guide/if_stats/analyze_pcap.md) | Upload a pcap file and analyze its traffic on a new interface (max 25 MB) |
+| [Networks](/ui_guide/if_stats/networks.md) | Traffic, hosts and score per local network (Community) |
 | [Autonomous Systems](/ui_guide/if_stats/autonomous_systems.md) | Traffic by ISP, cloud and content provider (ASN) |
 | [Countries](/ui_guide/if_stats/countries.md) | Traffic, hosts and score by country (GeoIP) |
 | [VLANs](/ui_guide/if_stats/vlans.md) | Traffic, hosts and score per VLAN |
 | [Geo Map](/ui_guide/if_stats/geo_map.md) | Active, alerted, local or remote hosts on a world map |
-| [Flow Topology](/ui_guide/if_stats/flow_topology.md) | Routers and the hosts behind them, from flow data (experimental) |
-| [Analysis (Service and Periodicity Maps)](/ui_guide/if_stats/analysis_map.md) | Services and periodic communications learnt from traffic |
 | [Hosts Map](/ui_guide/if_stats/hosts_map.md) | Bubble chart of hosts to spot anomalies |
-| [Assets Inventory](/ui_guide/if_stats/assets.md) | Every device seen, online or offline: OS, model, switch port, journal |
-| [Syslog](/ui_guide/if_stats/syslog_config.md) | Collected syslog messages: search, filters, ingestion rules |
-| [sFlow Counter Exporters](/ui_guide/if_stats/sflow_exporters.md) | Interface counters of sFlow switches and routers |
-| [nProbe](/ui_guide/if_stats/nprobe.md) | Health of the nProbe instances: drops, licenses, exporters |
-| [Exporters/Interfaces Stats](/ui_guide/if_stats/exporters_interfaces_stats.md) | Traffic of every flow exporter interface |
-| [Observation Points](/ui_guide/if_stats/observation_points.md) | Traffic per capture point (observation point ID) |
 
 ## Health {#health}
 
@@ -91,35 +92,34 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 |---|---|
 | [Manage Users](/ui_guide/admin/manage_users.md) | Add, edit and delete web users, roles, allowed networks, API token, MFA |
 | [Preferences](/ui_guide/admin/preferences.md) | Runtime settings of ntopng: alerts, timeseries, flows dump, retention and more. |
-| [Tags](/ui_guide/admin/tags.md) | Labels given to hosts by application and risk, with color, description and TTL |
 | [Manage Configurations](/ui_guide/admin/manage_configurations.md) | Back up, restore or factory-reset the whole configuration or single parts, and download nightly backups |
-| [Category Lists](/ui_guide/admin/category_lists.md) | Blacklists used for threat detection: enable, edit, refresh and chart them |
+| [Manage Data](/ui_guide/admin/manage_data.md) | Export host data as JSON, purge the data of a host or interface, or wipe all stored historical data |
 | [Applications and Categories](/ui_guide/admin/categories.md) | Browse the applications and categories ntopng detects (DPI) and add custom host, domain and port rules |
-| [Allowed Applications](/ui_guide/admin/device_protocols.md) | Choose which applications each device type may use as client or server; ntopng alerts on the others. |
-| [Behavioural Check Exclusions](/ui_guide/admin/alert_exclusions.md) | Exclusions that stop alerts for trusted hosts, networks, domains and TLS certificate issuers |
-| [Network Configuration](/ui_guide/admin/network_config.md) | Expected servers (DNS, NTP, DHCP, gateway...), host policies and ASN roles for alerting. |
-| [Device/MAC Address Tracking](/ui_guide/admin/device_exclusions.md) | Authorize or block devices by MAC address and get alerts when an unauthorized device connects. |
-| [Access Control List](/ui_guide/admin/access_control_list.md) | Whitelist of allowed host-to-host communications; traffic outside the rules raises ACL Violation alerts, with scope filters |
-| [Traffic Rules](/ui_guide/admin/traffic_rules.md) | Threshold alerts on interface, host, network, VLAN, AS or exporter traffic |
+| [Tags](/ui_guide/admin/tags.md) | Labels given to hosts by application and risk, with color, description and TTL |
+| [Category Lists](/ui_guide/admin/category_lists.md) | Blacklists used for threat detection: enable, edit, refresh and chart them |
 | [Traffic Profiles](/ui_guide/admin/profiles.md) | Create named nBPF filters that count and chart the matching traffic |
+| [Behavioural Check Exclusions](/ui_guide/admin/alert_exclusions.md) | Exclusions that stop alerts for trusted hosts, networks, domains and TLS certificate issuers |
+| [Access Control List](/ui_guide/admin/access_control_list.md) | Whitelist of allowed host-to-host communications; traffic outside the rules raises ACL Violation alerts, with scope filters |
+| [Allowed Applications](/ui_guide/admin/device_protocols.md) | Choose which applications each device type may use as client or server; ntopng alerts on the others. |
+| [Device/MAC Address Tracking](/ui_guide/admin/device_exclusions.md) | Authorize or block devices by MAC address and get alerts when an unauthorized device connects. |
+| [Network Configuration](/ui_guide/admin/network_config.md) | Expected servers (DNS, NTP, DHCP, gateway...), host policies and ASN roles for alerting. |
+| [Traffic Rules](/ui_guide/admin/traffic_rules.md) | Threshold alerts on interface, host, network, VLAN, AS or exporter traffic |
 
 ## Developer {#dev}
 
 | Page | What it is for |
 |---|---|
-| [Analyze pcap](/ui_guide/dev/analyze_pcap.md) | Upload a pcap file and analyze its traffic on a new interface (max 25 MB) |
-| [ClickHouse Explorer](/ui_guide/dev/clickhouse_explorer.md) | Run read-only SQL queries on the ClickHouse flows and alerts database |
 | [REST API](/ui_guide/dev/rest_api.md) | List and test the ntopng REST endpoints |
 | [MCP](/ui_guide/dev/mcp.md) | List the tools of the ntopng MCP server with their parameters and annotations. |
+| [Catalog](/ui_guide/dev/catalog.md) | Reference of behavioural checks, alert and flow status definitions, timeseries and directories (read-only tables with search and sort) |
+| [ClickHouse Explorer](/ui_guide/dev/clickhouse_explorer.md) | Run read-only SQL queries on the ClickHouse flows and alerts database |
 
 ## Help {#about}
 
 | Page | What it is for |
 |---|---|
 | [About](/ui_guide/about/about.md) | Version, edition, system information and component versions of this ntopng |
-| [Manage Data](/ui_guide/dev/manage_data.md) | Export host data as JSON, purge the data of a host or interface, or wipe all stored historical data |
 | [License](/ui_guide/about/license.md) | License status, SystemId, maintenance and license limits usage |
-| [Catalog](/ui_guide/dev/catalog.md) | Reference of behavioural checks, alert and flow status definitions, timeseries and directories (read-only tables with search and sort) |
 | [Licenses & Renewals](/ui_guide/about/handle_licenses.md) | Shop license orders with maintenance status, shop credentials, and links to license details and renewal |
 
 ## nAnalyst {#nanalyst}

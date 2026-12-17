@@ -10,7 +10,7 @@ Export the hosts ntopng sees as a JSON file, or delete the data ntopng has store
 
 | | |
 |---|---|
-| **Menu** | Developer › Manage Data |
+| **Menu** | Settings › System › Manage Data |
 | **URL** | `/lua/manage_data.lua` |
 | **Available since** | ntopng 3.4 (the **Purge All Data** tab: ntopng 7.0) |
 | **License** | Community |

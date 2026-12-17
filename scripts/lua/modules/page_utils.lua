@@ -219,7 +219,7 @@ page_utils.menu_entries = {
     hr_chart = {
         key = "hr_chart",
         i18n_title = "hr_chart.title",
-        section = "dashboard",
+        section = "flows",
         help_link = "https://www.ntop.org/guides/ntopng/flow_dump/clickhouse/historical_flows.html?utm_source=ntopng"
     },
 
@@ -310,23 +310,12 @@ page_utils.menu_entries = {
         i18n_title = "bgp_looking_glass",
         section = "flows",
     },
-    bgp_looking_glass_asn = {
-        key = "bgp_looking_glass_asn",
-        i18n_title = "bgp_looking_glass",
-        section = "views",
-    },
 
     -- Hosts
     hosts = {
         key = "hosts",
         i18n_title = "hosts",
         section = "if_stats",
-        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/hosts.html?utm_source=ntopng"
-    },
-    hosts_asn_mode = {
-        key = "hosts",
-        i18n_title = "hosts",
-        section = "views",
         help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/hosts.html?utm_source=ntopng"
     },
     devices = {
@@ -412,21 +401,6 @@ page_utils.menu_entries = {
         i18n_title = "exporters_interfaces_configuration.network_communications",
         section = "views"
     },
-    historical_autonomous_systems_asn_mode = {
-        key = "historical_autonomous_systems_asn_mode",
-        i18n_title = "db_explorer.historical_data_explorer",
-        section = "views"
-    },
-    active_flows_asn_mode = {
-        key = "active_flows_asn_mode",
-        i18n_title = "active_flows",
-        section = "views"
-    },
-    historical_flows_asn_mode = {
-        key = "db_explorer_asn_mode",
-        i18n_title = "historical_flows",
-        section = "views"
-    },
 
     countries = {
         key = "countries",
@@ -509,41 +483,46 @@ page_utils.menu_entries = {
     sflow_exporters = {
         key = "sflow_exporters",
         i18n_title = "flows_page.sflow_devices",
-        section = "if_stats"
+        section = "flows"
     },
     exporters = {
         key = "exporters",
         i18n_title = "flow_devices.flow_exporters",
-        section = "if_stats",
+        section = "flows",
         help_link = "https://www.ntop.org?utm_source=ntopng"
     },
     nprobe = {
         key = "nprobe",
         i18n_title = "flow_devices.nprobe_instances",
-        section = "if_stats"
+        section = "flows"
     },
     exporters_interfaces_stats = {
         key = "exporters_interfaces_stats",
         i18n_title = "flow_devices.exporters_interfaces_stats",
-        section = "if_stats"
+        section = "flows"
     },
     observation_points = {
         key = "observation_points",
         i18n_title = "flow_devices.observation_points",
-        section = "if_stats",
+        section = "flows",
         help_link = "https://www.ntop.org?utm_source=ntopng"
     },
     syslog_config = {
         key = "syslog_config",
         i18n_title = "syslog.syslog",
-        section = "if_stats"
+        section = "alerts"
     },
 
     -- Map
     analysis_map = {
         key = "analysis_map",
-        i18n_title = "analysis",
-        section = "if_stats"
+        i18n_title = "service_map",
+        section = "flows"
+    },
+    flow_topology = {
+        key = "flow_topology",
+        i18n_title = "flow_topology",
+        section = "flows"
     },
     geo_map = {
         key = "geo_map",
@@ -655,7 +634,7 @@ page_utils.menu_entries = {
     },
     traffic_model = {
         key = "traffic_model",
-        i18n_title = "Traffic Model",
+        i18n_title = "traffic_model.traffic_model",
         section = "nanalyst",
     },
     alert_exclusions_hosts = {
@@ -801,8 +780,8 @@ page_utils.menu_entries = {
     analyze_pcap = {
         key = "analyze_pcap",
         i18n_title = "about.analyze_pcap",
-        section = "dev",
-        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/dev/analyze_pcap.html?utm_source=ntopng"
+        section = "if_stats",
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/analyze_pcap.html?utm_source=ntopng"
     },
     api = {
         key = "api",
@@ -827,8 +806,8 @@ page_utils.menu_entries = {
     manage_data = {
         key = "manage_data",
         i18n_title = "manage_data.manage_data",
-        section = "dev",
-        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/dev/manage_data.html?utm_source=ntopng"
+        section = "admin",
+        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/admin/manage_data.html?utm_source=ntopng"
     },
 
     -- Help

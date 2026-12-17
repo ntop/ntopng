@@ -10,11 +10,11 @@ Upload a packet capture (a `.pcap` file recorded with tools such as tcpdump or W
 
 | | |
 |---|---|
-| **Menu** | Developer › Analyze pcap |
+| **Menu** | Network › Interface › Upload pcap |
 | **URL** | `/lua/upload_pcap.lua` |
 | **Available since** | ntopng 5.4 |
 | **License** | Community |
-| **Requirements** | Administrator user; the Developer menu enabled |
+| **Requirements** | Administrator user |
 
 ![Analyze pcap](../../img/ui_guide/ui-analyze_pcap.png "Analyze pcap")
 

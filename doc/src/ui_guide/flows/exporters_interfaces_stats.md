@@ -12,7 +12,7 @@ the traffic?".
 
 | | |
 |---|---|
-| **Menu** | Network › Exporters/Interfaces Stats (under Flow Exp.) |
+| **Menu** | Flows › Flow Exporters › Exporters/Interfaces Stats |
 | **URL** | `/lua/pro/exporters_interfaces_stats.lua` |
 | **Available since** | ntopng 6.6 |
 | **License** | Pro and up (the top interfaces chart needs Enterprise) |
@@ -102,7 +102,7 @@ The interface page has the tabs **Overview**, **Historical Data** and, for admin
 
 ## Related Pages {#related-pages}
 
-- [nProbe](/ui_guide/if_stats/nprobe.md): the probes that send the flows, with their exporters and interfaces
-- [sFlow Exporters](/ui_guide/if_stats/sflow_exporters.md): the sFlow counter devices
+- [nProbe](/ui_guide/flows/nprobe.md): the probes that send the flows, with their exporters and interfaces
+- [sFlow Exporters](/ui_guide/flows/sflow_exporters.md): the sFlow counter devices
 - [Exporter Interface Overview](/ui_guide/details/exporter_interface_overview.md): the page of one exporter interface
-- [Observation Points](/ui_guide/if_stats/observation_points.md): flows grouped by observation point
+- [Observation Points](/ui_guide/flows/observation_points.md): flows grouped by observation point

@@ -10,9 +10,7 @@ local page_utils = require "page_utils"
 
 sendHTTPContentTypeHeader('text/html')
 
-local menu = isASNModeEnabled() and page_utils.menu_entries.bgp_looking_glass_asn or page_utils.menu_entries.bgp_looking_glass
-
-page_utils.print_header_and_set_active_menu_entry(menu)
+page_utils.print_header_and_set_active_menu_entry(page_utils.menu_entries.bgp_looking_glass)
 
 -- The page is an SPA view (page-bgp-looking-glass.vue), see router.js;
 -- the original page is in attic/scripts/lua/bgp_looking_glass.lua

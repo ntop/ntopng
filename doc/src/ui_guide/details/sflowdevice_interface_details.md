@@ -10,14 +10,14 @@ The traffic over time of one port (interface) of an sFlow device, such as a swit
 
 | | |
 |---|---|
-| **Menu** | Network › Exporters › sFlow Counter Exporters, open the device interfaces, then click the **Timeseries** button of a port |
+| **Menu** | Flows › Flow Exporters › sFlow Counter Exporters, open the device interfaces, then click the **Timeseries** button of a port |
 | **URL** | `/lua/pro/enterprise/sflowdevice_interface_details.lua?ip=<device IP>&snmp_port_idx=<port index>&page=historical` |
 | **Available since** | ntopng 5.4 |
 | **License** | Enterprise M or higher |
 | **Requirements** | An sFlow device seen on the selected interface, the flow exporters timeseries enabled in Settings › Preferences › Timeseries |
 
 ::: info
-Without both the device IP and the port index in the address, the page goes back to [sFlow Exporters](/ui_guide/if_stats/sflow_exporters.md). The **Timeseries** button of a port is disabled until the flow exporters timeseries are enabled, and until traffic of that port has been stored.
+Without both the device IP and the port index in the address, the page goes back to [sFlow Exporters](/ui_guide/flows/sflow_exporters.md). The **Timeseries** button of a port is disabled until the flow exporters timeseries are enabled, and until traffic of that port has been stored.
 :::
 
 ::: warning
@@ -47,4 +47,4 @@ The page has no buttons that change data. The chart toolbar only changes what is
 
 ## Related Pages {#related-pages}
 
-- [sFlow Exporters](/ui_guide/if_stats/sflow_exporters.md): the list of sFlow devices, where this page is reached.
+- [sFlow Exporters](/ui_guide/flows/sflow_exporters.md): the list of sFlow devices, where this page is reached.

@@ -47,9 +47,9 @@ NetFlow and IPFIX work the same way, on the port set with `--collector-port`.
 
 | Page | What it shows |
 |---|---|
-| [nProbe](/ui_guide/if_stats/nprobe.md) | The nProbe instances sending flows, with a diagram exporters › probes › ntopng, and their exported and lost flows. |
-| [Exporters/Interfaces Stats](/ui_guide/if_stats/exporters_interfaces_stats.md) | Every flow exporter and its interfaces, with traffic and the Flow/SNMP ratio. |
-| [sFlow Counter Exporters](/ui_guide/if_stats/sflow_exporters.md) | The sFlow devices whose interface counters nProbe forwards, with their ports. |
+| [nProbe](/ui_guide/flows/nprobe.md) | The nProbe instances sending flows, with a diagram exporters › probes › ntopng, and their exported and lost flows. |
+| [Exporters/Interfaces Stats](/ui_guide/flows/exporters_interfaces_stats.md) | Every flow exporter and its interfaces, with traffic and the Flow/SNMP ratio. |
+| [sFlow Counter Exporters](/ui_guide/flows/sflow_exporters.md) | The sFlow devices whose interface counters nProbe forwards, with their ports. |
 | [Sites](/ui_guide/dashboard/sites_dashboard.md) | Exporters grouped by location (see [Move a Flow Exporter to a Site](/ui_guide/dashboard/sites_dashboard.md#exporter-to-site)). |
 
 Exporter sites also appear in the live flows and in the dashboard; with historical flows you can search

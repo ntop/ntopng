@@ -10,7 +10,7 @@ The devices (switches, routers, firewalls: the sFlow agents) whose sFlow counter
 
 | | |
 |---|---|
-| **Menu** | Network › Exporters › sFlow Counter Exporters |
+| **Menu** | Flows › Flow Exporters › sFlow Counter Exporters |
 | **URL** | `/lua/pro/enterprise/sflowdevices_stats.lua` |
 | **Available since** | ntopng 4.2 |
 | **License** | Enterprise M or higher |
@@ -68,6 +68,6 @@ Choosing a device (an `ip` in the address) shows two tabs at the top of the page
 
 - [sFlow Device Interface](/ui_guide/details/sflowdevice_interface_details.md): traffic chart of one port of a device.
 - [sFlow Device Details](/ui_guide/details/sflowdevice_details.md): ports and charts of one device.
-- [Exporters Interfaces](/ui_guide/if_stats/exporters_interfaces_stats.md): interfaces of the flow exporters.
-- [nProbe Instances](/ui_guide/if_stats/nprobe.md): the nProbe instances that forward the sFlow counters.
-- [Observation Points](/ui_guide/if_stats/observation_points.md): exporters grouped by observation point.
+- [Exporters Interfaces](/ui_guide/flows/exporters_interfaces_stats.md): interfaces of the flow exporters.
+- [nProbe Instances](/ui_guide/flows/nprobe.md): the nProbe instances that forward the sFlow counters.
+- [Observation Points](/ui_guide/flows/observation_points.md): exporters grouped by observation point.

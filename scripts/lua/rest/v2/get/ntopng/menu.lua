@@ -298,6 +298,16 @@ for _, sec_key in ipairs(section_order) do
          end
          entries[#entries + 1] = de
       end
+
+      -- Drop the dividers left with no entry under them (their entries are all hidden)
+      local kept = {}
+      for i, e in ipairs(entries) do
+         local next_entry = entries[i + 1]
+         if not e.is_divider or (next_entry and not next_entry.is_divider) then
+            kept[#kept + 1] = e
+         end
+      end
+      entries = kept
    end
 
    -- Skip sections with no content at all (nothing to show, even disabled)

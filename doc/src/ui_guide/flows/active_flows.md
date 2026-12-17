@@ -12,7 +12,7 @@ connection by connection?".
 
 | | |
 |---|---|
-| **Menu** | Flows › Live Flows (ASN mode: Views › Live Flows) |
+| **Menu** | Flows › Live Flows |
 | **URL** | `/lua/flows_stats.lua` |
 | **Available since** | All versions |
 | **License** | Community; Geo Map View and Server Ports need Enterprise L; some aggregation types need Enterprise M |

@@ -1,10 +1,10 @@
 ---
-title: "Observability: High-Resolution Network Traffic Charts (15-Second Granularity)"
+title: "High-Resolution Traffic: Network Traffic Charts (15-Second Granularity)"
 description: "Network observability with 15-second traffic charts built from stored flows: filter by any flow field and split by application, protocol or ASN."
 outline: [2, 3]
 ---
 
-# Observability {#observability}
+# High-Resolution Traffic {#observability}
 
 Traffic charts with one point every 15 seconds, built from the flows stored in ClickHouse. They
 show short bursts and micro-spikes that charts with one point per minute hide, for any subset of
@@ -12,7 +12,7 @@ the traffic you choose.
 
 | | |
 |---|---|
-| **Menu** | Dashboard › Observability |
+| **Menu** | Flows › High-Resolution Traffic |
 | **URL** | `/lua/pro/hr_chart.lua` |
 | **Available since** | ntopng 7.0 |
 | **License** | Enterprise M and up |
@@ -26,7 +26,7 @@ as in the screenshot. If the license is too low, the page says that high-resolut
 an Enterprise M license (or higher) and ClickHouse.
 :::
 
-![Observability](../../img/ui_guide/ui-hr_chart.png "Observability page on an interface without high-resolution flows")
+![High-Resolution Traffic](../../img/ui_guide/ui-hr_chart.png "High-Resolution Traffic page on an interface without high-resolution flows")
 
 ## What You See {#what-you-see}
 

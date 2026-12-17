@@ -10,7 +10,7 @@ The page of one interface (port) of a router, switch or firewall that sends NetF
 
 | | |
 |---|---|
-| **Menu** | Network › Exporters/Interfaces Stats, then the interface link of a row (the page has no menu entry of its own) |
+| **Menu** | Flows › Flow Exporters › Exporters/Interfaces Stats, then the interface link of a row (the page has no menu entry of its own) |
 | **URL** | `/lua/pro/exporter_interface_overview.lua?deviceIP=<exporter IP>&ifIdx=<interface index>` |
 | **Available since** | ntopng 6.6 |
 | **License** | Pro and up (flow diagram table and time range: Enterprise XL) |
@@ -89,6 +89,6 @@ If the exporter is also an SNMP device known to ntopng, this tab only shows a bu
 :::
 
 ## Related Pages {#related-pages}
-- [Exporters/Interfaces Stats](/ui_guide/if_stats/exporters_interfaces_stats.md): the list of exporter interfaces this page opens from
+- [Exporters/Interfaces Stats](/ui_guide/flows/exporters_interfaces_stats.md): the list of exporter interfaces this page opens from
 - [Active Flows](/ui_guide/flows/active_flows.md): the live flows of this interface
 - [SNMP Interface Details](/ui_guide/details/snmp_interface_details.md): port status and settings when the exporter is an SNMP device

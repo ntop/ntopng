@@ -13,7 +13,7 @@ large networks running ntopng in ASN mode.
 
 | | |
 |---|---|
-| **Menu** | Flows › BGP Looking Glass (in ASN mode: Views › BGP Looking Glass) |
+| **Menu** | Flows › BGP Looking Glass |
 | **URL** | `/lua/bgp_looking_glass.lua` |
 | **Available since** | ntopng 7.0 |
 | **License** | Pro and up |

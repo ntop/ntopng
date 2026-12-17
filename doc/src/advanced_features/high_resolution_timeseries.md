@@ -147,7 +147,7 @@ all at a granularity that standard flow records cannot provide.
 
 ### Observability Page {#observability-page}
 
-The **Observability** page (*Dashboard → Observability*) brings
+The **High-Resolution Traffic** page (*Flows → High-Resolution Traffic*) brings
 together filtering and aggregation in a single interactive view.
 
 The page includes a **filter** bar that lets the user narrow the dataset by any flow

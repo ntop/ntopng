@@ -12,7 +12,7 @@ over time, and which of its interfaces carried it?".
 
 | | |
 |---|---|
-| **Menu** | Network › nProbe › Exporters › (click an exporter) › Historical Data |
+| **Menu** | Flows › Flow Exporters › nProbe › Exporters › (click an exporter) › Historical Data |
 | **URL** | `/lua/pro/enterprise/exporter_details.lua?ip=<exporter IP>` |
 | **Available since** | ntopng 6.2 |
 | **License** | Enterprise M and up |
@@ -84,11 +84,11 @@ The **Manage Timeseries** button opens a dialog with two tabs:
 
 ## Interfaces Tab {#tab-interfaces}
 Lists the interfaces of this exporter with their traffic. See
-[Exporters/Interfaces Stats](/ui_guide/if_stats/exporters_interfaces_stats.md).
+[Exporters/Interfaces Stats](/ui_guide/flows/exporters_interfaces_stats.md).
 
 ## Settings Tab {#tab-config}
 Administrators only. The settings of the exporter.
 
 ## Related Pages {#related-pages}
-- [nProbe](/ui_guide/if_stats/nprobe.md): the probes and exporters that send flows to ntopng
-- [Exporters/Interfaces Stats](/ui_guide/if_stats/exporters_interfaces_stats.md): all exporter interfaces and their traffic
+- [nProbe](/ui_guide/flows/nprobe.md): the probes and exporters that send flows to ntopng
+- [Exporters/Interfaces Stats](/ui_guide/flows/exporters_interfaces_stats.md): all exporter interfaces and their traffic

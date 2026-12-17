@@ -12,7 +12,7 @@ connected to each other?".
 
 | | |
 |---|---|
-| **Menu** | Network › Flow Topology |
+| **Menu** | Flows › Maps › Flow Topology |
 | **URL** | `/lua/pro/flow_topology.lua` |
 | **Available since** | ntopng 7.2 |
 | **License** | Enterprise XL |
@@ -59,5 +59,5 @@ Both only change the view; nothing is saved. The page has no tabs, filters or ta
 
 ## Related Pages {#related-pages}
 
-- [Exporters](/ui_guide/if_stats/exporters_interfaces_stats.md): the flow exporters (routers) seen by the interface.
+- [Exporters](/ui_guide/flows/exporters_interfaces_stats.md): the flow exporters (routers) seen by the interface.
 - [Hosts](/ui_guide/if_stats/hosts.md): the table of active hosts.

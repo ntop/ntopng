@@ -12,7 +12,7 @@ Tuesday?", "how much did this host send to the Internet this week?".
 
 | | |
 |---|---|
-| **Menu** | Flows › Historical Flows (ASN mode: Views › Historical Flows) |
+| **Menu** | Flows › Historical Flows |
 | **URL** | `/lua/pro/db_search.lua` |
 | **Available since** | ntopng 5.2 |
 | **License** | Enterprise M and up; the aggregated flows switch needs Enterprise XL; the QoE column needs Enterprise L |

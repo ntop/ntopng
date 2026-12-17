@@ -109,9 +109,9 @@ return function(f)
             i18n = "details.alerts_list",
             icon = "fas fa-list",
             url = "/lua/alert_stats.lua"
-        }, -- pro entries appended by menu_definition_pro: alerts_graph, alerts_analysis
+        }, -- pro entries inserted before divider_notifications: alerts_graph, alerts_analysis, syslog, wazuh
         {
-            key = "divider",
+            key = "divider_notifications",
             i18n = "menu_group.notifications",
             is_divider = true
         }, {
@@ -127,7 +127,7 @@ return function(f)
         key = "flows",
         i18n = "flows",
         icon = "fas fa-stream",
-        hard_hidden = f.is_system_interface or f.is_nedge or f.is_asn_mode_enabled,
+        hard_hidden = f.is_system_interface or f.is_nedge,
         hidden = f.infrastructure_view,
         reason = { f.infrastructure_view and reason("iface", "menu.reason.infrastructure_view", "menu.suggestion.infrastructure_view") or nil },
         entries = {{
@@ -137,7 +137,7 @@ return function(f)
             url = "/lua/flows_stats.lua",
             hidden = f.lightview,
             reason = { f.lightview and reason("iface", "menu.reason.lightview", "menu.suggestion.lightview") or nil },
-        } -- pro entries appended by menu_definition_pro: db_explorer, bgp_looking_glass
+        } -- pro entries appended by menu_definition_pro: historical and high-resolution flows, flow maps, exporters, BGP
         }
     },
     {
@@ -167,7 +167,7 @@ return function(f)
             i18n = "hosts",
             icon = "fas fa-laptop",
             url = "/lua/hosts_stats.lua",
-            hard_hidden = f.is_viewed or f.is_nedge or f.is_asn_mode_enabled
+            hard_hidden = f.is_viewed or f.is_nedge
         }, {
             key = "devices",
             i18n = "layer_2",
@@ -176,12 +176,29 @@ return function(f)
             hard_hidden = f.is_viewed or f.is_nedge or f.is_asn_mode_enabled,
             hidden = f.no_macs,
             reason = { reason("feature", "menu.reason.no_macs", "menu.suggestion.no_macs") }
-        }, -- pro entries appended by menu_definition_pro (key="if_stats"): inventory divider + assets
+        }, -- pro entry inserted after devices: assets
         {
+            key = "host_pools",
+            i18n = "host_pools.host_pools",
+            icon = "fas fa-layer-group",
+            url = "/lua/pool_stats.lua",
+            hard_hidden = f.is_nedge
+        }, {
+            key = "divider_interface",
+            i18n = "menu_group.interface",
+            is_divider = true
+        }, {
             key = "interface",
             i18n = "interface_details",
             icon = "fas fa-info-circle",
             url = "/lua/if_stats.lua"
+        }, {
+            key = "analyze_pcap",
+            i18n = "upload_pcap",
+            icon = "fas fa-file-upload",
+            url = "/lua/upload_pcap.lua",
+            hidden = f.no_admin,
+            reason = { reason("perm", "menu.reason.no_admin", "menu.suggestion.no_admin") }
         }, {
             key = "divider",
             i18n = "menu_group.segments",
@@ -196,12 +213,6 @@ return function(f)
             hard_hidden = f.is_pro,
             hidden = f.is_viewed_interface,
             reason = { reason("iface", "menu.reason.is_viewed", "menu.suggestion.is_viewed") }
-        }, {
-            key = "host_pools",
-            i18n = "host_pools.host_pools",
-            icon = "fas fa-layer-group",
-            url = "/lua/pool_stats.lua",
-            hard_hidden = f.is_nedge
         }, {
             key = "autonomous_systems",
             i18n = "as_stats.autonomous_systems",
@@ -249,7 +260,8 @@ return function(f)
                 f.infrastructure_view and reason("iface", "menu.reason.infrastructure_view", "menu.suggestion.infrastructure_view") or nil,
                 f.no_geoip and reason("feature", "menu.reason.no_geoip", "menu.suggestion.no_geoip") or nil,
             }
-        }}
+        } -- pro entry appended by menu_definition_pro: hosts_map
+        }
     },
     {
         key = "health",
@@ -308,13 +320,34 @@ return function(f)
             reason = { reason("perm", "menu.reason.no_local_auth_or_local_user", "menu.suggestion.no_local_auth_or_local_user") }
         }, {
             key = "divider",
-            i18n = "menu_group.configuration",
+            i18n = "menu_group.system",
             is_divider = true
         }, {
             key = "preferences",
             i18n = "prefs.preferences",
             icon = "fas fa-sliders-h",
             url = "/lua/admin/prefs.lua"
+        }, {
+            key = "manage_configurations",
+            i18n = "manage_configurations.manage_configurations",
+            icon = "fas fa-file-export",
+            url = "/lua/admin/manage_configurations.lua",
+            hidden = f.no_dump_cache,
+            reason = { reason("feature", "menu.reason.no_dump_cache", "menu.suggestion.no_dump_cache") }
+        }, {
+            key = "manage_data",
+            i18n = "manage_data.manage_data",
+            icon = "fas fa-database",
+            url = "/lua/manage_data.lua"
+        }, {
+            key = "divider",
+            i18n = "menu_group.classification",
+            is_divider = true
+        }, {
+            key = "categories",
+            i18n = "custom_categories.apps_and_categories",
+            icon = "fas fa-th-large",
+            url = "/lua/admin/edit_categories.lua"
         }, {
             key = "tags",
             i18n = "tags_page.tags",
@@ -325,25 +358,10 @@ return function(f)
             i18n = "category_lists.category_lists",
             icon = "fas fa-list",
             url = "/lua/admin/blacklists.lua?enabled_status=enabled"
-        }, {
-            key = "manage_configurations",
-            i18n = "manage_configurations.manage_configurations",
-            icon = "fas fa-file-export",
-            url = "/lua/admin/manage_configurations.lua",
-            hidden = f.no_dump_cache,
-            reason = { reason("feature", "menu.reason.no_dump_cache", "menu.suggestion.no_dump_cache") }
-        }, {
-            key = "divider",
-            i18n = "menu_group.customization",
-            is_divider = true
-        }, {
-            key = "categories",
-            i18n = "custom_categories.apps_and_categories",
-            icon = "fas fa-th-large",
-            url = "/lua/admin/edit_categories.lua"
-        },	{
+        }, -- pro entry inserted after category_lists: profiles
+        {
 			key = "divider",
-			i18n = "menu_group.checks",
+			i18n = "menu_group.detection",
 			is_divider = true
 		},  {
 			key = "scripts_config",
@@ -394,7 +412,8 @@ return function(f)
 			}
 		},
         
-        -- nEdge entries appended by menu_definition_pro: nedge_users, divider_nedge_admin, conf_backup, conf_restore
+        -- pro entries appended by menu_definition_pro: the other Detection entries, then
+        -- the nEdge ones (divider_nedge_admin, nedge_users, conf_backup, conf_restore)
         }
     },
     {
@@ -418,20 +437,6 @@ return function(f)
                 f.no_ch_support and ch_support_reason(f) or nil,
             },
         }, {
-            key = "analyze_pcap",
-            i18n = "upload_pcap",
-            icon = "fas fa-file-upload",
-            url = "/lua/upload_pcap.lua",
-            hidden = f.no_admin,
-            reason = { reason("perm", "menu.reason.no_admin", "menu.suggestion.no_admin") }
-        }, {
-            key = "manage_data",
-            i18n = "manage_data.manage_data",
-            icon = "fas fa-database",
-            url = "/lua/manage_data.lua",
-            hidden = f.no_admin,
-            reason = { reason("perm", "menu.reason.no_admin", "menu.suggestion.no_admin") }
-        }, {
             key = "divider",
             i18n = "menu_group.internals",
             is_divider = true
@@ -441,7 +446,8 @@ return function(f)
             i18n = "about.catalog",
             icon = "fas fa-book",
             url = "/lua/catalog.lua"
-        }, {
+        }, -- pro entry inserted after catalog: clickhouse_explorer
+        {
             key = "divider",
             i18n = "menu_group.documentation",
             is_divider = true

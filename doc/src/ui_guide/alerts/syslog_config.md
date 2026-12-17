@@ -12,7 +12,7 @@ this incident?".
 
 | | |
 |---|---|
-| **Menu** | Network › Syslog |
+| **Menu** | Alerts › Logs and Integrations › Syslog |
 | **URL** | `/lua/pro/syslog_config.lua` |
 | **Available since** | ntopng 7.2 |
 | **License** | Enterprise XL and up |
