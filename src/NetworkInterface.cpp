@@ -12428,19 +12428,19 @@ void NetworkInterface::incNumAlertsEngaged(AlertEntity alert_entity,
   if (i < ALERT_ENTITY_MAX_NUM_ENTITIES) {
     switch (Utils::mapAlertLevelToGroup(alert_severity)) {
       case alert_level_group_notice_or_lower:
-        num_alerts_engaged_notice[i]++;
+        __atomic_add_fetch(&num_alerts_engaged_notice[i], 1, __ATOMIC_RELAXED);
         break;
       case alert_level_group_warning:
-        num_alerts_engaged_warning[i]++;
+        __atomic_add_fetch(&num_alerts_engaged_warning[i], 1, __ATOMIC_RELAXED);
         break;
       case alert_level_group_error:
-        num_alerts_engaged_error[i]++;
+        __atomic_add_fetch(&num_alerts_engaged_error[i], 1, __ATOMIC_RELAXED);
         break;
       case alert_level_group_critical:
-        num_alerts_engaged_critical[i]++;
+        __atomic_add_fetch(&num_alerts_engaged_critical[i], 1, __ATOMIC_RELAXED);
         break;
       case alert_level_group_emergency:
-        num_alerts_engaged_emergency[i]++;
+        __atomic_add_fetch(&num_alerts_engaged_emergency[i], 1, __ATOMIC_RELAXED);
         break;
       default:
         break;
@@ -12457,19 +12457,19 @@ void NetworkInterface::decNumAlertsEngaged(AlertEntity alert_entity,
   if (i < ALERT_ENTITY_MAX_NUM_ENTITIES) {
     switch (Utils::mapAlertLevelToGroup(alert_severity)) {
       case alert_level_group_notice_or_lower:
-        num_alerts_engaged_notice[i]--;
+        __atomic_sub_fetch(&num_alerts_engaged_notice[i], 1, __ATOMIC_RELAXED);
         break;
       case alert_level_group_warning:
-        num_alerts_engaged_warning[i]--;
+        __atomic_sub_fetch(&num_alerts_engaged_warning[i], 1, __ATOMIC_RELAXED);
         break;
       case alert_level_group_error:
-        num_alerts_engaged_error[i]--;
+        __atomic_sub_fetch(&num_alerts_engaged_error[i], 1, __ATOMIC_RELAXED);
         break;
       case alert_level_group_critical:
-        num_alerts_engaged_critical[i]--;
+        __atomic_sub_fetch(&num_alerts_engaged_critical[i], 1, __ATOMIC_RELAXED);
         break;
       case alert_level_group_emergency:
-        num_alerts_engaged_emergency[i]--;
+        __atomic_sub_fetch(&num_alerts_engaged_emergency[i], 1, __ATOMIC_RELAXED);
         break;
       default:
         break;
@@ -12484,9 +12484,11 @@ u_int32_t NetworkInterface::getNumEngagedAlerts() const {
 
   for (int i = 0; i < ALERT_ENTITY_MAX_NUM_ENTITIES; i++)
     tot_engaged_alerts +=
-        num_alerts_engaged_notice[i] + num_alerts_engaged_warning[i] +
-        num_alerts_engaged_error[i] + num_alerts_engaged_critical[i] +
-        num_alerts_engaged_emergency[i];
+        __atomic_load_n(&num_alerts_engaged_notice[i], __ATOMIC_RELAXED) +
+        __atomic_load_n(&num_alerts_engaged_warning[i], __ATOMIC_RELAXED) +
+        __atomic_load_n(&num_alerts_engaged_error[i], __ATOMIC_RELAXED) +
+        __atomic_load_n(&num_alerts_engaged_critical[i], __ATOMIC_RELAXED) +
+        __atomic_load_n(&num_alerts_engaged_emergency[i], __ATOMIC_RELAXED);
 
   return tot_engaged_alerts;
 };
@@ -12519,7 +12521,8 @@ u_int32_t NetworkInterface::getNumEngagedAlerts(
   }
 
   for (int i = 0; i < ALERT_ENTITY_MAX_NUM_ENTITIES; i++)
-    tot_engaged_alerts += (*num_alerts_engaged)[i];
+    tot_engaged_alerts +=
+        __atomic_load_n(&(*num_alerts_engaged)[i], __ATOMIC_RELAXED);
 
   return tot_engaged_alerts;
 };

@@ -30,7 +30,7 @@ HostPools::HostPools(NetworkInterface* _iface) {
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
 
   tree = tree_shadow = NULL;
-  stats = stats_shadow = NULL;
+  stats = NULL;
 #ifdef HAVE_NEDGE
   children_safe = forge_global_dns = NULL;
   block_blacklisted_flows = NULL;
@@ -98,18 +98,6 @@ HostPools::HostPools(NetworkInterface* _iface) {
 
 /* *************************************** */
 
-void HostPools::deleteStats(HostPoolStats*** hps) {
-  if (hps) {
-    if (*hps) {
-      for (int i = 0; i < MAX_NUM_HOST_POOLS; i++)
-        if ((*hps)[i]) delete (*hps)[i];
-      delete[] *hps;
-      *hps = NULL;
-    }
-  }
-}
-/* *************************************** */
-
 void HostPools::storeStats(HostPoolStats** stats) {
   char stats_key[CONST_MAX_LEN_REDIS_KEY];
   Redis* redis = ntop->getRedis();
@@ -141,9 +129,14 @@ HostPools::~HostPools() {
 #ifdef HAVE_NEDGE
     storeStats(stats);
 #endif
-    deleteStats(&stats);
+    for (int i = 0; i < MAX_NUM_HOST_POOLS; i++)
+      if (stats[i]) delete stats[i];
+    delete[] stats;
   }
-  if (stats_shadow) deleteStats(&stats_shadow);
+
+  /* The retired arrays only point to objects freed above or below */
+  for (HostPoolStats* hps : retired_stats) delete hps;
+  for (HostPoolStats** a : retired_stats_arrays) delete[] a;
 
 #ifdef HAVE_NEDGE
   if (children_safe) free(children_safe);
@@ -167,17 +160,22 @@ HostPools::~HostPools() {
 
 /* *************************************** */
 
+/* Called by reloadPools() only: one thread at a time */
 void HostPools::swap(VLANAddressTree* new_trees, HostPoolStats** new_stats) {
-  walkers_lock.lock(__FILE__, __LINE__);
-
   /* Swap statistics */
   if (new_stats) {
-    if (stats) {
-      if (stats_shadow) deleteStats(&stats_shadow);
-      stats_shadow = stats;
-    }
+    HostPoolStats** old_stats = stats;
 
-    stats = new_stats;
+    __atomic_store_n(&stats, new_stats, __ATOMIC_RELEASE);
+
+    if (old_stats) {
+      /* The pools still configured moved their stats into new_stats */
+      for (int i = 0; i < MAX_NUM_HOST_POOLS; i++)
+        if (old_stats[i] && (old_stats[i] != new_stats[i]))
+          retired_stats.push_back(old_stats[i]);
+
+      retired_stats_arrays.push_back(old_stats);
+    }
   }
 
   /* Swap address trees */
@@ -187,10 +185,8 @@ void HostPools::swap(VLANAddressTree* new_trees, HostPoolStats** new_stats) {
       tree_shadow = tree;
     }
 
-    tree = new_trees;
+    __atomic_store_n(&tree, new_trees, __ATOMIC_RELEASE);
   }
-
-  walkers_lock.unlock(__FILE__, __LINE__);
 }
 
 /* *************************************** */
@@ -209,31 +205,23 @@ void HostPools::luaStats(lua_State* vm, u_int16_t pool_id) {
   HostPoolStats* hps;
 
   if (vm) {
-    /* The walk can last longer than two reloads: keep swap() from freeing hps */
-    walkers_lock.lock(__FILE__, __LINE__);
-
-    if (stats && pool_id < MAX_NUM_HOST_POOLS) {
-      if ((hps = stats[pool_id])) {
-        /* Must use the assigned hps as stats can be swapped
-           and accesses such as stats[pool_id] could yield a NULL value */
-        hps->lua(vm, iface);
-        lua_push_uint64_table_entry(vm, "num_hosts", getNumPoolHosts(pool_id));
-        lua_rawseti(vm, -2, pool_id);
-      }
+    /* hps stays valid: the stats are never freed before shutdown */
+    if ((hps = getPoolStats(pool_id))) {
+      hps->lua(vm, iface);
+      lua_push_uint64_table_entry(vm, "num_hosts", getNumPoolHosts(pool_id));
+      lua_rawseti(vm, -2, pool_id);
     }
-
-    walkers_lock.unlock(__FILE__, __LINE__);
   }
 };
 
 /* *************************************** */
 
 void HostPools::updateStats(const struct timeval* tv) {
-  HostPoolStats* hps;
+  HostPoolStats *hps, **cur = getStats();
 
-  if (stats && tv) {
+  if (cur && tv) {
     for (int i = 0; i < MAX_NUM_HOST_POOLS; i++)
-      if ((hps = stats[i]))
+      if ((hps = cur[i]))
         hps->updateStats(
             tv); /* Use hps, stats[i] can become NULL after a swap */
   }
@@ -274,12 +262,12 @@ void HostPools::incPoolNumDroppedFlows(u_int16_t pool_id) {
 void HostPools::resetPoolsStats(u_int16_t pool_filter) {
   HostPoolStats* hps;
 
-  if (stats) {
+  if (getStats()) {
     if (pool_filter != (u_int16_t)-1) {
       if ((hps = getPoolStats(pool_filter))) hps->resetStats();
     } else {
       for (int i = 0; i < MAX_NUM_HOST_POOLS; i++) {
-        if ((hps = stats[i])) {
+        if ((hps = getPoolStats(i))) {
           /* Must use the assigned hps as stats can be swapped
              and accesses such as stats[i] could yield a NULL value */
           hps->resetStats();
@@ -294,9 +282,9 @@ void HostPools::resetPoolsStats(u_int16_t pool_filter) {
 void HostPools::checkPoolsStatsReset() {
   HostPoolStats* hps;
 
-  if (stats) {
+  if (getStats()) {
     for (int i = 0; i < MAX_NUM_HOST_POOLS; i++) {
-      if ((hps = stats[i])) {
+      if ((hps = getPoolStats(i))) {
         /* Must use the assigned hps as stats can be swapped
            and accesses such as stats[i] could yield a NULL value */
         hps->checkStatsReset();
@@ -530,9 +518,10 @@ void HostPools::reloadPools() {
 
   snprintf(kname, sizeof(kname), HOST_POOL_IDS_KEY);
 
-  /* Always allocate default pool stats */
-  if (stats && stats[0]) /* Duplicate existing statistics */
-    new_stats[0] = new (std::nothrow) HostPoolStats(*stats[0]);
+  /* Always allocate default pool stats. The existing stats are reused, not
+   * copied: the packet thread keeps updating them during the reload */
+  if (stats && stats[0])
+    new_stats[0] = stats[0];
   else /* Brand new statistics */
     new_stats[0] = new (std::nothrow) HostPoolStats(iface);
 
@@ -542,7 +531,8 @@ void HostPools::reloadPools() {
   /* Keys are pool ids */
   if ((num_pools = redis->smembers(kname, &pools)) == -1) {
     delete new_tree;
-    if (new_stats[0]) delete new_stats[0];
+    if (new_stats[0] && !(stats && (stats[0] == new_stats[0])))
+      delete new_stats[0]; /* Not the reused one */
     delete[] new_stats;
     return; /* Something went wrong with redis? */
   }
@@ -568,9 +558,8 @@ void HostPools::reloadPools() {
     }
 
     if (_pool_id != 0) {            /* Pool id 0 stats already updated */
-      if (stats && stats[_pool_id]) /* Duplicate existing statistics */
-        new_stats[_pool_id] =
-            new (std::nothrow) HostPoolStats(*stats[_pool_id]);
+      if (stats && stats[_pool_id]) /* Reuse the existing statistics */
+        new_stats[_pool_id] = stats[_pool_id];
       else { /* Brand new statistics */
         new_stats[_pool_id] = new (std::nothrow) HostPoolStats(iface);
 #ifdef HAVE_NEDGE
@@ -599,10 +588,10 @@ void HostPools::reloadPools() {
 /* *************************************** */
 
 bool HostPools::findMacPool(const u_int8_t* const mac, u_int16_t* found_pool) {
-  VLANAddressTree* cur_tree; /* must use this as tree can be swapped */
+  VLANAddressTree* cur_tree = getTree(); /* tree can be swapped */
   int64_t ret;
 
-  if (!tree || !(cur_tree = tree)) return (false);
+  if (!cur_tree) return (false);
 
   ret = cur_tree->findMac(0, mac);
 
@@ -627,12 +616,12 @@ bool HostPools::findMacPool(Mac* mac, u_int16_t* found_pool) {
 bool HostPools::findIpPool(IpAddress* ip, u_int16_t vlan_id,
                            u_int16_t* found_pool,
                            ndpi_patricia_node_t** found_node) {
-  VLANAddressTree* cur_tree; /* must use this as tree can be swapped */
+  VLANAddressTree* cur_tree = getTree(); /* tree can be swapped */
 #ifdef HOST_POOLS_DEBUG
   char buf[128];
 #endif
 
-  if (!tree || !(cur_tree = tree)) return (false);
+  if (!cur_tree) return (false);
 
   *found_node =
       (ndpi_patricia_node_t*)ip->findAddress(cur_tree->getAddressTree(vlan_id));
@@ -656,7 +645,7 @@ u_int16_t HostPools::getCurrentHostPoolsNumber() {
   HostPoolStats* hps;
   u_int16_t pools_number = 0;
   for (int i = 0; i < MAX_NUM_HOST_POOLS; i++) {
-    if ((hps = stats[i])) {
+    if ((hps = getPoolStats(i))) {
       pools_number = pools_number + 1;
     }
   }
@@ -670,7 +659,7 @@ u_int32_t HostPools::getCurrentMaxHostPoolsMembers() {
   u_int32_t max_members_number = 0;
   /* Starting from 1, because 0 is the default host pool */
   for (int i = 1; i < MAX_NUM_HOST_POOLS; i++) {
-    if ((hps = stats[i])) {
+    if ((hps = getPoolStats(i))) {
       max_members_number += getNumPoolHosts(i);
     }
   }

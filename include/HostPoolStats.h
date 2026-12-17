@@ -26,23 +26,17 @@
 
 class HostPoolStats : public GenericTrafficElement {
  private:
-  std::string pool_name;
+  std::string pool_name; /* Under name_lock: renamed while the pool is in use */
+  Mutex name_lock;
   nDPIStats* totalStats;
   time_t first_seen; /**< Time of first seen. */
   time_t last_seen;  /**< Time of last seen. */
-  bool mustReset;
+  RelaxedValue<bool> mustReset; /* Set by the GUI, cleared by the packet thread */
 
  public:
   HostPoolStats(NetworkInterface* iface);
-
-  HostPoolStats(const HostPoolStats& hps) : GenericTrafficElement(hps) {
-    // NOTE: ndpiStats already copied by GenericTrafficElement
-    totalStats = (hps.totalStats) ? new nDPIStats(*hps.totalStats) : NULL;
-    first_seen = hps.first_seen;
-    last_seen = hps.last_seen;
-    mustReset = hps.mustReset;
-    pool_name.assign(hps.pool_name);
-  };
+  /* Not copied across reloads anymore: the stats are live (see HostPools) */
+  HostPoolStats(const HostPoolStats& hps) = delete;
 
   virtual ~HostPoolStats() {
     if (totalStats) delete totalStats;
@@ -106,7 +100,7 @@ class HostPoolStats : public GenericTrafficElement {
     *duration = ndpiStats->getCategoryDuration(category);
   }
 
-  inline std::string getName() const { return pool_name; }
+  std::string getName();
 
   inline bool needsReset() { return mustReset; }
 

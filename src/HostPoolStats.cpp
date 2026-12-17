@@ -49,7 +49,22 @@ void HostPoolStats::updateSeen(time_t _last_seen) {
 /* ***************************************** */
 
 void HostPoolStats::updateName(const char* _pool_name) {
-  pool_name.assign(_pool_name ? _pool_name : "");
+  name_lock.lock(__FILE__, __LINE__);
+  if (pool_name.compare(_pool_name ? _pool_name : "") != 0)
+    pool_name.assign(_pool_name ? _pool_name : "");
+  name_lock.unlock(__FILE__, __LINE__);
+}
+
+/* ***************************************** */
+
+std::string HostPoolStats::getName() {
+  std::string name;
+
+  name_lock.lock(__FILE__, __LINE__);
+  name = pool_name;
+  name_lock.unlock(__FILE__, __LINE__);
+
+  return (name);
 }
 
 /* ***************************************** */

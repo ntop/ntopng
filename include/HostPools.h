@@ -30,15 +30,19 @@ class Mac;
 
 class HostPools {
  private:
+  /* tree and stats are swapped by reloadPools(): stored with release, read with
+   * acquire (getTree(), getStats()). The previous tree is freed at the next
+   * reload, the stats are reused by the next arrays (see reloadPools()) */
   VLANAddressTree *tree, *tree_shadow;
   NetworkInterface* iface;
   u_int16_t max_num_pools;
   int32_t *num_active_hosts_inline, *num_active_hosts_offline;
   int32_t *num_active_l2_devices_inline, *num_active_l2_devices_offline;
-  HostPoolStats **stats, **stats_shadow;
-  /* Held by the readers that walk the stats for long (luaStats) and by swap()
-     when it frees the shadows: a walk can span more than one reload */
-  Mutex walkers_lock;
+  HostPoolStats** stats;
+  /* Stats of the removed pools and previous arrays: a reader may still be
+   * using them, freed at shutdown. They grow only when pools change */
+  std::vector<HostPoolStats*> retired_stats;
+  std::vector<HostPoolStats**> retired_stats_arrays;
 
 #ifdef HAVE_NEDGE
   bool* children_safe;
@@ -58,13 +62,20 @@ class HostPools {
   AddressTree** dynamicBlacklist;
 #endif
 
+  inline HostPoolStats** getStats() const {
+    return (__atomic_load_n(&stats, __ATOMIC_ACQUIRE));
+  }
+  inline VLANAddressTree* getTree() const {
+    return (__atomic_load_n(&tree, __ATOMIC_ACQUIRE));
+  }
   inline HostPoolStats* getPoolStats(u_int16_t host_pool_id) {
-    if ((host_pool_id >= max_num_pools) || (!stats)) return NULL;
-    return stats[host_pool_id];
+    HostPoolStats** cur = getStats();
+
+    if ((host_pool_id >= max_num_pools) || (!cur)) return NULL;
+    return cur[host_pool_id];
   }
   void reloadPoolStats();
   void storeStats(HostPoolStats** stats);
-  static void deleteStats(HostPoolStats*** hps);
 
   void swap(VLANAddressTree* new_trees, HostPoolStats** new_stats);
 

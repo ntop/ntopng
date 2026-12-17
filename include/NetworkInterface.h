@@ -121,6 +121,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 #ifdef HAVE_NEDGE
   std::map<u_int32_t, InterfaceLocation> bridge_interface_id_to_location;
 #endif
+  /* Updated by more threads with __atomic RMWs (see incNumAlertsEngaged) */
   u_int32_t num_alerts_engaged_notice[ALERT_ENTITY_MAX_NUM_ENTITIES],
       num_alerts_engaged_warning[ALERT_ENTITY_MAX_NUM_ENTITIES],
       num_alerts_engaged_error[ALERT_ENTITY_MAX_NUM_ENTITIES],
@@ -143,7 +144,11 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                                        interface (see Ntop::purgeRetiredInterfaces) */
   u_int32_t num_host_dropped_alerts, num_flow_dropped_alerts,
       num_other_dropped_alerts, last_purge_idle, num_deduplicated_flows;
-  u_int64_t num_written_alerts, num_alerts_queries, score_as_cli, score_as_srv;
+  u_int64_t num_written_alerts;
+  std::atomic<u_int64_t> num_alerts_queries; /* Incremented by every Lua VM */
+  /* Written by the flow and the host checks, read by updateBehaviorStats()
+     and lua() */
+  RelaxedValue<u_int64_t> score_as_cli, score_as_srv;
   RelaxedValue<u_int64_t> num_new_flows; /* As the other RelaxedValue below:
                                             written by the packet thread,
                                             read by lua() */
@@ -539,10 +544,17 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   void checkDisaggregationMode();
   void incrVisitedWebSite(char* hostname);
   inline void incScoreValue(u_int16_t score_incr, bool as_client) {
-    as_client ? score_as_cli += score_incr : score_as_srv += score_incr;
+    /* x = x + n: more threads write, '+=' is for one writer only */
+    if (as_client)
+      score_as_cli = score_as_cli + score_incr;
+    else
+      score_as_srv = score_as_srv + score_incr;
   };
   inline void decScoreValue(u_int16_t score_incr, bool as_client) {
-    as_client ? score_as_cli -= score_incr : score_as_srv -= score_incr;
+    if (as_client)
+      score_as_cli = score_as_cli - score_incr;
+    else
+      score_as_srv = score_as_srv - score_incr;
   };
   inline void setCPUAffinity(int core_id) { cpu_affinity = core_id; };
   inline void getIPv4Address(bpf_u_int32* a, bpf_u_int32* m) {
