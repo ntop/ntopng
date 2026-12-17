@@ -101,13 +101,12 @@ cd $HERE
 cat >> ${STAGEDIR}/+POST_INSTALL <<EOF
 
 TLS_DIR="/usr/local/share/ntopng/httpdocs/ssl"
-TLS_CERT_PATH="$TLS_DIR/ntopng-cert.pem"
-if [ ! -f "$TLS_CERT_PATH" ]; then
-    mkdir -p $TLS_DIR
-    openssl req -new -x509 -sha256 -extensions v3_ca -nodes -days 365 -out $TLS_DIR/cert.pem -subj "/CN=ntopng.local" -addext "subjectAltName = DNS:ntopng.local"
-    mv privkey.pem $TLS_CERT_PATH
-    cat $TLS_DIR/cert.pem >> $TLS_CERT_PATH
-    rm $TLS_DIR/cert.pem
+TLS_CERT_PATH="\$TLS_DIR/ntopng-cert.pem"
+if [ ! -f "\$TLS_CERT_PATH" ]; then
+    mkdir -p \$TLS_DIR
+    openssl req -new -x509 -sha256 -extensions v3_ca -nodes -days 365 -keyout \$TLS_CERT_PATH -out \$TLS_DIR/cert.pem -subj "/CN=ntopng.local" -addext "subjectAltName = DNS:ntopng.local"
+    cat \$TLS_DIR/cert.pem >> \$TLS_CERT_PATH
+    rm \$TLS_DIR/cert.pem
 fi
 
 
