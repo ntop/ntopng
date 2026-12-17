@@ -2572,6 +2572,11 @@ local known_parameters = {
    ["showGraph"] = validateBool,
    ["range"] = validateUnquoted,
    ["threshold_sign"] = validateNumber,
+   -- Traffic Rules > Add Preset (rest/v2/add/interface/traffic_rules/preset.lua): empty skips the rule
+   ["with_suggestions"] = validateBool,
+   ["preset_interface_flows"] = validateEmptyOr(validateNumber),
+   ["preset_interface_traffic"] = validateEmptyOr(validateNumber),
+   ["preset_host_traffic_change"] = validateEmptyOr(validateNumber),
    ["severity_id"] = validateNumber, -- An alert severity id (traffic rules, SNMP device rules)
 
    -- CLASSIFICAION

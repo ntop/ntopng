@@ -28,6 +28,23 @@ local VISIBILITY_CONDITIONS = {
    has_nanalyst = function()
       return isnAnalystAvailable()
    end,
+   -- Enterprise, and no traffic rules on any interface (the preset of Traffic Rules is still to be added)
+   has_no_traffic_rules = function()
+      if not ntop.isEnterprise() then
+         return false
+      end
+
+      package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
+      local traffic_rules_utils = require "traffic_rules_utils"
+
+      for ifid, _ in pairs(interface.getIfNames()) do
+         if #traffic_rules_utils.get_rules(ifid) > 0 then
+            return false
+         end
+      end
+
+      return true
+   end,
 }
 
 -- ##############################################
@@ -240,6 +257,26 @@ function demo_utils.should_show(username, demo_id, demo_version, delay_seconds)
    end
 
    return (os.time() - progress.first_seen_at) >= delay_seconds
+end
+
+-- ##############################################
+
+-- True once the delay of the demo has passed since the user was first eligible, and the demo was
+-- neither completed nor dismissed: for the notices that follow a tour (e.g. a banner)
+function demo_utils.is_due(username, demo_id)
+   local progress = demo_utils.get_progress(username, demo_id)
+
+   if progress == nil or progress.dismissed or progress.completed_at ~= nil or progress.first_seen_at == nil then
+      return false
+   end
+
+   for _, demo in ipairs(demo_utils.get_registry().demos or {}) do
+      if demo.id == demo_id then
+         return (os.time() - progress.first_seen_at) >= demo.delay_seconds
+      end
+   end
+
+   return false
 end
 
 -- ##############################################

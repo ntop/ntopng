@@ -109,6 +109,18 @@ Once the required fields are filled, a **Summary** at the bottom of the dialog r
 
 Click **Add rule** to save: the dialog closes, the toast "Traffic rule saved" appears and the rule is in the table, checked at the end of each period. A rule identical to an existing one (same target, measure, period and condition) is refused. **Cancel** closes the dialog without saving.
 
+### Add Preset {#add-preset}
+
+**Add Preset** adds the recommended rules of the current interface in one step (Enterprise license). The dialog shows three cards, each with a threshold you can change:
+
+- **Interface Flows**: alert when the active flows of the interface go above the threshold.
+- **Interface Traffic**: alert when the traffic of the interface (received + sent) goes above the threshold, in Mbps.
+- **Host Traffic Change**: alert when the traffic of any local host grows more than the threshold, in %, over the previous 5 minutes (50% by default).
+
+For the first two cards the threshold is read from the timeseries of the last week, whatever the timeseries driver is: the peak of the week plus 30%, and the card shows the peak. With less than a week of data the card says it is too early and the threshold has to be entered by hand. Empty a threshold to skip that rule.
+
+The rules are critical alerts, checked every 5 minutes and tagged **Anomalous Traffic** (the tag is created if it does not exist). A rule that already exists is not added again. Right after the first login there is no history, so the preset is not part of the Setup Wizard: a week later, while the interface has no traffic rules, the page shows a banner with **Add Preset** and a guided tour points at the button. **Dismiss** on the banner, or **Don't show again** in the tour, stops the reminder; the tour can be replayed from Preferences > Demo Tours.
+
 ### Simulate Notifications {#simulate}
 
 **Simulate Notifications**, at the bottom of the dialog, shows what would happen when the rule fires, also for a rule not saved yet. Nothing is stored.
