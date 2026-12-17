@@ -42,7 +42,7 @@ Lists the servers that are expected to provide a service. A host that provides t
 | Card | Meaning |
 |---|---|
 | **DNS Servers**, **NTP Servers**, **DHCP Servers**, **SMTP Servers** | Hosts allowed to run that service. |
-| **OT Servers** | PLCs and other OT devices allowed to serve Modbus, S7Comm or PROFINET. |
+| **OT Servers** | PLCs, RTUs, outstations and other OT devices allowed to serve Modbus, S7Comm, PROFINET, IEC 60870-5-104 or DNP3. |
 | **FTP Servers**, **SSH Servers**, **PowerShell Servers**, **HTTP(s) Servers** | Hosts that are known to run that service. |
 | **Windows Domain Controllers** | Active Directory servers. |
 | **Network Gateways** | Your routers and default gateways. |

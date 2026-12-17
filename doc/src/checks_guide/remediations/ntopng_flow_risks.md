@@ -2,7 +2,7 @@
 title: "Remediations for ntopng Flow Risks"
 description: "#. Description: This alert signifies that no unusual activity or deviations from standard network behavior have been detected."
 outline: [2, 3]
-lastUpdated: 2025-02-12T16:12:50+01:00
+lastUpdated: 2026-12-17T09:28:28+01:00
 ---
 # Remediations for ntopng Flow Risks {#remediations-for-ntopng-flow-risks}
 
@@ -744,14 +744,14 @@ Detecting this alert may indicate that the client is attempting to bypass standa
 ## UNEXPECTED (ROGUE) OT SERVER {#unexpected-ot-server}
 
 #. **Description:**
-This alert triggers when a host that is not in the configured OT servers answers an OT protocol (Modbus, S7Comm or PROFINET). The host of the alert is the server.
+This alert triggers when a host that is not in the configured OT servers answers an OT protocol (Modbus, S7Comm, PROFINET, IEC 60870-5-104 or DNP3). The host of the alert is the server.
 
 #. **Implied Security Risk:**
 An unknown device acting as a PLC or field device can feed the HMIs and SCADA servers with false values or receive their commands (e.g. writes, program downloads).
 
 1. **Potential Causes:**
 
-> 1. A new or replaced PLC/field device not yet added to the OT servers list.
+> 1. A new or replaced PLC, RTU or outstation not yet added to the OT servers list.
 > 2. A simulator or test device connected to the production network.
 > 3. A rogue device impersonating a PLC.
 
