@@ -194,6 +194,7 @@ https://translate.google.co.uk/translate?sl=auto&tl=en&u=http%3A%2F%2Fbugsfixed.
 #include <atomic>
 #include <memory>
 #endif
+#include <mutex>
 
 #include <utility>
 #include <set>
