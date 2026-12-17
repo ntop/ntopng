@@ -112,9 +112,10 @@ typedef enum {
   alert_category_network = 3,
   alert_category_system = 4,
   alert_category_ids_ips = 5,
+  alert_category_active_monitoring = 6,
+  alert_category_snmp = 7,
   MAX_NUM_ALERT_CATEGORIES
-} AlertCategory; /* TODO: keep in sync with CheckCategory until we remove
-                    CheckCategory */
+} AlertCategory; /* Keep in sync with scripts/lua/modules/alert_categories.lua */
 
 /*
   This is a subset of CheckCategory as flow scripts fall only in this subset
