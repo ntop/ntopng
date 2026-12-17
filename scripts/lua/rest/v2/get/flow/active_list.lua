@@ -290,21 +290,12 @@ for _, value in ipairs(flows_stats.flows) do
 
       if ntop.isPro and ntop.isPro() then
          local snmp_cached_dev = require "snmp_cached_dev"
+         local exporters_utils = require "exporters_utils"
          local cached_dev = snmp_cached_dev:get_interfaces(device_ip)
          in_port_name = format_portidx_name(device_ip, value["in_index"], true)
          out_port_name = format_portidx_name(device_ip, value["out_index"], true)
-         -- get exporter info
-         local ifstats = interface.getStats()
-         for _, probes_list in pairs(ifstats.probes or {}) do
-            for _, probe_info in pairs(probes_list or {}) do
-               local probe_ip = probe_info["probe.ip"]
-
-               -- get probe uuid if ips match
-               if probe_ip == device_ip then
-                  probe_source_id = probe_info["probe.source_id"]
-               end
-            end
-         end
+         -- The probe collecting the exporter
+         probe_source_id = exporters_utils.getProbeID(device_ip) or 0
       end
 
       record.flow_exporter = {

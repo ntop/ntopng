@@ -39,7 +39,7 @@ GeoIP database). The **Flows** tab lists the flows and refreshes every 10 second
 | **Info** | Extra detail seen in the traffic: web address and request, DNS query, TLS certificate name... A **Periodic** badge links to the periodic activity map. |
 | **Flow Alerts** | Alerts raised by the flow (hover for severity and score). Hidden by default. |
 | **Cli ASN** / **Srv ASN** / **Transit ASN** | Autonomous systems (network operators) of client, server and, in ASN mode, transit. Hidden by default. |
-| **Seen On Interface**, **Exporter**, **In/Out Interface** | Where the flow was collected: shown only on interfaces fed by NetFlow/sFlow exporters. |
+| **Seen On Interface**, **Exporter**, **In/Out Interface** | Where the flow was collected: shown only on interfaces fed by NetFlow/sFlow exporters. The exporter is shown as `name [IP]`, or only its IP when it has no name. |
 
 Counters in the top bar show the same numbers as the page: flows, hosts, alerts.
 

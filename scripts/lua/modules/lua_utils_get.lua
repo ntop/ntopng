@@ -89,6 +89,10 @@ function getExporterName(exporter_ip, show_vlan, shorten_len, show_ip_and_alias)
     if tonumber(exporter_ip) then exporter_ip = ntop.inet_ntoa(exporter_ip) end
 
     if (exporter_ip ~= nil) then
+        -- The alias set by the user in the exporter settings wins over the resolved name
+        local alias = ntop.getHashCache(getFlowDevAliasKey(), exporter_ip)
+        if (not isEmptyString(alias)) then return (alias) end
+
         local cache_utils = require "cache_utils"
         local ret = cache_utils.gethostname(exporter_ip)
 
@@ -1022,25 +1026,6 @@ function getFlowDevAlias(flowdev_ip, add_id)
     end
 
     return ret
-end
-
--- ##############################################
-
-function getFullFlowDevName(flowdev_ip, compact, add_id)
-    local alias = getFlowDevAlias(flowdev_ip, add_id)
-
-    if not isEmptyString(flowdev_ip) then
-        if not isEmptyString(flowdev_ip) and alias ~= tostring(flowdev_ip) then
-            if compact then
-                alias = shortenString(alias)
-                return string.format("%s", alias)
-            else
-                return string.format("%s [%s]", flowdev_ip, alias)
-            end
-        end
-    end
-
-    return flowdev_ip
 end
 
 -- ##############################################

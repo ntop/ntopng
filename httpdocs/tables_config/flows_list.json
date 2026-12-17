@@ -214,7 +214,7 @@
 			]
 		},
 		{
-			"title_i18n": "flow_devices.exporter_ip",
+			"title_i18n": "flow_exporter",
 			"data_field": "flow_exporter",
 			"sortable": true,
 			"min-width" : "150px",
