@@ -41,7 +41,8 @@ class SPSCQueue {
    * written (head) or read (tail), loaded with acquire by the other side */
   u_int64_t head;
   u_int64_t tail;
-  u_int64_t shadow_tail;
+  /* Written by the consumer only, also read by other threads in isEmpty() */
+  RelaxedValue<u_int64_t> shadow_tail;
   Condvar c;
   std::vector<T> queue;
   u_int32_t queue_size;
@@ -70,7 +71,7 @@ class SPSCQueue {
   }
 
   /**
-   * Return true if the queue currently holds no item
+   * Return true if the queue currently holds no item (any thread)
    */
   inline bool isEmpty() const { return !isNotEmpty(); }
 
@@ -99,8 +100,8 @@ class SPSCQueue {
     T item = queue[next_tail];
     shadow_tail = next_tail;
 
-    if ((shadow_tail & QUEUE_WATERMARK_MASK) == 0)
-      __atomic_store_n(&tail, shadow_tail, __ATOMIC_RELEASE);
+    if ((next_tail & QUEUE_WATERMARK_MASK) == 0)
+      __atomic_store_n(&tail, next_tail, __ATOMIC_RELEASE);
 
     return item;
   }
