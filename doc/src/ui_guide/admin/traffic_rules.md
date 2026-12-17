@@ -63,7 +63,8 @@ How rules raise alerts:
   [notification policy](/ui_guide/alerts/notifications.md) can select the alerts of some rules by minimum
   severity or by tag.
 - Values counted over time (Live Flows, Active Hosts, Active Local Hosts, Score) are compared using their
-  highest value in the period for *Above* rules and their lowest value for *Below* rules.
+  highest value in the period for *Above* rules and their lowest value for *Below* rules. Live Flows is
+  available for Interface and Host rules; for a host it counts the flows as client plus the flows as server.
 - The metrics offered depend on the timeseries enabled in Preferences: e.g. without application timeseries no
   rule on an application can be made.
 

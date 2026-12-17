@@ -221,6 +221,12 @@ function timeseries_info.get_traffic_rules_schema(rule_type)
             label = i18n('score'),
             id = 'host:score' --[[ here the ID is the schema ]] ,
             show_volume = false
+        }, {
+            title = i18n('graphs.active_flows'),
+            group = i18n('generic_data'),
+            label = i18n('graphs.active_flows'),
+            id = 'host:active_flows' --[[ here the ID is the schema ]] ,
+            show_volume = false
         }}
 
         if has_top_protocols then
