@@ -55,6 +55,7 @@ class ZMQCollectorInterface : public ZMQParserInterface {
     return ((id < num_subscribers) ? subscriber[id].endpoint : (char*)"");
   };
   virtual bool isPacketInterface() const { return (false); };
+  virtual bool waitsForEndOfInput() const;
   void collect_flows();
   virtual bool is_ndpi_enabled() const {
     return (true /* Needed by blacklists and risks */);

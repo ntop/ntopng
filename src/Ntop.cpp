@@ -5140,21 +5140,21 @@ void Ntop::checkShutdownWhenDone() {
     for (int i = 0; i < get_num_interfaces(); i++) {
       NetworkInterface* iface = getInterface(i);
 
-      /* Check all the interfaces reading from pcap files if they are done with
-       * their activities. NOTE: pcap_dump_processing_done() (not just
+      /* Check all the interfaces with an input that ends (pcap files, ZMQ
+       * from an nProbe reading a pcap) if they are done with their
+       * activities. NOTE: isInputProcessingDone() (not just
        * read_from_pcap_dump_done()) is required here: packets can be fully
-       * read while flow-end housekeeping (flow_end_housekeeping_walker in
-       * PcapInterface.cpp, which runs the flow-end checks that can still
-       * raise alerts) hasn't run yet. Gating on the earlier flag let the
-       * runtime/post test scripts observe an interface as "done" before its
-       * last flows had actually been checked, silently dropping alerts for
-       * short pcaps. */
-      if (iface->read_from_pcap_dump() && !iface->pcap_dump_processing_done())
+       * read while flow-end housekeeping (NetworkInterface::endOfInputHousekeeping,
+       * which runs the flow-end checks that can still raise alerts) hasn't
+       * run yet. Gating on the earlier flag let the runtime/post test scripts
+       * observe an interface as "done" before its last flows had actually
+       * been checked, silently dropping alerts for short pcaps. */
+      if (iface->waitsForEndOfInput() && !iface->isInputProcessingDone())
         /* iface isn't done yet */
         return;
     }
 
-    /* Here all interface reading from pcap files are done. */
+    /* Here all interfaces with an input that ends are done. */
 
     if (!views_drained()) {
       /* The view interfaces have not yet processed all the flows of the

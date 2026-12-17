@@ -293,6 +293,7 @@ typedef struct {
   u_int32_t last_seen;
   u_int32_t last_msg_id;
   bool last_msg_id_set;
+  bool done; /* The probe has processed its pcap file (used by --shutdown-when-done) */
 } zmq_probe;
 
 typedef u_int8_t dump_mac_t[DUMP_MAC_SIZE];

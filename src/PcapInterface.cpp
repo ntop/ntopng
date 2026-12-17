@@ -104,7 +104,7 @@ PcapInterface::PcapInterface(const char* name, u_int8_t ifIdx,
   memset(&last_pcap_stat, 0, sizeof(last_pcap_stat));
   emulate_traffic_directions = false;
   read_pkts_from_pcap_dump = read_pkts_from_pcap_dump_done = false,
-  processing_from_pcap_dump_done = false, read_pkts_from_directory = false,
+  read_pkts_from_directory = false,
   read_from_stdin_pipe = false;
 
   firstPktTS.tv_sec = 0;
@@ -310,58 +310,6 @@ static bool idle_flow_account(GenericHashEntry* h, void* user_data,
   Flow* f = (Flow*)h;
 
   f->accountFlowTraffic(true);
-
-  return (false);
-}
-
-/* **************************************************** */
-
-/*
-  Run flow-end housekeeping (flow-end checks + stats propagation to hosts/ASes/networks)
-  on all flows in the hash as soon as the pcap file(s) have been fully processed,
-  without purging them from memory.
-  The flows are then propagated to the view interface (if any), as Flow::housekeep
-  does when a flow ends, so that it gets what has been set on them at their end
-  (e.g. the services of their peers). The enqueue is retried when the view queue
-  is full, as no other housekeeping will propagate them afterwards, until the
-  deadline of the walk: then an error is logged (once) and the remaining flows
-  are enqueued only if there is room (e.g. the view is paused or stuck).
- */
-#define VIEW_ENQUEUE_TIMEOUT_SEC 60
-
-typedef struct {
-  time_t view_enqueue_deadline;
-  bool view_enqueue_timed_out;
-} flow_end_housekeeping_walker_data;
-
-static bool flow_end_housekeeping_walker(GenericHashEntry* h, void* user_data,
-                                         bool* matched) {
-  Flow* f = (Flow*)h;
-  NetworkInterface* iface = f->getInterface();
-  flow_end_housekeeping_walker_data* data =
-      (flow_end_housekeeping_walker_data*)user_data;
-
-  f->flow_end_housekeeping();
-
-  if (iface->isViewed()) {
-    while (!iface->viewEnqueue(time(NULL), f) &&
-           !ntop->getGlobals()->isShutdownRequested()) {
-      if (time(NULL) > data->view_enqueue_deadline) {
-        if (!data->view_enqueue_timed_out) {
-          ntop->getTrace()->traceEvent(
-              TRACE_ERROR,
-              "The view interface is not processing the flows of %s: flows "
-              "not propagated to the view",
-              iface->get_name());
-          data->view_enqueue_timed_out = true;
-        }
-
-        break;
-      }
-
-      _usleep(100);
-    }
-  }
 
   return (false);
 }
@@ -590,26 +538,7 @@ static void* packetPollLoop(void* ptr) {
              NULL /* user_data */);
   }
 
-  /* Do two full scans to make sure all stats are updated
-   * Note: is_purge_idle_interface() together with force_idle=false in all calls to iface->purgeIdle()
-   * is preventing ntopng from moving flows to idle. Only in NetworkInterface::shutdown this is forced. */
-  for (int i = 0; i < 2; i++)
-    iface->purgeIdle(time(NULL), false, true /* Full scan */);
-
-  if (iface->read_from_pcap_dump()) {
-    u_int32_t begin_slot = 0;
-    flow_end_housekeeping_walker_data data;
-
-    data.view_enqueue_deadline = time(NULL) + VIEW_ENQUEUE_TIMEOUT_SEC;
-    data.view_enqueue_timed_out = false;
-
-    /* Run the flow-end housekeeping without purging them to keep them browsable) */
-    iface->get_flows_hash()->walk(&begin_slot, true /* walk_all */,
-                                  flow_end_housekeeping_walker,
-                                  &data /* user_data */);
-  }
-
-  iface->set_pcap_dump_processing_done();
+  iface->endOfInputHousekeeping();
 
   while (iface->isRunning() && (!ntop->getGlobals()->isShutdown())) {
     sleep(1);

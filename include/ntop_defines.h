@@ -125,6 +125,8 @@
 #define ZMQ_FLAG_EVENT_SOCKET                                              \
   (1 << 3) /* indicates this is an event sent on a separate socket (msg_id \
               follows a separate sequence) */
+#define ZMQ_DONE_TOPIC "done" /* Sent by nProbe after processing a pcap file */
+#define ZMQ_DONE_TIMEOUT_SEC 60 /* Max time without messages before terminating anyway (e.g. the nProbe crashed) */
 
 #define LOGIN_URL "/lua/login.lua"
 #define INDEX_URL "/lua/index.lua"

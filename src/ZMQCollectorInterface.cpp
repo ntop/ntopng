@@ -180,6 +180,14 @@ ZMQCollectorInterface::ZMQCollectorInterface(const char* _endpoint)
       }
     }
 
+    if (ntop->getPrefs()->shutdownWhenDone() &&
+        (zmq_setsockopt(subscriber[num_subscribers].socket, ZMQ_SUBSCRIBE,
+                        ZMQ_DONE_TOPIC, strlen(ZMQ_DONE_TOPIC)) != 0))
+      ntop->getTrace()->traceEvent(TRACE_ERROR,
+                                   "Unable to subscribe to topic %s: "
+                                   "--shutdown-when-done will not detect the end of the pcap",
+                                   ZMQ_DONE_TOPIC);
+
     subscriber[num_subscribers].endpoint = strdup(e);
 
     num_subscribers++;
@@ -291,6 +299,7 @@ void ZMQCollectorInterface::collect_flows() {
   u_int32_t zmq_max_num_polls_before_purge = MAX_ZMQ_POLLS_BEFORE_PURGE;
   u_int32_t now = (u_int32_t)time(NULL);
   u_int32_t next_purge_idle = now + FLOW_PURGE_FREQUENCY;
+  u_int32_t done_deadline; /* --shutdown-when-done: moved on every message */
   int rc, size, more;
   size_t more_len;
 
@@ -316,6 +325,8 @@ void ZMQCollectorInterface::collect_flows() {
   for (int i = 0; i < num_subscribers; i++)
     items[i].socket = subscriber[i].socket, items[i].fd = 0,
     items[i].events = ZMQ_POLLIN, items[i].revents = 0;
+
+  done_deadline = (u_int32_t)time(NULL) + ZMQ_DONE_TIMEOUT_SEC;
 
   while (isRunning()) {
     /* Check if State has been switched from Active to Paused from the interface
@@ -358,8 +369,20 @@ void ZMQCollectorInterface::collect_flows() {
         purgeIdle(now);
         next_purge_idle = now + FLOW_PURGE_FREQUENCY;
         zmq_max_num_polls_before_purge = MAX_ZMQ_POLLS_BEFORE_PURGE;
+
+        if (waitsForEndOfInput() && !isInputProcessingDone() &&
+            (now > done_deadline)) {
+          ntop->getTrace()->traceEvent(
+              TRACE_ERROR,
+              "No message received on %s for %u sec while waiting for %s "
+              "(--shutdown-when-done): terminating anyway",
+              ifname, ZMQ_DONE_TIMEOUT_SEC, ZMQ_DONE_TOPIC);
+          endOfInputHousekeeping();
+        }
       }
     } while (rc == 0);
+
+    done_deadline = now + ZMQ_DONE_TIMEOUT_SEC;
 
     /* Receive messages */
     for (int subscriber_id = 0; subscriber_id < num_subscribers;
@@ -737,6 +760,32 @@ void ZMQCollectorInterface::collect_flows() {
               recvStats.num_snmp_interfaces++;
               parseSNMPIntefaces(uncompressed, uncompressed_len, this);
               break;
+
+            case 'd': /* done (--shutdown-when-done only) */
+              if (waitsForEndOfInput() && (probe != NULL)) {
+                bool all_probes_done = true;
+
+                probe->done = true;
+
+                ntop->getTrace()->traceEvent(
+                    TRACE_NORMAL,
+                    "nProbe [source_id: %u] has processed its pcap file %.*s "
+                    "[flows received on %s: %llu]",
+                    source_id, (int)uncompressed_len, uncompressed, ifname,
+                    (unsigned long long)recvStats.num_flows);
+
+                /* Messages of a probe arrive in order: all its flows have
+                 * been processed. Wait for all the probes sending flows. */
+                for (std::unordered_map<u_int32_t, zmq_probe*>::iterator it =
+                         active_probes.begin();
+                     it != active_probes.end(); ++it) {
+                  if (!it->second->done) all_probes_done = false;
+                }
+
+                if (all_probes_done && !isInputProcessingDone())
+                  endOfInputHousekeeping();
+              }
+              break;
           }
 
             /* ntop->getTrace()->traceEvent(TRACE_INFO, "[%s] %s", h->url,
@@ -802,6 +851,13 @@ void ZMQCollectorInterface::lua(lua_State* vm, bool fullStats) {
     lua_insert(vm, -2);
     lua_settable(vm, -3);
   }
+}
+
+/* **************************************************** */
+
+/* With --shutdown-when-done, wait for the nProbe(s) to send ZMQ_DONE_TOPIC */
+bool ZMQCollectorInterface::waitsForEndOfInput() const {
+  return (ntop->getPrefs()->shutdownWhenDone());
 }
 
 /* **************************************************** */

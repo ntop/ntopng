@@ -394,6 +394,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
       last_pkt_rcvd_remote; /* Meaningful only for ZMQ interfaces */
   time_t next_idle_flow_purge, next_idle_host_purge, next_idle_other_purge;
   bool running, shutting_down, is_idle;
+  bool input_processing_done; /* See endOfInputHousekeeping() */
   NetworkStats** networkStats; /* One stats entry per network defined (-m) */
   u_int32_t num_network_stats; /* Entries of networkStats: the networks defined when it was allocated */
   InterfaceStatsHash* interfaceStats;
@@ -1365,8 +1366,11 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   virtual bool read_from_pcap_dump_done() const { return (false); };
   virtual void set_read_from_pcap_dump_done() { ; };
 
-  virtual bool pcap_dump_processing_done() const { return (false); };
-  virtual void set_pcap_dump_processing_done() { ; };
+  /* With --shutdown-when-done ntopng terminates once input (pcap file or
+   * flow collection from nprobe on a pcap file) has been processed */
+  virtual bool waitsForEndOfInput() const { return (false); };
+  inline bool isInputProcessingDone() const { return (input_processing_done); };
+  void endOfInputHousekeeping();
   /*
     Issue a request for user scripts reload. This is called by ntopng when user
     scripts should be reloaded, e.g., after a configuration change.
