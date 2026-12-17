@@ -1,7 +1,7 @@
 -- MODEL_TYPE encoding:
 --   1 = working-hours bidirectional      2 = non-working-hours bidirectional
 --   3 = working-hours unidirectional     4 = non-working-hours unidirectional
--- Working hours = 09:00 <= t < 18:00 (yesterday); non-working = the rest of yesterday.
+-- Working hours = 08:00 <= t < 18:00 (yesterday); non-working = the rest of yesterday.
 -- Bidirectional = traffic in both directions AND no server RST (DST2SRC_TCP_FLAGS & 4)
 --   AND no alert bit 26 = flow_alert_ndpi_unidirectional_traffic, 56 = flow_alert_tcp_no_data_exchanged,
 --   75 = flow_alert_connection_failed, 101 = flow_alert_ndpi_probing_attempt
@@ -371,7 +371,7 @@ ALTER TABLE `traffic_model_daily_v4`
   MODIFY COLUMN `L7_CATEGORY` COMMENT 'nDPI application category identifier (same as flows.L7_CATEGORY)',
   MODIFY COLUMN `IP_DST_PORT` COMMENT 'Destination (server) port number',
   MODIFY COLUMN `PROTOCOL` COMMENT 'IP transport protocol number (6=TCP, 17=UDP, 1=ICMP, etc.)',
-  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class: 1 = bidirectional in working hours (09:00-17:59), 2 = bidirectional in non-working hours, 3 = unidirectional in working hours, 4 = unidirectional in non-working hours. Bidirectional means answered traffic (packets in both directions, no server RST, no unidirectional / no-data / connection-failed / probing alert); unidirectional means unanswered, reset or failed traffic',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class: 1 = bidirectional in working hours (08:00-17:59), 2 = bidirectional in non-working hours, 3 = unidirectional in working hours, 4 = unidirectional in non-working hours. Bidirectional means answered traffic (packets in both directions, no server RST, no unidirectional / no-data / connection-failed / probing alert); unidirectional means unanswered, reset or failed traffic',
   MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day with this key (summed when rows with the same key are merged)',
   MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of the flows of the day in both directions (summed when rows are merged)',
   MODIFY COLUMN `SRC2DST_KB` COMMENT 'Kilobytes sent upstream on the day: from the source (client) to the destination (server). A high value against DST2SRC_KB is an upload, e.g. possible data exfiltration. TOT_KB is the sum of SRC2DST_KB and DST2SRC_KB (summed when rows are merged on tables created with the current definition)',
@@ -394,7 +394,7 @@ ALTER TABLE `traffic_model_daily_v6`
   MODIFY COLUMN `L7_CATEGORY` COMMENT 'nDPI application category identifier (same as flows.L7_CATEGORY)',
   MODIFY COLUMN `IP_DST_PORT` COMMENT 'Destination (server) port number',
   MODIFY COLUMN `PROTOCOL` COMMENT 'IP transport protocol number (6=TCP, 17=UDP, 1=ICMP, etc.)',
-  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class: 1 = bidirectional in working hours (09:00-17:59), 2 = bidirectional in non-working hours, 3 = unidirectional in working hours, 4 = unidirectional in non-working hours. Bidirectional means answered traffic (packets in both directions, no server RST, no unidirectional / no-data / connection-failed / probing alert); unidirectional means unanswered, reset or failed traffic',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class: 1 = bidirectional in working hours (08:00-17:59), 2 = bidirectional in non-working hours, 3 = unidirectional in working hours, 4 = unidirectional in non-working hours. Bidirectional means answered traffic (packets in both directions, no server RST, no unidirectional / no-data / connection-failed / probing alert); unidirectional means unanswered, reset or failed traffic',
   MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day with this key (summed when rows with the same key are merged)',
   MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of the flows of the day in both directions (summed when rows are merged)',
   MODIFY COLUMN `SRC2DST_KB` COMMENT 'Kilobytes sent upstream on the day: from the source (client) to the destination (server). A high value against DST2SRC_KB is an upload, e.g. possible data exfiltration. TOT_KB is the sum of SRC2DST_KB and DST2SRC_KB (summed when rows are merged on tables created with the current definition)',
@@ -412,7 +412,7 @@ ALTER TABLE `server_model_daily_v4`
   MODIFY COLUMN `WHEN` COMMENT 'Day the host was seen acting as a server',
   MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
   MODIFY COLUMN `IPV4_ADDR` COMMENT 'IPv4 address of the host acting as server',
-  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class of the server traffic: 1 = working hours (09:00-17:59), 2 = non-working hours. Only answered (bidirectional) traffic is used, so only 1 and 2 appear',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class of the server traffic: 1 = working hours (08:00-17:59), 2 = non-working hours. Only answered (bidirectional) traffic is used, so only 1 and 2 appear',
   MODIFY COLUMN `SERVER_TYPE` COMMENT 'Type of server: 1 DNS, 2 NTP, 3 DHCP, 4 SMTP, 5 FTP, 6 Windows domain controller (Kerberos and LDAP), 7 SSH, 8 PowerShell, 9 gateway, 10 HTTP or HTTPS (ports 80 and 443), 11 OT/SCADA (nDPI category IoT-Scada). Same ids as scripts/lua/modules/server_types.lua',
   MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day served by the host as this server type',
   MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of those flows in both directions';
@@ -427,7 +427,7 @@ ALTER TABLE `server_model_daily_v6`
   MODIFY COLUMN `WHEN` COMMENT 'Day the host was seen acting as a server',
   MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
   MODIFY COLUMN `IPV6_ADDR` COMMENT 'IPv6 address of the host acting as server',
-  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class of the server traffic: 1 = working hours (09:00-17:59), 2 = non-working hours. Only answered (bidirectional) traffic is used, so only 1 and 2 appear',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class of the server traffic: 1 = working hours (08:00-17:59), 2 = non-working hours. Only answered (bidirectional) traffic is used, so only 1 and 2 appear',
   MODIFY COLUMN `SERVER_TYPE` COMMENT 'Type of server: 1 DNS, 2 NTP, 3 DHCP, 4 SMTP, 5 FTP, 6 Windows domain controller (Kerberos and LDAP), 7 SSH, 8 PowerShell, 9 gateway, 10 HTTP or HTTPS (ports 80 and 443), 11 OT/SCADA (nDPI category IoT-Scada). Same ids as scripts/lua/modules/server_types.lua',
   MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day served by the host as this server type',
   MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of those flows in both directions';
@@ -445,7 +445,7 @@ ALTER TABLE `traffic_model_anomaly_daily`
   MODIFY COLUMN `SRC_ADDR` COMMENT 'Source host that contacted a new destination. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
   MODIFY COLUMN `DST_ADDR` COMMENT 'New destination that the source never contacted in the baseline. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
   MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI layer-7 application protocol identifier of the contact',
-  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class: 1 = bidirectional in working hours (09:00-17:59), 2 = bidirectional in non-working hours, 3 = unidirectional in working hours, 4 = unidirectional in non-working hours. Bidirectional means answered traffic (packets in both directions, no server RST, no unidirectional / no-data / connection-failed / probing alert); unidirectional means unanswered, reset or failed traffic. The contact is new relative to the baseline of the same direction class (bidirectional or unidirectional)',
+  MODIFY COLUMN `MODEL_TYPE` COMMENT 'Traffic class: 1 = bidirectional in working hours (08:00-17:59), 2 = bidirectional in non-working hours, 3 = unidirectional in working hours, 4 = unidirectional in non-working hours. Bidirectional means answered traffic (packets in both directions, no server RST, no unidirectional / no-data / connection-failed / probing alert); unidirectional means unanswered, reset or failed traffic. The contact is new relative to the baseline of the same direction class (bidirectional or unidirectional)',
   MODIFY COLUMN `NUM_FLOWS` COMMENT 'Number of flows of the day of this contact',
   MODIFY COLUMN `TOT_KB` COMMENT 'Total kilobytes of this contact on the day',
   MODIFY COLUMN `SRC_NEW_DSTS` COMMENT 'Number of new destinations of this source on the day in the same direction class: rank by this column, a high value means a scan or lateral movement',
@@ -559,7 +559,7 @@ SELECT
                AND bitAnd(reinterpretAsUInt128(reverse(unhex(ALERTS_MAP))),
                           bitShiftLeft(toUInt128(1), 26) +
                           bitShiftLeft(toUInt128(1), 56) + bitShiftLeft(toUInt128(1), 75) + bitShiftLeft(toUInt128(1), 101)) = 0, 0, 2)
-           + if(toHour(FIRST_SEEN) BETWEEN 9 AND 17, 1, 2)) AS MODEL_TYPE,
+           + if(toHour(FIRST_SEEN) BETWEEN 8 AND 17, 1, 2)) AS MODEL_TYPE,
     count() AS NUM_FLOWS,
     sum(TOTAL_BYTES) / 1024 AS TOT_KB,
     sum(SRC2DST_BYTES) / 1024 AS SRC2DST_KB,
@@ -594,7 +594,7 @@ SELECT
                AND bitAnd(reinterpretAsUInt128(reverse(unhex(ALERTS_MAP))),
                           bitShiftLeft(toUInt128(1), 26) +
                           bitShiftLeft(toUInt128(1), 56) + bitShiftLeft(toUInt128(1), 75) + bitShiftLeft(toUInt128(1), 101)) = 0, 0, 2)
-           + if(toHour(FIRST_SEEN) BETWEEN 9 AND 17, 1, 2)) AS MODEL_TYPE,
+           + if(toHour(FIRST_SEEN) BETWEEN 8 AND 17, 1, 2)) AS MODEL_TYPE,
     count() AS NUM_FLOWS,
     sum(TOTAL_BYTES) / 1024 AS TOT_KB,
     sum(SRC2DST_BYTES) / 1024 AS SRC2DST_KB,
