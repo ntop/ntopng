@@ -138,6 +138,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
       num_active_alerted_flows_error; /* Counts all flow alerts with severity >=
                                          error   */
   std::atomic<u_int32_t> num_active_probes; /* Count active ZMQ probes */
+  std::atomic<u_int32_t> num_one_way_flows; /* Active flows with traffic in one direction only */
   std::atomic<u_int32_t> num_users; /* Lua VMs and queued jobs referencing this
                                        interface (see Ntop::purgeRetiredInterfaces) */
   u_int32_t num_host_dropped_alerts, num_flow_dropped_alerts,
@@ -987,6 +988,9 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   };
   virtual u_int64_t getNumNewFlows();
   virtual u_int getNumFlows();
+  virtual u_int getNumOneWayFlows() { return (num_one_way_flows); };
+  inline void incNumOneWayFlows() { num_one_way_flows++; };
+  inline void decNumOneWayFlows() { num_one_way_flows--; };
   inline u_int getNumL2Devices() { return (numL2Devices); };
   inline u_int getNumHosts() { return ((u_int)totalNumHosts); };
   inline u_int getNumLocalHosts() { return ((u_int)numLocalHosts); };

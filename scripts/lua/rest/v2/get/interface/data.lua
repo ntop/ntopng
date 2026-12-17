@@ -224,6 +224,7 @@ function dumpInterfaceStats(ifid)
 
       if not userHasRestrictions() then
          res["num_flows"] = ifstats.stats.flows
+         res["num_one_way_flows"] = ifstats.stats.one_way_flows
          res["num_hosts"] = ifstats.stats.hosts
          res["num_local_hosts"] = ifstats.stats.local_hosts
          res["num_devices"] = ifstats.stats.devices
@@ -442,6 +443,7 @@ function dumpBriefInterfaceStats(ifid)
 
       if not userHasRestrictions() then
          res["num_flows"] = ifstats.stats.flows
+         res["num_one_way_flows"] = ifstats.stats.one_way_flows
          res["num_hosts"] = ifstats.stats.hosts
          res["num_local_hosts"] = ifstats.stats.local_hosts
          res["num_devices"] = ifstats.stats.devices

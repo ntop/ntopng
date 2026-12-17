@@ -507,6 +507,7 @@ local lang = {
   ["little_endian"] = "Day/Month/Year",
   ["live"] = "Live",
   ["live_flows"] = "Active Flows",
+  ["live_flows_one_way"] = "Active Flows (Unidirectional Flows)",
   ["loading"] = "Loading...",
   ["local_hosts"] = "Local Hosts (Local RX-only Hosts)",
   ["local_hosts_only"] = "Local Hosts",
