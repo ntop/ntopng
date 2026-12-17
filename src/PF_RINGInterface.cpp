@@ -242,7 +242,14 @@ void PF_RINGInterface::singlePacketPollLoop() {
     } else {
       if (sleep_time < max_sleep) sleep_time += step_sleep;
       _usleep(sleep_time);
-      purgeIdle(time(NULL));
+
+      /* Once per second, as dissectPacket() does with traffic */
+      time_t now = time(NULL);
+
+      if (last_purge_idle != (u_int32_t)now) {
+        purgeIdle(now);
+        last_purge_idle = now;
+      }
     }
   }
 }
@@ -300,7 +307,14 @@ void PF_RINGInterface::multiPacketPollLoop() {
     } else {
       if (sleep_time < max_sleep) sleep_time += step_sleep;
       _usleep(sleep_time);
-      purgeIdle(time(NULL));
+
+      /* Once per second, as dissectPacket() does with traffic */
+      time_t now = time(NULL);
+
+      if (last_purge_idle != (u_int32_t)now) {
+        purgeIdle(now);
+        last_purge_idle = now;
+      }
     }
 
     idx ^= 0x1;

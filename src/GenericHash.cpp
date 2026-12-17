@@ -369,6 +369,8 @@ u_int GenericHash::purgeIdle(const struct timeval* tv, bool force_idle,
   /* Visit at least MIN_NUM_VISITED_ENTRIES entries at each iteration regardless
    * of the hash size */
   u_int j;
+  /* Entries added during the walk are visited at the next one */
+  u_int32_t num_entries = current_size;
 
   for (j = 0; j < num_hashes; j++) {
     /*
@@ -377,7 +379,8 @@ u_int GenericHash::purgeIdle(const struct timeval* tv, bool force_idle,
       of entries is reached
     */
     if (!full_scan &&
-        (buckets_checked > upper_num_visited_entries ||
+        (buckets_checked >= num_entries /* All visited: the rest is empty */ ||
+         buckets_checked > upper_num_visited_entries ||
          (j > visit_fraction && buckets_checked > MIN_NUM_VISITED_ENTRIES)))
       break;
 
