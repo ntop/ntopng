@@ -77,6 +77,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   tcp_fingerprint = NULL, ndpi_fingerprint = NULL, tls_blocks = NULL;
   view_cli_os_hint = view_cli_fingerprint_os = ndpi_os_unknown;
   view_cli_os_applied = 0;
+  predominant_alert.ndpi_risk_id = NDPI_NO_RISK,
   predominant_alert.id = flow_alert_normal,
   predominant_alert.category = alert_category_other,
   predominant_alert_score = 0;
