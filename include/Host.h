@@ -37,11 +37,12 @@ class Host : public GenericHashEntry,
   char *asname, *blacklist_name;
   int32_t iface_index; /* Interface index on which this host has been first
                           observed */
-  u_int32_t host_services_bitmap;
+  RelaxedValue<u_int32_t> host_services_bitmap; /* Read by the alerts thread */
   u_int16_t vlan_id;
   u_int16_t observationPointId;
-  u_int16_t host_pool_id;
-  u_int8_t host_pool_id_is_from_mac; /* pool id comes from a MAC match (bool) */
+  /* Rewritten by the pools reload while the packet thread reads them */
+  RelaxedValue<u_int16_t> host_pool_id;
+  RelaxedValue<u_int8_t> host_pool_id_is_from_mac; /* pool id comes from a MAC match (bool) */
   u_int8_t num_remote_access;
   HostStats *stats, *stats_shadow;
   time_t last_stats_reset;
@@ -86,7 +87,7 @@ class Host : public GenericHashEntry,
   /* END Host data */
 
   /* 64-bit tag bitmap: bits 0-31 reserved for ntop, bits 32-63 user-defined */
-  u_int64_t user_tags_bitmap; /* user-defined */
+  RelaxedValue<u_int64_t> user_tags_bitmap; /* user-defined */
   u_int64_t computed_tags_bitmap; /* set programmatically */
 
   /* Counters used by host alerts */
@@ -162,8 +163,9 @@ class Host : public GenericHashEntry,
    *   removeDataFromAssets()) or that can lock other mutexes */
   Mutex m;
   u_int32_t mac_last_seen;
-  u_int8_t num_resolve_attempts;
-  time_t nextResolveAttempt;
+  /* Updated by any thread calling get_name(): a lost increment is harmless */
+  RelaxedValue<u_int8_t> num_resolve_attempts;
+  RelaxedValue<time_t> nextResolveAttempt;
   struct ndpi_in6_addr device_ip; /* IPv4 stored as IPv4-mapped IPv6 */
   u_int32_t device_in_idx, device_out_idx;
 
@@ -171,11 +173,12 @@ class Host : public GenericHashEntry,
   TrafficShaper** host_traffic_shapers;
   bool has_blocking_quota, has_blocking_shaper;
 #endif
-  u_int16_t is_in_broadcast_domain : 1, is_dhcp_host : 1,
-      is_crawler_bot_scanner : 1, is_rx_only : 1, more_then_one_device : 1,
-      stats_reset_requested : 1, name_reset_requested : 1,
-      data_delete_requested : 1, prefs_loaded : 1, deferred_init : 1,
-      _notused : 6;
+  /* Not bitfields: the GUI sets the requests while the packet thread writes the
+   * others, and a bitfield write rewrites all of them */
+  RelaxedValue<bool> is_in_broadcast_domain, is_dhcp_host,
+      is_crawler_bot_scanner, is_rx_only, more_then_one_device,
+      stats_reset_requested, name_reset_requested, data_delete_requested,
+      prefs_loaded, deferred_init;
 
   /* Alert exclusion handling */
 #ifdef NTOPNG_PRO

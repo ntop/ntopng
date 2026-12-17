@@ -73,11 +73,26 @@ class RelaxedValue {
     store(value + v);
     return (*this);
   }
+  inline RelaxedValue& operator|=(T v) {
+    store(value | v);
+    return (*this);
+  }
+  inline RelaxedValue& operator-=(T v) {
+    store(value - v);
+    return (*this);
+  }
   inline RelaxedValue& operator++() { return (*this += 1); }
   inline T operator++(int) {
     T old = value;
 
     store(old + 1);
+    return (old);
+  }
+  inline RelaxedValue& operator--() { return (*this -= 1); }
+  inline T operator--(int) {
+    T old = value;
+
+    store(old - 1);
     return (old);
   }
 };

@@ -39,14 +39,17 @@ FlowDB::FlowDB(NetworkInterface* _iface) : DB(_iface) {
 void FlowDB::getStats(u_int64_t* flow_export_count,
                       u_int64_t* flow_export_drops, u_int64_t* flow_export_rate,
                       bool since_last_checkpoint) {
+  u_int64_t checkpoint_exported = checkpointExportedFlows;
+  float rate = exportRate;
+
   *flow_export_count =
-      exportedFlows - (since_last_checkpoint ? checkpointExportedFlows : 0);
+      exportedFlows - (since_last_checkpoint ? checkpoint_exported : 0);
   *flow_export_drops =
       getNumDroppedFlows() -
       (since_last_checkpoint
            ? (checkpointDroppedFlows + checkpointQueueDroppedFlows)
            : 0);
-  *flow_export_rate = exportRate >= 0 ? exportRate : 0;
+  *flow_export_rate = rate >= 0 ? rate : 0;
 }
 
 /* ******************************************* */

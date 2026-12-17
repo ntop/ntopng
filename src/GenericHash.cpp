@@ -465,7 +465,7 @@ u_int GenericHash::purgeIdle(const struct timeval* tv, bool force_idle,
   ntop->getTrace()->traceEvent(TRACE_NORMAL,
                                "[%s][current_size: %u][visit_fraction: %u/%u "
                                "(visited %u)][buckets_checked: %u]",
-                               name, current_size, visit_fraction, num_hashes,
+                               name, (u_int32_t)current_size, visit_fraction, num_hashes,
                                j, buckets_checked);
 #endif
 
@@ -490,7 +490,7 @@ u_int GenericHash::purgeIdle(const struct timeval* tv, bool force_idle,
         "[%s @ %s] purgeIdle() [num_detached: %u][num_checked: %u][end index: "
         "%u][current_size: %u][visit_fraction: %u]",
         name, iface->get_name(), num_detached, buckets_checked,
-        last_purged_hash, current_size, visit_fraction);
+        last_purged_hash, (u_int32_t)current_size, visit_fraction);
 #endif
 
   return (num_detached);

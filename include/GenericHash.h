@@ -44,7 +44,7 @@ class GenericHash {
       table; /**< Entry table. It is used for maintain an update history */
   char* name;
   u_int32_t num_hashes;    /**< Number of hash */
-  u_int32_t current_size;  /**< Current size of hash (including idle or
+  RelaxedValue<u_int32_t> current_size;  /**< Current size of hash (including idle or
                               ready-to-purge elements) */
   u_int32_t max_hash_size; /**< Max size of hash */
   u_int32_t

@@ -143,7 +143,9 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   u_int32_t num_host_dropped_alerts, num_flow_dropped_alerts,
       num_other_dropped_alerts, last_purge_idle, num_deduplicated_flows;
   u_int64_t num_written_alerts, num_alerts_queries, score_as_cli, score_as_srv;
-  u_int64_t num_new_flows;
+  RelaxedValue<u_int64_t> num_new_flows; /* As the other RelaxedValue below:
+                                            written by the packet thread,
+                                            read by lua() */
   time_t last_ndpi_reload;
   bool ndpi_cleanup_needed;
   struct {
@@ -312,7 +314,8 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
       hostAlertsDequeueLoopCreated;
   bool has_too_many_hosts, has_too_many_flows, mtuWarningShown;
   bool flow_dump_disabled_by_user, flow_dump_disabled_by_backend;
-  u_int32_t ifSpeed, scalingFactor, numL2Devices;
+  u_int32_t ifSpeed, scalingFactor;
+  RelaxedValue<u_int32_t> numL2Devices;
   std::atomic<u_int64_t> totalNumHosts;
   std::atomic<u_int64_t> numTotalRxOnlyHosts; /* subset of numTotalRxOnlyHosts
                            that have received but never sent any traffic */
@@ -320,10 +323,10 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   std::atomic<u_int64_t> numLocalRxOnlyHosts; /* subset of numLocalHosts that
                            have received but never sent any traffic */
   /* Those will hold counters at checkpoints */
-  u_int64_t checkpointPktCount, checkpointBytesCount, checkpointPktDropCount,
-      checkpointDroppedAlertsCount;
-  u_int64_t checkpointTrafficSent, checkpointTrafficRcvd, checkpointPacketsSent,
-      checkpointPacketsRcvd;
+  RelaxedValue<u_int64_t> checkpointPktCount, checkpointBytesCount,
+      checkpointPktDropCount, checkpointDroppedAlertsCount;
+  RelaxedValue<u_int64_t> checkpointTrafficSent, checkpointTrafficRcvd,
+      checkpointPacketsSent, checkpointPacketsRcvd;
   u_int16_t ifMTU;
   int cpu_affinity; /**< Index of physical core where the network interface
                        works. */
@@ -383,12 +386,12 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 
   StatsManager* statsManager;
   HostPools* host_pools;
-  bool has_vlan_packets, has_ebpf_events, has_mac_addresses,
+  RelaxedValue<bool> has_vlan_packets, has_ebpf_events, has_mac_addresses,
       has_seen_dhcp_addresses;
   bool has_seen_pods, has_seen_containers, has_external_alerts, has_hr_flows;
-  time_t last_pkt_rcvd,
-      last_pkt_rcvd_remote, /* Meaningful only for ZMQ interfaces */
-      next_idle_flow_purge, next_idle_host_purge, next_idle_other_purge;
+  RelaxedValue<time_t> last_pkt_rcvd,
+      last_pkt_rcvd_remote; /* Meaningful only for ZMQ interfaces */
+  time_t next_idle_flow_purge, next_idle_host_purge, next_idle_other_purge;
   bool running, shutting_down, is_idle;
   NetworkStats** networkStats; /* One stats entry per network defined (-m) */
   u_int32_t num_network_stats; /* Entries of networkStats: the networks defined when it was allocated */

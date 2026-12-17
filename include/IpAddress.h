@@ -28,7 +28,7 @@ struct ipAddress {
   u_int8_t ipVersion : 3 /* Either 4 or 6 */, loopbackIP : 1, privateIP : 1,
       multicastIP : 1, broadcastIP : 1, blacklistedIP : 1, localIP : 1;
 
-  u_int8_t gateway : 1, unused : 7;
+  u_int8_t gateway; /* Not a bitfield: set at runtime, see setGateway() */
   /* TODO: These 2 fields don't belong here */
   u_int32_t services_bitmap; /* HostService bitmap */
   u_int64_t tags_bitmap;
@@ -136,8 +136,11 @@ class IpAddress {
   }
   inline u_int64_t getTagsMap() const { return addr.tags_bitmap; }
 
-  inline bool isGateway() const { return (addr.gateway); }
-  inline void setGateway(bool is_gateway) { addr.gateway = is_gateway; }
+  /* Set by the host housekeeping while other threads read the address */
+  inline bool isGateway() const { return (__atomic_load_n(&addr.gateway, __ATOMIC_RELAXED)); }
+  inline void setGateway(bool is_gateway) {
+    __atomic_store_n(&addr.gateway, (u_int8_t)is_gateway, __ATOMIC_RELAXED);
+  }
   /* NOTE: update Host::updateView() when adding new services */
 
   char* get_country(char* buf, u_int buf_len);

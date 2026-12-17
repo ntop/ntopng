@@ -38,7 +38,8 @@ class Mac : public GenericHashEntry {
   u_int32_t num_remote_hosts; 
   bool special_mac, lockDeviceTypeChanges, broadcast_mac, empty_mac;
   std::atomic<bool> asset_map_updated;
-  bool stats_reset_requested, data_delete_requested, is_router;
+  RelaxedValue<bool> stats_reset_requested, data_delete_requested; /* Set by the GUI */
+  bool is_router;
   const char* manuf;
   MacStats *stats, *stats_shadow;
   time_t last_stats_reset;

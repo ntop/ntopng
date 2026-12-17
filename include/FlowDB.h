@@ -27,13 +27,14 @@
 class FlowDB : public DB {
  private:
   struct timeval lastUpdateTime;
-  float exportRate;
-  u_int64_t exportedFlows, lastExportedFlows;
+  /* Written by the dump and stats threads, read by lua() */
+  RelaxedValue<float> exportRate;
+  RelaxedValue<u_int64_t> exportedFlows, lastExportedFlows;
   /* Multiple threads can inc in case of view interfaces */
   std::atomic<u_int32_t> droppedFlows;
   std::atomic<u_int32_t> queueDroppedFlows;
-  u_int64_t checkpointExportedFlows;
-  u_int32_t checkpointDroppedFlows, checkpointQueueDroppedFlows;
+  RelaxedValue<u_int64_t> checkpointExportedFlows;
+  RelaxedValue<u_int32_t> checkpointDroppedFlows, checkpointQueueDroppedFlows;
 
  public:
   FlowDB(NetworkInterface* _iface);

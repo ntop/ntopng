@@ -477,7 +477,7 @@ void Host::updateHostPool(bool isInlineCall, bool firstUpdate) {
       char buf[128];
       ntop->getTrace()->traceEvent(TRACE_NORMAL,
                                    "Cloned shapers for %s [host pool: %i]",
-                                   ip.print(buf, sizeof(buf)), host_pool_id);
+                                   ip.print(buf, sizeof(buf)), (int)host_pool_id);
 #endif
     }
   }
@@ -487,7 +487,7 @@ void Host::updateHostPool(bool isInlineCall, bool firstUpdate) {
   char buf[128];
   ntop->getTrace()->traceEvent(TRACE_NORMAL,
                                "Updating host pool for %s [host pool: %i]",
-                               ip.print(buf, sizeof(buf)), host_pool_id);
+                               ip.print(buf, sizeof(buf)), (int)host_pool_id);
 #endif
 }
 
@@ -1102,7 +1102,7 @@ char* Host::get_name(char* buf, u_int buf_len,
                              ? now + MIN_HOST_RESOLUTION_FREQUENCY
                              : (time_t)-1;
 
-  num_resolve_attempts++;
+  num_resolve_attempts = num_resolve_attempts + 1; /* Not ++: several writers */
 
   getServerName(name_buf, sizeof(name_buf));
   if (name_buf[0] && !Utils::isIPAddress(name_buf)) goto out;

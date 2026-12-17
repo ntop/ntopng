@@ -192,14 +192,14 @@ void ThreadedActivityStats::luaTimeseriesStats(lua_State* vm) {
 
 void ThreadedActivityStats::setNotExecutedActivity(bool _not_executed) {
   not_executed = _not_executed;
-  if (_not_executed) num_not_executed++;
+  if (_not_executed) num_not_executed = num_not_executed + 1; /* Not ++: scheduler and worker */
 }
 
 /* ******************************************* */
 
 void ThreadedActivityStats::setSlowPeriodicActivity(bool _slow) {
   is_slow = _slow;
-  if (_slow) num_is_slow++;
+  if (_slow) num_is_slow = num_is_slow + 1; /* Not ++: scheduler and worker */
 }
 
 /* ******************************************* */
