@@ -502,7 +502,7 @@ typedef enum {
   HOST_SERVICE_HTTP = 7,
   HOST_SERVICE_SSH = 8,
   HOST_SERVICE_RDP = 9,
-  HOST_SERVICE_OT = 10, /* Modbus, S7Comm, Profinet */
+  HOST_SERVICE_OT = 10, /* Protocols: Flow::isOT() */
   /* 11, 12: retired (S7Comm and Profinet, now HOST_SERVICE_OT), do not reuse */
   HOST_SERVICE_GATEWAY = 13,
   HOST_SERVICE_POWERSHELL = 14,

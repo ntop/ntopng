@@ -2,18 +2,18 @@
 title: "Industrial Monitoring"
 description: "Operational Technology (OT) refers to computing systems that are used to manage industrial operations. ntopng supports some Industrial Control Systems..."
 outline: [2, 3]
-lastUpdated: 2026-11-04T10:23:56+01:00
+lastUpdated: 2026-12-17T09:28:28+01:00
 ---
 # Industrial Monitoring {#industrial-monitoring}
 
-Operational Technology (OT) refers to computing systems that are used to manage industrial operations. ntopng supports some Industrial Control Systems (ICS), often managed via Supervisory Control and Data Acquisition (SCADA) systems. Via nDPI it can detect protocols such as Modbus, S7Comm, PROFINET, IEC 60870-5-104 and BACnet. In addition to this, ntopng provides an extensive analysis of some of these protocols.
+Operational Technology (OT) refers to computing systems that are used to manage industrial operations. ntopng supports some Industrial Control Systems (ICS), often managed via Supervisory Control and Data Acquisition (SCADA) systems. Via nDPI it can detect protocols such as Modbus, S7Comm, PROFINET, IEC 60870-5-104, DNP3 and BACnet. In addition to this, ntopng provides an extensive analysis of some of these protocols.
 
 ntopng is a monitoring tool able to detect "generic" and behavioural issues that can disrupt an OT network. They include (but are not limited to):
 
 - New device detection and invalid MAC/IP combinations
 - Device traffic behavioural analysis (e.g. traffic misbehaving, peaks in traffic)
 - New protocols and services: detect when a device changes the provided services (e.g. an HTTPS server is spawned) or a new protocol is used as client
-- Unexpected (rogue) OT servers: the hosts serving Modbus, S7Comm or PROFINET (e.g. the PLCs) can be listed in the *OT Servers* of *Settings -> Network Configuration*. Listed or observed, they get the *OT Server* tag (see [Tags](/basic_concepts/tags.md#tags)); with the *Unexpected (Rogue) OT Server* check enabled, a host not in the list answering one of these protocols triggers an alert
+- Unexpected (rogue) OT servers: the hosts serving Modbus, S7Comm, PROFINET, IEC 60870-5-104 or DNP3 (e.g. the PLCs, RTUs and outstations) can be listed in the *OT Servers* of *Settings -> Network Configuration*. With the *Unexpected (Rogue) OT Server* check enabled, a host not in the list answering one of these protocols triggers an alert. Listed hosts get the *OT Server* tag, as do the hosts observed serving Modbus, S7Comm or PROFINET (see [Tags](/basic_concepts/tags.md#tags))
 
 In addition to the above services, specific protocols are supported in detail. This section lists the main protocols for which ntopng provides advanced monitoring features.
 

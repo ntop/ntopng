@@ -1502,9 +1502,10 @@ Detects a rogue DHCP server: a host handing out IP addresses that is not in the 
 Detects a rogue OT server: a host answering an industrial protocol that is not in the list of allowed OT servers. See [Industrial Monitoring](/scada/index.md).
 
 **Triggered when:**
-- The flow is an OT flow (Modbus, S7Comm or PROFINET).
+- The flow is an OT flow (Modbus, S7Comm, PROFINET, IEC 60870-5-104 or DNP3) detected by DPI (not guessed from the port), and its server answered.
 - Its server is not in the OT Servers list configured under Policies / Network Configuration (matched on the flow VLAN, or VLAN 0). The server is reported as the attacker.
 - If no OT server is configured, the check never fires.
+- A DNP3 outstation in dual-endpoint mode can open the connection to its master: then the master is the server of the flow, and needs to be listed too.
 
 **Configure:** No parameters: only the enable switch. The OT servers are set in [Network Configuration](/ui_guide/admin/network_config.md).
 

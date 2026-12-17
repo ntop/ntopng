@@ -738,14 +738,22 @@ class Flow : public GenericHashEntry {
             (isProto(NDPI_PROTOCOL_RTP) || isProto(NDPI_PROTOCOL_SRTP)));
   }
   inline bool isIEC60870() const { return (isProto(NDPI_PROTOCOL_IEC60870)); }
+  inline bool isDNP3() const { return (isProto(NDPI_PROTOCOL_DNP3));         }
   inline bool isModbus() const { return (isProto(NDPI_PROTOCOL_MODBUS));     }
   inline bool isS7Comm() const { return (isProto(NDPI_PROTOCOL_S7COMM));     }
   inline bool isProfinet() const {
     return (isProto(NDPI_PROTOCOL_PROFINET_IO));
   }
-  /* OT protocols of the OT servers (HOST_SERVICE_OT). Keep in sync with
-   * server_types.ot (pro/scripts/lua/modules/server_types.lua) */
-  inline bool isOT() const { return (isModbus() || isS7Comm() || isProfinet()); }
+  /* OT protocols with a well defined server (HOST_SERVICE_OT, Unexpected OT
+   * Server check): TCP client/server protocols where the PLC, RTU or outstation
+   * is the responder. Deliberately narrower than server_types.ot
+   * (pro/scripts/lua/modules/server_types.lua, the whole nDPI SCADA category,
+   * used by the traffic model): peer-to-peer protocols such as BACnet/IP or
+   * KNXnet/IP have no server to blame */
+  inline bool isOT() const {
+    return (isModbus() || isS7Comm() || isProfinet() || isIEC60870() ||
+            isDNP3());
+  }
   inline bool isMDNS() const { return (isProto(NDPI_PROTOCOL_MDNS));        }
   inline bool isSSDP() const { return (isProto(NDPI_PROTOCOL_SSDP));        }
   /* SMB flows (NetBIOS.SMBv23) are not NetBIOS flows: they use protos.smb,
