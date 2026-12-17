@@ -1,8 +1,8 @@
 --
 -- (C) 2013-26 - ntop.org
 --
--- Developer > MCP: tools of the ntopng MCP server
--- see pro/http_src/vue/page-mcp.vue
+-- Developer > Documentation: tabs REST API (pro/http_src/vue/page-rest-api.vue)
+-- and MCP (pro/http_src/vue/page-mcp.vue)
 --
 
 local dirs = ntop.getDirs()
@@ -13,7 +13,7 @@ local page_utils = require "page_utils"
 
 sendHTTPContentTypeHeader('text/html')
 
-page_utils.print_header_and_set_active_menu_entry(page_utils.menu_entries.mcp)
+page_utils.print_header_and_set_active_menu_entry(page_utils.menu_entries.documentation)
 
 dofile(dirs.installdir .. "/scripts/lua/inc/menu.lua")
 

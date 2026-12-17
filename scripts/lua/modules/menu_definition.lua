@@ -422,20 +422,10 @@ return function(f)
         icon = "fas fa-code",
         hidden = f.is_oem or f.no_developer_cap or f.no_developer_menu,
         entries = {{
-            key = "rest_api",
-            i18n = "swagger_api",
-            icon = "fas fa-plug",
-            url = "/lua/swagger.lua"
-        }, {
-            key = "mcp",
-            i18n = "mcp_api",
-            icon = "fas fa-robot",
-            url = "/lua/mcp.lua",
-            hidden = not f.is_enterprise_m or f.no_ch_support,
-            reason = {
-                not f.is_enterprise_m and reason("pro", "menu.reason.no_enterprise_m", "menu.suggestion.no_enterprise_m") or nil,
-                f.no_ch_support and ch_support_reason(f) or nil,
-            },
+            key = "documentation",
+            i18n = "documentation",
+            icon = "fas fa-book",
+            url = "/lua/documentation.lua"
         }, {
             key = "divider",
             i18n = "menu_group.internals",
