@@ -1488,13 +1488,13 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   */
   u_int64_t dequeueFlowAlertsFromChecks(u_int budget);
   inline FlowChecksExecutor* getFlowCheckExecutor() {
-    return (flow_checks_executor);
+    return (__atomic_load_n(&flow_checks_executor, __ATOMIC_ACQUIRE));
   }
 
   /* Same as above but for hosts */
   u_int64_t dequeueHostAlertsFromChecks(u_int budget);
   inline HostChecksExecutor* getHostCheckExecutor() {
-    return (host_checks_executor);
+    return (__atomic_load_n(&host_checks_executor, __ATOMIC_ACQUIRE));
   }
   HostCheck* getCheck(HostCheckID t);
 

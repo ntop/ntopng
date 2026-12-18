@@ -4906,7 +4906,7 @@ void Ntop::checkReloadFlowChecks() {
     for (int i = 0; i < get_num_interfaces(); i++)
       iface[i]->reloadFlowChecks(tmp_flow_checks_loader);
 
-    flow_checks_loader = tmp_flow_checks_loader;
+    __atomic_store_n(&flow_checks_loader, tmp_flow_checks_loader, __ATOMIC_RELEASE);
 
     if (old) {
       sleep(2); /* Make sure nobody is using the old one */
@@ -4944,7 +4944,7 @@ void Ntop::checkReloadHostChecks() {
     for (int i = 0; i < get_num_interfaces(); i++)
       iface[i]->reloadHostChecks(tmp_host_checks_loader);
 
-    host_checks_loader = tmp_host_checks_loader;
+    __atomic_store_n(&host_checks_loader, tmp_host_checks_loader, __ATOMIC_RELEASE);
 
     if (old) {
       sleep(2); /* Make sure nobody is using the old one */
@@ -6034,7 +6034,7 @@ bool Ntop::isUnexpectedSrcVLAN(int family, void* src_addr, u_int16_t vlan_id) {
 /* ******************************************* */
 
 bool Ntop::luaFlowCheckInfo(lua_State* vm, const std::string &check_name) const {
-  FlowChecksLoader* fcl = flow_checks_loader;
+  FlowChecksLoader* fcl = __atomic_load_n(&flow_checks_loader, __ATOMIC_ACQUIRE);
   if (fcl) return fcl->luaCheckInfo(vm, check_name);
 
   return false;
@@ -6043,7 +6043,7 @@ bool Ntop::luaFlowCheckInfo(lua_State* vm, const std::string &check_name) const 
 /* ******************************************* */
 
 bool Ntop::luaHostCheckInfo(lua_State* vm, const std::string &check_name) const {
-  HostChecksLoader* hcl = host_checks_loader;
+  HostChecksLoader* hcl = __atomic_load_n(&host_checks_loader, __ATOMIC_ACQUIRE);
   if (hcl) return hcl->luaCheckInfo(vm, check_name);
 
   return false;
@@ -6554,8 +6554,8 @@ bool Ntop::createRuntimeInterface(char* name, char* source, int* iface_id) {
   }
 
   initInterface(new_iface, disable_dump /* disable flow dump to db */);
-  new_iface->reloadFlowChecks(flow_checks_loader);
-  new_iface->reloadHostChecks(host_checks_loader);
+  new_iface->reloadFlowChecks(getFlowChecksLoader());
+  new_iface->reloadHostChecks(getHostChecksLoader());
   new_iface->allocateStructures(true /* disable flow dump to db */);
   new_iface->startPacketPolling();
 

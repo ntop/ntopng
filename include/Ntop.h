@@ -954,11 +954,13 @@ class Ntop {
   // void getLocalAddresses(lua_State* vm) {
   // return(local_network_tree.getAddresses(vm)); };
 
-  inline FlowChecksLoader* getFlowChecksLoader() {
-    return (flow_checks_loader);
+  /* Replaced by checkReloadFlowChecks()/checkReloadHostChecks(): acquire pairs
+   * with their release store */
+  inline FlowChecksLoader* getFlowChecksLoader() const {
+    return (__atomic_load_n(&flow_checks_loader, __ATOMIC_ACQUIRE));
   }
-  inline HostChecksLoader* getHostChecksLoader() {
-    return (host_checks_loader);
+  inline HostChecksLoader* getHostChecksLoader() const {
+    return (__atomic_load_n(&host_checks_loader, __ATOMIC_ACQUIRE));
   }
   inline u_int8_t getFlowAlertScore(FlowAlertTypeEnum alert_id) const {
     return flow_alerts_loader.getAlertScore(alert_id);
@@ -1002,7 +1004,9 @@ class Ntop {
   bool luaFlowCheckInfo(lua_State* vm, const std::string &check_name) const;
   bool luaHostCheckInfo(lua_State* vm, const std::string &check_name) const;
   inline ndpi_risk getUnhandledRisks() const {
-    return flow_checks_loader ? flow_checks_loader->getUnhandledRisks() : 0;
+    FlowChecksLoader* fcl = getFlowChecksLoader();
+
+    return fcl ? fcl->getUnhandledRisks() : 0;
   };
 #ifndef HAVE_NEDGE
   bool initPublisher();

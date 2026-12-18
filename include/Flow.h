@@ -1234,12 +1234,14 @@ class Flow : public GenericHashEntry {
    * not used concurrently by subinterfaces since hosts are shared between all
    * the subinterfaces of the same ViewInterface. */
   inline Host* getViewSharedClient() {
-    return (viewFlowStats ? viewFlowStats->getViewSharedClient()
-                          : get_cli_host());
+    ViewInterfaceFlowStats* vfs = getViewInterfaceFlowStats();
+
+    return (vfs ? vfs->getViewSharedClient() : get_cli_host());
   };
   inline Host* getViewSharedServer() {
-    return (viewFlowStats ? viewFlowStats->getViewSharedServer()
-                          : get_srv_host());
+    ViewInterfaceFlowStats* vfs = getViewInterfaceFlowStats();
+
+    return (vfs ? vfs->getViewSharedServer() : get_srv_host());
   };
 #else
   inline Host* getViewSharedClient() { return (get_cli_host()); }
@@ -1652,8 +1654,9 @@ class Flow : public GenericHashEntry {
   void setDstPeerAS(u_int32_t v);
 
 #ifdef NTOPNG_PRO
+  /* Allocated by the view thread, read also by the viewed interface thread */
   inline ViewInterfaceFlowStats* getViewInterfaceFlowStats() {
-    return (viewFlowStats);
+    return (__atomic_load_n(&viewFlowStats, __ATOMIC_ACQUIRE));
   }
 
   void postDetectionCallback();

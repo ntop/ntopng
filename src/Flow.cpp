@@ -5878,9 +5878,12 @@ bool Flow::get_partial_traffic_stats_view(
   if (!partial) return (false);
 
   if (!viewFlowStats) {
-    if (!(viewFlowStats = new (std::nothrow) ViewInterfaceFlowStats()))
-      return (false);
+    ViewInterfaceFlowStats* vfs = new (std::nothrow) ViewInterfaceFlowStats();
 
+    if (!vfs) return (false);
+
+    /* Release: the viewed interface thread sees it fully built */
+    __atomic_store_n(&viewFlowStats, vfs, __ATOMIC_RELEASE);
     *first_partial = true;
   } else
     *first_partial = false;
@@ -9611,14 +9614,17 @@ bool Flow::setAlertsMap(FlowAlert* alert) {
   ViewInterface* viewedBy = getInterface()->viewedBy();
 
   if (viewedBy) {
-    Mac *srcMac = NULL, *dstMac = NULL;
-    Host *cli_host, *srv_host;
-    viewedBy->findFlowHosts(getInterfaceIndex(), get_vlan_id(),
-                            getObservationPointId(), getPrivateFlowId(),
-                            srcMac, (IpAddress*)get_cli_ip_addr(), &cli_host,
-                            dstMac, (IpAddress*)get_srv_ip_addr(), &srv_host);
-    if ((cli_host && cli_host->isFlowAlertDisabled(alert_type)) ||
-        (srv_host && srv_host->isFlowAlertDisabled(alert_type))) {
+    /* The hosts of the view belong to the view thread (findFlowHosts() would
+     * create them from here): the exclusions only need VLAN and IP */
+    AlertExclusions* exclusions = ntop->getAlertExclusions();
+    IpAddress *cli_ip = (IpAddress*)get_cli_ip_addr(),
+              *srv_ip = (IpAddress*)get_srv_ip_addr();
+
+    if (exclusions &&
+        ((cli_ip && exclusions->isFlowAlertDisabled(get_vlan_id(), cli_ip,
+                                                    alert_type)) ||
+         (srv_ip && exclusions->isFlowAlertDisabled(get_vlan_id(), srv_ip,
+                                                    alert_type)))) {
       delete alert;
       return false;
     }

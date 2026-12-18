@@ -8619,7 +8619,8 @@ void NetworkInterface::reloadFlowChecks(FlowChecksLoader* fcbl) {
 
   if (prev_flow_checks_executor) delete prev_flow_checks_executor;
   prev_flow_checks_executor = flow_checks_executor;
-  flow_checks_executor = fce;
+  /* Release: the packet threads see the executor and its checks fully built */
+  __atomic_store_n(&flow_checks_executor, fce, __ATOMIC_RELEASE);
 }
 
 /* **************************************************** */
@@ -8637,7 +8638,8 @@ void NetworkInterface::reloadHostChecks(HostChecksLoader* hcbl) {
 
   if (prev_host_checks_executor) delete prev_host_checks_executor;
   prev_host_checks_executor = host_checks_executor;
-  host_checks_executor = hce;
+  /* Release: the packet threads see the executor and its checks fully built */
+  __atomic_store_n(&host_checks_executor, hce, __ATOMIC_RELEASE);
 }
 
 /* **************************************************** */
@@ -12782,39 +12784,39 @@ void NetworkInterface::updateServiceMap(Flow* f) {
 /* *************************************** */
 
 HostCheck* NetworkInterface::getCheck(HostCheckID t) {
-  return (host_checks_executor->getCheck(t));
+  return (getHostCheckExecutor()->getCheck(t));
 }
 
 /* *************************************** */
 
 void NetworkInterface::execFlowBeginChecks(Flow* f) {
-  if (flow_checks_executor) {
-    flow_checks_executor->execChecks(f, flow_check_flow_begin);
-  }
+  FlowChecksExecutor* fce = getFlowCheckExecutor();
+
+  if (fce) fce->execChecks(f, flow_check_flow_begin);
 }
 
 /* *************************************** */
 
 void NetworkInterface::execProtocolDetectedChecks(Flow* f) {
-  if (flow_checks_executor) {
-    flow_checks_executor->execChecks(f, flow_check_protocol_detected);
-  }
+  FlowChecksExecutor* fce = getFlowCheckExecutor();
+
+  if (fce) fce->execChecks(f, flow_check_protocol_detected);
 }
 
 /* *************************************** */
 
 void NetworkInterface::execPeriodicUpdateChecks(Flow* f) {
-  if (flow_checks_executor) {
-    flow_checks_executor->execChecks(f, flow_check_periodic_update);
-  }
+  FlowChecksExecutor* fce = getFlowCheckExecutor();
+
+  if (fce) fce->execChecks(f, flow_check_periodic_update);
 }
 
 /* *************************************** */
 
 void NetworkInterface::execFlowEndChecks(Flow* f) {
-  if (flow_checks_executor) {
-    flow_checks_executor->execChecks(f, flow_check_flow_end);
-  }
+  FlowChecksExecutor* fce = getFlowCheckExecutor();
+
+  if (fce) fce->execChecks(f, flow_check_flow_end);
 }
 
 /* *************************************** */
@@ -12857,7 +12859,9 @@ void NetworkInterface::luaAnomalies(lua_State* vm) {
 /* *************************************** */
 
 void NetworkInterface::execHostChecks(Host* h) {
-  if (host_checks_executor) host_checks_executor->execChecks(h);
+  HostChecksExecutor* hce = getHostCheckExecutor();
+
+  if (hce) hce->execChecks(h);
 }
 
 /* *************************************** */
