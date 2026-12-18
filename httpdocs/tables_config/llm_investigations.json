@@ -1,0 +1,107 @@
+{
+  "id": "llm_investigations",
+  "paging": false,
+  "display_empty_rows": false,
+  "empty_message_i18n": "table_empty.ai_investigations",
+  "enable_search": true,
+  "default_sort": {
+    "column_id": "name",
+    "sort": 1
+  },
+  "columns": [
+    {
+      "id": "actions",
+      "title_i18n": "actions",
+      "sortable": false,
+      "min-width": "128px",
+      "max-width": "128px",
+      "sticky": true,
+      "class": [
+        "text-nowrap",
+        "text-center"
+      ],
+      "render_v_node_type": "split_button",
+      "button_def_array": [
+        {
+          "id": "view",
+          "icon": "fas fa-eye",
+          "title_i18n": "ai_investigations_page.view",
+          "event_id": "click_button_view"
+        },
+        {
+          "id": "run",
+          "icon": "fas fa-play",
+          "title_i18n": "ai_investigations_page.run_now",
+          "event_id": "click_button_run"
+        },
+        {
+          "id": "edit",
+          "icon": "fas fa-edit",
+          "title_i18n": "edit",
+          "event_id": "click_button_edit"
+        },
+        {
+          "id": "delete",
+          "icon": "fas fa-trash",
+          "title_i18n": "delete",
+          "danger": true,
+          "event_id": "click_button_delete"
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "title_i18n": "name",
+      "data_field": "name",
+      "sortable": true,
+      "class": [
+        "text-nowrap"
+      ]
+    },
+    {
+      "id": "period",
+      "title_i18n": "ai_investigations_page.period",
+      "data_field": "period",
+      "sortable": true,
+      "class": [
+        "text-nowrap"
+      ]
+    },
+    {
+      "id": "recipient",
+      "title_i18n": "ai_investigations_page.recipient",
+      "data_field": "recipient",
+      "sortable": true,
+      "class": [
+        "text-nowrap"
+      ]
+    },
+    {
+      "id": "last_run",
+      "title_i18n": "ai_investigations_page.last_run",
+      "data_field": "last_run",
+      "sortable": true,
+      "class": [
+        "text-nowrap"
+      ]
+    },
+    {
+      "id": "last_status",
+      "title_i18n": "ai_investigations_page.last_status",
+      "data_field": "last_status",
+      "sortable": true,
+      "class": [
+        "text-nowrap"
+      ]
+    },
+    {
+      "id": "enabled",
+      "title_i18n": "status",
+      "data_field": "enabled",
+      "sortable": true,
+      "class": [
+        "text-nowrap"
+      ]
+    }
+  ]
+}

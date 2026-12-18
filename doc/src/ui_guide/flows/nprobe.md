@@ -2,6 +2,8 @@
 title: "nProbe Instances: Monitor Your NetFlow/IPFIX/sFlow Collectors and Probes"
 description: "Health of every nProbe sending flows to ntopng: version, license, exported and dropped flows and packets, flow exporters and their interfaces."
 outline: [2, 3]
+tab_param: page
+tabs: ["nprobe|nProbe", "exporters|Exporters", "interfaces|Interfaces", "exporter_map|Exporters Map", "sites_map|Sites", "historical_probe|Historical Data"]
 ---
 
 # nProbe {#nprobe}

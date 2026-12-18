@@ -794,6 +794,9 @@ local function format_notification_subject(notifications)
       elseif notification.notification_type == "wazuh_alerts" then
          subject = notification.title or i18n("wazuh_alert_config.wazuh_alerts")
 
+      elseif notification.notification_type == "investigations" then
+         subject = notification.title or i18n("ai_investigations_page.title")
+
       elseif notification.issue and (#notifications == 1) then
          -- Issue notification (see issue_notifications.lua), e.g. Issue #12 Opened
          subject = i18n("issues.notification." .. notification.issue.event, { id = notification.issue.issue_id })
@@ -833,6 +836,18 @@ local function format_notification(notification, options)
 
    elseif (notification.notification_type == "wazuh_alerts") then
       -- if message is already plain text, nothing to do
+      handled = true
+
+   elseif (notification.notification_type == "investigations") then
+      -- Markdown report written by nAnalyst. In an email it is the HTML report when there is one (Enterprise XL),
+      -- otherwise the plain text, escaped, keeping its lines
+      if(not options or not options.nohtml) then
+         if notification.html then
+            message = notification.html
+         else
+            message = message:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;"):gsub("\n", "<br>")
+         end
+      end
       handled = true
 
    end

@@ -2,6 +2,8 @@
 title: "Autonomous Systems: Traffic per ISP and Network Operator (ASN)"
 description: "Network traffic analysis per autonomous system (ASN): which ISPs and operators your hosts talk to, with traffic, score, alerts and transit ASN statistics."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "historical|Historical Data"]
 ---
 
 # Autonomous Systems {#autonomous-systems}

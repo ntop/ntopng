@@ -2,6 +2,10 @@
 title: "Traffic Model: Server Discovery and Baseline for Network Traffic Analysis"
 description: "Learn which servers (DNS, SSH, HTTP, DHCP...) your clients use, spot new or silent servers and compare days: network traffic analysis (NTA) and anomaly detection."
 outline: [2, 3]
+tab_param: tab
+tabs: ["summary|Summary", "new|New Servers", "inactive|Inactive Servers"]
+filter_syntax: value
+filters: ["status|Status|EXPECTED=Active;UNEXPECTED=New;MISSING=Inactive"]
 ---
 
 # Traffic Model {#traffic-model}

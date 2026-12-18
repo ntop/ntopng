@@ -2,6 +2,10 @@
 title: "Hosts: Live Inventory of Network Hosts with Traffic, Score and Alerts"
 description: "List of every active host on the network: IP, name, flows, alerts, risk score, traffic and throughput, with filters, plus the activity of local hosts over time."
 outline: [2, 3]
+tab_param: page
+tabs: ["active_hosts|Live Hosts", "local_hosts_report|Loc. Hosts Activity"]
+filter_syntax: value
+filters: ["version|IP Version|4=IPv4 Only;6=IPv6 Only", "network|Local Network|", "vlan|VLAN|", "traffic_type|Direction|one_way=One-Way Traffic;bidirectional=Bidirectional Traffic", "mode|Host Type|blacklisted=Blacklisted Hosts;broadcast_multicast=Broadcast or Multicast Hosts;local=Local Unicast;local_no_tx=Local Unicast No TX;local_no_tcp_tx=Local Unicast TCP/UDP No TX;remote=Remote Hosts;remote_no_tx=Remote No TX;remote_no_tcp_tx=Remote TCP/UDP No TX", "pool|Host Pools|", "deviceIP|Flow Exporter|", "ifIdx|Exporter Interface|", "country|Country|", "asn|AS|", "mac|MAC Address|", "location|Location|all=All;wan=WAN;lan=LAN;unknown=Unknown", "label|Tags|"]
 ---
 
 # Hosts {#hosts}

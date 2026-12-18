@@ -2,6 +2,10 @@
 title: "Assets Inventory: Passive Asset Discovery and Device Inventory (IT and OT)"
 description: "Asset inventory of every device seen on the network, kept after it goes offline: IP, name, MAC, model, OS, status, SNMP switch port, filters, CSV import/export and change journal."
 outline: [2, 3]
+tab_param: page
+tabs: ["details|Hosts", "snmp|SNMP", "journal|Journal"]
+filter_syntax: value
+filters: ["status|Status|", "site_id|Site|", "label|Tag|", "wazuh_available|Wazuh|"]
 ---
 
 # Assets Inventory {#assets-inventory}

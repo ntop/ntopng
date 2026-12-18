@@ -2,6 +2,8 @@
 title: "Service Map and Periodicity Map: Learn Network Services and Beaconing"
 description: "Maps learnt from traffic: which hosts offer and use which services (authorize or flag them), and which hosts talk at regular intervals (beaconing, C2)."
 outline: [2, 3]
+tab_param: map
+tabs: ["service_map|Service Map", "periodicity_map|Periodicity Map"]
 ---
 
 # Analysis Maps {#analysis-map}

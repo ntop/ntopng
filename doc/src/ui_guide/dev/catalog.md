@@ -2,6 +2,8 @@
 title: "Catalog: Checks, Alert Definitions and Timeseries Reference"
 description: "Reference of the behavioural checks, alert and flow status definitions, timeseries and directories of ntopng, for threat detection and network monitoring."
 outline: [2, 3]
+tab_param: page
+tabs: ["checks|Behavioural Checks", "alerts|Alert and Flow Status Definitions", "timeseries|Timeseries", "directories|Directories"]
 ---
 
 # Catalog {#catalog}

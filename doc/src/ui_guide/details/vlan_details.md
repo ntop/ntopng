@@ -2,6 +2,8 @@
 title: "VLAN Details: Traffic Charts and Alias of One VLAN"
 description: "Network monitoring of one VLAN: historical traffic charts, a link to its hosts and, for administrators, a settings tab to give the VLAN a readable name."
 outline: [2, 3]
+tab_param: page
+tabs: ["historical|Historical Data", "config|Settings"]
 ---
 
 # VLAN Details {#vlan-details}

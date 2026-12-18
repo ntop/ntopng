@@ -2,6 +2,8 @@
 title: "Applications and Categories: Customize Traffic Classification (DPI)"
 description: "Browse the applications and categories ntopng detects with deep packet inspection (DPI), and add your own host, domain and port rules."
 outline: [2, 3]
+filter_syntax: value
+filters: ["version|IP Version|4=IPv4 Only;6=IPv6 Only", "network|Local Network|", "vlan|VLAN|", "traffic_type|Direction|one_way=One-Way Traffic;bidirectional=Bidirectional Traffic", "mode|Host Type|blacklisted=Blacklisted Hosts;broadcast_multicast=Broadcast or Multicast Hosts;local=Local Unicast;local_no_tx=Local Unicast No TX;local_no_tcp_tx=Local Unicast TCP/UDP No TX;remote=Remote Hosts;remote_no_tx=Remote No TX;remote_no_tcp_tx=Remote TCP/UDP No TX", "pool|Host Pools|", "deviceIP|Flow Exporter|", "ifIdx|Exporter Interface|", "country|Country|", "asn|AS|", "mac|MAC Address|", "location|Location|all=All;wan=WAN;lan=LAN;unknown=Unknown", "label|Tags|"]
 ---
 
 # Applications and Categories {#categories}

@@ -2,6 +2,8 @@
 title: "Notifications: Send Network Alerts to Email, Slack, Teams, Syslog and SIEM"
 description: "Route ntopng alerts, issues and reports to email, Slack, Teams, Telegram, webhooks, syslog/CEF SIEM, Elasticsearch or TheHive with notification policies."
 outline: [2, 3]
+tab_param: subdir
+tabs: ["recipient|Recipients", "policy|Policies", "endpoint|Connections"]
 ---
 
 # Notifications {#notifications}

@@ -2,6 +2,8 @@
 title: "Exporter Interface Overview: AS Traffic of One NetFlow/IPFIX/sFlow Interface"
 description: "Traffic of one interface of a NetFlow, IPFIX or sFlow exporter: AS flow diagram, historical charts and port settings for bandwidth monitoring."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "historical|Historical Data", "config|Settings"]
 ---
 
 # Exporter Interface Overview {#exporter-interface-overview}

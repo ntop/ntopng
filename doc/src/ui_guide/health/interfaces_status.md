@@ -2,6 +2,8 @@
 title: "Interfaces Status: Health and Packet Drops of Every Monitored Interface"
 description: "Network monitoring health of every ntopng interface: hosts, flows, alerts, traffic and dropped packets, plus hash tables, periodic activities and checks."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "internals|Internals"]
 ---
 
 # Interfaces Status {#interfaces-status}

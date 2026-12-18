@@ -2,6 +2,8 @@
 title: "Network Configuration: Known Servers, Network Policy and ASN Roles"
 description: "Tell ntopng which DNS, NTP, DHCP, SMTP and gateway servers are expected, set host policies and ASN roles for threat detection and network monitoring."
 outline: [2, 3]
+tab_param: page
+tabs: ["assets_inventory|Known Hosts", "policy|Policies", "asn_config|ASN Configuration"]
 ---
 
 # Network Configuration {#network-config}

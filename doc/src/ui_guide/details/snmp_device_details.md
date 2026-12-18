@@ -2,6 +2,10 @@
 title: "SNMP Device Details: Switch and Router Ports, CPU, Memory and Topology"
 description: "SNMP monitoring of one switch, router or printer: system data, port traffic, CPU and memory, LLDP/CDP topology, MAC addresses and QoS."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "interfaces|Interfaces", "usage|Usage", "netsnmp|CPU/Memory", "topology|Topology", "layer_2|MAC Addresses", "qos|QoS", "topology-graph|Topology Map", "interfaces-similarity|Interface Similarity", "printer|Printer", "historical|Historical Data", "config|Configuration"]
+filter_syntax: value
+filters: ["snmp_admin_status|Admin. Status|", "snmp_status|Oper. Status|", "snmp_if_type|Interface Type|", "err_counters_filter|Errors Filter|errors=Interfaces With Errors;discards=Interfaces With Discards;errors_or_discards=Interfaces With Errors/Discards", "roles|Roles|"]
 ---
 
 # SNMP Device Details {#snmp-device-details}

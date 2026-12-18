@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>{{title}}</title>
+<style>
+{{styles}}
+</style>
+<style>
+  @page { size: A4; margin: 14mm; }
+  html { background: #e9ecef; }
+  body { margin: 0; color: #212529; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: transparent; }
+  .page { width: 210mm; min-height: 297mm; margin: 16px auto; padding: 14mm; box-sizing: border-box; background: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, .15); overflow-wrap: break-word; }
+  .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; border-bottom: 3px solid #FF8F00; padding-bottom: 10px; margin-bottom: 18px; }
+  .logo { font: 700 34px/1 "VAG Rounded", "Arial Rounded MT Bold", Nunito, system-ui, sans-serif; color: #FF8F00; }
+  .page-meta { text-align: right; font-size: 12px; line-height: 1.4; }
+  .page-meta strong { display: block; font-size: 15px; }
+  .page-meta span { color: #6c757d; }
+  .page-footer { margin-top: 24px; padding-top: 8px; border-top: 1px solid #dee2e6; font-size: 11px; color: #6c757d; text-align: center; }
+  .page table, .page figure { break-inside: avoid; }
+  @media print {
+    html { background: #fff; }
+    .page { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="page-header">
+    <div class="logo">ntop</div>
+    <div class="page-meta">
+      <strong>{{title}}</strong>
+      <span>{{description}}</span><br>
+      {{time}}
+    </div>
+  </header>
+  {{body}}
+  <footer class="page-footer">{{generated}}</footer>
+</div>
+</body>
+</html>

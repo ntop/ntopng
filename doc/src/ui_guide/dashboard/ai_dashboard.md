@@ -2,6 +2,8 @@
 title: "AI Dashboard: Build Network Analytics Dashboards in Plain Language"
 description: "Create custom dashboards of flows, alerts and Wazuh SIEM data by describing them in plain language to the nAnalyst AI, or by writing the query yourself."
 outline: [2, 3]
+tab_param: tab
+tabs: ["my_dashboards|My Dashboards", "create_dashboard|Create Dashboard"]
 ---
 
 # AI Dashboard {#ai-dashboard}

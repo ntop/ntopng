@@ -2,6 +2,8 @@
 title: "Usage Stats: nAnalyst LLM Usage, Tokens and Cost Monitoring"
 description: "See how many calls and tokens nAnalyst and the AI features send to LLM providers, per model and per user, and what they cost."
 outline: [2, 3]
+tab_param: tab
+tabs: ["usage|Usage", "prices|Model prices"]
 ---
 
 # Usage Stats {#ai-usage-stats}

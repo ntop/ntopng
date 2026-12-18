@@ -553,6 +553,10 @@
          "link": "/ui_guide/nanalyst/ai_policy"
         },
         {
+         "text": "Investigations",
+         "link": "/ui_guide/nanalyst/ai_investigations"
+        },
+        {
          "text": "Usage Stats",
          "link": "/ui_guide/nanalyst/ai_usage_stats"
         },

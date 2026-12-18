@@ -2,6 +2,8 @@
 title: "Access Control List: Allowed Communications Between Hosts for Network Monitoring"
 description: "Define which host-to-host communications are allowed and raise ACL Violation alerts for the rest: network detection and response (NDR) and intrusion detection."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "scope_filters|Scope Filters"]
 ---
 
 # Access Control List {#access-control-list}

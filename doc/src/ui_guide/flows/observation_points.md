@@ -2,6 +2,8 @@
 title: "Observation Points: NetFlow/IPFIX Collector Views per Collection Point"
 description: "Lists the observation points (places where nProbe collects NetFlow/IPFIX/sFlow) with exporters, flows, hosts and traffic, plus per-point exporters, charts and alias."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "exporters|Exporters", "historical|Historical Data", "config|Settings"]
 ---
 
 # Observation Points {#observation-points}

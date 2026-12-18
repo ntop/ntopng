@@ -227,7 +227,7 @@ Pro license. **Daily Reports Generation** and **Reports Data Retention** (days k
 
 ![Setup Wizard](../../img/ui_guide/ui-preferences-setup-wizard.png "Setup Wizard section")
 
-**Restart Setup Wizard** goes through the setup of interfaces, nProbe, local networks and flows again from the first step. It opens the wizard: do not use it on a working instance unless you want to redo the setup.
+**Restart Setup Wizard** goes through the setup of interfaces, nProbe, local networks, servers and flows again from the first step. It opens the wizard: do not use it on a working instance unless you want to redo the setup.
 
 ### SNMP {#section-snmp}
 

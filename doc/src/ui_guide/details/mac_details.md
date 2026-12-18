@@ -2,6 +2,8 @@
 title: "MAC Details: Layer 2 Device Traffic, Packets and Asset Settings"
 description: "Network monitoring of one MAC address: vendor, IPs, traffic, ARP and DHCP counters, IP version split, charts, SNMP location and device settings."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "packets|Packets", "snmp|SNMP", "historical|Charts", "config|Settings"]
 ---
 
 # MAC Details {#mac-details}

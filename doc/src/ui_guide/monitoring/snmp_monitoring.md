@@ -2,6 +2,10 @@
 title: "SNMP Monitoring: Switch and Router Interface Traffic, Usage and Topology"
 description: "SNMP monitoring of switches, routers and firewalls (v1, v2c, v3): interface traffic, errors, congestion, LLDP/CDP topology and threshold alerts."
 outline: [2, 3]
+tab_param: page
+tabs: ["table|Table", "map|Map", "overview|Overview", "interfaces|Interfaces", "rules|Rules", "usage|Usage", "topology|Topology", "interfaces-similarity|Interface Similarity", "interfaces_auto_role|Batch SNMP Interface Role Set"]
+filter_syntax: value
+filters: ["snmp_admin_status|Admin. Status|", "snmp_status|Oper. Status|", "snmp_if_type|Interface Type|", "err_counters_filter|Errors Filter|errors=Interfaces With Errors;discards=Interfaces With Discards;errors_or_discards=Interfaces With Errors/Discards", "roles|Roles|"]
 ---
 
 # SNMP Devices {#snmp-monitoring}

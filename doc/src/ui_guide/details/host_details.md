@@ -2,6 +2,8 @@
 title: "Host Details: Traffic, Applications, Flows and Risk of One Host"
 description: "Everything ntopng knows about one host: traffic, packets, ports, DPI applications, DNS/HTTP/TLS protocols, flows, charts and settings for network monitoring."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "traffic|Traffic", "packets|Packets", "ports|Ports", "ICMP|ICMP", "ndpi|Apps", "categories|Categories", "dns|DNS", "tls|TLS", "ssh|SSH", "http|HTTP", "sites|Sites", "snmp|SNMP", "listening_ports|Listening Ports", "flows|Flows", "historical|Charts", "traffic_report|Report", "config|Settings"]
 ---
 
 # Host Details {#host-details}

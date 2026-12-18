@@ -2,6 +2,8 @@
 title: "Syslog: Collect, Store and Search Log Messages (Log Management)"
 description: "Store the syslog messages collected by ntopng in ClickHouse, search them by severity, source, host or text, and choose which messages are kept."
 outline: [2, 3]
+tab_param: tab
+tabs: ["events|Events", "rules|Ingestion Rules"]
 ---
 
 # Syslog {#syslog}

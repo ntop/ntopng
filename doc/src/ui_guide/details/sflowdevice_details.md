@@ -2,6 +2,8 @@
 title: "sFlow Device Details: Switch and Router Port Statistics from sFlow Counters"
 description: "Ports of one sFlow device: status, speed, traffic, errors and the sFlow/SNMP ratio. sFlow collector port monitoring and bandwidth monitoring."
 outline: [2, 3]
+tab_param: page
+tabs: ["interfaces|Interfaces", "historical|Historical Data"]
 ---
 
 # sFlow Device Details {#sflowdevice-details}
