@@ -27,6 +27,7 @@ if ntop.isPro and ntop.isPro() then
 end
 
 local rest_utils = require("rest_utils")
+local format_utils = require("format_utils")
 local ts_data = require("ts_data")
 local json = require("dkjson")
 require("lua_utils_generic")
@@ -289,11 +290,9 @@ local function run_query(q, min_step)
       -- Default source label (used as series prefix when a chart mixes sources)
       if res.metadata and isEmptyString(res.metadata.label) then
 	 if tags.asn then
-	    local as_info = interface.getASInfo(tonumber(tags.asn))
-	    res.metadata.label = "AS" .. tags.asn
-	    if as_info and not isEmptyString(as_info.asname) then
-	       res.metadata.label = res.metadata.label .. " (" .. as_info.asname .. ")"
-	    end
+	    -- "AS<asn> (<name>)": formatASN takes the name of an AS without active hosts from the geolocation database
+	    local asn = tonumber(tags.asn)
+	    res.metadata.label = "AS" .. ((asn and asn ~= 0) and format_utils.formatASN(asn) or tags.asn)
 	 elseif tags.ifid and table.len(tags) == 1 then
 	    res.metadata.label = getHumanReadableInterfaceName(tostring(tags.ifid))
 	 end
