@@ -323,9 +323,13 @@ void FlowChecksLoader::loadConfiguration() {
             strcmp(check_key, "tcp_connection_refused") &&
             strcmp(check_key, "ndpi_tls_suspicious_esni_usage") &&
             strcmp(check_key, "ndpi_fully_encrypted") &&
-            strcmp(check_key,
-                   "ndpi_unresolved_hostname") /* Handled in
-                                                  UnresolvedHostname.cpp */
+            strcmp(check_key, "ndpi_unresolved_hostname") && /* Handled in UnresolvedHostname.cpp */
+            strcmp(check_key, "rare_destination") &&
+            strcmp(check_key, "dns_data_exfiltration")
+#ifndef HAVE_NEDGE
+            && strcmp(check_key, "nedge_blocked") &&
+            strcmp(check_key, "nedge_policy_violation")
+#endif
 #ifdef HAVE_NEDGE
             && strcmp(check_key, "lateral_movement") &&
             strcmp(check_key, "periodicity_changed")
