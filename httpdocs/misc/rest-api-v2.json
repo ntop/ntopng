@@ -11419,23 +11419,40 @@
       }
     },
     "/lua/rest/v2/delete/application/application.lua": {
-      "get": {
+      "post": {
         "tags": [
           "Checks"
         ],
         "summary": "Remove a custom protocol",
         "description": "If run ntopng using -p option, delete a custom protocol if it exists",
-        "operationId": "disable_check",
+        "operationId": "delete_application",
+        "consumes": [
+          "application/json"
+        ],
         "produces": [
           "application/json"
         ],
         "parameters": [
           {
-            "name": "protocol_alias",
-            "in": "form",
-            "description": "Application Name",
+            "name": "body",
+            "in": "body",
             "required": true,
-            "type": "string"
+            "schema": {
+              "type": "object",
+              "required": [
+                "protocol_alias"
+              ],
+              "properties": {
+                "protocol_alias": {
+                  "type": "string",
+                  "description": "Application Name"
+                },
+                "csrf": {
+                  "type": "string",
+                  "description": "CSRF token (not needed with HTTP authentication)"
+                }
+              }
+            }
           }
         ],
         "responses": {
@@ -12799,46 +12816,52 @@
       }
     },
     "/lua/rest/v2/edit/application/application.lua": {
-      "get": {
+      "post": {
         "tags": [
           "Checks"
         ],
         "summary": "Edit a custom protocol",
         "description": "If run ntopng using -p option, edit a custom protocol if it exists",
-        "operationId": "disable_check",
+        "operationId": "edit_application",
+        "consumes": [
+          "application/json"
+        ],
         "produces": [
           "application/json"
         ],
         "parameters": [
           {
-            "name": "protocol_alias",
-            "in": "form",
-            "description": "Application Name",
+            "name": "body",
+            "in": "body",
             "required": true,
-            "type": "string"
-          },
-          {
-            "name": "category",
-            "in": "form",
-            "description": "Category ID",
-            "required": true,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "l7_proto_id",
-            "in": "form",
-            "description": "Application ID",
-            "required": true,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "custom_rules",
-            "in": "form",
-            "description": "List of custom rules separated by commas",
-            "required": true,
-            "type": "string"
+            "schema": {
+              "type": "object",
+              "required": [
+                "protocol_alias"
+              ],
+              "properties": {
+                "protocol_alias": {
+                  "type": "string",
+                  "description": "Application Name"
+                },
+                "category": {
+                  "type": "integer",
+                  "description": "Category ID"
+                },
+                "l7_proto_id": {
+                  "type": "integer",
+                  "description": "Application ID (an existing application: its category is changed)"
+                },
+                "custom_rules": {
+                  "type": "string",
+                  "description": "List of custom rules separated by commas"
+                },
+                "csrf": {
+                  "type": "string",
+                  "description": "CSRF token (not needed with HTTP authentication)"
+                }
+              }
+            }
           }
         ],
         "responses": {

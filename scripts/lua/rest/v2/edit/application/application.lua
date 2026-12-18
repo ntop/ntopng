@@ -21,10 +21,10 @@ end
 
 local rc = rest_utils.consts.success.ok
 local res = {}
-local rules_list = _GET["custom_rules"] or ""
-local l7_proto_name = (_GET["protocol_alias"] or '')
-local l7_proto_id = _GET["l7_proto_id"]
-local l7_category = tonumber(_GET["category"] or 0)
+local rules_list = _POST["custom_rules"] or ""
+local l7_proto_name = (_POST["protocol_alias"] or '')
+local l7_proto_id = _POST["l7_proto_id"]
+local l7_category = tonumber(_POST["category"] or 0)
 local applications = interface.getnDPIProtocols()
 local rules = string.split(rules_list, "_") or {ternary(rules_list ~= "", rules_list, nil)}
 local rules_to_add = {}
