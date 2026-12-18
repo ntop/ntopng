@@ -13611,6 +13611,7 @@ local lang = {
     ["cell_baseline"] = "%{servers} servers, no previous day to compare",
     ["cell_same"] = "%{servers} servers, no change",
     ["cell_changed"] = "%{new} new, %{gone} gone (%{servers} servers)",
+    ["live_host_tip"] = "Live host: open its details",
     ["flows_tip"] = "Historical flows",
     ["flows_tip_ip"] = "%{ip}: historical flows",
     ["flows_tip_client"] = "%{flows} flows as client",
