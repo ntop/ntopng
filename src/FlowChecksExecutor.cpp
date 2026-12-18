@@ -56,7 +56,8 @@ void FlowChecksExecutor::loadFlowChecks(FlowChecksLoader* fcl) {
 void FlowChecksExecutor::execChecks(Flow* f, FlowChecks c) {
   std::list<FlowCheck*>* checks = NULL;
 #ifdef CHECKS_PROFILING
-  u_int64_t t1, t2;
+  /* rdtsc ticks: clock_gettime here took ~8% of the flow thread */
+  ticks t1, t2;
 #endif
 
   switch (c) {
@@ -81,7 +82,7 @@ void FlowChecksExecutor::execChecks(Flow* f, FlowChecks c) {
     FlowCheck* fc = (*it);
 
 #ifdef CHECKS_PROFILING
-    t1 = Utils::getTimeNsec();
+    t1 = Utils::getticks();
 #endif
 
     // ntop->getTrace()->traceEvent(TRACE_ERROR, "[state: %u] %s", c,
@@ -105,7 +106,7 @@ void FlowChecksExecutor::execChecks(Flow* f, FlowChecks c) {
     }
 
 #ifdef CHECKS_PROFILING
-    t2 = Utils::getTimeNsec();
+    t2 = Utils::getticks();
 
     fc->incStats(t2 - t1);
 #endif

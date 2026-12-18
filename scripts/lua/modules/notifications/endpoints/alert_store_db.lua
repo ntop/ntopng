@@ -159,7 +159,7 @@ function alert_store_db.dequeueRecipientAlerts(recipient, budget)
                      if(debugme) then io.write("Stored alert in alert.entity_id "..alert.entity_id) end
                   end
 
-                  delivered = delivered + #notifications
+                  delivered = delivered + 1
 
                else
                   if(debugme) then io.write("Unable to find alert.entity_id "..alert.entity_id) end

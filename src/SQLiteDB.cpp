@@ -75,7 +75,12 @@ int SQLiteDB::openStore() {
 
   m.lock(__FILE__, __LINE__);
 
-  rc = execFile(ALERTS_STORE_SCHEMA_FILE_NAME);
+  /* One fsync per alert (rollback journal, synchronous=FULL) caps the store at
+     ~100 alerts/s: WAL+NORMAL is ~20x faster and still safe on a process
+     crash (only the last commits can be lost on power loss) */
+  rc = exec_query("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;", NULL,
+                  NULL);
+  rc |= execFile(ALERTS_STORE_SCHEMA_FILE_NAME);
   rc |= execFile(ALERTS_VIEW_STORE_SCHEMA_FILE_NAME);
 
   m.unlock(__FILE__, __LINE__);

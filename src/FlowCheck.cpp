@@ -118,7 +118,12 @@ void FlowCheck::lua(lua_State* vm) {
   /* Stats */
   lua_newtable(vm);
 
-  lua_push_uint64_table_entry(vm, "execution_time", stats.execution_time);
+  static const ticks tickspersec = Utils::gettickspersec();
+
+  /* execution_time is in ticks: reported in nsec */
+  lua_push_uint64_table_entry(
+      vm, "execution_time",
+      (u_int64_t)((double)stats.execution_time * 1e9 / tickspersec));
 
   lua_pushstring(vm, "stats");
   lua_insert(vm, -2);
