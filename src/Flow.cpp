@@ -5634,9 +5634,16 @@ void Flow::alert2JSON(FlowAlert* alert, ndpi_serializer* s) {
    * gets these and the ones of its check (in the type info), not the ones of the other types */
   ndpi_serialize_string_int64(s, "flow_tags_bitmap", (int64_t)user_tags_bitmap);
 
+  /* Copy under the lock, escape it outside: the lock is shared by all the flows
+   * of the interface and also taken by updateAlertsJSON() in the packet path */
+  char* json = NULL;
+
   iface->getFlowJSONInfoLock()->lock(__FILE__, __LINE__);
-  ndpi_serialize_string_string(s, "json", alerts_json ? alerts_json : "");
+  if (alerts_json) json = strdup(alerts_json);
   iface->getFlowJSONInfoLock()->unlock(__FILE__, __LINE__);
+
+  ndpi_serialize_string_string(s, "json", json ? json : "");
+  if (json) free(json);
 }
 
 /* *************************************** */
