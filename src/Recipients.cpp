@@ -111,8 +111,7 @@ bool Recipients::enqueue(const AlertFifoItem* const notification) {
   /* Builtin recipient (alerts store) */
   if (recipient_queues[0] &&
       notification->alert_severity >= default_recipient_minimum_severity) {
-    if ((notification->alert_entity == alert_entity_flow) &&
-        ntop->getPrefs()->do_dump_flows_on_clickhouse()) {
+    if (isClickHouseFlowAlert(notification)) {
       /*
         Do not store flow alerts on ClickHouse as they are retrieved using a
         view on historical flows (i.e. flow alerts are not stored but read from
@@ -127,7 +126,7 @@ bool Recipients::enqueue(const AlertFifoItem* const notification) {
 #endif
 
       recipient_queues[0]->countDelivered();
-    } else
+    } else if (!notification->alert.empty())
       res &= recipient_queues[0]->enqueue(notification);
   }
 
@@ -144,7 +143,8 @@ bool Recipients::enqueue(const AlertFifoItem* const notification) {
      builtin recipient, the alerts store, misses it */
   for (int recipient_id = targets.getNext(1); recipient_id >= 0;
        recipient_id = targets.getNext(recipient_id + 1)) {
-    if (recipient_queues[recipient_id])
+    /* Empty alert: a recipient registered after needsAlert() said no */
+    if (recipient_queues[recipient_id] && !notification->alert.empty())
       recipient_queues[recipient_id]->enqueue(notification);
   }
 
@@ -157,6 +157,55 @@ bool Recipients::enqueue(const AlertFifoItem* const notification) {
   }
 
   return res;
+}
+
+/* *************************************** */
+
+bool Recipients::isClickHouseFlowAlert(
+    const AlertFifoItem* const notification) {
+  return ((notification->alert_entity == alert_entity_flow) &&
+          ntop->getPrefs()->do_dump_flows_on_clickhouse());
+}
+
+/* *************************************** */
+
+bool Recipients::needsAlert(const AlertFifoItem* const notification) {
+  bool rv = false;
+
+  m.lock(__FILE__, __LINE__);
+
+  /* Builtin recipient: the same conditions of enqueue() */
+  if (recipient_queues[0] &&
+      notification->alert_severity >= default_recipient_minimum_severity) {
+    if (isClickHouseFlowAlert(notification)) {
+#ifdef NTOPNG_PRO
+      rv = ntop->getPro()->is_enterprise_xxl_edition() &&
+           ntop->getPrefs()->are_issues_enabled();
+#endif
+    } else
+      rv = true;
+  }
+
+  /* Any other recipient of a matching policy */
+  for (int policy_id = registered_policies.getNext(0);
+       (!rv) && (policy_id >= 0);
+       policy_id = registered_policies.getNext(policy_id + 1)) {
+    if (policies[policy_id]->match(notification)) {
+      Bitmap64 targets = policies[policy_id]->getRecipients();
+
+      for (int recipient_id = targets.getNext(1); recipient_id >= 0;
+           recipient_id = targets.getNext(recipient_id + 1)) {
+        if (recipient_queues[recipient_id]) {
+          rv = true;
+          break;
+        }
+      }
+    }
+  }
+
+  m.unlock(__FILE__, __LINE__);
+
+  return rv;
 }
 
 /* *************************************** */

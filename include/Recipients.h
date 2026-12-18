@@ -44,6 +44,9 @@ class Recipients {
 
   AlertLevel default_recipient_minimum_severity;
 
+  /* Flow alerts are not stored with ClickHouse: they are read from the flows */
+  static bool isClickHouseFlowAlert(const AlertFifoItem* const notification);
+
  public:
   Recipients();
   ~Recipients();
@@ -78,6 +81,16 @@ class Recipients {
    * queue of another recipient is counted by that recipient only
    */
   bool enqueue(const AlertFifoItem* const notification);
+
+  /**
+   * @brief Checks if a queue would get the alert (JSON) of a notification, so
+   * the caller can skip building it (e.g. flow alerts with ClickHouse and no
+   * other recipient)
+   * @param notification The notification, without the alert
+   *
+   * @return True if enqueue() would deliver the alert to a queue
+   */
+  bool needsAlert(const AlertFifoItem* const notification);
 
   /**
    * @brief Registers a recipient identified with `recipient_id` so its

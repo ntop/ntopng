@@ -6017,26 +6017,12 @@ void Flow::callFlowUpdate(time_t t) {
 bool Flow::enqueueAlertToRecipients(FlowAlert* alert) {
   bool first_alert = isFlowAlerted();
   bool rv = false;
-  u_int32_t buflen;
   AlertFifoItem* notification;
-  ndpi_serializer flow_json;
-  const char* flow_str;
   const char* instance_name;
-
-  ndpi_init_serializer(&flow_json, ndpi_serialization_format_json);
-
-  /* Prepare the JSON, including a JSON specific of this FlowAlertType */
-  alert2JSON(alert, &flow_json);
-
-  if (!first_alert)
-    ndpi_serialize_string_boolean(&flow_json, "replace_alert", true);
-
-  flow_str = ndpi_serializer_get_buffer(&flow_json, &buflen);
 
   notification = new AlertFifoItem();
 
   if (notification) {
-    notification->alert = flow_str;
     notification->score = getPredominantAlertScore();
     notification->alert_severity =
         Utils::mapScoreToSeverity(notification->score);
@@ -6046,6 +6032,24 @@ bool Flow::enqueueAlertToRecipients(FlowAlert* alert) {
     notification->flow.srv_host_pool = srv_host ? srv_host->get_host_pool() : 0;
     notification->alert_entity = alert_entity_flow;
     notification->tags_bitmap = getTags();
+
+    /* The JSON is the most expensive part (geolocation, names, escaping):
+       with ClickHouse and no other recipient nobody reads it */
+    if (ntop->recipients_needs_alert(notification)) {
+      ndpi_serializer flow_json;
+      u_int32_t buflen;
+
+      ndpi_init_serializer(&flow_json, ndpi_serialization_format_json);
+
+      /* Prepare the JSON, including a JSON specific of this FlowAlertType */
+      alert2JSON(alert, &flow_json);
+
+      if (!first_alert)
+        ndpi_serialize_string_boolean(&flow_json, "replace_alert", true);
+
+      notification->alert = ndpi_serializer_get_buffer(&flow_json, &buflen);
+      ndpi_term_serializer(&flow_json);
+    }
 
     rv = ntop->recipients_enqueue(notification);
 
@@ -6066,8 +6070,6 @@ bool Flow::enqueueAlertToRecipients(FlowAlert* alert) {
   }
 
   if (!rv) getInterface()->incNumDroppedAlerts(alert_entity_flow);
-
-  ndpi_term_serializer(&flow_json);
 
   return rv;
 }

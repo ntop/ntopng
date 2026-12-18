@@ -8,7 +8,6 @@ package.path = dirs.installdir .. "/scripts/lua/modules/alert_store/?.lua;" .. p
 package.path = dirs.installdir .. "/scripts/lua/modules/alert_keys/?.lua;" .. package.path
 
 require "lua_utils"
-local json = require "dkjson"
 local alerts_api = require "alerts_api"
 local alert_consts = require "alert_consts"
 local other_alert_keys = require "other_alert_keys"
@@ -103,6 +102,9 @@ function alert_store_db.dequeueRecipientAlerts(recipient, budget)
    local failures = 0
    -- Issues preference (read once per call: changes apply at the next one)
    local issues_on = (issue_manager ~= nil) and ntop.issuesIsEnabled()
+   -- SQLite only (ClickHouse has no transactions): one transaction per interface
+   -- database for each batch, instead of one (with its fsync) per alert
+   local use_transactions = not ntop.isClickHouseEnabled()
 
    -- Now also check for alerts pushed by checks from Lua
    -- Dequeue alerts up to budget
@@ -127,16 +129,24 @@ function alert_store_db.dequeueRecipientAlerts(recipient, budget)
          break
       end
 
+      -- ifid -> true if the transaction is open, false if BEGIN failed
+      local transactions = {}
+
       for _, json_message in ipairs(notifications) do
          -- The notifications are already out of the queue: a failure with one of them must not
          -- discard the ones that follow
          local ok, err = pcall(function()
-            local alert = json.decode(json_message)
+            local alert = ntop.jsonDecode(json_message)
             if alert then
                local alert_store = get_alert_store(alert.entity_id)
                if alert_store then
+                  local ifid = alert.ifid or 0
 
-                  interface.select(string.format("%d", alert.ifid or 0))
+                  interface.select(string.format("%d", ifid))
+
+                  if use_transactions and (transactions[ifid] == nil) then
+                     transactions[ifid] = interface.alert_store_write("BEGIN", ifid)
+                  end
 
                   if issues_on then
                      -- Sets alert.issue_id, stored with the alert
@@ -171,6 +181,11 @@ function alert_store_db.dequeueRecipientAlerts(recipient, budget)
             failures = failures + 1
             traceError(TRACE_ERROR, TRACE_CONSOLE, "Failure storing alert: " .. tostring(err))
          end
+      end
+
+      -- Outside of the pcall: always reached
+      for ifid, open in pairs(transactions) do
+         if open then interface.alert_store_write("COMMIT", ifid) end
       end
 
       -- Remove the processed messages from the queue

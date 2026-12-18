@@ -834,6 +834,9 @@ class Ntop {
   bool views_drained();
   bool waitRecipientsQueuesDrained(u_int max_wait_sec);
   bool recipients_enqueue(AlertFifoItem* notification);
+  inline bool recipients_needs_alert(const AlertFifoItem* const notification) {
+    return recipients.needsAlert(notification);
+  };
   AlertLevel get_default_recipient_minimum_severity();
   bool recipient_enqueue(u_int16_t recipient_id,
                          const AlertFifoItem* const notification);
