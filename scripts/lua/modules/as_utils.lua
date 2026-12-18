@@ -421,6 +421,37 @@ function as_utils.getASNCategory(asn)
     return getASNCategories()[tostring(asn)]
 end
 
+-- Category of the ASNs in no category of as_utils.asn_lists
+as_utils.uncategorized_asn = "uncategorized_asn"
+
+---
+-- Returns the categories of the ASN traffic timeseries (iface:asn_category): the categories of
+-- as_utils.asn_lists, then the ASNs in no category
+-- @return table Array of { key, i18n_title }, key is also the category tag of the timeseries
+function as_utils.getASNTrafficCategories()
+    local categories = {}
+    for _, list in ipairs(as_utils.asn_lists) do
+        if list.group == "category" then
+            categories[#categories + 1] = { key = list.key, i18n_title = list.i18n_title }
+        end
+    end
+    categories[#categories + 1] = { key = as_utils.uncategorized_asn, i18n_title = "asn_configuration.uncategorized_title" }
+    return categories
+end
+
+---
+-- Returns the title of a category of the ASN traffic timeseries
+-- @param key The key of the category (e.g. "cdn_asn")
+-- @return string|nil The i18n key of its title, nil for an unknown key
+function as_utils.getASNTrafficCategoryTitle(key)
+    for _, category in ipairs(as_utils.getASNTrafficCategories()) do
+        if category.key == key then
+            return category.i18n_title
+        end
+    end
+    return nil
+end
+
 ---
 -- Returns the ASNs configured in a category
 -- @param category The key of the category in as_utils.asn_lists (e.g. "cdn_asn")

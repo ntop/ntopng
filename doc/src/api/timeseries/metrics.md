@@ -212,6 +212,26 @@ Total number of bytes per application protocol category (nDPI) for an interface.
 | bytes | Bytes.      |
 :::
 
+::: info iface:asn_category
+Total number of bytes of the Autonomous Systems of an ASN category (ASN Configuration) for an interface. Written with the ASN timeseries. ASN 0 (private and unknown hosts) is not counted.
+
+- **Type**: counter
+- **Resolution**: 5m
+
+**Tags**
+
+| Name         | Description                                                                                            |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
+| ifid         | Interface index                                                                                        |
+| asn_category | ASN category: `cdn_asn`, `hosting_asn`, `transit_asn`, `isp_asn` or `uncategorized_asn` (no category) |
+
+**Fields**
+
+| Name  | Description |
+| ----- | ----------- |
+| bytes | Bytes.      |
+:::
+
 ::: info iface:l4protos
 Total number of bytes per L4 protocol for an interface.
 

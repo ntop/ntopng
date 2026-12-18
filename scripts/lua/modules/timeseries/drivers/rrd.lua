@@ -99,7 +99,8 @@ local WILDCARD_TAGS = {
    protocol = 1,
    category = 1,
    l4proto = 1,
-   dscp_class = 1
+   dscp_class = 1,
+   asn_category = 1
 }
 
 -- Tag values can come from the user (ts_query of the REST API) and are used to build the RRD path: they must
@@ -224,6 +225,8 @@ local function schema_get_path(schema, tags)
       suffix = "l4protos/"
    elseif parts[2] == "dscp" then
       suffix = "dscp/"
+   elseif parts[2] == "asn_category" then
+      suffix = "asn_category/"
    end
 
    local path = getRRDName(ifid, host_or_network) .. suffix

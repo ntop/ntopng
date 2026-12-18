@@ -11444,6 +11444,7 @@ local lang = {
     ["application_breakdown"] = "Application Breakdown",
     ["applications"] = "L7 Protocol",
     ["approximated_data"] = "Minor data approximation can be performed when selecting very large intervals of time.",
+    ["asn_category_note"] = "assign the ASNs to the categories in Network Configuration > ASN Configuration.",
     ["asn_flows"] = "ASN Flows",
     ["begin_date_time"] = "Begin Date/Time",
     ["by_uptime"] = "Instances By Uptime",

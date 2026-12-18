@@ -338,6 +338,14 @@ function ts_common.getExtLabel(options, serie_tags)
       end
    end
 
+   -- ASN categories: the tag is the key of the category, the label is its title
+   if serie_tags.asn_category then
+      local as_utils = require "as_utils"
+      local i18n_title = as_utils.getASNTrafficCategoryTitle(serie_tags.asn_category)
+
+      ext_label = i18n_title and i18n(i18n_title) or serie_tags.asn_category
+   end
+
    if serie_tags.uuid and serie_tags.interface_name then
       ext_label = string.format("%s - %s", serie_tags.uuid, serie_tags.interface_name)
    end

@@ -70,17 +70,30 @@
 			}
 		},
 		{
-			"component": "pie",
+			"component": "timeseries",
 			"id": "traffic_by_asn_category",
-			"metric": "volume",
+			"metric": "throughput",
 			"i18n_name": "report.traffic_by_asn_category",
-			"width": 4,
+			"i18n_note_title": "asn_configuration.category_title",
+			"i18n_note": "report.asn_category_note",
+			"note_url": "/lua/admin/network_configuration.lua?page=asn_config",
+			"width": 12,
 			"height": 4,
 			"params": {
-				"url": "/lua/pro/rest/v2/get/db/charts/top_asn_categories.lua",
+				"url": "/lua/pro/rest/v2/get/timeseries/ts_multi.lua",
 				"url_params": {},
-				"unit": "bytes",
-				"i18n_labels": true
+				"post_params": {
+					"limit": 180,
+					"version": 4,
+					"ts_requests": {
+						"ifid": {
+							"ts_query": "ifid:$IFID$",
+							"ts_schema": "top:iface:asn_category",
+							"tskey": "$IFID$"
+						}
+					}
+				},
+				"source_type": "interface"
 			}
 		},
 		{
@@ -88,7 +101,7 @@
 			"id": "top_cdn_asn",
 			"metric": "volume",
 			"i18n_name": "report.top_cdn_asn",
-			"width": 4,
+			"width": 3,
 			"height": 4,
 			"params": {
 				"url": "/lua/pro/rest/v2/get/db/charts/top_category_asn.lua",
@@ -104,7 +117,7 @@
 			"id": "top_hosting_asn",
 			"metric": "volume",
 			"i18n_name": "report.top_hosting_asn",
-			"width": 4,
+			"width": 3,
 			"height": 4,
 			"params": {
 				"url": "/lua/pro/rest/v2/get/db/charts/top_category_asn.lua",
@@ -120,7 +133,7 @@
 			"id": "top_transit_asn",
 			"metric": "volume",
 			"i18n_name": "report.top_transit_asn",
-			"width": 4,
+			"width": 3,
 			"height": 4,
 			"params": {
 				"url": "/lua/pro/rest/v2/get/db/charts/top_category_asn.lua",
@@ -136,7 +149,7 @@
 			"id": "top_isp_asn",
 			"metric": "volume",
 			"i18n_name": "report.top_isp_asn",
-			"width": 4,
+			"width": 3,
 			"height": 4,
 			"params": {
 				"url": "/lua/pro/rest/v2/get/db/charts/top_category_asn.lua",

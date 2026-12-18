@@ -17,6 +17,7 @@ require "lua_utils_get"
 require "check_redis_prefs"
 local ts_utils = require "ts_utils"
 local ts_gui_utils = require "ts_gui_utils"
+local as_utils = require "as_utils"
 
 local ts_interface = {}
 
@@ -607,6 +608,25 @@ local timeseries_list = {{
    },
 }
 
+-- All the ASN categories together (iface:asn_category)
+local asn_categories_timeseries = {
+    schema = "top:iface:asn_category",
+    id = timeseries_id,
+    draw_stacked = true,
+    label = i18n("report.traffic_by_asn_category"),
+    priority = 2,
+    measure_unit = "bps",
+    scale = i18n('graphs.metric_labels.traffic'),
+    timeseries = {
+        bytes = {
+            label = i18n("report.traffic_by_asn_category"),
+            color = ts_gui_utils.get_timeseries_color('bytes')
+        }
+    },
+    disable_perc_95_ts = true,
+    nedge_exclude = true
+}
+
 local function addTopTimeseries(tags, emptyEpoch, tsOptions)
     local timeseries = {}
     local id = getIfacenDPITsName()
@@ -646,6 +666,7 @@ local function addTopTimeseries(tags, emptyEpoch, tsOptions)
             disable_perc_95_ts = true,
             always_visibile = true
         }
+        timeseries[#timeseries + 1] = asn_categories_timeseries
         return timeseries
     end
 
@@ -768,6 +789,39 @@ local function addTopTimeseries(tags, emptyEpoch, tsOptions)
                 }
             }
         end
+    end
+
+    -- ASN Categories: all together, then one per category
+    -- Note: a single grouped query, series with no data are not returned
+    local asn_category_series = ts_utils.queryTotalByTag("iface:asn_category", tags.epoch_begin, tags.epoch_end, tags,
+        "asn_category") or {}
+
+    if #asn_category_series > 0 then
+        timeseries[#timeseries + 1] = asn_categories_timeseries
+    end
+
+    for _, serie in ipairs(asn_category_series) do
+        local category = serie.tags.asn_category
+        local i18n_title = as_utils.getASNTrafficCategoryTitle(category)
+        local category_name = i18n_title and i18n(i18n_title) or category
+
+        timeseries[#timeseries + 1] = {
+            schema = "top:iface:asn_category",
+            group = i18n("asn_configuration.category_title"),
+            priority = 3,
+            query = "asn_category:" .. category,
+            disable_perc_95_ts = true,
+            label = category_name,
+            measure_unit = "bps",
+            scale = i18n('graphs.metric_labels.traffic'),
+            timeseries = {
+                bytes = {
+                    label = category_name,
+                    color = ts_gui_utils.get_timeseries_color('bytes')
+                }
+            },
+            nedge_exclude = true
+        }
     end
 
     -- Top Traffic Profiles

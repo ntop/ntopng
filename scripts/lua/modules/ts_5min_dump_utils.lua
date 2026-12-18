@@ -82,11 +82,31 @@ end
 -- ########################################################
 
 function ts_dump.asn_update_rrds(when, ifstats, verbose)
+	local as_utils = require "as_utils"
+	local alert_granularities = require "alert_granularities"
+	local granularity_id = alert_granularities["5mins"].granularity_id
 	local as_list = interface.getASList()
+	local category_cache_key = "asn_category_traffic.category."
+	-- Bytes of the ASNs of each category since the previous dump
+	local category_delta = {}
+
+	for _, category in ipairs(as_utils.getASNTrafficCategories()) do
+		category_delta[category.key] = 0
+	end
 
 	for _, asn in pairs(as_list or {}) do
 		asn = tonumber(asn)
 		local asn_stats = interface.getASInfo(asn)
+
+		-- ASN 0 is the private and unknown hosts: not an AS of any category
+		if asn ~= 0 then
+			local category = as_utils.getASNCategory(asn) or as_utils.uncategorized_asn
+			-- A new ASN counts entirely: its counter started after the previous dump
+			local delta = delta_val(interface, "asn_category_traffic.asn." .. asn, "5mins",
+				asn_stats["bytes.sent"] + asn_stats["bytes.rcvd"], false)
+
+			category_delta[category] = category_delta[category] + delta
+		end
 
 		-- Save ASN bytes
 		ts_utils.append("asn:traffic", {
@@ -210,6 +230,20 @@ function ts_dump.asn_update_rrds(when, ifstats, verbose)
 				bytes_ipv6 = asn_stats["ipv6_bytes"],
 			}, when)
 		end
+	end
+
+	-- Per-category counter: previous value + bytes of the last 5 minutes. Summing the ASN counters
+	-- instead would jump when an ASN is purged or moved to another category
+	for category, delta in pairs(category_delta) do
+		local cache_key = category_cache_key .. category
+		local bytes = (tonumber(interface.getCachedAlertValue(cache_key, granularity_id)) or 0) + delta
+
+		interface.setCachedAlertValue(cache_key, tostring(bytes), granularity_id)
+		ts_utils.append("iface:asn_category", {
+			ifid = ifstats.id,
+			asn_category = category,
+			bytes = bytes,
+		}, when)
 	end
 end
 

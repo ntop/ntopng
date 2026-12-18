@@ -126,6 +126,18 @@ schema:addMetric("bytes_rcvd")
 
 -- ##############################################
 
+-- Traffic of the ASNs of a category of ASN Configuration (or of the ASNs in no category).
+-- Critical: written after the timeseries of every ASN, when the RRD queue can be full
+schema = ts_utils.newSchema("iface:asn_category", {
+	step = 300,
+	is_critical_ts = true,
+})
+schema:addTag("ifid")
+schema:addTag("asn_category")
+schema:addMetric("bytes")
+
+-- ##############################################
+
 schema = ts_utils.newSchema("asn:exporter_traffic", {
 	step = 300,
 })
