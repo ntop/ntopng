@@ -809,8 +809,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
     if (zflow->getRiskName()) flow->setFlowRiskName(zflow->getRiskName());
 
-    if (zflow->getBittorrentHash())
-      flow->setBTHash(zflow->getBittorrentHash(true));
+    if (zflow->getBittorrentHash()) flow->setBTHash(zflow->getBittorrentHash());
 
     if (zflow->vrfId)  flow->setVRFid(zflow->vrfId);
 
@@ -847,10 +846,6 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
           ndpi_get_os_from_tcp_fingerprint(get_ndpi_struct(),
                                            zflow->getTCPFingerprint()));
     }
-
-    if (zflow->getBittorrentHash())
-      flow->setBittorrentHash(zflow->getBittorrentHash(),
-                              strlen(zflow->getBittorrentHash()));
 
     flow->updateTCPStats(zflow->get_tcp_stats(true),
                          zflow->get_tcp_stats(false));

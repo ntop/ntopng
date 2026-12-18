@@ -258,9 +258,9 @@ class Flow : public GenericHashEntry {
 
   /* alerts_json is replaced and freed by updateAlertsJSON(): read it under
    * iface->getFlowJSONInfoLock() */
-  char *json_protocol_info, *alerts_json, *riskInfo,
+  char *json_protocol_info, *alerts_json, *riskInfo, *riskInfo_shadow,
       *end_reason, *end_reason_shadow;
-  time_t end_reason_update_time;
+  time_t riskInfo_update_time, end_reason_update_time;
 
 #ifdef NTOPNG_PRO
   /* Key exchange negotiated by the peers and version of the protocol carrying
@@ -312,7 +312,8 @@ class Flow : public GenericHashEntry {
 #endif
   char* ndpiAddressFamilyProtocol;
   ndpi_protocol ndpiDetectedProtocol;
-  char* ndpiFlowRiskName;
+  char *ndpiFlowRiskName, *ndpiFlowRiskName_shadow;
+  time_t ndpiFlowRiskName_update_time;
   custom_app_t custom_app;
 
   struct {
@@ -323,15 +324,19 @@ class Flow : public GenericHashEntry {
   json_object* json_info;
   ndpi_serializer* tlv_info;
   ndpi_confidence_t confidence;
-  char *host_server_name, *client_info, *bt_hash, *stun_mapped_address;
+  char *host_server_name, *client_info, *bt_hash, *bt_hash_shadow,
+      *stun_mapped_address;
+  time_t bt_hash_update_time;
   IEC104Stats* iec104;
 #ifdef NTOPNG_PRO
   ModbusStats* modbus;
   S7CommStats* s7comm;
   ProfinetStats* profinet;
 #endif
-  char* suspicious_dga_domain; /* Stores the suspicious DGA domain for flows
-                                  with NDPI_SUSPICIOUS_DGA_DOMAIN */
+  /* Stores the suspicious DGA domain for flows with
+     NDPI_SUSPICIOUS_DGA_DOMAIN */
+  char *suspicious_dga_domain, *suspicious_dga_domain_shadow;
+  time_t suspicious_dga_domain_update_time;
   ndpi_os operating_system;
 #ifdef HAVE_NEDGE
   u_int32_t last_conntrack_update;
@@ -404,7 +409,9 @@ class Flow : public GenericHashEntry {
     struct {
       u_int16_t tls_version;
       u_int32_t notBefore, notAfter;
-      char *client_alpn, *client_tls_supported_versions, *issuerDN, *subjectDN;
+      char *client_alpn, *client_tls_supported_versions, *issuerDN,
+          *issuerDN_shadow, *subjectDN;
+      time_t issuerDN_update_time;
       char *client_requested_server_name, *server_names;
       /* Certificate dissection */
       struct {
@@ -434,8 +441,9 @@ class Flow : public GenericHashEntry {
     } mining;
 
     struct {
-      char* mail_from;
-      char* rcpt_to;
+      char *mail_from, *mail_from_shadow;
+      char *rcpt_to, *rcpt_to_shadow;
+      time_t mail_from_update_time, rcpt_to_update_time;
     } smtp;
 
     struct {
@@ -916,10 +924,8 @@ class Flow : public GenericHashEntry {
                : host_server_name;
   }
   inline char* getBitTorrentHash() { return (bt_hash); };
-  inline void setBTHash(char* h) {
-    if (!h) return;
-    if (bt_hash) free(bt_hash);
-    bt_hash = h;
+  inline void setBTHash(const char* h) {
+    swapCollectedString(&bt_hash, &bt_hash_shadow, &bt_hash_update_time, h);
   }
   void updateICMPFlood(const struct bpf_timeval* when, bool src2dst_direction);
   void updateDNSFlood(const struct bpf_timeval* when, bool src2dst_direction);
@@ -1473,11 +1479,9 @@ class Flow : public GenericHashEntry {
   bool hasRisk(ndpi_risk_enum r) const;
   bool hasRisks() const;
   void clearRisks();
-  inline void setDGADomain(char* name) {
-    if (name) {
-      if (suspicious_dga_domain) free(suspicious_dga_domain);
-      suspicious_dga_domain = strdup(name);
-    }
+  inline void setDGADomain(const char* name) {
+    swapCollectedString(&suspicious_dga_domain, &suspicious_dga_domain_shadow,
+                        &suspicious_dga_domain_update_time, name);
   }
   inline char* getDGADomain() const {
     return (hasRisk(NDPI_SUSPICIOUS_DGA_DOMAIN) && suspicious_dga_domain
