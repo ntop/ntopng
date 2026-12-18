@@ -8458,11 +8458,13 @@ Example:
 
 ## Checks
 
-### GET /lua/rest/v2/delete/application/application.lua
+### POST /lua/rest/v2/delete/application/application.lua
 
 **Remove a custom protocol**
 
 **Description:** If run ntopng using -p option, delete a custom protocol if it exists
+
+**Consumes:** `application/json`
 
 **Produces:** `application/json`
 
@@ -8470,7 +8472,7 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `protocol_alias` | form | Application Name | string |
+| `body` | body |  | object |
 
 **Responses**
 
@@ -8495,11 +8497,13 @@ Example:
 
 `0` OK; `-3` NOT_GRANTED; `-5` INVALID_ARGUMENTS
 
-### GET /lua/rest/v2/edit/application/application.lua
+### POST /lua/rest/v2/edit/application/application.lua
 
 **Edit a custom protocol**
 
 **Description:** If run ntopng using -p option, edit a custom protocol if it exists
+
+**Consumes:** `application/json`
 
 **Produces:** `application/json`
 
@@ -8507,10 +8511,7 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `protocol_alias` | form | Application Name | string |
-| `category` | form | Category ID | integer |
-| `l7_proto_id` | form | Application ID | integer |
-| `custom_rules` | form | List of custom rules separated by commas | string |
+| `body` | body |  | object |
 
 **Responses**
 

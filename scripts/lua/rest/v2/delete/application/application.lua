@@ -23,7 +23,7 @@ end
 local rc = rest_utils.consts.success.ok
 local res = {}
 
-local l7_proto = _GET["protocol_alias"]
+local l7_proto = _POST["protocol_alias"]
 local has_protos_file = protos_utils.hasProtosFile()
 
 if has_protos_file then
