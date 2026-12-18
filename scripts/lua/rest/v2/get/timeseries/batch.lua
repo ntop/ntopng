@@ -21,12 +21,15 @@
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/?.lua;" .. package.path
+package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/handlers/?.lua;" .. package.path
 if ntop.isPro and ntop.isPro() then
    package.path = dirs.installdir .. "/scripts/lua/pro/modules/timeseries/handlers/?.lua;" .. package.path
 end
 
 local rest_utils = require("rest_utils")
+local format_utils = require("format_utils")
+local host_pools = require("host_pools")
 local ts_data = require("ts_data")
 local json = require("dkjson")
 require("lua_utils_generic")
@@ -289,11 +292,19 @@ local function run_query(q, min_step)
       -- Default source label (used as series prefix when a chart mixes sources)
       if res.metadata and isEmptyString(res.metadata.label) then
 	 if tags.asn then
-	    local as_info = interface.getASInfo(tonumber(tags.asn))
-	    res.metadata.label = "AS" .. tags.asn
-	    if as_info and not isEmptyString(as_info.asname) then
-	       res.metadata.label = res.metadata.label .. " (" .. as_info.asname .. ")"
+	    local asn = tonumber(tags.asn)
+	    local as_info = interface.getASInfo(asn)
+	    local asname = as_info and as_info.asname
+	    if isEmptyString(asname) then
+	       -- No host of this AS is active now: take the name from the geolocation database
+	       asname = format_utils.getASDisplayName(asn)
 	    end
+	    res.metadata.label = "AS" .. tags.asn
+	    if not isEmptyString(asname) then
+	       res.metadata.label = res.metadata.label .. " (" .. asname .. ")"
+	    end
+	 elseif tags.pool then
+	    res.metadata.label = host_pools:create():get_pool_name(tonumber(tags.pool))
 	 elseif tags.ifid and table.len(tags) == 1 then
 	    res.metadata.label = getHumanReadableInterfaceName(tostring(tags.ifid))
 	 end
