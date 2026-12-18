@@ -2285,7 +2285,6 @@ void Host::checkStatsReset() {
 
     stats_shadow = stats;
     stats = new_stats;
-    stats_shadow->resetTopSitesData();
     blacklistedStatsResetRequested();
 
     /* Reset internal state */

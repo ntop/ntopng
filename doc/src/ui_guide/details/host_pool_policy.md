@@ -82,7 +82,7 @@ Click a rule tag to open the same dialog filled with its values (button **Apply*
 
 ![Auto Configure](../../img/ui_guide/ui-host_pool_policy-autoconfigure.png "Auto Configure confirmation")
 
-Asks for confirmation, then replaces the rules with a suggestion built from the traffic of the hosts of the pool. The default policy becomes **Drop** unless one was already set. It is applied at once, without **Save**. It needs the Top Visited Sites option enabled in Settings › Preferences › Applications, ideally a day before, to have enough data.
+Asks for confirmation, then replaces the rules with a suggestion built from the traffic of the hosts of the pool. The default policy becomes **Drop** unless one was already set. It is applied at once, without **Save**. The host rules are the sites visited by the hosts of the pool in the last day, read from the historical flows: they need ClickHouse.
 
 ::: warning
 Auto Configure overwrites the existing rules of the pool.

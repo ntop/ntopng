@@ -110,7 +110,7 @@ class Prefs {
   RelaxedValue<u_int32_t> other_rrd_raw_days, other_rrd_1min_days, other_rrd_1h_days,
       other_rrd_1d_days;
   u_int32_t housekeeping_frequency;
-  RelaxedValue<bool> disable_alerts, enable_top_talkers, enable_sites_collection,
+  RelaxedValue<bool> disable_alerts, enable_sites_collection,
       enable_active_local_hosts_cache, enable_dns_cache, split_ts_direction;
   RelaxedValue<bool> enable_flow_process_lookup; /* Process/user of packet capture flows */
   RelaxedValue<bool> enable_flow_device_port_rrd_creation,
@@ -666,7 +666,6 @@ class Prefs {
   };
 
   inline bool isASNModeEnabled() { return asn_mode_enabled; };
-  inline bool are_top_talkers_enabled() { return (enable_top_talkers); };
   inline bool are_sites_collection_enabled() {
     return (enable_sites_collection);
   };

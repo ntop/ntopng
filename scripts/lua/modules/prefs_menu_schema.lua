@@ -2277,16 +2277,6 @@ function M.get_sections(flags)
         pro_only = true,
         hidden = false,
         entries = {{
-            key = "toggle_top_sites",
-            title = i18n("prefs.toggle_top_sites_title"),
-            description = i18n("prefs.toggle_top_sites_description", {
-                url = "https://resources.sei.cmu.edu/asset_files/Presentation/2010_017_001_49763.pdf"
-            }),
-            type = "toggle",
-            redis_key = "ntopng.prefs.host_top_sites_creation",
-            default = "0",
-            locked = lock_pro
-        }, {
             key = "toggle_dns_cache",
             title = i18n("prefs.toggle_dns_cache_title"),
             description = i18n("prefs.toggle_dns_cache_description"),

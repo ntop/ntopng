@@ -92,12 +92,6 @@ local menu_subpages = {{
       pro_only = true,
       hidden = false,
       entries = {
-	 toggle_top_sites = {
-            title = i18n("prefs.toggle_top_sites_title"),
-            description = i18n("prefs.toggle_top_sites_description", {
-				  url = "https://resources.sei.cmu.edu/asset_files/Presentation/2010_017_001_49763.pdf"
-            })
-	 },
 	 toggle_dns_cache = {
             title = i18n("prefs.toggle_dns_cache_title"),
             description = i18n("prefs.toggle_dns_cache_description")

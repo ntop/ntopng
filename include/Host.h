@@ -985,13 +985,6 @@ class Host : public GenericHashEntry,
   inline char* getBlacklistName() { return (blacklist_name); }
 
   virtual void toggleRxOnlyHost(bool rx_only);
-  inline bool resetHostTopSites() {
-    if (stats) {
-      stats->resetTopSitesData();
-      return (true);
-    } else
-      return (false);
-  }
   inline bool isRxOnlyHost() { return (is_rx_only && isUnicastHost()); }
   inline void incUnidirectionalIngressTCPUDPFlows() {
     unidirectionalTCPUDPFlows.numIngressFlows++;

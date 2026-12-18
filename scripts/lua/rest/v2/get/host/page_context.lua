@@ -12,7 +12,7 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 --
 
 require "http_lint"
--- lua_utils: host_sites_update and fingerprint_utils require it anyway
+-- lua_utils: fingerprint_utils requires it anyway
 require "lua_utils"
 local rest_utils = require "rest_utils"
 local auth = require "auth"
@@ -104,21 +104,6 @@ if h then
       or table.len(http["virtual_hosts"] or {}) > 0)
    res.active_http_hosts = h["active_http_hosts"]
    res.has_listening_ports = table.len(h.listening_ports or {}) > 0
-
-   if ntop.isPro() then
-      package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
-      res.sites_enabled = (ntop.getPref("ntopng.prefs.host_top_sites_creation") or "0") ~= "0"
-      if res.sites_enabled and is_localhost then
-         -- The time ranges with sites of the host (Sites view), i18n keys only
-         local granularities = {}
-         for id, g in pairs(require("host_sites_update").getGranularitySites(host_ip, host_vlan, interface.getId(), false, true) or {}) do
-            granularities[#granularities + 1] = { id = tostring(id), label_i18n = g.label_i18n, order = g.order }
-         end
-         table.sort(granularities, function(a, b) return a.order > b.order end)
-         res.sites_granularities = granularities
-         res.has_sites = #granularities > 0
-      end
-   end
 
    if is_enterprise_m then
       package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path

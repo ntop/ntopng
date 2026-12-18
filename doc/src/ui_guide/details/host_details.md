@@ -33,7 +33,7 @@ A tab or button that cannot be used is shown greyed out, and hovering it tells w
 |---|---|
 | **Packets**, **Ports** | Hidden for broadcast and multicast hosts (Packets). Greyed out when there is no packet data. |
 | **Listening Ports** | Greyed out unless an nProbe agent reports the ports the host listens on. |
-| **Sites** | Local hosts only; needs Pro and the sites feature enabled in the preferences. |
+| **Sites** | Not for broadcast and multicast addresses; needs Pro and ClickHouse (historical flows). |
 | **Protocols**: **DNS**, **HTTP** | Local hosts only. |
 | **Protocols**: **ICMP**, **TLS**, **SSH** | Greyed out until ICMP traffic, TLS (JA4) or SSH (HASSH) fingerprints are seen. |
 | **SNMP** | Needs Enterprise M and the host seen on a monitored SNMP device. |
@@ -125,8 +125,8 @@ The same data grouped by category (e.g. Web, Cloud, Social).
 
 ![Sites](../../img/ui_guide/ui-host_details-sites.png "Sites view")
 
-Web sites visited by the host, with number of contacts and percentage. Choose the **Time Range** (current, last 5 minutes, hours of the last day). The data is built from HTTP, TLS, QUIC and DNS, with at most 20 records per host.
-Needs Pro and the **Top Visited Sites** preference (local hosts); greyed out until it is enabled and the host has visited a site.
+Web sites visited by the host as client in the time range chosen with the date picker, with number of contacts (flows), traffic and percentage. The sites are the domains of the HTTP, TLS, QUIC and DNS flows read from the historical flows, at most 20; a flow is counted once it is written to ClickHouse.
+Needs Pro and ClickHouse, for local and remote hosts; greyed out without ClickHouse.
 
 ## Protocols Tab {#tab-protocols}
 

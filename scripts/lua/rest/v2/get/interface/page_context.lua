@@ -57,7 +57,6 @@ end
 local stats = ifstats.stats or {}
 local driver = ntop.getPref("ntopng.prefs.timeseries_driver")
 local behaviour = interface.isBehaviourAnalysisAvailable()
-local top_sites_pref = ntop.getPref("ntopng.prefs.host_top_sites_creation")
 
 rest_utils.answer(rest_utils.consts.success.ok, {
    ifid = ifid,
@@ -75,8 +74,8 @@ rest_utils.answer(rest_utils.consts.success.ok, {
    has_macs = ifstats.has_macs or false,
    has_packets = (stats.packets or 0) > 0,
    has_profiles = next(ifstats.profiles or {}) ~= nil,
-   -- The sites are collected only with the "Top Sites" preference
-   top_sites_enabled = top_sites_pref ~= "" and top_sites_pref ~= "0",
+   -- The sites are read from the historical flows
+   has_clickhouse = ntop.isClickHouseEnabled(),
    timeseries_enabled = areInterfaceTimeseriesEnabled(ifid),
    l7_timeseries_enabled = areInterfaceL7TimeseriesEnabled(ifid),
    categories_timeseries_enabled = areInterfaceCategoriesTimeseriesEnabled(ifid),

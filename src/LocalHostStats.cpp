@@ -27,8 +27,6 @@ LocalHostStats::LocalHostStats(Host* _host) : HostStats(_host) {
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
 
-  top_sites = new (std::nothrow) MostVisitedList(HOST_SITES_TOP_NUMBER);
-
   dns = new (std::nothrow) DnsStats();
   http = new (std::nothrow) HTTPstats(_host);
   icmp = new (std::nothrow) ICMPstats();
@@ -41,7 +39,6 @@ LocalHostStats::LocalHostStats(Host* _host) : HostStats(_host) {
 /* *************************************** */
 
 LocalHostStats::LocalHostStats(LocalHostStats& s) : HostStats(s) {
-  top_sites = new (std::nothrow) MostVisitedList(HOST_SITES_TOP_NUMBER);
   peers = new (std::nothrow)
       PeerStats(MAX_DYNAMIC_STATS_VALUES /* 10 as default */);
   dns = s.getDNSstats() ? new (std::nothrow) DnsStats(*s.getDNSstats()) : NULL;
@@ -54,7 +51,6 @@ LocalHostStats::LocalHostStats(LocalHostStats& s) : HostStats(s) {
 /* *************************************** */
 
 LocalHostStats::~LocalHostStats() {
-  if (top_sites) delete top_sites;
   if (dns) delete dns;
   if (http) delete http;
   if (icmp) delete icmp;
@@ -87,28 +83,10 @@ void LocalHostStats::init() {
 
 void LocalHostStats::incrVisitedWebSite(char* hostname) {
   u_int ip4_0 = 0, ip4_1 = 0, ip4_2 = 0, ip4_3 = 0;
-  char *firstdot = NULL, *nextdot = NULL;
 
   if ((strstr(hostname, "in-addr.arpa") == NULL) &&
-      (sscanf(hostname, "%u.%u.%u.%u", &ip4_0, &ip4_1, &ip4_2, &ip4_3) != 4)) {
+      (sscanf(hostname, "%u.%u.%u.%u", &ip4_0, &ip4_1, &ip4_2, &ip4_3) != 4))
     incContactedHosts(hostname);
-
-    /* Top Sites update, done only if the preference is enabled */
-    if (top_sites && ntop->getPrefs()->are_top_talkers_enabled()) {
-      if (ntop->isATrackerHost(hostname)) {
-        ntop->getTrace()->traceEvent(TRACE_INFO, "[TRACKER] %s", hostname);
-        return; /* Ignore trackers */
-      }
-
-      firstdot = strchr(hostname, '.');
-
-      if (firstdot) nextdot = strchr(&firstdot[1], '.');
-
-      top_sites->incrVisitedData(nextdot ? &firstdot[1] : hostname, 1);
-      host->getInterface()->incrVisitedWebSite(nextdot ? &firstdot[1]
-                                                       : hostname);
-    }
-  }
 }
 
 /* *************************************** */
@@ -131,16 +109,6 @@ void LocalHostStats::updateStats(const struct timeval* tv) {
 
     /* Contacted peers update */
     updateHostContacts();
-
-    if (ntop->getPrefs()->are_top_talkers_enabled()) {
-      if (top_sites && host) {
-        char buf[100];
-        if (!host->get_mac() && !host->get_ip()) return;
-
-        top_sites->periodicUpdate(host->getInterface()->get_id(),
-                                  host->get_tskey(buf, sizeof(buf)));
-      }
-    }
 
     nextPeriodicUpdate = tv->tv_sec + HOST_SITES_REFRESH;
   }
@@ -200,11 +168,6 @@ void LocalHostStats::luaHostBehaviour(lua_State* vm) {
 void LocalHostStats::lua(lua_State* vm, bool mask_host,
                          DetailsLevel details_level) {
   HostStats::lua(vm, mask_host, details_level);
-
-  if ((!mask_host) && top_sites &&
-      ntop->getPrefs()->are_top_talkers_enabled()) {
-    top_sites->lua(vm, (char*)"sites", (char*)"sites.old");
-  }
 
   luaHostBehaviour(vm);
 
@@ -311,13 +274,3 @@ void LocalHostStats::incStats(time_t when, u_int8_t l4_proto, u_int ndpi_proto,
   }
 }
 
-/* *************************************** */
-
-void LocalHostStats::flushTopSites() {
-  char buf[100];
-
-  if (!top_sites || (!host->get_mac() && !host->get_ip())) return;
-
-  top_sites->flush(host->getInterface()->get_id(),
-                   host->get_tskey(buf, sizeof(buf)));
-}

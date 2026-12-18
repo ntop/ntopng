@@ -250,7 +250,6 @@
 #define OTHER_RRD_1MIN_DAYS 30
 #define OTHER_RRD_1H_DAYS 100
 #define OTHER_RRD_1D_DAYS 365
-#define CONST_DEFAULT_TOP_TALKERS_ENABLED false
 #define CONST_DEFAULT_SITES_COLLECTION_ENABLED false
 #define CONST_DEFAULT_DNS_CACHE_ENABLED false
 #define PURGE_FRACTION 60 /* check 1/60 of hashes per iteration */
@@ -478,7 +477,6 @@ typedef enum {
 #define MIN_IFACE_BEHAVIOR_REFRESH 60    /* 5 min */
 #define ASES_BEHAVIOR_REFRESH 300        /* 5 min */
 #define NETWORK_BEHAVIOR_REFRESH 300     /* 5 min */
-#define HOST_SITES_TOP_NUMBER 10
 #define HOST_MAX_SERIALIZED_LEN \
   1048576 /* 1MB, use only when allocating memory in the heap */
 #define POOL_MAX_SERIALIZED_LEN 32768 /* bytes */
@@ -697,10 +695,6 @@ typedef enum {
   3600 /* Every hour by default */
 
 #define HASHKEY_TOP_OS_SERIALIZATION_KEY ".serialized_current_top_os."
-/* Read by pro/scripts/lua/modules/host_sites_update.lua: keep in sync */
-#define TOP_SITES_HOUR_KEY "ntopng.topVisitedSites.hour"
-#define TOP_SITES_DAY_KEY "ntopng.topVisitedSites.daily"
-#define TOP_SITES_KEY_TTL 90000 /* 25 hours */
 
 #define CONST_DEFAULT_DOCS_DIR "httpdocs"
 #define CONST_DEFAULT_SCRIPTS_DIR "scripts"
@@ -820,7 +814,6 @@ typedef enum {
 #define CONST_PREFS_ENABLE_ACCESS_LOG NTOPNG_PREFS_PREFIX ".enable_access_log"
 #define CONST_PREFS_ENABLE_ASSETS_LOG NTOPNG_PREFS_PREFIX ".enable_assets_log"
 #define CONST_PREFS_ENABLE_SQL_LOG NTOPNG_PREFS_PREFIX ".enable_sql_log"
-#define CONST_TOP_TALKERS_ENABLED NTOPNG_PREFS_PREFIX ".host_top_sites_creation"
 #define CONST_SITES_COLLECTION_ENABLED NTOPNG_PREFS_PREFIX ".sites_collection"
 #define CONST_DNS_CACHE_ENABLED NTOPNG_PREFS_PREFIX ".dns_cache"
 #define CONST_FLOW_TABLE_TIME NTOPNG_PREFS_PREFIX ".flow_table_time"

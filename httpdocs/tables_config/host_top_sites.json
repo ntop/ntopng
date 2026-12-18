@@ -5,7 +5,7 @@
 	"enable_search": true,
 	"paging": false,
 	"display_empty_rows": false,
-	"empty_message_i18n": "sites_page.top_sites_not_seen",
+	"empty_message_i18n": "if_sites.no_sites",
 	"default_sort": {
 		"column_id": "contacts",
 		"sort": 2
@@ -13,9 +13,19 @@
 	"columns": [
 		{
 			"id": "site",
-			"title_i18n": "sites_page.current_sites",
+			"title_i18n": "sites_page.site",
 			"data_field": "site",
 			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "percentage",
+			"title_i18n": "sites_page.contacts_percentage",
+			"data_field": "percentage",
+			"sortable": true,
+			"min-width": "160px",
 			"class": [
 				"text-nowrap"
 			]
@@ -28,16 +38,18 @@
 			"class": [
 				"text-nowrap",
 				"text-end"
-			]
+			],
+			"render_type": "number"
 		},
 		{
-			"id": "percentage",
-			"title_i18n": "percentage",
-			"data_field": "percentage",
+			"id": "bytes",
+			"title_i18n": "traffic",
+			"data_field": "bytes",
 			"sortable": true,
-			"min-width": "160px",
+			"render_type": "bytes",
 			"class": [
-				"text-nowrap"
+				"text-nowrap",
+				"text-end"
 			]
 		}
 	]

@@ -316,7 +316,6 @@ void NetworkInterface::init(const char* interface_name) {
   show_dynamic_interface_traffic = false;
   push_host_filters = false;
 
-  top_sites = NULL;
   memset(&roleStats, 0, sizeof(roleStats));
 
   reload_hosts_bcast_domain = false;
@@ -1241,9 +1240,6 @@ NetworkInterface::~NetworkInterface() {
 
   if (flowAlertsQueue) delete flowAlertsQueue;
   if (hostAlertsQueue) delete hostAlertsQueue;
-
-  flushTopSites();
-  if (top_sites) delete top_sites;
 
   if (prev_flow_checks_executor) delete prev_flow_checks_executor;
   if (flow_checks_executor) delete flow_checks_executor;
@@ -9228,9 +9224,6 @@ void NetworkInterface::lua(lua_State* vm, bool fullStats) {
   if (fullStats) {
     bcast_domains->lua(vm);
 
-    if (top_sites && ntop->getPrefs()->are_top_talkers_enabled())
-      top_sites->lua(vm, (char*)"sites", (char*)"sites.old");
-
     luaAnomalies(vm);
     luaScore(vm);
   }
@@ -10238,8 +10231,6 @@ void NetworkInterface::allocateStructures(bool disable_dump) {
     upload_stats = new RoundTripStats();
 
     gw_macs = new MacHash(this, 32, 64);
-
-    top_sites = new (std::nothrow) MostVisitedList(HOST_SITES_TOP_NUMBER);
 
     /* Allocate only the DB connection, not any thread or queue for the export
      */
@@ -12790,20 +12781,6 @@ void NetworkInterface::updateServiceMap(Flow* f) {
 
 /* *************************************** */
 
-void NetworkInterface::updateSitesStats() {
-  if (ntop->getPrefs()->are_top_talkers_enabled()) {
-    if (top_sites) top_sites->periodicUpdate(get_id(), "");
-  }
-}
-
-/* *************************************** */
-
-void NetworkInterface::incrVisitedWebSite(char* hostname) {
-  if (top_sites) top_sites->incrVisitedData(hostname, 1);
-}
-
-/* *************************************** */
-
 HostCheck* NetworkInterface::getCheck(HostCheckID t) {
   return (host_checks_executor->getCheck(t));
 }
@@ -12909,15 +12886,6 @@ u_int16_t NetworkInterface::getFirstObservationPointId() {
   return (((!obs_hash) || (obs_hash->getNumEntries() == 0))
               ? 0
               : last_obs_point_id);
-}
-
-/* *************************************** */
-
-void NetworkInterface::flushTopSites() {
-  // System Interface, no Network sites for sure
-  if (id == -1 || !top_sites) return;
-
-  top_sites->flush(id, "");
 }
 
 /* *************************************** */
@@ -13178,21 +13146,6 @@ void NetworkInterface::decNumHosts(Host* host, bool rxOnlyHost) {
       numLocalRxOnlyHosts.load());
 #endif
 };
-
-/* **************************************************** */
-
-bool NetworkInterface::resetHostTopSites(AddressTree* allowed_nets,
-                                         Bitmap4096* allowed_pools,
-                                         char* host_ip, u_int16_t vlan_id,
-                                         u_int16_t observationPointId) {
-  Host* h = findHostByIP(allowed_nets, allowed_pools, host_ip, vlan_id,
-                         observationPointId);
-
-  if (h)
-    return (h->resetHostTopSites());
-  else
-    return (false);
-}
 
 /* **************************************************** */
 

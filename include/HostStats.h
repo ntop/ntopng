@@ -141,7 +141,6 @@ class HostStats : public GenericTrafficElement {
                 bool verbose, bool tsLua = false);
   virtual u_int16_t getNumActiveContactsAsClient() { return 0; }
   virtual u_int16_t getNumActiveContactsAsServer() { return 0; }
-  virtual void resetTopSitesData() {};
   virtual void addContactedDomainName(char* domain_name) {}
   virtual u_int32_t getDomainNamesCardinality() { return (u_int32_t)-1; }
   virtual void resetDomainNamesCardinality() {}

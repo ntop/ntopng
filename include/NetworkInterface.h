@@ -198,7 +198,6 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   /* Behavioural analysis regarding the interface */
   BehaviorAnalysis *score_behavior, *traffic_tx_behavior, *traffic_rx_behavior;
 #endif
-  MostVisitedList* top_sites;
 
   /* Flows queues waiting to be dumped */
   SPSCQueue<Flow*>*idleFlowsToDump, *activeFlowsToDump;
@@ -450,7 +449,6 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                 Host* host, Host* client, Host* server, char* flow_info,
                 Paginator* p, const char* sortColumn, char* search = NULL);
 
-  void flushTopSites();
 
   void FillObsHash();
 
@@ -532,7 +530,6 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   u_int32_t getHostsHashSize();
   virtual u_int32_t getFlowsHashSize();
 
-  void updateSitesStats();
   void updateBroadcastDomains(u_int16_t vlan_id, const u_int8_t* src_mac,
                               const u_int8_t* dst_mac, u_int32_t src,
                               u_int32_t dst);
@@ -543,7 +540,6 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                       void* user_data);
 
   void checkDisaggregationMode();
-  void incrVisitedWebSite(char* hostname);
   inline void incScoreValue(u_int16_t score_incr, bool as_client) {
     /* x = x + n: more threads write, '+=' is for one writer only */
     if (as_client)
@@ -1538,9 +1534,6 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   inline u_int64_t getNewAlertSerial() {
     return alert_serial.fetch_add(1, std::memory_order_relaxed);
   }
-  bool resetHostTopSites(AddressTree* allowed_nets, Bitmap4096* allowed_pools,
-                         char* host_ip,
-                         u_int16_t vlan_id, u_int16_t observationPointId);
   void localHostsServerPorts(lua_State* vm);
 
   inline void setCustomFlowScripts(CustomFlowScripts* s) {

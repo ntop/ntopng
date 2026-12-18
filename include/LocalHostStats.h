@@ -28,7 +28,6 @@ class LocalHostStats : public HostStats {
   DnsStats* dns;
   HTTPstats* http;
   ICMPstats* icmp;
-  MostVisitedList* top_sites;
 
   /* nextPeriodicUpdate done every 5 min */
   time_t nextPeriodicUpdate;
@@ -206,8 +205,6 @@ class LocalHostStats : public HostStats {
   virtual void resetDomainNamesCardinality() {
     num_contacted_domain_names.reset();
   }
-  inline void resetTopSitesData() { top_sites->clear(); }
-  void flushTopSites();
 };
 
 #endif

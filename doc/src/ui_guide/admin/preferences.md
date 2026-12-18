@@ -94,7 +94,7 @@ One switch: turns on the [Active Monitoring](/ui_guide/monitoring/active_monitor
 
 ![Applications](../../img/ui_guide/ui-preferences-protocols.png "Applications section")
 
-Pro license. **Top Visited Sites** (top web sites of local hosts), **DNS Cache** (in-memory cache used to resolve host names, restart), **TLS & QUIC hostnames** (use the requested server name as host name).
+Pro license. **DNS Cache** (in-memory cache used to resolve host names, restart), **TLS & QUIC hostnames** (use the requested server name as host name).
 
 ### Behaviour Analysis {#section-behaviour-analysis}
 

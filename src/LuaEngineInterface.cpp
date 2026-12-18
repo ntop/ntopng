@@ -3393,36 +3393,6 @@ static int ntop_get_interface_host_info(lua_State* vm) {
 
 /* ****************************************** */
 
-/* @brief Resets the top-sites statistics for a specific host.  Lua: interface.resetHostTopSites(host, vlan) → nil */
-static int ntop_reset_interface_host_top_sites(lua_State* vm) {
-  NetworkInterface* curr_iface = getCurrentInterface(vm);
-  char* host_ip;
-  u_int16_t vlan_id = 0;
-  char buf[64];
-
-  ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
-
-  if (ntop_lua_check(vm, __FUNCTION__, 1, LUA_TSTRING) != CONST_LUA_OK)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-
-  get_host_vlan_info((char*)lua_tostring(vm, 1), &host_ip, &vlan_id, buf,
-                     sizeof(buf));
-
-  /* Optional VLAN id */
-  if (lua_type(vm, 2) == LUA_TNUMBER) vlan_id = (u_int16_t)lua_tonumber(vm, 2);
-
-  if ((!curr_iface) ||
-      !curr_iface->resetHostTopSites(get_allowed_nets(vm),
-                                     getLuaVMUservalue(vm, allowed_pools),
-                                     host_ip, vlan_id,
-                                     getLuaVMUservalue(vm, observationPointId)))
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-  else
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
-}
-
-/* ****************************************** */
-
 /* @brief Returns the 2-letter country code for a host's IP via GeoIP.  Lua: interface.getHostCountry(host[,vlan]) → string */
 static int ntop_get_interface_host_country(lua_State* vm) {
   NetworkInterface* curr_iface = getCurrentInterface(vm);
@@ -4686,23 +4656,6 @@ static int ntop_update_interface_direction_stats(lua_State* vm) {
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
 
   curr_iface->updateDirectionStats();
-
-  lua_pushnil(vm);
-  return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
-}
-
-/* ****************************************** */
-
-/* @brief Triggers a refresh of the top-sites (popular domains) tracking.  Lua: interface.updateTopSites() → nil */
-static int ntop_update_interface_top_sites(lua_State* vm) {
-  NetworkInterface* curr_iface = getCurrentInterface(vm);
-
-  ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
-
-  if (!curr_iface)
-    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
-
-  curr_iface->updateSitesStats();
 
   lua_pushnil(vm);
   return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_ONE_RETURN_VALUE));
@@ -6511,7 +6464,6 @@ static luaL_Reg _ntop_interface_reg[] = {
     {"getStatsUpdateFreq", ntop_get_interface_stats_update_freq},
     {"getSecsToFirstData", ntop_get_secs_to_first_data},
     {"updateDirectionStats", ntop_update_interface_direction_stats},
-    {"updateTopSites", ntop_update_interface_top_sites},
     {"resetCounters", ntop_interface_reset_counters},
     {"resetHostStats", ntop_interface_reset_host_stats},
     {"deleteHostData", ntop_interface_delete_host_data},
@@ -6597,7 +6549,6 @@ static luaL_Reg _ntop_interface_reg[] = {
     {"listHTTPhosts", ntop_list_http_hosts},
     {"findHost", ntop_get_interface_find_host},
     {"findHostByMac", ntop_get_interface_find_host_by_mac},
-    {"resetHostTopSites", ntop_reset_interface_host_top_sites},
     {"updateTrafficMirrored", ntop_update_traffic_mirrored},
     {"updateSmartRecording", ntop_update_smart_recording},
     {"updateDynIfaceTrafficPolicy",

@@ -7455,8 +7455,8 @@
         "tags": [
           "Top"
         ],
-        "summary": "Get host top local sites",
-        "description": "Get host top local sites",
+        "summary": "Get the top visited sites of a host",
+        "description": "Pro. The web sites (domains of the HTTP, TLS, QUIC and DNS flows) most visited by a host as client in the time range (at most 20), read from the historical flows: needs ClickHouse.",
         "operationId": "get_host_top_local_sites",
         "produces": [
           "application/json"
@@ -7485,28 +7485,42 @@
             "type": "integer"
           },
           {
-            "name": "hour",
+            "name": "epoch_begin",
             "in": "query",
-            "description": "Time range: current, last_5_min, day (yesterday) or the hour of today (0-23)",
+            "description": "Begin of the time range (Unix epoch)",
             "required": true,
-            "type": "string"
+            "type": "integer"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (Unix epoch)",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Max number of sites, the most contacted first (default 20, 0: all of them; a higher limit can make the query slower)",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
           "0": {
-            "description": "OK"
+            "description": "OK: [{ site, contacts (flows), bytes, percentage (of the contacts of all the sites in the time range) }], sorted by contacts"
           },
           "-2": {
-            "description": "INVALID_INTERFACE"
+            "description": "INVALID_INTERFACE, or NOT_ENABLED (no ClickHouse)"
           },
           "-3": {
-            "description": "NOT_GRANTED (not ntopng Pro)"
+            "description": "NOT_GRANTED (not ntopng Pro, or no historical flows capability)"
           },
           "-5": {
             "description": "INVALID_ARGUMENTS"
           },
           "-6": {
-            "description": "INTERNAL_ERROR"
+            "description": "INTERNAL_ERROR (query failed)"
           }
         }
       }
@@ -7681,7 +7695,7 @@
           "Interfaces"
         ],
         "summary": "Get the top visited sites of an interface",
-        "description": "Pro. The web sites most visited by the local hosts of the interface (at most 20), needs the Top Sites preference.",
+        "description": "Pro. The web sites (domains of the HTTP, TLS, QUIC and DNS flows) most visited by the local hosts of the interface in the time range (at most 20), read from the historical flows: needs ClickHouse.",
         "operationId": "get_interface_top_sites",
         "produces": [
           "application/json"
@@ -7696,22 +7710,42 @@
             "format": "int32"
           },
           {
-            "name": "hour",
+            "name": "epoch_begin",
             "in": "query",
-            "description": "current, last_5_min, day (yesterday) or an hour of today (0-23)",
+            "description": "Begin of the time range (Unix epoch)",
             "required": true,
-            "type": "string"
+            "type": "integer"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (Unix epoch)",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Max number of sites, the most contacted first (default 20, 0: all of them; a higher limit can make the query slower)",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
           "0": {
-            "description": "OK: [{ site, contacts, percentage }]"
-          },
-          "-3": {
-            "description": "NOT_GRANTED (Pro only)"
+            "description": "OK: [{ site, contacts (flows), bytes, percentage (of the contacts of all the sites in the time range) }], sorted by contacts"
           },
           "-2": {
-            "description": "INVALID_INTERFACE (missing ifid or interface not allowed)"
+            "description": "INVALID_INTERFACE, or NOT_ENABLED (no ClickHouse)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED (not ntopng Pro, or no historical flows capability)"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS"
+          },
+          "-6": {
+            "description": "INTERNAL_ERROR (query failed)"
           }
         }
       }
@@ -7968,43 +8002,6 @@
           },
           "-3": {
             "description": "NOT_GRANTED"
-          }
-        }
-      }
-    },
-    "/lua/pro/rest/v2/get/interface/top/sites.lua": {
-      "get": {
-        "tags": [
-          "Sites"
-        ],
-        "summary": "Get interface top sites",
-        "description": "Get the top sites for an interface",
-        "operationId": "get_interface_top_sites",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "ifid",
-            "in": "query",
-            "description": "Interface identifier",
-            "required": true,
-            "type": "integer",
-            "format": "int32"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-2": {
-            "description": "INVALID_INTERFACE"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS"
-          },
-          "-6": {
-            "description": "INTERNAL_ERROR"
           }
         }
       }

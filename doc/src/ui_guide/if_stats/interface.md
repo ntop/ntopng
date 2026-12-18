@@ -28,7 +28,7 @@ The top bar shows the interface name and the tabs. Which tabs appear depends on 
 | [Networks](#tab-networks) | Interface addresses and broadcast domains | Packet capture interface |
 | [Protocols](#tab-protocols) | TCP analysis, packet distributions, ICMP | Packets received |
 | [Applications](#tab-applications) | Traffic by application or category | Always |
-| [Sites](#tab-sites) | Most visited web sites | Pro license, top sites enabled in Preferences |
+| [Sites](#tab-sites) | Most visited web sites | Pro license, ClickHouse |
 | [Historical Data](#tab-historical) | Charts over time | Timeseries enabled |
 | [Traffic Profiles](#tab-traffic-profiles) | Traffic of each profile | Pro license, a profile defined |
 | [Recording](#tab-recording) | Packet recording with n2disk | Administrator, n2disk |
@@ -145,14 +145,10 @@ The table shows the categories (Web, RemoteAccess, Network...), the applications
 
 ![Sites](../../img/ui_guide/ui-interface-sites.png "Sites tab")
 
-**Top Visited Sites**: the web sites most contacted by the local hosts, from their HTTP, TLS, QUIC and DNS traffic, with the number of contacts and the share of each.
-
-![Time range](../../img/ui_guide/ui-interface-sites-time-range.png "Time range menu")
-
-**Time range** shows the **Current** period, the **Last 5 minutes**, the **Previous day** or a single hour of the last day.
+**Top Visited Sites**: the web sites most contacted by the local hosts in the time range chosen with the date picker, from their HTTP, TLS, QUIC and DNS flows, with the number of contacts (flows) and the share of each. The sites are read from the historical flows: a flow is counted once it is written to ClickHouse.
 
 ::: info
-Needs a Pro license. Enable it in Preferences if the tab is greyed out.
+Needs a Pro license and ClickHouse: the tab is greyed out without ClickHouse.
 :::
 
 ## Historical Data Tab {#tab-historical}
