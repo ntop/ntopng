@@ -24,9 +24,19 @@
 
 /* ***************************************************** */
 
-void RemoteToLocalInsecureFlow::protocolDetected(Flow* f) {
-  if (f->isRemoteToLocal() && f->isDPIDetectedFlow() &&
-      ((!f->isTCP()) || (f->getMajorConnState() >= ESTABLISHED))) {
+void RemoteToLocalInsecureFlow::checkRemoteToLocalInsecure(Flow* f) {
+  /* Trigger only when the local server replies: a remote client contacting a
+   * local host that does not reply does not make the local host insecure. As
+   * the reply may arrive after the protocol detection (e.g. UDP), this is also
+   * evaluated periodically and at flow end. */
+  bool server_replied = f->isTCP() ? (f->getMajorConnState() >= ESTABLISHED)
+                                   : (f->get_packets_srv2cli() > 0);
+
+  if (f->getAlertsBitmap().isSetBit(
+          RemoteToLocalInsecureFlowAlert::getClassType().id))
+    return; /* Already triggered */
+
+  if (f->isRemoteToLocal() && f->isDPIDetectedFlow() && server_replied) {
     risk_percentage cli_score_pctg = CLIENT_FAIR_RISK_PERCENTAGE;
     /* Remote to local */
     bool unsafe;
@@ -77,6 +87,24 @@ void RemoteToLocalInsecureFlow::protocolDetected(Flow* f) {
       f->triggerAlert(alert);
     }
   }
+}
+
+/* ***************************************************** */
+
+void RemoteToLocalInsecureFlow::protocolDetected(Flow* f) {
+  checkRemoteToLocalInsecure(f);
+}
+
+/* ***************************************************** */
+
+void RemoteToLocalInsecureFlow::periodicUpdate(Flow* f) {
+  checkRemoteToLocalInsecure(f);
+}
+
+/* ***************************************************** */
+
+void RemoteToLocalInsecureFlow::flowEnd(Flow* f) {
+  checkRemoteToLocalInsecure(f);
 }
 
 /* ***************************************************** */

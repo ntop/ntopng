@@ -24,10 +24,17 @@
 
 /* ***************************************************** */
 
-void BlacklistedClientContact::protocolDetected(Flow* f) {
+void BlacklistedClientContact::checkBlacklistedClientContact(Flow* f) {
   /* Trigger only when the server replies: a blacklisted remote client
-   * contacting a local host that does not reply is just noise. */
-  bool server_replied = (f->get_protocol() == IPPROTO_TCP) ? f->isThreeWayHandshakeOK() : (f->get_packets_srv2cli() > 0);
+   * contacting a local host that does not reply is just noise. As the reply
+   * may arrive after the protocol detection (e.g. UDP), this is also
+   * evaluated periodically and at flow end. */
+  bool server_replied = f->isTCP() ? f->isThreeWayHandshakeOK()
+                                   : (f->get_packets_srv2cli() > 0);
+
+  if (f->getAlertsBitmap().isSetBit(
+          BlacklistedClientContactAlert::getClassType().id))
+    return; /* Already triggered */
 
   if (f->isBlacklistedClient() && f->isRemoteToLocal() && server_replied) {
     u_int8_t c_score, s_score;
@@ -42,6 +49,24 @@ void BlacklistedClientContact::protocolDetected(Flow* f) {
       f->triggerAlert(alert);
     }
   }
+}
+
+/* ***************************************************** */
+
+void BlacklistedClientContact::protocolDetected(Flow* f) {
+  checkBlacklistedClientContact(f);
+}
+
+/* ***************************************************** */
+
+void BlacklistedClientContact::periodicUpdate(Flow* f) {
+  checkBlacklistedClientContact(f);
+}
+
+/* ***************************************************** */
+
+void BlacklistedClientContact::flowEnd(Flow* f) {
+  checkBlacklistedClientContact(f);
 }
 
 /* ***************************************************** */
