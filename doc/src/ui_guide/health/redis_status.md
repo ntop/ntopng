@@ -2,6 +2,8 @@
 title: "Redis Monitor: Health, Memory, Commands and Queues of the ntopng Database"
 description: "Check the health, memory, keys and command load of the Redis database used by ntopng, and see how full its internal queues are. Network monitoring server health."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "historical|Historical Data", "queues|Queues"]
 ---
 
 # Redis {#redis-status}

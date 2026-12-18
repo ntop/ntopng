@@ -345,6 +345,16 @@ page_utils.menu_entries = {
         i18n_title = "ai_policy",
         section = "nanalyst"
     },
+    ai_skills = {
+        key = "ai_skills",
+        i18n_title = "ai_skills",
+        section = "nanalyst"
+    },
+    ai_investigations = {
+        key = "ai_investigations",
+        i18n_title = "ai_investigations",
+        section = "nanalyst"
+    },
     ai_audit = {
         key = "ai_audit",
         i18n_title = "ai_audit",

@@ -2,6 +2,8 @@
 title: "Active Scan: Network Port Scanning and Open Port Discovery with nmap"
 description: "Scan hosts and networks with nmap to find open TCP/UDP ports and exposed services, on demand or on a schedule, for network monitoring and threat detection."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "open_ports|Open Ports", "show_result|Scan Details", "va_historical|Historical Data", "reports|Scan Reports"]
 ---
 
 # Active Scan {#active-scan}

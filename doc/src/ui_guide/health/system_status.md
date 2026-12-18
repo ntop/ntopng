@@ -2,6 +2,8 @@
 title: "System Status: ntopng Server Health, CPU, Memory, Storage and Logs"
 description: "Network monitoring health page: CPU, memory, ntopng process, alerts queue, disk usage per interface, last log lines, historical charts and internal tasks."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "historical|Historical Data", "internals|Internals"]
 ---
 
 # System Status {#system-status}

@@ -2,6 +2,8 @@
 title: "Flow Details: Live Connection Analysis with Traffic, Latency, TLS and Score"
 description: "Details of one live flow: peers, application (DPI), traffic, latency, TCP analysis, TLS certificate, risk score and issues, for network traffic analysis and threat detection."
 outline: [2, 3]
+tab_param: page
+tabs: ["pqc|Post-Quantum", "modbus|Modbus", "bgp|BGP", "s7comm|S7Comm", "profinet|Profinet", "overview|Overview"]
 ---
 
 # Flow Details {#flow-details}

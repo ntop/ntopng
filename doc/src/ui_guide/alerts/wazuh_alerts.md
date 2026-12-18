@@ -2,6 +2,8 @@
 title: "Wazuh Alerts: Correlate SIEM/XDR Endpoint Alerts with Network Traffic"
 description: "Collect Wazuh SIEM/XDR endpoint alerts in ntopng, explore them next to network flows, and choose which ones are notified with rules and exceptions."
 outline: [2, 3]
+tab_param: tab
+tabs: ["alerts|Alerts", "rules|Rules", "exceptions|Rules Exceptions"]
 ---
 
 # Wazuh Alerts {#wazuh-alerts}

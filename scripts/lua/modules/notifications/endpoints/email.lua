@@ -68,6 +68,9 @@ end
 
 -- ##############################################
 
+-- Below the 998 characters limit of a line of an email
+local MAX_LINE_LENGTH = 900
+
 local function buildMessageHeader(now_ts, from, to, cc, subject, body)
     local msg_id = "<" .. now_ts .. "." .. os.clock() .. "@ntopng>"
     local lines = {}
@@ -85,6 +88,16 @@ local function buildMessageHeader(now_ts, from, to, cc, subject, body)
         lines[#lines + 1] = info:gsub("[\r\n]", "")
     end
     body = body:gsub("[\r\n]", " ") -- Put a space here instead of removing it
+
+    -- A line of an email is at most 998 characters (RFC 5322): break a long HTML body after a tag
+    local folded, position = {}, 1
+    while position <= #body do
+        local stop = #body
+        if #body - position >= MAX_LINE_LENGTH then stop = body:find(">", position + MAX_LINE_LENGTH, true) or #body end
+        folded[#folded + 1] = body:sub(position, stop)
+        position = stop + 1
+    end
+    body = table.concat(folded, "\r\n")
 
     return table.concat(lines, "\r\n") .. "\r\n\r\n" .. body .. "\r\n"
 end

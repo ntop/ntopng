@@ -2778,6 +2778,28 @@ local known_parameters = {
    ["provider_token"] = validateEmptyOr(validateUnquoted),
    ["timeout_sec"] = validateNumber,
 
+   -- nAnalyst skills
+   ["skill_name"] = validateSingleWord,
+   ["skill_markdown"] = {jsonCleanup, validateUnchecked},
+   ["skill_enabled"] = validateBool,
+
+   -- nAnalyst investigations
+   ["investigation_name"] = validateSingleWord,
+   ["investigation_action"] = validateChoiceInline({"save", "toggle", "delete", "run", "test", "pause"}),
+   ["investigation_description"] = validateUnchecked,
+   ["investigation_instructions"] = {jsonCleanup, validateUnchecked},
+   ["investigation_skills"] = validateUnchecked,
+   ["investigation_period"] = validateChoiceInline({"min", "5min", "hourly", "daily"}),
+   ["investigation_scope"] = validateChoiceInline({"read_only"}),
+   ["investigation_notify"] = validateChoiceInline({"findings", "always"}),
+   ["investigation_recipient"] = validateEmptyOr(validateUnquoted),
+   ["investigation_provider"] = validateEmptyOr(validateSingleWord),
+   ["investigation_enabled"] = validateBool,
+   ["investigation_edit"] = validateBool,
+   ["investigation_paused"] = validateBool,
+   ["investigation_run_id"] = validateSingleWord,
+   ["investigation_limit"] = validateNumber,
+
    -- nAnalyst MCP client servers (mcp_servers.lua checks the values again before saving)
    ["mcp_server_id"] = validateSingleWord,
    ["mcp_name"] = validateUnquoted,

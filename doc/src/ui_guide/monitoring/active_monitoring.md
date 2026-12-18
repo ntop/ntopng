@@ -2,6 +2,10 @@
 title: "Active Monitoring: Host Reachability, Latency (RTT) and Speed Tests"
 description: "Network monitoring with ping (ICMP), HTTP(S), throughput and speed tests of hosts and services, with alerts when latency, loss or speed cross a threshold."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "historical|Historical Data"]
+filter_syntax: value
+filters: ["measurement|Measurement|", "only_alerted_hosts|Alert Status|1=Alerted;0=Not Alerted"]
 ---
 
 # Active Monitoring {#active-monitoring}

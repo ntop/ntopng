@@ -2,6 +2,8 @@
 title: "Analyst Pipeline: AI-Generated Multi-Step Threat Investigation Playbooks"
 description: "Generate, review and run multi-step SQL investigation playbooks on historical flows with an LLM: threat detection and network traffic analysis (NTA)."
 outline: [2, 3]
+tab_param: tab
+tabs: ["playbooks|Playbooks", "executor|Executor"]
 ---
 
 # Analyst Pipeline {#analyst-pipeline}

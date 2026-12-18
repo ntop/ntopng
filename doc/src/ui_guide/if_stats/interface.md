@@ -2,6 +2,8 @@
 title: "Interface: Network Interface Traffic, Packets, Applications and Settings"
 description: "Monitor one network interface: throughput, drops, DPI applications, visited sites, packet statistics, charts, reports, disaggregation and settings."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "networks|Networks", "protocols|Protocols", "ndpi|Applications", "sites|Sites", "historical|Historical Data", "trafficprofiles|Traffic Profiles", "traffic_recording|Recording", "traffic_report|Report", "disaggregation|Disaggregation", "config|Settings"]
 ---
 
 # Interface {#interface}

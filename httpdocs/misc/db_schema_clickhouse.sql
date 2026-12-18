@@ -2123,6 +2123,41 @@ ALTER TABLE `ai_audit_log`
   MODIFY COLUMN `chat_id` COMMENT 'Chat session that triggered the action (empty for direct user actions)';
 @
 
+CREATE TABLE IF NOT EXISTS ai_investigation_runs (
+    run_id            String,
+    name              LowCardinality(String),
+    started_at        DateTime,
+    finished_at       DateTime,
+    triggered_by LowCardinality(String),
+    username          String,
+    status            LowCardinality(String),
+    report_status     LowCardinality(String),
+    result            String,
+    error             String,
+    iterations        UInt16,
+    tool_calls        UInt16,
+    prompt_tokens     UInt32,
+    completion_tokens UInt32,
+    chat_id           String,
+    delivery          LowCardinality(String),
+    delivery_error    String
+) ENGINE = MergeTree()
+  PARTITION BY toYYYYMM(started_at)
+  ORDER BY (name, started_at)
+  TTL started_at + INTERVAL 180 DAY;
+@
+ALTER TABLE `ai_investigation_runs` MODIFY COMMENT 'History of the runs of the nAnalyst investigations (scheduled or started by hand)';
+@
+ALTER TABLE `ai_investigation_runs`
+  MODIFY COLUMN `run_id` COMMENT 'Unique id (UUID) of the run, also the id of its chat',
+  MODIFY COLUMN `name` COMMENT 'Name of the investigation',
+  MODIFY COLUMN `triggered_by` COMMENT 'schedule = started by the periodic script | manual = started from the page',
+  MODIFY COLUMN `status` COMMENT 'ok = the agent answered | error = the run failed (see error)',
+  MODIFY COLUMN `report_status` COMMENT 'FINDINGS = the agent found something to look at | NOTHING = it checked and found nothing',
+  MODIFY COLUMN `result` COMMENT 'The report, in Markdown',
+  MODIFY COLUMN `delivery` COMMENT 'sent = queued for the recipient | failed = recipient not found | none = not delivered (no recipient, or nothing to report)';
+@
+
 CREATE TABLE IF NOT EXISTS ai_model_prices (
     provider          LowCardinality(String),
     model             LowCardinality(String),

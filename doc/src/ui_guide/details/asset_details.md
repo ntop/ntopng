@@ -2,6 +2,10 @@
 title: "Asset Details: Device Inventory Record, Tags, Ports and Change Journal"
 description: "Everything the asset inventory knows about one device: addresses, OS, tags, open server ports, SNMP switch port, Wazuh data and its change journal."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "journal|Journal", "pqc|PQC Status"]
+filter_syntax: value
+filters: ["status|Status|", "site_id|Site|", "label|Tag|", "wazuh_available|Wazuh|"]
 ---
 
 # Asset Details {#asset-details}

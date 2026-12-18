@@ -2,6 +2,8 @@
 title: "Usage Audit: AI Audit Log of nAnalyst and AI Actions"
 description: "Audit log of every action done by the nAnalyst AI agent and by users from the AI features: who did what, when, with which tool, for security review and accountability."
 outline: [2, 3]
+filter_syntax: value
+filters: ["username|User|", "triggered_by|Triggered By|llm=LLM Agent;user=Direct User Action", "tool_name|Tool|"]
 ---
 
 # Usage Audit {#ai-audit}

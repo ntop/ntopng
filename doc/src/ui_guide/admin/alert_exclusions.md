@@ -2,6 +2,8 @@
 title: "Behavioural Check Exclusions: Silence Alerts for Trusted Hosts, Domains and TLS Certificates"
 description: "Exclude trusted hosts, networks, domains and TLS certificate issuers from alerts to cut false positives in network monitoring and threat detection."
 outline: [2, 3]
+tab_param: subdir
+tabs: ["hosts|Hosts", "domain_names|Domain Names", "tls_certificate|TLS Cert Issuer"]
 ---
 
 # Behavioural Check Exclusions {#alert-exclusions}

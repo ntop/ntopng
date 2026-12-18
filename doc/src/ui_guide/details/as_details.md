@@ -2,6 +2,8 @@
 title: "AS Details: Autonomous System Traffic, Flow Exporters and BGP Peers"
 description: "Network monitoring of one Autonomous System (ASN): ingress/egress traffic by NetFlow/IPFIX exporter and interface, AS-to-AS traffic and historical charts."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "historical|Historical Data"]
 ---
 
 # AS Details {#as-details}

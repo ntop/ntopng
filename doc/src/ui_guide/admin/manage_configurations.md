@@ -2,6 +2,8 @@
 title: "Manage Configurations: Backup, Restore and Factory Reset for Network Monitoring"
 description: "Back up, restore or factory-reset the whole ntopng configuration or single parts of it, and download the nightly backups, for network monitoring."
 outline: [2, 3]
+tab_param: page
+tabs: ["manage_configurations|Configurations", "manage_configurations_backup|Nightly Backups"]
 ---
 
 # Manage Configurations {#manage-configurations}

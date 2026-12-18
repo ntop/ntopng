@@ -2,6 +2,8 @@
 title: "sFlow Exporters: sFlow Counter Collector Devices and Interface Statistics"
 description: "List of the devices (sFlow agents) sending sFlow counters to ntopng through nProbe, with SNMP name, description and location, for network and bandwidth monitoring."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "historical|Historical Data"]
 ---
 
 # sFlow Exporters {#sflow-exporters}

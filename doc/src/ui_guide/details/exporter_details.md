@@ -2,6 +2,8 @@
 title: "Flow Exporter Historical Data: NetFlow/IPFIX/sFlow Exporter Traffic Charts"
 description: "Traffic history of one NetFlow, IPFIX or sFlow exporter (router or switch): charts, statistics and top interfaces for network monitoring."
 outline: [2, 3]
+tab_param: page
+tabs: ["interfaces|Interfaces", "historical|Historical Data", "config|Settings"]
 ---
 
 # Flow Exporter Historical Data {#exporter-details}

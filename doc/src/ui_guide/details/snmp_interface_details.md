@@ -2,6 +2,8 @@
 title: "SNMP Interface Details: Port Status, Errors, Speed and Learned MAC Addresses"
 description: "SNMP monitoring of one switch or router port: status, speed, errors, LLDP neighbour, learned MAC addresses, flows and port settings."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "layer_2|MAC Addresses", "historical|Historical Data", "config|Configuration"]
 ---
 
 # SNMP Interface Details {#snmp-interface-details}

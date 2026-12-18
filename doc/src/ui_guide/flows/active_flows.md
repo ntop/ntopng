@@ -2,6 +2,10 @@
 title: "Live Flows: Real-Time Network Connections with Deep Packet Inspection"
 description: "Every active network connection in real time: application (DPI), client and server, score, QoE, throughput, with aggregation, geo map and server ports views."
 outline: [2, 3]
+tab_param: page
+tabs: ["flows|Flows", "analysis|Aggregation", "geomap|Geo Map View", "server_ports|Server Ports"]
+filter_syntax: value
+filters: ["interface_filter|Network Interface|", "flowhosts_type|Host|ip_version_4=IPv4 Only;ip_version_6=IPv6 Only;local_only=Internal (Local Only);remote_only=Remote (Remote Only);local_origin_remote_target=Outbound (Local Client - Remote Server);remote_origin_local_target=Inbound (Remote Client - Local Server)", "l4proto|Protocol|", "application|Application|", "talking_with|Talking With|", "port|Port|", "status|Flow Alerts|normal=Normal;alerted=All Alerted;direct=Direct;transit=Transit", "qoe|Quality|", "traffic_type|Traffic Type|unicast=Non-Multicast/Non-Broadcast;broadcast_multicast=Multicast/Broadcast;one_way_unicast=One-Way Non-Multicast/Non-Broadcast;one_way_broadcast_multicast=One-Way Multicast/Broadcast;bidirectional_unicast=Bidirectional Non-Multicast/Non-Broadcast;bidirectional_broadcast_multicast=Bidirectional Multicast/Broadcast", "vlan|VLAN|", "host_pool_id|Host Pools|", "network|Networks|", "asn|AS|", "wlan_ssid|Wi-Fi SSID|", "site_id|Site|-1=All", "deviceIP|Flow Exporter|", "ifIdx|Exporter Interface|", "inIfIdx|Input Interface|", "outIfIdx|Output Interface|", "interface_role|Interface Role|peering=Peering;transit=Transit;ix=IX", "host_locality|Location|local=Local;remote=Remote", "vlan_id|VLAN|"]
 ---
 
 # Live Flows {#live-flows}

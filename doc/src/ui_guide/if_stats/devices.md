@@ -2,6 +2,8 @@
 title: "MAC Addresses: Layer 2 Device Discovery and Inventory"
 description: "Every active MAC address on the LAN: manufacturer, device type, name, hosts and ARP activity, traffic and throughput, for layer 2 device discovery."
 outline: [2, 3]
+filter_syntax: value
+filters: ["devices_mode|Filter MACs|source_macs_only=Source Only", "manufacturer|Manufacturer|", "device_type|Device Type|", "location|Location|"]
 ---
 
 # MAC Addresses {#mac-addresses}

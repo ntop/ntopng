@@ -1,0 +1,81 @@
+{
+  "id": "llm_skills",
+  "paging": false,
+  "display_empty_rows": false,
+  "empty_message_i18n": "table_empty.ai_skills",
+  "enable_search": true,
+  "default_sort": {
+    "column_id": "name",
+    "sort": 1
+  },
+  "columns": [
+    {
+      "id": "actions",
+      "title_i18n": "actions",
+      "sortable": false,
+      "min-width": "96px",
+      "max-width": "96px",
+      "sticky": true,
+      "class": [
+        "text-nowrap",
+        "text-center"
+      ],
+      "render_v_node_type": "split_button",
+      "button_def_array": [
+        {
+          "id": "view",
+          "icon": "fas fa-eye",
+          "title_i18n": "ai_skills_page.view",
+          "event_id": "click_button_view"
+        },
+        {
+          "id": "edit",
+          "icon": "fas fa-edit",
+          "title_i18n": "edit",
+          "event_id": "click_button_edit"
+        },
+        {
+          "id": "delete",
+          "icon": "fas fa-trash",
+          "title_i18n": "delete",
+          "danger": true,
+          "event_id": "click_button_delete"
+        }
+      ]
+    },
+    {
+      "id": "name",
+      "title_i18n": "name",
+      "data_field": "name",
+      "sortable": true,
+      "class": [
+        "text-nowrap"
+      ]
+    },
+    {
+      "id": "description",
+      "title_i18n": "description",
+      "data_field": "description",
+      "sortable": false,
+      "min-width": "320px"
+    },
+    {
+      "id": "source",
+      "title_i18n": "ai_skills_page.source",
+      "data_field": "source",
+      "sortable": true,
+      "class": [
+        "text-nowrap"
+      ]
+    },
+    {
+      "id": "enabled",
+      "title_i18n": "status",
+      "data_field": "enabled",
+      "sortable": true,
+      "class": [
+        "text-nowrap"
+      ]
+    }
+  ]
+}

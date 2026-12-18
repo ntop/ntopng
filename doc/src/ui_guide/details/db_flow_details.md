@@ -2,6 +2,8 @@
 title: "Historical Flow Details: Stored Flow Record, Score, Issues and Protocol Info"
 description: "Full record of one flow stored in ClickHouse: peers, traffic, score, detected issues, MITRE ATT&CK, DNS/TLS/HTTP info, for network traffic analysis and NDR."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "pqc|Post-Quantum", "bgp|BGP", "modbus|Modbus", "s7comm|S7Comm", "profinet|Profinet", "hr_charts|High-Resolution Charts"]
 ---
 
 # Historical Flow Details {#db-flow-details}

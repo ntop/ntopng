@@ -2,6 +2,10 @@
 title: "Category Lists: Threat Intelligence Blacklists for Threat Detection"
 description: "Enable, update and chart the blacklists (malware, mining, advertising) ntopng uses for threat detection and traffic categorization."
 outline: [2, 3]
+tab_param: page
+tabs: ["overview|Overview", "charts|Historical Data"]
+filter_syntax: value
+filters: ["enabled_status|Status|enabled=Enabled;disabled=Disabled;all=All", "category|Category|"]
 ---
 
 # Category Lists {#category-lists}

@@ -2,6 +2,8 @@
 title: "Containers and Pods: Kubernetes and Docker Network Monitoring"
 description: "List of Kubernetes pods and Docker containers seen in the flows: flows as client and server and average round trip time (RTT) for network monitoring."
 outline: [2, 3]
+tab_param: page
+tabs: ["pods|Pods", "containers|Containers"]
 ---
 
 # Containers and Pods {#containers-stats}
