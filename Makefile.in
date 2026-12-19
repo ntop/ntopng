@@ -285,8 +285,9 @@ uninstall:
 	if test -f $(MAN_DIR)/man8/ntopng.8; then rm $(MAN_DIR)/man8/ntopng.8; fi;
 	if test -d $(INSTALL_DIR)/share/ntopng; then rm -r $(INSTALL_DIR)/share/ntopng; fi;
 
+# Keep the options of the last configure
 Makefile: configure Makefile.in
-	./configure
+	eval "./configure $$(./config.status --config)"
 
 # Disabled to avoid too many recompilations
 #configure: @GIT_INDEX@
