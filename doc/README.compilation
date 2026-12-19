@@ -202,6 +202,18 @@ cd ntopng
 ./configure
 make
 
+By default configure looks for nDPI in ./nDPI, ../nDPI and $HOME/nDPI. To use
+another build of nDPI (6.0 or newer, already compiled), in-tree or out-of-tree,
+pass its build directory:
+
+./configure --with-ndpi-build=<nDPI build directory>
+
+To keep multiple out-of-tree builds, the nDPI source directory itself must not be
+configured (if it is, run "make distclean" there):
+
+cd nDPI; ./autogen.sh
+mkdir build-debug; cd build-debug; ../configure --enable-debug-messages; make
+
 On Linux, configure compiles ntopng's own sources with -D_FORTIFY_SOURCE=2
 (unless _FORTIFY_SOURCE is already defined or the build is not optimised),
 -fstack-protector-strong and -fstack-clash-protection (each only if the compiler

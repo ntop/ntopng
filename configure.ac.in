@@ -331,6 +331,10 @@ AC_ARG_WITH(ndpi-includes,
       NDPI_CUST_INC="-I$withval -I$withval/../lib/third_party/include"
    ])
 
+AC_ARG_WITH(ndpi-build,
+   AS_HELP_STRING([--with-ndpi-build=DIR], [Use the nDPI static library built in DIR (nDPI >= 6.0, in-tree or out-of-tree build)]),
+   [], [with_ndpi_build=no])
+
 if test -d /usr/local/include/ndpi ; then :
    echo "WARNING: /usr/local/include/ndpi is present and might lead to compile errors"
 fi
@@ -339,6 +343,37 @@ NDPI_INC=`echo $NDPI_CFLAGS | sed -e "s/[ ]*$//"`
 NDPI_LIB=
 NDPI_LIB_DEP=
 
+if test "$with_ndpi_build" != "no" ; then :
+   if test "$with_dynamic_ndpi" != "no" ; then :
+      AC_MSG_ERROR([--with-ndpi-build and --with-dynamic-ndpi cannot be used together])
+   fi
+   if test ! -z "$NDPI_CUST_LIB$NDPI_CUST_INC" ; then :
+      AC_MSG_ERROR([--with-ndpi-build cannot be used with --with-ndpi-static-lib or --with-ndpi-includes])
+   fi
+   if test -z "$PKG_CONFIG" ; then :
+      AC_MSG_ERROR([--with-ndpi-build needs pkg-config])
+   fi
+
+   AC_MSG_CHECKING(for nDPI build)
+   NDPI_PC=$with_ndpi_build/libndpi-uninstalled.pc
+   if test ! -r "$NDPI_PC" ; then :
+      AC_MSG_ERROR([$NDPI_PC not found: $with_ndpi_build is not a build directory of nDPI >= 6.0])
+   fi
+   NDPI_HOME=`$PKG_CONFIG --variable=abs_top_srcdir "$NDPI_PC"`
+   NDPI_BUILD=`$PKG_CONFIG --variable=abs_top_builddir "$NDPI_PC"`
+   NDPI_LIB_DEP=$NDPI_BUILD/src/lib/libndpi.a
+   if test ! -r "$NDPI_LIB_DEP" ; then :
+      AC_MSG_ERROR([$NDPI_LIB_DEP not found: please build nDPI first])
+   fi
+   dnl> The headers in the source tree always include the ndpi_define.h in their own directory, if any
+   if test "$NDPI_HOME" != "$NDPI_BUILD" && test -e "$NDPI_HOME/src/include/ndpi_define.h" ; then :
+      AC_MSG_ERROR([$NDPI_HOME is configured in-tree, too: please run "make distclean" there])
+   fi
+   NDPI_INC=`$PKG_CONFIG --cflags "$NDPI_PC"`
+   dnl> Always link the static library, with the other libraries it needs
+   NDPI_LIB="$NDPI_LIB_DEP "`$PKG_CONFIG --libs "$NDPI_PC" | sed -e "s|-L$NDPI_BUILD/src/lib||" -e "s/-lndpi\( \|$\)//"`
+   AC_MSG_RESULT(found in $NDPI_BUILD)
+else
 AS_VAR_IF(with_dynamic_ndpi, no, [
 AC_MSG_CHECKING(for nDPI source)
       if test -d "./nDPI" ; then :
@@ -371,6 +406,7 @@ AS_VAR_IF(with_dynamic_ndpi, yes, [
       NDPI_LIB="-lndpi"
       NDPI_LIB_DEP=$NDPI_LIB
 ])
+fi
 
 if test ! -z "$NDPI_CUST_INC" ; then :
   NDPI_INC=$NDPI_CUST_INC
