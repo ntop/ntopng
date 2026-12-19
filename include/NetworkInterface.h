@@ -597,6 +597,9 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   /* Interface reading packets from a pcap dump or directory */
   virtual bool isOfflineDumpInterface() const { return (false); }
 
+  /* Whether the processes of the flows can be searched on this machine */
+  bool isFlowProcessLookupEnabled() const;
+
   virtual bool isSyslogInterface() const {
     return (getIfType() == interface_type_SYSLOG);
   }

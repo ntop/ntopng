@@ -981,6 +981,16 @@ void NetworkInterface::updateTrafficMirrored() {
 
 /* **************************************************** */
 
+/* The processes of this machine can own the flows only when the traffic is its
+ * own, captured live: not mirrored, nor read from a pcap file or from stdin */
+bool NetworkInterface::isFlowProcessLookupEnabled() const {
+  return (ntop->getPrefs()->is_flow_process_lookup_enabled() &&
+          (!isTrafficMirrored()) && (!isOfflineDumpInterface()) &&
+          (!read_from_stdin()));
+}
+
+/* **************************************************** */
+
 void NetworkInterface::updateSmartRecording() {
   char redis_key[CONST_MAX_LEN_REDIS_KEY];
   char redis_val[CONST_MAX_LEN_REDIS_VALUE];

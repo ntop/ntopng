@@ -865,7 +865,7 @@ bool PcapInterface::processNextPacket(pcap_t* pd, int32_t if_index,
                          proc_name);
 	  }
 #ifdef __linux__
-	  else if (ntop->getPrefs()->is_flow_process_lookup_enabled() &&
+	  else if (isFlowProcessLookupEnabled() &&
 		   flow->get_packets() <= 5 /* Socket may not exist yet */ &&
 		   (flow->get_protocol() == IPPROTO_TCP ||
 		    flow->get_protocol() == IPPROTO_UDP))
