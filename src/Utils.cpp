@@ -4982,6 +4982,28 @@ bool Utils::isCriticalNetworkProtocol(u_int16_t protocol_id) {
 
 /* ****************************************************** */
 
+/*
+  Map a (user) protocol id to the internal nDPI id. nDPI ids might not be
+  consecutive: the unused ones (e.g. of flows collected from a probe using a nDPI
+  version with more protocols) are mapped to NDPI_PROTOCOL_UNKNOWN
+*/
+u_int16_t Utils::mapUserProtoId(
+    struct ndpi_detection_module_struct* ndpi_struct, u_int16_t user_proto_id) {
+  u_int16_t proto_id =
+      ndpi_map_user_proto_id_to_ndpi_id(ndpi_struct, user_proto_id);
+  ndpi_proto_defaults_t* defaults;
+
+  if ((ndpi_struct == NULL) ||
+      (proto_id >= ndpi_get_num_protocols(ndpi_struct)) ||
+      ((defaults = ndpi_get_proto_defaults(ndpi_struct)) == NULL) ||
+      (defaults[proto_id].protoName[0] == '\0'))
+    return (NDPI_PROTOCOL_UNKNOWN);
+
+  return (proto_id);
+}
+
+/* ****************************************************** */
+
 /* Whether port is one of the default TCP (or UDP) ports of the nDPI protocol */
 bool Utils::isDefaultPort(struct ndpi_detection_module_struct* ndpi_struct,
                           u_int16_t proto_id, u_int16_t port, bool tcp) {

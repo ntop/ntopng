@@ -8623,7 +8623,7 @@ static bool flow_stats_walker(GenericHashEntry* h, void* user_data,
   NetworkInterface* iface = flow->getInterface();
 
   if (iface) {
-    u_int32_t proto_id = ndpi_map_user_proto_id_to_ndpi_id(
+    u_int32_t proto_id = Utils::mapUserProtoId(
         iface->get_ndpi_struct(),
         flow->get_detected_protocol().proto.app_protocol);
     stats->num_flows++,
@@ -8664,8 +8664,11 @@ void NetworkInterface::getFlowsStats(lua_State* vm) {
 
   for (u_int i = 0; i < num_protos; i++) {
     if (stats.ndpi_bytes[i] > 0)
-      lua_push_uint64_table_entry(vm, ndpi_get_proto_name(get_ndpi_struct(), i),
-                                  stats.ndpi_bytes[i]);
+      lua_push_uint64_table_entry(
+          vm,
+          get_ndpi_proto_name(
+              ndpi_map_ndpi_id_to_user_proto_id(get_ndpi_struct(), i)),
+          stats.ndpi_bytes[i]);
   }
 
   lua_pushstring(vm, "protos");
@@ -8915,17 +8918,16 @@ void NetworkInterface::getnDPIProtocols(lua_State* vm,
   for (i = 0; i < (int)num_supported_protocols; i++) {
     char buf[16];
 
+    if (proto_defaults[i].protoName[0] == '\0')
+      continue; /* Unused id: nDPI protocol ids might not be consecutive */
+
     if (((filter == NDPI_PROTOCOL_ANY_CATEGORY) ||
          proto_defaults[i].protoCategory == filter) &&
         (!skip_critical || !Utils::isCriticalNetworkProtocol(i))) {
       snprintf(buf, sizeof(buf) - 1, "%d",
                ndpi_map_ndpi_id_to_user_proto_id(get_ndpi_struct(), i));
 
-      if (proto_defaults[i].protoName[0] == '\0')
-        ntop->getTrace()->traceEvent(TRACE_NORMAL,
-                                     "NULL protoname for index %d!!", i);
-      else
-        lua_push_str_table_entry(vm, proto_defaults[i].protoName, buf);
+      lua_push_str_table_entry(vm, proto_defaults[i].protoName, buf);
     }
   }
 }
@@ -8977,7 +8979,7 @@ static bool num_flows_walker(GenericHashEntry* node, void* user_data,
   NetworkInterface* iface = flow->getInterface();
 
   if (iface) {
-    u_int32_t proto_id = ndpi_map_user_proto_id_to_ndpi_id(
+    u_int32_t proto_id = Utils::mapUserProtoId(
         iface->get_ndpi_struct(),
         flow->get_detected_protocol().proto.app_protocol);
     /*
