@@ -5784,9 +5784,9 @@ DeviceProtoStatus Ntop::getDeviceAllowedProtocolStatus(DeviceType dev_type,
    */
   DeviceProtocolBitmask* bitmask = getDeviceAllowedProtocols(dev_type);
   struct ndpi_bitmask* direction_bitmask;
-  u_int16_t master_proto = ndpi_map_user_proto_id_to_ndpi_id(
+  u_int16_t master_proto = Utils::mapUserProtoId(
       iface[0]->get_ndpi_struct(), proto.proto.master_protocol);
-  u_int16_t app_proto = ndpi_map_user_proto_id_to_ndpi_id(
+  u_int16_t app_proto = Utils::mapUserProtoId(
       iface[0]->get_ndpi_struct(), proto.proto.app_protocol);
 
   /* No policies for an invalid device type */
