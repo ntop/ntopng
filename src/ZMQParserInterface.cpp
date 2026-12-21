@@ -2851,9 +2851,9 @@ int ZMQParserInterface::parseSingleJSONFlow(json_object* o) {
 
 int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
                                            u_int32_t record_id) {
-  ndpi_serialization_type kt, et;
+  ndpi_deserialized_item item;
   ParsedFlow flow;
-  int ret = 0, rc;
+  int ret = 0, rc, item_rc;
   bool recordFound = false;
   u_int32_t record_len = 0;
 
@@ -2863,29 +2863,33 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
   INTERFACE_PROFILING_SECTION_ENTER("Decode TLV", 9);
 
   // ntop->getTrace()->traceEvent(TRACE_NORMAL, "Processing TLV record");
-  while ((et = ndpi_deserialize_get_item_type(deserializer, &kt)) !=
-         ndpi_serialization_unknown) {
+  /* One pass for each item, key and value (the get_item_type/key/value/next
+     calls of nDPI decode the types and sizes of the item again each time) */
+  while ((item_rc = ndpi_deserialize_get_item(deserializer, &item)) != -1) {
     ParsedValue value = {0};
     u_int32_t pen = 0, key_id = 0;
-    u_int32_t v32 = 0;
-    int32_t i32 = 0;
-    float f = 0;
-    u_int64_t v64 = 0;
-    int64_t i64 = 0;
-    ndpi_string key, vs;
+    ndpi_string key = {0}, vs = {0};
     char key_str[64];
     u_int8_t vbkp = 0;
     bool key_is_string = false, value_is_string = false;
-    int krc = 0, vrc = 0;
+
+    /* Untrusted input: a truncated item (e.g. a string whose length goes past
+       the end of the message): drop the rest of the message */
+    if (item_rc < 0) {
+      ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                   "Invalid TLV item (record #%u)", record_id);
+      ret = -1;
+      goto error;
+    }
 
     // ntop->getTrace()->traceEvent(TRACE_NORMAL, "TLV key type = %u value type
-    // = %u", kt, et);
+    // = %u", item.key_type, item.value_type);
 
-    if (et == ndpi_serialization_end_of_record) {
+    if (item.value_type == ndpi_serialization_end_of_record) {
       /* Untrusted input: the type byte may announce a key that is not in
          the message, in which case nDPI does not move past the item.
          Returning 0 would make parseTLVFlows() loop on it forever */
-      if (ndpi_deserialize_next(deserializer) < 0) {
+      if (ndpi_deserialize_next_item(deserializer, &item) < 0) {
         ntop->getTrace()->traceEvent(TRACE_WARNING,
                                      "Invalid TLV item (record #%u)", record_id);
         ret = -1;
@@ -2896,12 +2900,12 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
 
     recordFound = true;
 
-    switch (kt) {
+    switch (item.key_type) {
       case ndpi_serialization_uint32:
-        krc = ndpi_deserialize_key_uint32(deserializer, &key_id);
+        key_id = item.key_id;
         break;
       case ndpi_serialization_string:
-        krc = ndpi_deserialize_key_string(deserializer, &key);
+        key = item.key_str;
         key_is_string = true;
         break;
       default:
@@ -2909,55 +2913,48 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
                                      "Unsupported TLV key type %u (record "
                                      "#%u): please update both ntopng and "
                                      "nprobe to the same version",
-                                     kt, record_id);
+                                     item.key_type, record_id);
         ret = -1;
         goto error;
     }
 
-    switch (et) {
+    switch (item.value_type) {
       case ndpi_serialization_uint32:
-        vrc = ndpi_deserialize_value_uint32(deserializer, &v32);
-        value.double_num = value.int_num = v32;
+        value.double_num = value.int_num = item.value.uint32_value;
         break;
 
       case ndpi_serialization_uint64:
-        vrc = ndpi_deserialize_value_uint64(deserializer, &v64);
-        value.double_num = value.int_num = v64;
+        value.double_num = value.int_num = item.value.uint64_value;
         break;
 
       case ndpi_serialization_int32:
-        vrc = ndpi_deserialize_value_int32(deserializer, &i32);
-        value.double_num = value.int_num = i32;
+        value.double_num = value.int_num = item.value.int32_value;
         break;
 
       case ndpi_serialization_int64:
-        vrc = ndpi_deserialize_value_int64(deserializer, &i64);
-        value.double_num = value.int_num = i64;
+        value.double_num = value.int_num = item.value.int64_value;
         break;
 
       case ndpi_serialization_float:
-        vrc = ndpi_deserialize_value_float(deserializer, &f);
-        value.double_num = f;
+        value.double_num = item.value.float_value;
         break;
 
       case ndpi_serialization_string:
-        vrc = ndpi_deserialize_value_string(deserializer, &vs);
+        vs = item.value.string_value;
         value.string = vs.str;
         value_is_string = true;
         break;
 
       default:
         ntop->getTrace()->traceEvent(TRACE_WARNING, "Unsupported TLV type %u\n",
-                                     et);
+                                     item.value_type);
         ret = -1;
         goto error;
     }
 
-    /* Untrusted input: a truncated item (e.g. a string whose length goes
-       past the end of the message) is reported by nDPI with rc < 0 and
-       str = NULL. Strings are NUL-terminated in place below, so drop the
-       rest of the message instead of using them */
-    if ((krc < 0) || (vrc < 0) || (key_is_string && (key.str == NULL)) ||
+    /* Untrusted input: strings are NUL-terminated in place below, a string
+       that nDPI could not bound (str = NULL) drops the rest of the message */
+    if ((key_is_string && (key.str == NULL)) ||
         (value_is_string && (vs.str == NULL))) {
       ntop->getTrace()->traceEvent(TRACE_WARNING,
                                    "Invalid TLV item (record #%u)", record_id);
@@ -3002,7 +2999,7 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
 
 #if 0
     if(ntop->getTrace()->get_trace_level() >= TRACE_LEVEL_DEBUG) {
-      switch(et) {
+      switch(item.value_type) {
       case ndpi_serialization_uint32:
       case ndpi_serialization_uint64:
       case ndpi_serialization_int32:
@@ -3104,8 +3101,8 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
     if (value_is_string) vs.str[vs.str_len] = vbkp;
 
   next_item:
-    /* Move to the next element */
-    if (ndpi_deserialize_next(deserializer) < 0) {
+    /* Move to the next element (size computed by ndpi_deserialize_get_item) */
+    if (ndpi_deserialize_next_item(deserializer, &item) < 0) {
       ntop->getTrace()->traceEvent(TRACE_WARNING,
                                    "Invalid TLV item (record #%u)", record_id);
       ret = -1;
