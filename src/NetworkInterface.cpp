@@ -5177,10 +5177,8 @@ static bool count_open_server_ports(GenericHashEntry* node, void* user_data,
   Host* h = (Host*)node;
   std::unordered_map<u_int16_t /* port */, u_int32_t /* count */>* count =
       (std::unordered_map<u_int16_t, u_int32_t>*)user_data;
-  std::unordered_map<u_int16_t, ndpi_protocol>::iterator it;
-
   for (u_int i = 0; i < 2; i++) {
-    std::unordered_map<u_int16_t, ndpi_protocol>* ports;
+    const PortsList* ports;
 
     if (i == 0)
       ports = h->getServerPorts(true);
@@ -5188,8 +5186,10 @@ static bool count_open_server_ports(GenericHashEntry* node, void* user_data,
       ports = h->getServerPorts(false);
 
     if (ports) {
-      for (it = ports->begin(); it != ports->end(); ++it) {
-        u_int16_t port = it->first;
+      u_int32_t num = ports->size();
+
+      for (u_int32_t j = 0; j < num; j++) {
+        u_int16_t port = (*ports)[j].port;
         std::unordered_map<u_int16_t, u_int32_t>::iterator it1 =
             count->find(port);
 
@@ -10340,7 +10340,8 @@ void NetworkInterface::allocateStructures(bool disable_dump) {
       if(!flowsOnlyInterface() /* Do not allocate HTs when the interface should only have flows */
 	 && !isViewed() /* Do not allocate HTs when the interface is viewed, HTs are allocated in the corresponding ViewInterface */)
 	{
-        num_hashes = max_val(4096, ntop->getPrefs()->get_max_num_hosts() / 4);
+        /* 2 hosts per bucket when full (was 4), as for the flows */
+        num_hashes = max_val(4096, ntop->getPrefs()->get_max_num_hosts() / 2);
         hosts_hash = new HostHash(this, num_hashes,
                                   ntop->getPrefs()->get_max_num_hosts());
         /* The number of ASes cannot be greater than the number of hosts */
@@ -14842,19 +14843,16 @@ bool NetworkInterface::get_hosts_by_service(GenericHashEntry* node,
   }
 
   LocalHost* lh = (LocalHost*)h;
-  std::unordered_map<u_int16_t, ndpi_protocol>* ports_list =
-      l4_proto == 6 ? lh->getTCPServerPorts() : lh->getUDPServerPorts();
+  const PortsList* ports_list = lh->getServerPorts(l4_proto == 6);
   u_int16_t port_found = 0;
 
   if (ports_list) {
-    std::unordered_map<u_int16_t, ndpi_protocol>::iterator port_finder =
-        ports_list->begin();
+    u_int32_t num = ports_list->size();
 
-    while (port_finder != ports_list->end() && port_found == 0) {
-      if (port_finder->second.proto.app_protocol == l7_proto) {
-        port_found = port_finder->first;
-      }
-      ++port_finder;
+    for (u_int32_t i = 0; (i < num) && (port_found == 0); i++) {
+      if (PortsList::unpackProto((*ports_list)[i].proto).app_protocol ==
+          l7_proto)
+        port_found = (*ports_list)[i].port;
     }
   }
 

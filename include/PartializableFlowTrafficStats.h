@@ -26,23 +26,36 @@
 
 class PartializableFlowTrafficStats {
  protected:
-  ndpi_protocol ndpiDetectedProtocol;
-  u_int32_t cli2srv_packets, srv2cli_packets;
-  u_int64_t cli2srv_bytes, srv2cli_bytes;
-  u_int64_t cli2srv_goodput_bytes, srv2cli_goodput_bytes;
+  /* Written by one thread (the one of the flow, or the view for its copies),
+   * read also by others while it writes (the view copies the stats of the
+   * viewed flows, the alerts thread reads the counters): relaxed fields, and
+   * copies done field by field (implicit copy constructor and assignment) */
+  RelaxedValue<u_int16_t> lower_proto; /* Lower protocol of the detected one:
+                                          the member of protos in use */
+  RelaxedValue<u_int32_t> cli2srv_packets, srv2cli_packets;
+  RelaxedValue<u_int64_t> cli2srv_bytes, srv2cli_bytes;
+  RelaxedValue<u_int64_t> cli2srv_goodput_bytes, srv2cli_goodput_bytes;
   FlowTCPPacketStats cli2srv_tcp_stats, srv2cli_tcp_stats;
-  u_int16_t cli_host_score[MAX_NUM_SCORE_CATEGORIES],
+  RelaxedValue<u_int16_t> cli_host_score[MAX_NUM_SCORE_CATEGORIES],
       srv_host_score[MAX_NUM_SCORE_CATEGORIES];
-  bool is_flow_alerted; /* NOTE: only used by view interfaces. Potentially
-                           removed in the future after views rework */
-  union {
+  RelaxedValue<bool> is_flow_alerted; /* NOTE: only used by view interfaces.
+                                         Potentially removed in the future
+                                         after views rework */
+  union Protos {
     FlowHTTPStats http;
     FlowDNSStats dns;
+
+    /* Zeroed and copied as dns, the larger member */
+    Protos() : dns() {}
+    Protos(const Protos& p) : dns(p.dns) {}
+    Protos& operator=(const Protos& p) {
+      dns = p.dns;
+      return (*this);
+    }
   } protos;
 
  public:
   PartializableFlowTrafficStats();
-  PartializableFlowTrafficStats(const PartializableFlowTrafficStats& fts);
   PartializableFlowTrafficStats operator-(
       const PartializableFlowTrafficStats& fts);
   virtual ~PartializableFlowTrafficStats();

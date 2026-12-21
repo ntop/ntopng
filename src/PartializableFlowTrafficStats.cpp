@@ -27,44 +27,8 @@ PartializableFlowTrafficStats::PartializableFlowTrafficStats() {
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
 
-  ndpiDetectedProtocol = getConstNdpiUnknownProtocol();
-  cli2srv_packets = srv2cli_packets = 0;
-  cli2srv_bytes = srv2cli_bytes = 0;
-  cli2srv_goodput_bytes = srv2cli_goodput_bytes = 0;
-
-  memset(&cli2srv_tcp_stats, 0, sizeof(cli2srv_tcp_stats));
-  memset(&srv2cli_tcp_stats, 0, sizeof(srv2cli_tcp_stats));
-
-  memset(&cli_host_score, 0, sizeof(cli_host_score));
-  memset(&srv_host_score, 0, sizeof(srv_host_score));
-
-  is_flow_alerted = false;
-
-  memset(&protos, 0, sizeof(protos));
-}
-
-/* *************************************** */
-
-PartializableFlowTrafficStats::PartializableFlowTrafficStats(
-    const PartializableFlowTrafficStats& fts) {
-  memcpy(&ndpiDetectedProtocol, &fts.ndpiDetectedProtocol,
-         sizeof(ndpiDetectedProtocol));
-  cli2srv_packets = fts.cli2srv_packets;
-  srv2cli_packets = fts.srv2cli_packets;
-  cli2srv_bytes = fts.cli2srv_bytes;
-  srv2cli_bytes = fts.srv2cli_bytes;
-  cli2srv_goodput_bytes = fts.cli2srv_goodput_bytes;
-  srv2cli_goodput_bytes = fts.srv2cli_goodput_bytes;
-
-  memcpy(&cli2srv_tcp_stats, &fts.cli2srv_tcp_stats, sizeof(cli2srv_tcp_stats));
-  memcpy(&srv2cli_tcp_stats, &fts.srv2cli_tcp_stats, sizeof(srv2cli_tcp_stats));
-
-  memcpy(&cli_host_score, &fts.cli_host_score, sizeof(cli_host_score));
-  memcpy(&srv_host_score, &fts.srv_host_score, sizeof(srv_host_score));
-
-  is_flow_alerted = fts.is_flow_alerted;
-
-  memcpy(&protos, &fts.protos, sizeof(protos));
+  /* The other fields (RelaxedValue) are zeroed by their constructors */
+  lower_proto = NDPI_PROTOCOL_UNKNOWN;
 }
 /* *************************************** */
 
@@ -94,8 +58,8 @@ PartializableFlowTrafficStats PartializableFlowTrafficStats::operator-(
     ntop->getTrace()->traceEvent(
         TRACE_WARNING,
         "Flow stats went backwards [c2s %ju -> %ju][s2c %ju -> %ju]",
-        fts.cli2srv_bytes, cur.cli2srv_bytes, fts.srv2cli_bytes,
-        cur.srv2cli_bytes);
+        (uintmax_t)fts.cli2srv_bytes, (uintmax_t)cur.cli2srv_bytes,
+        (uintmax_t)fts.srv2cli_bytes, (uintmax_t)cur.srv2cli_bytes);
     warn_once = false;
   }
 #endif
@@ -135,7 +99,7 @@ PartializableFlowTrafficStats PartializableFlowTrafficStats::operator-(
   */
   NON_NEGATIVE_DIFF(cur.is_flow_alerted, fts.is_flow_alerted);
 
-  switch (ndpi_get_lower_proto(ndpiDetectedProtocol.proto)) {
+  switch (lower_proto) {
     case NDPI_PROTOCOL_HTTP:
       NON_NEGATIVE_DIFF(cur.protos.http.num_get, fts.protos.http.num_get);
       NON_NEGATIVE_DIFF(cur.protos.http.num_post, fts.protos.http.num_post);
@@ -178,8 +142,7 @@ PartializableFlowTrafficStats::~PartializableFlowTrafficStats() {}
 
 void PartializableFlowTrafficStats::setDetectedProtocol(
     const ndpi_protocol* ndpi_detected_protocol) {
-  memcpy(&ndpiDetectedProtocol, ndpi_detected_protocol,
-         sizeof(ndpiDetectedProtocol));
+  lower_proto = ndpi_get_lower_proto(ndpi_detected_protocol->proto);
 }
 
 /* *************************************** */
@@ -205,7 +168,7 @@ void PartializableFlowTrafficStats::incTcpStats(bool cli2srv_direction,
 void PartializableFlowTrafficStats::incScore(u_int16_t score,
                                              ScoreCategory score_category,
                                              bool as_client) {
-  u_int16_t* dst = as_client ? cli_host_score : srv_host_score;
+  RelaxedValue<u_int16_t>* dst = as_client ? cli_host_score : srv_host_score;
 
   dst[score_category] += min_val(score, SCORE_MAX_VALUE);
 }
@@ -339,29 +302,11 @@ u_int16_t PartializableFlowTrafficStats::get_num_dns_queries() const {
 
 /* *************************************** */
 
-#define swapme(pivot, a, b) \
-  {                         \
-    pivot = a;              \
-    a = b;                  \
-    b = pivot;              \
-  }
-#define swapme_buf(pivot, a, b, len) \
-  {                                  \
-    memcpy(pivot, a, len);           \
-    memcpy(a, b, len);               \
-    memcpy(b, pivot, len);           \
-  }
 
 void PartializableFlowTrafficStats::swap() {
-  u_int32_t p32;
-  u_int64_t p64;
-  FlowTCPPacketStats p;
-  u_int16_t p16[MAX_NUM_SCORE_CATEGORIES];
-
-  swapme(p32, cli2srv_packets, srv2cli_packets);
-  swapme(p64, cli2srv_bytes, srv2cli_bytes);
-  swapme(p64, cli2srv_goodput_bytes, srv2cli_goodput_bytes);
-  swapme_buf(&p, &cli2srv_tcp_stats, &srv2cli_tcp_stats,
-             sizeof(FlowTCPPacketStats));
-  swapme_buf(p16, cli_host_score, srv_host_score, sizeof(p16));
+  std::swap(cli2srv_packets, srv2cli_packets);
+  std::swap(cli2srv_bytes, srv2cli_bytes);
+  std::swap(cli2srv_goodput_bytes, srv2cli_goodput_bytes);
+  std::swap(cli2srv_tcp_stats, srv2cli_tcp_stats);
+  std::swap(cli_host_score, srv_host_score);
 }

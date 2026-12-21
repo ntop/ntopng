@@ -92,6 +92,55 @@ end
 
 -- ##############################################
 
+-- @brief Stores one dequeued alert (a module function, not a closure created for each alert)
+-- @param transactions ifid -> true if the SQLite transaction is open, false if BEGIN failed
+-- @return true if delivered to an alert store
+local function store_alert(json_message, transactions, use_transactions, issues_on)
+   local alert = ntop.jsonDecode(json_message)
+   if alert then
+      local alert_store = get_alert_store(alert.entity_id)
+      if alert_store then
+         local ifid = alert.ifid or 0
+
+         interface.select(string.format("%d", ifid))
+
+         if use_transactions and (transactions[ifid] == nil) then
+            transactions[ifid] = interface.alert_store_write("BEGIN", ifid)
+         end
+
+         if issues_on then
+            -- Sets alert.issue_id, stored with the alert
+            call_issue_manager(issue_manager.process, alert, json_message)
+         end
+
+         if alert.action == "engage" then
+            -- Add to the in-memory table (in addition to the C++ data structures)
+            alert_store:insert_engaged(alert)
+
+         else -- alert.action == "release"
+            -- Remove from the in-memory table if previously engaged
+            if alert.alert_id ~= 4 then -- Not alert_entity_flow (historical only)
+               alert_store:delete_engaged(alert)
+            end
+
+            -- Add to the historical table
+            alert_store:insert(alert)
+
+            if(debugme) then io.write("Stored alert in alert.entity_id "..alert.entity_id) end
+         end
+
+         return true
+
+      else
+         if(debugme) then io.write("Unable to find alert.entity_id "..alert.entity_id) end
+      end
+   end
+
+   return false
+end
+
+-- ##############################################
+
 function alert_store_db.dequeueRecipientAlerts(recipient, budget)
    local more_available = true
    local budget_used = 0
@@ -138,51 +187,13 @@ function alert_store_db.dequeueRecipientAlerts(recipient, budget)
       for _, json_message in ipairs(notifications) do
          -- The notifications are already out of the queue: a failure with one of them must not
          -- discard the ones that follow
-         local ok, err = pcall(function()
-            local alert = ntop.jsonDecode(json_message)
-            if alert then
-               local alert_store = get_alert_store(alert.entity_id)
-               if alert_store then
-                  local ifid = alert.ifid or 0
-
-                  interface.select(string.format("%d", ifid))
-
-                  if use_transactions and (transactions[ifid] == nil) then
-                     transactions[ifid] = interface.alert_store_write("BEGIN", ifid)
-                  end
-
-                  if issues_on then
-                     -- Sets alert.issue_id, stored with the alert
-                     call_issue_manager(issue_manager.process, alert, json_message)
-                  end
-
-                  if alert.action == "engage" then
-                     -- Add to the in-memory table (in addition to the C++ data structures)
-                     alert_store:insert_engaged(alert)
-
-                  else -- alert.action == "release"
-                     -- Remove from the in-memory table if previously engaged
-                     if alert.alert_id ~= 4 then -- Not alert_entity_flow (historical only)
-                        alert_store:delete_engaged(alert)
-                     end
-
-                     -- Add to the historical table
-                     alert_store:insert(alert)
-
-                     if(debugme) then io.write("Stored alert in alert.entity_id "..alert.entity_id) end
-                  end
-
-                  delivered = delivered + 1
-
-               else
-                  if(debugme) then io.write("Unable to find alert.entity_id "..alert.entity_id) end
-               end
-            end
-         end)
+         local ok, res = pcall(store_alert, json_message, transactions, use_transactions, issues_on)
 
          if not ok then
             failures = failures + 1
-            traceError(TRACE_ERROR, TRACE_CONSOLE, "Failure storing alert: " .. tostring(err))
+            traceError(TRACE_ERROR, TRACE_CONSOLE, "Failure storing alert: " .. tostring(res))
+         elseif res then
+            delivered = delivered + 1
          end
       end
 

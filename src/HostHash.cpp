@@ -95,6 +95,6 @@ void HostHash::decNumHTTPEntries() {
     num_http_hosts--;
   else
     ntop->getTrace()->traceEvent(
-        TRACE_WARNING, "Internal error: [num_http_hosts=%u]", num_http_hosts);
+        TRACE_WARNING, "Internal error: [num_http_hosts=%u]", (u_int32_t)num_http_hosts);
   m.unlock(__FILE__, __LINE__);
 }

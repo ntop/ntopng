@@ -479,28 +479,47 @@ void ZMQParserInterface::addMapping(const char* sym, u_int32_t num,
 
 /* **************************************************** */
 
+/* Leading decimal digits of [p, end), saturated as strtoul does: returns the
+   first character after them */
+static const char* parseDecimal(const char* p, const char* end,
+                                u_int64_t* value) {
+  u_int64_t v = 0;
+
+  for (; (p < end) && isdigit(*p); p++) {
+    u_int8_t d = *p - '0';
+
+    v = (v > (UINT64_MAX - d) / 10) ? UINT64_MAX : v * 10 + d;
+  }
+
+  *value = v;
+  return (p);
+}
+
 bool ZMQParserInterface::getKeyId(char* sym, u_int32_t sym_len,
                                   u_int32_t* const pen,
                                   u_int32_t* const key_id) const {
   u_int32_t cur_pen = UNKNOWN_PEN, cur_key_id = UNKNOWN_FLOW_ELEMENT;
   labels_map_t::const_iterator it;
-  bool is_num, is_dotted = false, ret = false;
+  const char *end = sym + sym_len, *dot, *id_end, *rest;
+  u_int64_t pen_num, id_num;
+  bool ret = false;
 
-  is_num = Utils::isNumber(sym, sym_len, &is_dotted);
+  /* "<pen>.<id>" or "<id>" in one pass (called for each key of each
+     collected flow): same results as Utils::isNumber + strtoul */
+  dot = parseDecimal(sym, end, &pen_num);
+  id_end = (dot < end && *dot == '.') ? parseDecimal(dot + 1, end, &id_num) : dot;
 
-  if (is_num && is_dotted) {
-    char *endptr = NULL, *num_start;
+  /* Only digits and dots (Utils::isNumber) */
+  for (rest = id_end; (rest < end) && (isdigit(*rest) || *rest == '.'); rest++)
+    ;
 
-    cur_pen = (u_int32_t)strtoul(sym, &endptr, 10);
-
-    if (endptr == sym || *endptr != '.') {
-      ret = false;
-    } else {
-      num_start = endptr + 1;
-      cur_key_id = (u_int32_t)strtoul(num_start, &endptr, 10);
-      ret = (endptr != num_start);
+  if ((rest == end) && (dot < end)) {
+    /* Dotted: a number on both sides of the first dot */
+    if ((dot != sym) && (id_end != dot + 1)) {
+      cur_pen = (u_int32_t)pen_num, cur_key_id = (u_int32_t)id_num;
+      ret = true;
     }
-  } else if (is_num) {
+  } else if (rest == end) {
     cur_pen = 0, cur_key_id = atoi(sym);
     ret = true;
   } else {

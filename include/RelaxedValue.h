@@ -97,4 +97,25 @@ class RelaxedValue {
   }
 };
 
+/*
+  A pointer replaced by one thread while other threads read it: every store
+  is a release and every read an acquire, so a reader that gets the new
+  pointer also sees the object fully built. Plain moves on x86. Freeing the
+  old object is up to the writer (e.g. deferred, see Host::checkStatsReset).
+*/
+template <typename T>
+class PublishedPtr {
+ private:
+  T* ptr;
+
+ public:
+  PublishedPtr() : ptr(NULL) {}
+  inline PublishedPtr& operator=(T* p) {
+    __atomic_store_n(&ptr, p, __ATOMIC_RELEASE);
+    return (*this);
+  }
+  inline operator T*() const { return (__atomic_load_n(&ptr, __ATOMIC_ACQUIRE)); }
+  inline T* operator->() const { return (__atomic_load_n(&ptr, __ATOMIC_ACQUIRE)); }
+};
+
 #endif /* _RELAXED_VALUE_H_ */

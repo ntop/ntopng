@@ -305,16 +305,7 @@ class LocalHost : public Host {
   virtual inline void luaUsedPorts(lua_State* vm) {
     if (usedPorts) usedPorts->lua(vm, iface);
   };
-  virtual inline std::unordered_map<u_int16_t, ndpi_protocol>*
-  getUDPServerPorts() {
-    return (usedPorts ? usedPorts->getUDPServerPorts() : NULL);
-  };
-  virtual inline std::unordered_map<u_int16_t, ndpi_protocol>*
-  getTCPServerPorts() {
-    return (usedPorts ? usedPorts->getTCPServerPorts() : NULL);
-  };
-  virtual inline std::unordered_map<u_int16_t, ndpi_protocol>* getServerPorts(
-      bool isTCP) {
+  virtual inline const PortsList* getServerPorts(bool isTCP) {
     return (usedPorts ? usedPorts->getServerPorts(isTCP) : NULL);
   };
 
@@ -383,7 +374,7 @@ class LocalHost : public Host {
   void dumpAssetJournal(ndpi_serializer* serializer);
   void dumpAssetPortsJson(ndpi_serializer* serializer);
   void dumpAssetPortsJson(ndpi_serializer* serializer, const char* l4_proto,
-                          std::unordered_map<u_int16_t, ndpi_protocol>* ports);
+                          const PortsList* ports);
   void incActiveFlowStats(bool isRemotePeer);
   bool isVPNActivityDetected();
 #endif
