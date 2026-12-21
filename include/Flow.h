@@ -202,13 +202,14 @@ class Flow : public GenericHashEntry {
   u_int32_t protocolErrorCode;
   u_int8_t protocol, flow_verdict;
   u_int16_t flow_score;
-  bool twh_over_view : 1 /* This flag is used for view interfaces */,
-      shapers_profile_set : 1, iface_flow_accounted : 1,
+  bool shapers_profile_set : 1, iface_flow_accounted : 1,
       direction_decided : 1 /* See checkDirection() */,
       direction_reversed : 1 /* See applyDirection() */,
       direction_collected : 1 /* See setCollectedDirection() */,
-      direction_by_lower_port : 1 /* See setCollectedDirection() */,
-      one_way_accounted : 1 /* Counted in the interface one-way flows */;
+      direction_by_lower_port : 1 /* See setCollectedDirection() */;
+  /* Not in the bitfield above, whose bits the view reads while this one is
+   * written by periodic_stats_update() */
+  bool one_way_accounted; /* Counted in the interface one-way flows */
   u_int8_t cli_mac[6], srv_mac[6];
   /* Viewed flows have no hosts: the OS of the client learnt from this flow is
    * parked here, and it is set on the host of the view by the view itself (see
@@ -216,6 +217,9 @@ class Flow : public GenericHashEntry {
    * two when the flow is processed.
    * NOTE: the flags come first, as they fit in the padding after the MACs */
   u_int8_t view_cli_os_applied;
+  /* Set by the view and by the packets of the viewed flow, read by the view: not
+   * in the bitfield above, whose other bits are written by the packet thread */
+  RelaxedValue<bool> twh_over_view;
   ndpi_os view_cli_os_hint, view_cli_fingerprint_os;
   Mac *c_mac, *s_mac; /* Real flow MACs (hosts can have floating MACs when
                          load-balancers are in use) Calculated using cli_mac and
@@ -797,10 +801,8 @@ class Flow : public GenericHashEntry {
     return (isProto(NDPI_PROTOCOL_BITTORRENT));
   }
 
-  inline bool isTwhOverForViewInterface() {
-    return ((twh_over_view == 1) ? true : false);
-  }
-  inline void setTwhOverForViewInterface() { twh_over_view = 1; }
+  inline bool isTwhOverForViewInterface() { return (twh_over_view); }
+  inline void setTwhOverForViewInterface() { twh_over_view = true; }
 #if defined(NTOPNG_PRO)
   inline bool isLateralMovement() const { return (lateral_movement); }
   inline void setLateralMovement(bool change) { lateral_movement = change; }

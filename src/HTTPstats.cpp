@@ -38,12 +38,6 @@ HTTPstats::HTTPstats(Host* _host) {
 
   host = _host;
   h = host->getInterface()->get_hosts_hash(), warning_shown = false;
-  memset(&query, 0, sizeof(query));
-  memset(&response, 0, sizeof(response));
-  memset(&query_rate, 0, sizeof(query_rate));
-  memset(&response_rate, 0, sizeof(response_rate));
-  memset(&last_query_sample, 0, sizeof(last_query_sample));
-  memset(&last_response_sample, 0, sizeof(last_response_sample));
 
   gettimeofday(&tv, NULL);
   memcpy(&last_update_time, &tv, sizeof(struct timeval));
@@ -609,6 +603,6 @@ void HTTPstats::updateStats(const struct timeval* tv) {
   }
 
   last_update_time.tv_sec = tv->tv_sec, last_update_time.tv_usec = tv->tv_usec;
-  memcpy(&last_query_sample, &query, sizeof(query));
-  memcpy(&last_response_sample, &response, sizeof(response));
+  for (int i = 0; i < 2; i++)
+    last_query_sample[i] = query[i], last_response_sample[i] = response[i];
 }

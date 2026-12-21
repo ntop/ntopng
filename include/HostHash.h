@@ -26,7 +26,7 @@
 
 class HostHash : public GenericHash {
  private:
-  u_int32_t num_http_hosts;
+  RelaxedValue<u_int32_t> num_http_hosts; /* Changed under m, read without it */
   Mutex m;
 
  public:

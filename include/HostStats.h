@@ -38,7 +38,7 @@ class HostStats : public GenericTrafficElement {
   u_int32_t host_unreachable_flows_as_client, host_unreachable_flows_as_server;
   u_int32_t total_num_flows_as_client, total_num_flows_as_server;
   u_int32_t num_flow_alerts;
-  u_int64_t udp_sent_unicast, udp_sent_non_unicast;
+  RelaxedValue<u_int64_t> udp_sent_unicast, udp_sent_non_unicast;
   L4Stats l4stats;
 
   u_int8_t consecutive_high_score;
@@ -52,7 +52,7 @@ class HostStats : public GenericTrafficElement {
 
   /* Written by NetworkInterface::periodicStatsUpdate thread */
   // NOTE: GenericTrafficElement inherited data is updated periodically too
-  u_int32_t total_activity_time /* sec */;
+  RelaxedValue<u_int32_t> total_activity_time /* sec, read also by the GUI */;
   u_int32_t last_epoch_update; /* useful to avoid multiple updates */
 
 #ifdef NTOPNG_PRO

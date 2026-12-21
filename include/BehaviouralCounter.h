@@ -26,11 +26,12 @@
 
 class BehaviouralCounter {
  protected:
-  bool is_anomaly;
-  u_int64_t tot_num_anomalies, last_lower, last_upper, last_value;
+  /* Written by addObservation() only (one thread), read also by the GUI */
+  RelaxedValue<bool> is_anomaly;
+  RelaxedValue<u_int64_t> tot_num_anomalies, last_lower, last_upper, last_value;
   /* Number of consecutive observations found above/below the expected range
    * (used by ScoreAnomaly check) */
-  u_int32_t consecutive_above, consecutive_below;
+  RelaxedValue<u_int32_t> consecutive_above, consecutive_below;
 
  public:
   /* Number of points to be used by the algorithm in the learning phase */

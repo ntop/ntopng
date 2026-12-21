@@ -35,17 +35,13 @@ CustomHostLuaScript::CustomHostLuaScript()
 /* ***************************************************** */
 
 CustomHostLuaScript::~CustomHostLuaScript() {
+  /* The VMs belong to the interfaces and are in use by their threads (with
+   * the check of the new loader): ask them to reload the script */
   for (int i = 0; i < MAX_NUM_INTERFACE_IDS; i++) {
     NetworkInterface* iface;
 
-    if ((iface = ntop->getInterface(i)) != NULL) {
-      LuaEngine* vm = iface->getCustomHostLuaScript();
-
-      if (vm != NULL) {
-        iface->setCustomHostLuaScript(NULL /* remove VM */);
-        delete vm;
-      }
-    }
+    if ((iface = ntop->getInterface(i)) != NULL)
+      iface->reloadCustomHostLuaScript();
   }
 }
 
@@ -101,11 +97,15 @@ void CustomHostLuaScript::periodicUpdate(Host* h, HostAlert* engaged_alert) {
             h->getInterface()->getTimeLastPktRcvd()))
       return;
 
-    lua = h->getInterface()->getCustomHostLuaScript();
+    NetworkInterface* iface = h->getInterface();
+
+    lua = iface->getCustomHostLuaScript();
+
+    if (iface->checkCustomHostLuaScriptReload() && lua) delete lua, lua = NULL;
 
     if (lua == NULL) {
       lua = initVM();
-      h->getInterface()->setCustomHostLuaScript(lua);
+      iface->setCustomHostLuaScript(lua);
     }
   }
 

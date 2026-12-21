@@ -435,7 +435,7 @@ void NetworkInterface::init(const char* interface_name) {
   kafka = NULL;
 #endif
   customFlowScripts = NULL;
-  customHostLuaScript = NULL;
+  customHostLuaScript = NULL, customHostLuaScriptReload = false;
 
   INTERFACE_PROFILING_INIT();
 }

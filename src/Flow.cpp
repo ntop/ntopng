@@ -113,7 +113,7 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   dissect_next_http_packet = 0;
   periodic_stats_base = NULL;
   bt_hash = NULL, ebpf = NULL, iec104 = NULL, stun_mapped_address = NULL;
-  twh_over_view = 0, shapers_profile_set = 0;
+  twh_over_view = false, shapers_profile_set = 0;
   flow_verdict = 0;
   operating_system = ndpi_os_unknown;
   last_update_time.tv_sec = 0, last_update_time.tv_usec = 0;

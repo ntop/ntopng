@@ -81,8 +81,8 @@ class Ntop {
      read from the poller thread (PcapInterface pre-script wait) and cleared
      from the main thread (checkReloadFlowChecks/checkReloadHostChecks) */
   std::atomic<bool> flowChecksReloadInProgress, hostChecksReloadInProgress;
-  bool hostPoolsReloadInProgress;
-  bool tagsMappingReloadInProgress;
+  /* Set by the Lua threads, checked and cleared by the main thread */
+  RelaxedValue<bool> hostPoolsReloadInProgress, tagsMappingReloadInProgress;
   bool interfacesShuttedDown;
   bool offline, forced_offline;
   std::once_flag test_pre_script_once;

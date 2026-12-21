@@ -26,11 +26,12 @@
 
 class Host;
 
+/* Written by the thread of the host, read also by the GUI */
 struct http_query_stats {
-  u_int32_t num_get, num_post, num_head, num_put, num_other;
+  RelaxedValue<u_int32_t> num_get, num_post, num_head, num_put, num_other;
 };
 struct http_response_stats {
-  u_int32_t num_1xx, num_2xx, num_3xx, num_4xx, num_5xx;
+  RelaxedValue<u_int32_t> num_1xx, num_2xx, num_3xx, num_4xx, num_5xx;
 };
 
 // to be more efficient, we keep rates as 16 bit integers
@@ -39,10 +40,10 @@ struct http_response_stats {
 // if a host is making 198 or 198.1 reqs/sec there is not a big deal of
 // difference
 struct http_response_rates {
-  u_int16_t rate_1xx, rate_2xx, rate_3xx, rate_4xx, rate_5xx;
+  RelaxedValue<u_int16_t> rate_1xx, rate_2xx, rate_3xx, rate_4xx, rate_5xx;
 };
 struct http_query_rates {
-  u_int16_t rate_get, rate_post, rate_head, rate_put, rate_other;
+  RelaxedValue<u_int16_t> rate_get, rate_post, rate_head, rate_put, rate_other;
 };
 
 enum { AS_SENDER = 0, AS_RECEIVER };

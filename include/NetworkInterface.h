@@ -206,7 +206,10 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 
   /* CustomScript VMs */
   CustomFlowScripts* customFlowScripts; /* Custom flow scripts, one VM each (CustomFlowLuaScript) */
-  LuaEngine* customHostLuaScript;       /* Called periodically on hosts */
+  LuaEngine* customHostLuaScript;       /* Called periodically on hosts: used,
+                                           replaced and freed by the interface
+                                           thread only */
+  RelaxedValue<bool> customHostLuaScriptReload; /* Set on host checks reload */
 
   /* Queues for the execution of flow user scripts */
   SPSCQueue<FlowAlert*>* flowAlertsQueue;
@@ -244,7 +247,9 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
 
   /* Broadcast domain */
   BroadcastDomains* bcast_domains;
-  bool reload_hosts_bcast_domain, lbd_serialize_by_mac;
+  RelaxedValue<bool> reload_hosts_bcast_domain; /* Set by the main thread,
+                                                   read by the packet threads */
+  bool lbd_serialize_by_mac;
   time_t hosts_bcast_domain_last_update;
 
   u_int16_t next_compq_insert_idx;
@@ -1547,6 +1552,13 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
     customHostLuaScript = vm;
   }
   inline LuaEngine* getCustomHostLuaScript() { return (customHostLuaScript); }
+  inline void reloadCustomHostLuaScript() { customHostLuaScriptReload = true; }
+  /* Return true once per reloadCustomHostLuaScript() */
+  inline bool checkCustomHostLuaScriptReload() {
+    if (!customHostLuaScriptReload) return (false);
+    customHostLuaScriptReload = false;
+    return (true);
+  }
 
   void getHostsPorts(lua_State* vm);
   void getHostsByPort(lua_State* vm);
