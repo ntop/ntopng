@@ -92,11 +92,10 @@ function snmp_device_alert_store:_build_insert_query(alert, write_table, alert_s
       device_ip, port = self:_entity_val_to_ip_and_port(alert.entity_val)
    end
 
-   local insert_stmt = string.format("INSERT INTO %s "..
+   local prefix = string.format("INSERT INTO %s "..
       "(%salert_id, alert_status, require_attention, interface_id, tstamp, tstamp_end, severity, score, ip, name, port, port_name, json) "..
-      "VALUES (%s%u, %u, %u, %d, %u, %u, %u, %u, '%s', '%s', %u, '%s', '%s'); ",
-      write_table,
-      extra_columns or "",
+      "VALUES ", write_table, extra_columns or "")
+   local row = string.format("(%s%u, %u, %u, %d, %u, %u, %u, %u, '%s', '%s', %u, '%s', '%s')",
       extra_values or "",
       alert.alert_id,
       alert_status,
@@ -113,7 +112,7 @@ function snmp_device_alert_store:_build_insert_query(alert, write_table, alert_s
       self:_escape(alert.json)
    )
 
-   return insert_stmt
+   return prefix, row
 end
 
 -- ##############################################

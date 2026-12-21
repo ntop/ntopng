@@ -68,12 +68,11 @@ function am_alert_store:_build_insert_query(alert, write_table, alert_status, ex
       end
    end
 
-   local insert_stmt = string.format("INSERT INTO %s "..
+   local prefix = string.format("INSERT INTO %s "..
       "(%salert_id, alert_status, require_attention, interface_id, tstamp, tstamp_end, severity, score, resolved_ip, resolved_name, "..
       "measurement, measure_threshold, measure_value, json) "..
-      "VALUES (%s%u, %u, %u, %d, %u, %u, %u, %u, '%s', '%s', '%s', %u, %f, '%s'); ",
-      write_table, 
-      extra_columns,
+      "VALUES ", write_table, extra_columns)
+   local row = string.format("(%s%u, %u, %u, %d, %u, %u, %u, %u, '%s', '%s', '%s', %u, %f, '%s')",
       extra_values,
       alert.alert_id,
       alert_status,
@@ -90,9 +89,9 @@ function am_alert_store:_build_insert_query(alert, write_table, alert_status, ex
       measure_value or 0,
       self:_escape(alert.json))
 
-   -- traceError(TRACE_NORMAL, TRACE_CONSOLE, insert_stmt)
+   -- traceError(TRACE_NORMAL, TRACE_CONSOLE, prefix .. row)
 
-   return insert_stmt
+   return prefix, row
 end
 
 -- ##############################################

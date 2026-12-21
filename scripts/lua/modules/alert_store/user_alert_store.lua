@@ -49,11 +49,10 @@ end
 
 function user_alert_store:_build_insert_query(alert, write_table, alert_status, extra_columns, extra_values)
 
-   local insert_stmt = string.format("INSERT INTO %s "..
+   local prefix = string.format("INSERT INTO %s "..
       "(%salert_id, alert_status, require_attention, interface_id, tstamp, tstamp_end, severity, score, user, granularity, json) "..
-      "VALUES (%s%u, %u, %u, %d, %u, %u, %u, %u, '%s', %u, '%s'); ",
-      write_table, 
-      extra_columns,
+      "VALUES ", write_table, extra_columns)
+   local row = string.format("(%s%u, %u, %u, %d, %u, %u, %u, %u, '%s', %u, '%s')",
       extra_values,
       alert.alert_id,
       alert_status,
@@ -67,7 +66,7 @@ function user_alert_store:_build_insert_query(alert, write_table, alert_status, 
       alert.granularity,
       self:_escape(alert.json))
 
-   return insert_stmt
+   return prefix, row
 end
 
 -- ##############################################

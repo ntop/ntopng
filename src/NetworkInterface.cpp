@@ -10193,8 +10193,10 @@ void NetworkInterface::allocateStructures(bool disable_dump) {
 
   try {
     if (get_id() >= 0) {
+      /* 2 flows per bucket when full (was 4): each step of the chain is a
+         cache miss in find(), on the path of every packet/collected flow */
       u_int32_t num_hashes =
-          max_val(4096, ntop->getPrefs()->get_max_num_flows() / 4);
+          max_val(4096, ntop->getPrefs()->get_max_num_flows() / 2);
 
       flows_hash =
           new FlowHash(this, num_hashes, ntop->getPrefs()->get_max_num_flows());

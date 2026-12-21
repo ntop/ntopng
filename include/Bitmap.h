@@ -136,10 +136,8 @@ class Bitmap {
     u_int shifts = 0;
     size_t buf_slen = strlen(buf);
     for (u_int pos = 0; pos + 2 < buf_slen; pos += 2) {
-      u_int8_t cur_byte = 0;
-
-      sscanf(&buf[pos], "%02hhX", &cur_byte);
-      if (cur_byte > 0) break;
+      /* A zero byte is "00" (no sscanf: called for every dumped flow) */
+      if ((buf[pos] != '0') || (buf[pos + 1] != '0')) break;
       shifts += 2;
     }
 

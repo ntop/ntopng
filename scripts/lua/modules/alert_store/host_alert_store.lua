@@ -133,12 +133,12 @@ function host_alert_store:_build_insert_query(alert, write_table, alert_status, 
     end
 
     -- IMPORTANT: keep in sync with check_alert_params function, to be sure to not have issues with empty parameters
-    local insert_stmt = string.format("INSERT INTO %s " ..
+    local prefix = string.format("INSERT INTO %s " ..
         "(%salert_id, alert_status, require_attention, alert_category, interface_id, ip_version, ip, vlan_id, name, country, is_attacker, is_victim, " ..
         "is_client, is_server, tstamp, tstamp_end, severity, score, granularity, host_pool_id, network, tags_map, json) " ..
-        "VALUES (%s%u, %u, %u, %u, %d, %u, '%s', %u, '%s', '%s', %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, '%s', '%s'); ",
-        write_table,
-        extra_columns, extra_values,
+        "VALUES ", write_table, extra_columns)
+    local row = string.format("(%s%u, %u, %u, %u, %d, %u, '%s', %u, '%s', '%s', %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, %u, '%s', '%s')",
+        extra_values,
         alert.alert_id,
         alert_status,
         ternary(alert.require_attention, 1, 0),
@@ -160,7 +160,7 @@ function host_alert_store:_build_insert_query(alert, write_table, alert_status, 
         string.format("%x", alert.tags_bitmap or 0),
         self:_escape(alert.json or ""))
 
-   return insert_stmt
+   return prefix, row
 end
 
 -- ##############################################

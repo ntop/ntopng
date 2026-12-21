@@ -12,6 +12,7 @@ local alerts_api = require "alerts_api"
 local alert_consts = require "alert_consts"
 local other_alert_keys = require "other_alert_keys"
 local alert_entities = require "alert_entities"
+local base_alert_store = require "alert_store"
 
 local alert_store_db = {
    name = "DataBase",
@@ -132,6 +133,8 @@ function alert_store_db.dequeueRecipientAlerts(recipient, budget)
       -- ifid -> true if the transaction is open, false if BEGIN failed
       local transactions = {}
 
+      base_alert_store.begin_batch()
+
       for _, json_message in ipairs(notifications) do
          -- The notifications are already out of the queue: a failure with one of them must not
          -- discard the ones that follow
@@ -184,6 +187,8 @@ function alert_store_db.dequeueRecipientAlerts(recipient, budget)
       end
 
       -- Outside of the pcall: always reached
+      base_alert_store.end_batch()
+
       for ifid, open in pairs(transactions) do
          if open then interface.alert_store_write("COMMIT", ifid) end
       end

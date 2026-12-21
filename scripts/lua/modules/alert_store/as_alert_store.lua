@@ -48,10 +48,11 @@ function as_alert_store:_build_insert_query(alert, write_table, alert_status,
     local name = asn
     local alias = ""
 
-    local insert_stmt = string.format("INSERT INTO %s " ..
+    local prefix = string.format("INSERT INTO %s " ..
                                           "(%salert_id, alert_status, require_attention, interface_id, tstamp, tstamp_end, severity, score, asn, name, alias, granularity, json) " ..
-                                          "VALUES (%s%u, %u, %u, %d, %u, %u, %u, %u, %u, '%s', '%s', %u, '%s'); ",
-                                      write_table, extra_columns, extra_values,
+                                          "VALUES ", write_table, extra_columns)
+    local row = string.format("(%s%u, %u, %u, %d, %u, %u, %u, %u, %u, '%s', '%s', %u, '%s')",
+                                      extra_values,
                                       alert.alert_id, alert_status,
                                       ternary(alert.require_attention, 1, 0),
                                       self:_convert_ifid(interface.getId()),
@@ -61,7 +62,7 @@ function as_alert_store:_build_insert_query(alert, write_table, alert_status,
                                       self:_escape(alias), alert.granularity,
                                       self:_escape(alert.json))
 
-    return insert_stmt
+    return prefix, row
 end
 
 -- ##############################################

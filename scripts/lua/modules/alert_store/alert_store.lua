@@ -1119,6 +1119,83 @@ end
 
 -- ##############################################
 
+-- INSERTs queued while batching (see alert_store.begin_batch): ifid -> "INSERT ... VALUES " -> rows
+local insert_batch = nil
+
+local function write_insert_batch()
+    for ifid, inserts in pairs(insert_batch) do
+        for prefix, rows in pairs(inserts) do
+            if not interface.alert_store_write(prefix .. table.concat(rows, ","), ifid) and (#rows > 1) then
+                -- A bad row fails the whole INSERT: one by one, to lose only that one
+                for _, row in ipairs(rows) do
+                    interface.alert_store_write(prefix .. row, ifid)
+                end
+            end
+        end
+    end
+
+    insert_batch = {}
+end
+
+-- @brief Queues the INSERTs of the alerts (in this VM) until alert_store.end_batch(): one INSERT
+-- with many rows instead of one per alert (ClickHouse: ~10 ms each, SQLite: one transaction each)
+function alert_store.begin_batch()
+    insert_batch = {}
+end
+
+-- @brief Writes the INSERTs queued since alert_store.begin_batch()
+function alert_store.end_batch()
+    if insert_batch then
+        write_insert_batch()
+        insert_batch = nil
+    end
+end
+
+-- @brief Writes an INSERT, queued when alert_store.begin_batch() was called
+-- @param prefix "INSERT INTO <table> (<columns>) VALUES " as returned by _build_insert_query
+-- @param row "(<values>)" as returned by _build_insert_query, nil if the alert is skipped
+-- @param ifid The interface of the database, nil for the current one
+function alert_store:_write_insert(prefix, row, ifid)
+    if not row then
+        return false
+    end
+
+    if not insert_batch then
+        return interface.alert_store_write(prefix .. row, ifid)
+    end
+
+    -- The current interface when queued, not when written
+    ifid = ifid or interface.getId()
+
+    local inserts = insert_batch[ifid]
+    if not inserts then
+        inserts = {}
+        insert_batch[ifid] = inserts
+    end
+
+    local rows = inserts[prefix]
+    if not rows then
+        rows = {}
+        inserts[prefix] = rows
+    end
+
+    rows[#rows + 1] = row
+
+    return true
+end
+
+-- @brief Writes any other statement, after the queued INSERTs (e.g. delete_engaged after insert_engaged)
+-- @param ifid The interface of the database, nil for the current one
+function alert_store:_write(stmt, ifid)
+    if insert_batch then
+        write_insert_batch()
+    end
+
+    return interface.alert_store_write(stmt, ifid)
+end
+
+-- ##############################################
+
 function alert_store:insert(alert)
     local write_table = self:get_write_table_name()
     
@@ -1147,12 +1224,12 @@ function alert_store:insert(alert)
             alert_status = alert_consts.alert_status.acknowledged.alert_status_id
         end
 
-        local insert_stmt = self:_build_insert_query(alert, self:get_write_table_name(), alert_status, extra_columns, extra_values)
+        local prefix, row = self:_build_insert_query(alert, self:get_write_table_name(), alert_status, extra_columns, extra_values)
         local ifid = ternary(self:get_ifid() == getSystemInterfaceId(), getSystemInterfaceId(), nil)
 
-        -- traceError(TRACE_NORMAL, TRACE_CONSOLE, insert_stmt)
+        -- traceError(TRACE_NORMAL, TRACE_CONSOLE, prefix .. row)
 
-        return interface.alert_store_write(insert_stmt, ifid)
+        return self:_write_insert(prefix, row, ifid)
     end
 
     traceError(TRACE_NORMAL, TRACE_CONSOLE, "alert_store: write_table not defined for " .. self:get_family())
@@ -1192,10 +1269,10 @@ function alert_store:insert_engaged(alert)
 
         local alert_status = alert_consts.alert_status.engaged.alert_status_id
 
-        local insert_stmt = self:_build_insert_query(alert, engaged_write_table, alert_status, extra_columns, extra_values)
+        local prefix, row = self:_build_insert_query(alert, engaged_write_table, alert_status, extra_columns, extra_values)
         local ifid = ternary(self:get_ifid() == getSystemInterfaceId(), getSystemInterfaceId(), nil)
-        -- traceError(TRACE_NORMAL, TRACE_CONSOLE, insert_stmt)
-        return interface.alert_store_write(insert_stmt, ifid)
+        -- traceError(TRACE_NORMAL, TRACE_CONSOLE, prefix .. row)
+        return self:_write_insert(prefix, row, ifid)
     end
 
     traceError(TRACE_NORMAL, TRACE_CONSOLE, "alert_store: engaged_write_table not defined for " .. self:get_family())
@@ -1223,7 +1300,7 @@ function alert_store:delete_engaged(alert)
         end
         -- traceError(TRACE_NORMAL, TRACE_CONSOLE, delete_stmt)
         local ifid = ternary(self:get_ifid() == getSystemInterfaceId(), getSystemInterfaceId(), nil)
-        return interface.alert_store_write(delete_stmt, ifid)
+        return self:_write(delete_stmt, ifid)
     end
 
     traceError(TRACE_NORMAL, TRACE_CONSOLE, "alert_store: engaged_write_table not defined for " .. self:get_family())
