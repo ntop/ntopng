@@ -10340,8 +10340,7 @@ void NetworkInterface::allocateStructures(bool disable_dump) {
       if(!flowsOnlyInterface() /* Do not allocate HTs when the interface should only have flows */
 	 && !isViewed() /* Do not allocate HTs when the interface is viewed, HTs are allocated in the corresponding ViewInterface */)
 	{
-        /* 2 hosts per bucket when full (was 4), as for the flows */
-        num_hashes = max_val(4096, ntop->getPrefs()->get_max_num_hosts() / 2);
+        num_hashes = max_val(4096, ntop->getPrefs()->get_max_num_hosts() / 4);
         hosts_hash = new HostHash(this, num_hashes,
                                   ntop->getPrefs()->get_max_num_hosts());
         /* The number of ASes cannot be greater than the number of hosts */
