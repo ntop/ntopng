@@ -112,7 +112,8 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   json_info = NULL, tlv_info = NULL, twh_over = 0;
   dissect_next_http_packet = 0;
   periodic_stats_base = NULL;
-  bt_hash = NULL, ebpf = NULL, iec104 = NULL, stun_mapped_address = NULL;
+  bt_hash = NULL, bt_hash_shadow = NULL, bt_hash_update_time = 0;
+  ebpf = NULL, iec104 = NULL, stun_mapped_address = NULL;
   twh_over_view = 0, shapers_profile_set = 0;
   flow_verdict = 0;
   operating_system = ndpi_os_unknown;
@@ -126,7 +127,8 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   next_call_periodic_update = 0;
   user_tags_bitmap = alert_tags_bitmap = 0;
 
-  riskInfo = NULL, json_protocol_info = NULL;
+  riskInfo = NULL, riskInfo_shadow = NULL, riskInfo_update_time = 0;
+  json_protocol_info = NULL;
 #ifdef NTOPNG_PRO
   negotiated_group = l7_transport_version = NULL;
   pqc_state = 0;
@@ -136,12 +138,14 @@ Flow::Flow(NetworkInterface* _iface, int32_t _iface_idx, u_int16_t _vlanId,
   alerts_json = NULL;
   end_reason = NULL, end_reason_shadow = NULL, end_reason_update_time = 0;
   l7_json = NULL, l7_json_shadow = NULL, l7_json_update_time = 0;
-  ndpiFlowRiskName = NULL;
+  ndpiFlowRiskName = NULL, ndpiFlowRiskName_shadow = NULL,
+  ndpiFlowRiskName_update_time = 0;
   searched_field[0] = '\0';
 #ifdef NTOPNG_PRO
   viewFlowStats = NULL;
 #endif
-  suspicious_dga_domain = NULL;
+  suspicious_dga_domain = NULL, suspicious_dga_domain_shadow = NULL,
+  suspicious_dga_domain_update_time = 0;
   flow_payload = NULL, flow_payload_len = 0;
 
   last_db_dump.partial = NULL;
@@ -734,6 +738,7 @@ Flow::~Flow() {
   if (ndpi_fingerprint) free(ndpi_fingerprint);
   if (tls_blocks) free(tls_blocks);
   if (riskInfo) free(riskInfo);
+  if (riskInfo_shadow) free(riskInfo_shadow);
   if (end_reason) free(end_reason);
   if (end_reason_shadow) free(end_reason_shadow);
   if (l7_json) free(l7_json);
@@ -773,6 +778,7 @@ Flow::~Flow() {
 #endif
 
   if (suspicious_dga_domain) free(suspicious_dga_domain);
+  if (suspicious_dga_domain_shadow) free(suspicious_dga_domain_shadow);
   if (ndpiAddressFamilyProtocol) free(ndpiAddressFamilyProtocol);
   if (ebpf) delete ebpf;
 
@@ -814,6 +820,7 @@ Flow::~Flow() {
     if (protos.tls.client_tls_supported_versions)
       free(protos.tls.client_tls_supported_versions);
     if (protos.tls.issuerDN) free(protos.tls.issuerDN);
+    if (protos.tls.issuerDN_shadow) free(protos.tls.issuerDN_shadow);
     if (protos.tls.subjectDN) free(protos.tls.subjectDN);
   } else if (isMining()) {
     if (protos.mining.currency) free(protos.mining.currency);
@@ -823,7 +830,9 @@ Flow::~Flow() {
     if (protos.sip.call_id) free(protos.sip.call_id);
   } else if (isSMTP()) {
     if (protos.smtp.mail_from) free(protos.smtp.mail_from);
+    if (protos.smtp.mail_from_shadow) free(protos.smtp.mail_from_shadow);
     if (protos.smtp.rcpt_to) free(protos.smtp.rcpt_to);
+    if (protos.smtp.rcpt_to_shadow) free(protos.smtp.rcpt_to_shadow);
   } else if (isSMB()) {
     if(protos.smb.filename) free(protos.smb.filename);
   } else if (isKerberos()) {
@@ -832,8 +841,10 @@ Flow::~Flow() {
   }
 
   if (ndpiFlowRiskName) free(ndpiFlowRiskName);
+  if (ndpiFlowRiskName_shadow) free(ndpiFlowRiskName_shadow);
 
   if (bt_hash) free(bt_hash);
+  if (bt_hash_shadow) free(bt_hash_shadow);
   if (stun_mapped_address) free(stun_mapped_address);
 
   if (icmp_info) delete (icmp_info);
@@ -7140,7 +7151,7 @@ void Flow::setBittorrentHash(char* hash, u_int len) {
     j += 2, n += c;
   }
 
-  if (n > 0) bt_hash = strdup(bittorrent_hash);
+  if (n > 0) setBTHash(bittorrent_hash);
 }
 
 /* *************************************** */
@@ -7428,7 +7439,7 @@ void Flow::updateSuspiciousDGADomain() {
     std::string info_field = getFlowInfo(false);
 
     if (!info_field.empty()) {
-      suspicious_dga_domain = strdup(info_field.c_str());
+      setDGADomain(info_field.c_str());
     }
   }
 }
@@ -10231,8 +10242,7 @@ const char* Flow::getUnidirectionalTrafficInfo() const {
 void Flow::setJSONRiskInfo(char* r) {
   if (!r) return;
 
-  if (riskInfo) free(riskInfo);
-  riskInfo = strdup(r);
+  swapCollectedString(&riskInfo, &riskInfo_shadow, &riskInfo_update_time, r);
 
   /* Tag hosts with Non-PQC Compliant when the risk is present */
   if (hasRisk(NDPI_NON_PQC)) {
@@ -10365,10 +10375,8 @@ void Flow::setWLANInfo(char* _wlan_ssid, u_int8_t* _wtp_mac_address) {
 /* *************************************** */
 
 void Flow::setSMTPMailFrom(char* r) {
-  if (!r) return;
-
-  if (protos.smtp.mail_from) free(protos.smtp.mail_from);
-  protos.smtp.mail_from = strdup(r);
+  swapCollectedString(&protos.smtp.mail_from, &protos.smtp.mail_from_shadow,
+                      &protos.smtp.mail_from_update_time, r);
 }
 
 /* *************************************** */
@@ -10378,10 +10386,8 @@ char* Flow::getSMTPMailFrom() { return (protos.smtp.mail_from); }
 /* *************************************** */
 
 void Flow::setSMTPRcptTo(char* r) {
-  if (!r) return;
-
-  if (protos.smtp.rcpt_to) free(protos.smtp.rcpt_to);
-  protos.smtp.rcpt_to = strdup(r);
+  swapCollectedString(&protos.smtp.rcpt_to, &protos.smtp.rcpt_to_shadow,
+                      &protos.smtp.rcpt_to_update_time, r);
 }
 
 /* *************************************** */
@@ -10391,10 +10397,8 @@ char* Flow::getSMTPRcptTo() { return (protos.smtp.rcpt_to); }
 /* *************************************** */
 
 void Flow::setFlowRiskName(char* r) {
-  if (!r) return;
-
-  if (ndpiFlowRiskName) free(ndpiFlowRiskName);
-  ndpiFlowRiskName = strdup(r);
+  swapCollectedString(&ndpiFlowRiskName, &ndpiFlowRiskName_shadow,
+                      &ndpiFlowRiskName_update_time, r);
 }
 
 /* *************************************** */
@@ -11634,10 +11638,8 @@ void Flow::updateTCPStats(u_int32_t cli_stats, u_int32_t srv_stats) {
 /* *************************************** */
 
 void Flow::setTLSCertificateIssuerDN(char* issuer) {
-  if (issuer != NULL) {
-    if (protos.tls.issuerDN) free(protos.tls.issuerDN);
-    protos.tls.issuerDN = strdup(issuer);
-  }
+  swapCollectedString(&protos.tls.issuerDN, &protos.tls.issuerDN_shadow,
+                      &protos.tls.issuerDN_update_time, issuer);
 }
 
 /* *************************************** */
