@@ -56,8 +56,13 @@ void FlowChecksExecutor::loadFlowChecks(FlowChecksLoader* fcl) {
 void FlowChecksExecutor::execChecks(Flow* f, FlowChecks c) {
   std::list<FlowCheck*>* checks = NULL;
 #ifdef CHECKS_PROFILING
-  /* rdtsc ticks: clock_gettime here took ~8% of the flow thread */
-  ticks t1, t2;
+  /* rdtsc ticks: clock_gettime here took ~8% of the flow thread. Only 1 call out
+     of CHECKS_PROFILING_SAMPLING is timed (two rdtsc for each check of each flow
+     took ~3% of the collector thread), its time counted for all of them */
+  static const u_int32_t CHECKS_PROFILING_SAMPLING = 16; /* Power of 2 */
+  static thread_local u_int32_t num_calls = 0;
+  bool timed = ((num_calls++ & (CHECKS_PROFILING_SAMPLING - 1)) == 0);
+  ticks t1 = 0, t2;
 #endif
 
   switch (c) {
@@ -82,7 +87,7 @@ void FlowChecksExecutor::execChecks(Flow* f, FlowChecks c) {
     FlowCheck* fc = (*it);
 
 #ifdef CHECKS_PROFILING
-    t1 = Utils::getticks();
+    if (timed) t1 = Utils::getticks();
 #endif
 
     // ntop->getTrace()->traceEvent(TRACE_ERROR, "[state: %u] %s", c,
@@ -106,9 +111,11 @@ void FlowChecksExecutor::execChecks(Flow* f, FlowChecks c) {
     }
 
 #ifdef CHECKS_PROFILING
-    t2 = Utils::getticks();
+    if (timed) {
+      t2 = Utils::getticks();
 
-    fc->incStats(t2 - t1);
+      fc->incStats((t2 - t1) * CHECKS_PROFILING_SAMPLING);
+    }
 #endif
   }
 

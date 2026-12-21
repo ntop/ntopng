@@ -409,6 +409,7 @@ class Utils {
   static inline bool isIPv6LocalLinkAddress(const struct ndpi_in6_addr *addr) {
     return((addr->u6_addr.u6_addr8[0] == 0xFE) && ((addr->u6_addr.u6_addr8[1] & 0xC0) == 0x80));
   }
+  static bool parseDecimalIPv4(const char* s, u_int32_t* ipv4);
   static bool parseIPv4v6Address(const char *ip_str,
 				 struct ndpi_in6_addr *out_addr);
   static bool isNullAddress(struct ndpi_in6_addr *ip);

@@ -8803,6 +8803,37 @@ void Utils::setIPv4Address(struct ndpi_in6_addr *out_addr,
 /* ******************************************* */
 
 /*
+  "a.b.c.d" with decimal parts (no leading zeros, each up to 255), in network
+  byte order as inet_addr() returns it. False for any other format (octal, hex,
+  fewer parts...), left to inet_addr()/inet_pton(): called for each IP of each
+  collected flow
+*/
+bool Utils::parseDecimalIPv4(const char* s, u_int32_t* ipv4) {
+  u_int8_t* octets = (u_int8_t*)ipv4;
+
+  for (int i = 0; i < 4; i++) {
+    u_int32_t v = 0;
+    int num_digits = 0;
+
+    if ((s[0] == '0') && isdigit(s[1])) return (false); /* Octal for inet_addr */
+
+    while (isdigit(*s) && (num_digits < 4)) v = v * 10 + (*s++ - '0'), num_digits++;
+
+    if ((num_digits == 0) || (num_digits > 3) || (v > 255)) return (false);
+
+    octets[i] = (u_int8_t)v;
+
+    if (*s != ((i < 3) ? '.' : '\0')) return (false);
+
+    s++;
+  }
+
+  return (true);
+}
+
+/* ******************************************* */
+
+/*
   Parses a string containing either an IPv4 or IPv6 address.
   If IPv4, it maps it to an IPv6 address (::ffff:a.b.c.d).
 
@@ -8815,14 +8846,15 @@ bool Utils::parseIPv4v6Address(const char *ip_str,
     return(false);
   }
 
-  // 1. Try to parse as a native IPv6 address
-  if (inet_pton(AF_INET6, ip_str, out_addr) == 1) {
+  // 1. Try to parse as a native IPv6 address (always with a ':')
+  if (strchr(ip_str, ':') && (inet_pton(AF_INET6, ip_str, out_addr) == 1)) {
     return(true);
   }
 
   // 2. Try to parse as an IPv4 address
   struct in_addr ipv4_addr;
-  if (inet_pton(AF_INET, ip_str, &ipv4_addr) == 1) {
+  if (parseDecimalIPv4(ip_str, &ipv4_addr.s_addr) ||
+      (inet_pton(AF_INET, ip_str, &ipv4_addr) == 1)) {
     Utils::setIPv4Address(out_addr, ipv4_addr.s_addr);
     return(true);
   }

@@ -11723,6 +11723,15 @@ void Flow::addExporterInfo(struct ndpi_in6_addr *exporter_ip,
   if(Utils::isNullAddress(exporter_ip))
     return;
 
+  /* Already the first exporter of this direction (almost always the only one): no
+     hash of the key and lookup at each update of the flow (~3% of the collector thread) */
+  ExporterFlowInfo *primary = src2dst_direction ? primary_forward_exporter : primary_reverse_exporter;
+
+  if(primary
+     && (memcmp(&primary->exporter_ip, exporter_ip, sizeof(*exporter_ip)) == 0)
+     && (memcmp(&primary->next_hop, next_hop, sizeof(*next_hop)) == 0))
+    return;
+
   memset(&key, 0, sizeof(key)); // zero out to avoid uninitialized padding affecting hash/equality
   key.exporter_ip = *exporter_ip;
   key.next_hop    = *next_hop;

@@ -53,7 +53,10 @@ void IpAddress::set(const char* const sym_addr) {
   if (sym_addr == NULL) return;
 
   if (strchr(sym_addr, '.')) {
-    addr.ipVersion = 4, addr.ipType.ipv4 = inet_addr(sym_addr);
+    u_int32_t ipv4;
+
+    addr.ipVersion = 4,
+    addr.ipType.ipv4 = Utils::parseDecimalIPv4(sym_addr, &ipv4) ? ipv4 : inet_addr(sym_addr);
   } else {
     if (inet_pton(AF_INET6, sym_addr, &addr.ipType.ipv6) <= 0) {
       /* We failed */

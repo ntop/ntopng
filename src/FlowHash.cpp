@@ -43,9 +43,10 @@ Flow* FlowHash::find(Mac* src_mac, Mac* dst_mac, IpAddress* src_ip,
                      const ICMPinfo* const icmp_info, bool* src2dst_direction,
                      bool is_inline_call, Flow** unswapped_flow,
                      bool* bucket_full) {
-  u_int32_t hash;
+  u_int32_t hash, flow_key;
   Flow* head;
   u_int32_t num_loops = 0;
+  bool check_key;
 
   hash = src_ip->key() + dst_ip->key() + (icmp_info ? icmp_info->key() : 0) +
          private_flow_id + src_port + dst_port + vlanId + protocol;
@@ -56,6 +57,19 @@ Flow* FlowHash::find(Mac* src_mac, Mac* dst_mac, IpAddress* src_ip,
      * FF:FF:FF:FF:FF:FF) */
     if (src_mac != NULL) hash += src_mac->key();
   }
+#endif
+
+  /*
+    The flows of the bucket with a different key (Flow::computeKey(), the same
+    sum) are skipped without reading their addresses: each one is a cache miss.
+    Not for ICMP: the icmp_info of a flow can be set after its key
+  */
+  flow_key = hash;
+#if defined(USE_MAC_IN_KEY_WITH_DHCP) || defined(MAKE_OBSERVATION_POINT_KEY)
+  check_key = false; /* Different from the key of the flow */
+#else
+  check_key = (icmp_info == NULL) && (protocol != IPPROTO_ICMP) &&
+              (protocol != IPPROTO_ICMPV6);
 #endif
 
   hash %= num_hashes;
@@ -82,7 +96,7 @@ Flow* FlowHash::find(Mac* src_mac, Mac* dst_mac, IpAddress* src_ip,
   }
 
   while (head) {
-    if (!head->idle() &&
+    if (!head->idle() && (!check_key || (head->key() == flow_key)) &&
         head->equal(src_mac, dst_mac, src_ip, dst_ip, src_port, dst_port,
                     vlanId, observation_point_id, private_flow_id, protocol,
                     icmp_info, src2dst_direction)) {
