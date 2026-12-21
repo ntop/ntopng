@@ -122,7 +122,7 @@ void LocalHost::initialize() {
   BroadcastDomains* bd = iface->getBroadcastDomains();
 
   stats = allocateStats();
-  stats_ref.reset(stats);
+  stats_ref.reset(getStats());
   updateHostPool(true /* inline with packet processing */,
                  true /* first inc */);
 
@@ -143,7 +143,7 @@ void LocalHost::initialize() {
   /* Clone the initial point. It will be written to the timeseries DB to
    * address the first point problem
    * (https://github.com/ntop/ntopng/issues/2184). */
-  initial_ts_point = new (std::nothrow) LocalHostStats(*(LocalHostStats*)stats);
+  initial_ts_point = new (std::nothrow) LocalHostStats(*(LocalHostStats*)getStats());
   initialization_time = time(NULL);
 
   char* strIP = ip.print(buf, sizeof(buf));
@@ -259,6 +259,7 @@ void LocalHost::syncMACMetadata(bool force_update) {
 
 void LocalHost::periodic_stats_update(const struct timeval* tv,
                                       bool force_update) {
+  if (usedPorts) usedPorts->freeRetiredLists();
   checkGatewayInfo();
   syncMACMetadata(false);
 

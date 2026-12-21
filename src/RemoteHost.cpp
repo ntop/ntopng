@@ -70,7 +70,7 @@ void RemoteHost::initialize() {
 
   snprintf(host, sizeof(host), "%s@%u", strIP, vlan_id);
   stats = allocateStats();
-  stats_ref.reset(stats);
+  stats_ref.reset(getStats());
   updateHostPool(true /* inline with packet processing */,
                  true /* first inc */);
 

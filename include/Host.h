@@ -44,7 +44,7 @@ class Host : public GenericHashEntry,
   RelaxedValue<u_int16_t> host_pool_id;
   RelaxedValue<u_int8_t> host_pool_id_is_from_mac; /* pool id comes from a MAC match (bool) */
   u_int8_t num_remote_access;
-  HostStats* stats; /* Always stats_ref.get() */
+  PublishedPtr<HostStats> stats; /* Always stats_ref.get() */
   /* The stats are replaced, upon reset, by the thread that updates them (see
      checkStatsReset) while other threads are reading them. stats_ref owns the
      stats in use and is protected by m, stats_shadow keeps the replaced ones
@@ -1028,8 +1028,7 @@ class Host : public GenericHashEntry,
     ;
   };
   virtual void luaUsedPorts(lua_State* vm) { ; }
-  virtual std::unordered_map<u_int16_t, ndpi_protocol>* getServerPorts(
-      bool isTCP) {
+  virtual const PortsList* getServerPorts(bool isTCP) {
     return (NULL);
   }
 

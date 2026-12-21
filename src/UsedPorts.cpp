@@ -78,15 +78,17 @@ UsedPorts::~UsedPorts() {
 
     delete bitmap_server_ports;
   }
+
+  clearPorts(&udp_server_ports), clearPorts(&tcp_server_ports);
+  clearPorts(&udp_client_contacted_ports), clearPorts(&tcp_client_contacted_ports);
+  freeRetiredLists();
 }
 
 /* *************************************** */
 
 void UsedPorts::reset() {
-  m.lock(__FILE__, __LINE__);
-
-  udp_server_ports.clear(), tcp_server_ports.clear();
-  udp_client_contacted_ports.clear(), tcp_client_contacted_ports.clear();
+  clearPorts(&udp_server_ports), clearPorts(&tcp_server_ports);
+  clearPorts(&udp_client_contacted_ports), clearPorts(&tcp_client_contacted_ports);
 
   if (h) {
     /* The ports saved in redis are forgotten too: an empty bitmap, rather
@@ -96,34 +98,46 @@ void UsedPorts::reset() {
     bitmap_server_ports = new (std::nothrow) ServerPortsBitmap();
   }
 
-  m.unlock(__FILE__, __LINE__);
 }
 
 /* *************************************** */
 
-void UsedPorts::setLuaArray(
-    lua_State* vm, NetworkInterface* iface, bool isTCP,
-    std::unordered_map<u_int16_t, ndpi_protocol>* ports) {
+void UsedPorts::setLuaArray(lua_State* vm, NetworkInterface* iface,
+                            bool isTCP, const PortsList* ports) {
   if (ports) {
-    std::vector<std::pair<u_int16_t, ndpi_protocol>> ports_copy;
-    std::vector<std::pair<u_int16_t, ndpi_protocol>>::iterator it;
+    u_int32_t num = ports->size();
 
-    /* Walk a copy, not to hold the lock (and with it the threads processing
-     * the flows) while the Lua table is built */
-    m.lock(__FILE__, __LINE__);
-    ports_copy.assign(ports->begin(), ports->end());
-    m.unlock(__FILE__, __LINE__);
-
-    for (it = ports_copy.begin(); it != ports_copy.end(); ++it) {
+    for (u_int32_t i = 0; i < num; i++) {
       char str[32], buf[64];
 
-      snprintf(str, sizeof(str), "%s:%u", isTCP ? "tcp" : "udp", it->first);
+      snprintf(str, sizeof(str), "%s:%u", isTCP ? "tcp" : "udp",
+               (*ports)[i].port);
       lua_push_str_table_entry(
           vm, str,
-          ndpi_protocol2name(iface->get_ndpi_struct(), it->second.proto, buf,
+          ndpi_protocol2name(iface->get_ndpi_struct(),
+                             PortsList::unpackProto((*ports)[i].proto), buf,
                              sizeof(buf)));
     }
   }
+}
+
+/* *************************************** */
+
+/* The list is retired, not deleted: it can still be read */
+void UsedPorts::clearPorts(Ports* p) {
+  PortsList* l = p->list;
+
+  p->index.clear();
+
+  if (l) retired_lists.push_back(l), p->list = NULL;
+}
+
+/* *************************************** */
+
+void UsedPorts::freeRetiredLists() {
+  for (u_int i = 0; i < retired_lists.size(); i++) delete retired_lists[i];
+
+  retired_lists.clear();
 }
 
 /* *************************************** */
@@ -134,8 +148,8 @@ void UsedPorts::lua(lua_State* vm, NetworkInterface* iface) {
   /* ***************************** */
   lua_newtable(vm);
 
-  setLuaArray(vm, iface, true, &tcp_server_ports);
-  setLuaArray(vm, iface, false, &udp_server_ports);
+  setLuaArray(vm, iface, true, tcp_server_ports.list);
+  setLuaArray(vm, iface, false, udp_server_ports.list);
 
   lua_pushstring(vm, "local_server_ports");
   lua_insert(vm, -2);
@@ -145,8 +159,8 @@ void UsedPorts::lua(lua_State* vm, NetworkInterface* iface) {
 
   lua_newtable(vm);
 
-  setLuaArray(vm, iface, true, &tcp_client_contacted_ports);
-  setLuaArray(vm, iface, false, &udp_client_contacted_ports);
+  setLuaArray(vm, iface, true, tcp_client_contacted_ports.list);
+  setLuaArray(vm, iface, false, udp_client_contacted_ports.list);
 
   lua_pushstring(vm, "remote_contacted_ports");
   lua_insert(vm, -2);
@@ -161,28 +175,48 @@ void UsedPorts::lua(lua_State* vm, NetworkInterface* iface) {
 
 /* *************************************** */
 
-/* Set the protocol of a port of a map: the protocol of the latest flow of the
- * port, but a protocol not known (e.g. a flow whose protocol has only been
- * guessed, see Flow::updateServerPortsStats) never replaces a known one.
+/* Set the protocol of a port: the protocol of the latest flow of the port, but
+ * a protocol not known (e.g. a flow whose protocol has only been guessed, see
+ * Flow::updateServerPortsStats) never replaces a known one.
  * Return true when the port is new */
-static bool setPortProtocol(std::unordered_map<u_int16_t, ndpi_protocol>* ports,
-                            u_int16_t port, ndpi_protocol* proto) {
-  std::unordered_map<u_int16_t, ndpi_protocol>::iterator it = ports->find(port);
+bool UsedPorts::setPort(Ports* p, u_int16_t port, ndpi_protocol* proto) {
+  std::unordered_map<u_int16_t, u_int32_t>::iterator it = p->index.find(port);
+  PortsList* l = p->list;
+  u_int32_t packed = PortsList::packProto(proto->proto);
 
-  if (it == ports->end()) {
-    /* The ports are chosen by the traffic (e.g. a port scan) and copied to
-       Lua with the host: bound them */
-    if (ports->size() >= MAX_NUM_USED_PORTS) return (false);
+  if (it != p->index.end()) {
+    if ((proto->proto.master_protocol != NDPI_PROTOCOL_UNKNOWN) ||
+        (proto->proto.app_protocol != NDPI_PROTOCOL_UNKNOWN))
+      (*l)[it->second].proto = packed;
 
-    (*ports)[port] = *proto;
-    return (true);
+    return (false);
   }
 
-  if ((proto->proto.master_protocol != NDPI_PROTOCOL_UNKNOWN) ||
-      (proto->proto.app_protocol != NDPI_PROTOCOL_UNKNOWN))
-    it->second = *proto;
+  /* The ports are chosen by the traffic (e.g. a port scan) and copied to Lua
+     with the host: bound them */
+  if (l && (l->size() >= MAX_NUM_USED_PORTS)) return (false);
 
-  return (false);
+  if ((l == NULL) || (l->size() == l->getCapacity())) {
+    /* Full (or none yet): a copy twice as large, so that over the life of the
+     * host at most twice its ports are copied */
+    PortsList* bigger = new (std::nothrow) PortsList(l ? 2 * l->getCapacity() : 8);
+
+    if (bigger == NULL) return (false);
+
+    if (l) {
+      for (u_int32_t i = 0; i < l->size(); i++)
+        bigger->append((*l)[i].port, (*l)[i].proto);
+
+      retired_lists.push_back(l);
+    }
+
+    p->list = l = bigger;
+  }
+
+  p->index[port] = l->size();
+  l->append(port, packed);
+
+  return (true);
 }
 
 /* *************************************** */
@@ -218,19 +252,15 @@ bool UsedPorts::setServerPort(bool isTCP, u_int16_t port,
 
   if (isSecondaryFlowProtocol(proto)) return (false);
 
-  m.lock(__FILE__, __LINE__);
-
   restore();
 
   if (isTCP) {
-    set_new_port = setPortProtocol(&tcp_server_ports, port, proto);
+    set_new_port = setPort(&tcp_server_ports, port, proto);
     if (bitmap_server_ports) bitmap_server_ports->addPort(true, port);
   } else {
-    set_new_port = setPortProtocol(&udp_server_ports, port, proto);
+    set_new_port = setPort(&udp_server_ports, port, proto);
     if (bitmap_server_ports) bitmap_server_ports->addPort(false, port);
   }
-
-  m.unlock(__FILE__, __LINE__);
 
   return set_new_port;
 }
@@ -241,10 +271,8 @@ void UsedPorts::setContactedPort(bool isTCP, u_int16_t port,
                                  ndpi_protocol* proto) {
   if (isSecondaryFlowProtocol(proto)) return;
 
-  m.lock(__FILE__, __LINE__);
-  setPortProtocol(isTCP ? &tcp_client_contacted_ports : &udp_client_contacted_ports, port,
-                  proto);
-  m.unlock(__FILE__, __LINE__);
+  setPort(isTCP ? &tcp_client_contacted_ports : &udp_client_contacted_ports,
+          port, proto);
 }
 
 /* *************************************** */

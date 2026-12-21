@@ -24,22 +24,81 @@
 
 #include "ntop_includes.h"
 
+/*
+  Ports with their protocol, read by any thread (GUI, walkers) while the thread
+  of the host appends to it, with no lock: an entry is written before count is
+  increased (release), the readers read count first (acquire). The protocol of
+  an entry is updated in place (relaxed). When full, UsedPorts replaces it with
+  a larger copy (see UsedPorts::setPort).
+*/
+class PortsList {
+ public:
+  struct Entry {
+    u_int16_t port;                /* Written once, before being counted */
+    RelaxedValue<u_int32_t> proto; /* (master_protocol << 16) | app_protocol */
+  };
+
+ private:
+  Entry* entries;
+  u_int32_t capacity, count;
+
+ public:
+  PortsList(u_int32_t _capacity) {
+    entries = new Entry[_capacity], capacity = _capacity, count = 0;
+  }
+  ~PortsList() { delete[] entries; }
+
+  static inline u_int32_t packProto(ndpi_master_app_protocol p) {
+    return (((u_int32_t)p.master_protocol << 16) | p.app_protocol);
+  }
+  static inline ndpi_master_app_protocol unpackProto(u_int32_t p) {
+    ndpi_master_app_protocol r;
+
+    r.master_protocol = p >> 16, r.app_protocol = p & 0xFFFF;
+    return (r);
+  }
+
+  /* Thread of the host only: false when full */
+  inline bool append(u_int16_t port, u_int32_t proto) {
+    if (count == capacity) return (false);
+    entries[count].port = port, entries[count].proto = proto;
+    __atomic_store_n(&count, count + 1, __ATOMIC_RELEASE);
+    return (true);
+  }
+
+  /* Any thread */
+  inline u_int32_t size() const {
+    return (__atomic_load_n(&count, __ATOMIC_ACQUIRE));
+  }
+  inline u_int32_t getCapacity() const { return (capacity); }
+  inline Entry& operator[](u_int32_t i) { return (entries[i]); }
+  inline const Entry& operator[](u_int32_t i) const { return (entries[i]); }
+};
+
+/* *************************************** */
+
 class UsedPorts {
  private:
+  /* The ports of a kind (e.g. TCP server) */
+  struct Ports {
+    std::unordered_map<u_int16_t /* port */, u_int32_t /* entry */>
+        index;                  /* Thread of the host only */
+    PublishedPtr<PortsList> list; /* NULL until the first port */
+  };
+
   Host* h;
-  /* Protects the ports and the bitmap below: they are updated by the threads
-   * processing the flows, emptied by a host data reset and read by Lua */
-  Mutex m;
-  /* Used for both TCP and UDP */
-  std::unordered_map<u_int16_t /* port */, ndpi_protocol> udp_server_ports,
-      tcp_server_ports;
-  std::unordered_map<u_int16_t /* port */, ndpi_protocol>
-      udp_client_contacted_ports, tcp_client_contacted_ports;
+  Ports udp_server_ports, tcp_server_ports, udp_client_contacted_ports,
+      tcp_client_contacted_ports;
+  /* Lists replaced (when full, or on reset) but possibly still being read:
+   * freed by freeRetiredLists() */
+  std::vector<PortsList*> retired_lists;
 
   ServerPortsBitmap* bitmap_server_ports;
 
+  bool setPort(Ports* p, u_int16_t port, ndpi_protocol* proto);
+  void clearPorts(Ports* p);
   void setLuaArray(lua_State* vm, NetworkInterface* iface, bool isTCP,
-                   std::unordered_map<u_int16_t, ndpi_protocol>* ports);
+                   const PortsList* ports);
   char* getRedisKey(char* redis_key, size_t key_len);
   void restore();
 
@@ -51,32 +110,15 @@ class UsedPorts {
 
   void lua(lua_State* vm, NetworkInterface* iface);
 
-  inline std::unordered_map<u_int16_t, ndpi_protocol>* getUDPServerPorts() {
-    return (&udp_server_ports);
-  };
-  inline std::unordered_map<u_int16_t, ndpi_protocol>* getTCPServerPorts() {
-    return (&tcp_server_ports);
-  };
-  inline std::unordered_map<u_int16_t, ndpi_protocol>*
-  getUDPClientContactedPorts() {
-    return (&udp_client_contacted_ports);
-  };
-  inline std::unordered_map<u_int16_t, ndpi_protocol>*
-  getTCPClientContactedPorts() {
-    return (&tcp_client_contacted_ports);
-  };
-
   bool setServerPort(bool isTCP, u_int16_t port, ndpi_protocol* proto);
   void setContactedPort(bool isTCP, u_int16_t port, ndpi_protocol* proto);
-  void setLuaArrayUDPServerPorts(lua_State* vm, NetworkInterface* iface) {
-    setLuaArray(vm, iface, false, &udp_server_ports);
-  };
-  void setLuaArrayTCPServerPorts(lua_State* vm, NetworkInterface* iface) {
-    setLuaArray(vm, iface, true, &tcp_server_ports);
-  };
+  /* Called periodically by the thread of the host: the readers of the lists
+   * retired since the previous call are done with them */
+  void freeRetiredLists();
 
-  std::unordered_map<u_int16_t, ndpi_protocol>* getServerPorts(bool isTCP) {
-    return (isTCP ? &tcp_server_ports : &udp_server_ports);
+  /* Any thread (NULL when there are no ports) */
+  inline const PortsList* getServerPorts(bool isTCP) {
+    return (isTCP ? tcp_server_ports.list : udp_server_ports.list);
   }
 };
 
