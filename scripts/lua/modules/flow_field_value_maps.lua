@@ -46,7 +46,9 @@ end
 
 function flow_field_value_maps.options_topic_field_value_map(ifid, pen, field, value)
    -- check the hash cache set when nProbe tells us the mappings over the options topic
-   local k = string.format("ntopng.cache.ifid_%u.field_value_map.pen_%u.field_%u", ifid, pen, field)
+   -- (received only by the master interface, not by its sub-interfaces)
+   local master_ifid = interface.getMasterInterfaceId(ifid)
+   local k = string.format("ntopng.cache.ifid_%u.field_value_map.pen_%u.field_%u", master_ifid, pen, field)
    local res = ntop.getHashCache(k, value)
 
    local jres = json.decode(res)
