@@ -935,16 +935,19 @@ end
 --! In case of View interface stats are aggregated from all virwed interfaces
 --! @return stats with FirstDumpedEpoch/LastDumpedEpoch, is_active boolean
 function recording_utils.getStats(ifid)
+   local selected_ifid = interface.getId()
+   local stats
+   local is_active = false
+
    interface.select(ifid)
    if interface.isView() then
       local viewed_ifaces = recording_utils.getViewedInterfacesWithRecording(ifid)
       local view_first_epoch = nil
       local view_last_epoch = 0
-      local any_active = false
 
       for _, iface in ipairs(viewed_ifaces) do
          if recording_utils.isActive(iface.ifid) or recording_utils.isExtractionActive(iface.ifid) then
-            any_active = true
+            is_active = true
             local iface_stats = recording_utils.stats(iface.ifid)
             local fe = tonumber(iface_stats['FirstDumpedEpoch'] or 0)
             local le = tonumber(iface_stats['LastDumpedEpoch'] or 0)
@@ -953,10 +956,16 @@ function recording_utils.getStats(ifid)
          end
       end
 
-      return { FirstDumpedEpoch = view_first_epoch or 0, LastDumpedEpoch = view_last_epoch }, any_active
+      stats = { FirstDumpedEpoch = view_first_epoch or 0, LastDumpedEpoch = view_last_epoch }
    else
-      return recording_utils.stats(ifid), (recording_utils.isActive(ifid) or recording_utils.isExtractionActive(ifid))
+      stats = recording_utils.stats(ifid)
+      is_active = recording_utils.isActive(ifid) or recording_utils.isExtractionActive(ifid)
    end
+
+   -- The callers go on with the interface they had selected
+   interface.select(selected_ifid)
+
+   return stats, is_active
 end
 
 --! @brief Return statistics from the traffic recording service (n2disk)

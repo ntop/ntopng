@@ -1423,6 +1423,10 @@ static int ntop_get_all_zmq_flow_field_descr(lua_State* vm) {
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
 
+  /* The templates are received (and stored) only by the master interface */
+  if (curr_iface && curr_iface->isSubInterface())
+    curr_iface = curr_iface->getMasterInterface();
+
   if (!curr_iface ||
       !(zmq_curr_iface = dynamic_cast<ZMQParserInterface*>(curr_iface)))
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
@@ -1444,6 +1448,10 @@ static int ntop_get_zmq_flow_field_descr(lua_State* vm) {
   ZMQParserInterface* zmq_curr_iface;
 
   ntop->getTrace()->traceEvent(TRACE_DEBUG, "%s() called", __FUNCTION__);
+
+  /* The templates are received (and stored) only by the master interface */
+  if (curr_iface && curr_iface->isSubInterface())
+    curr_iface = curr_iface->getMasterInterface();
 
   if (!curr_iface ||
       !(zmq_curr_iface = dynamic_cast<ZMQParserInterface*>(curr_iface)))
