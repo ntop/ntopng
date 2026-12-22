@@ -382,9 +382,10 @@ end
 
 -- This function returns true when the "Overview" (lightview) mode is requested
 -- and there is more than one local interface to aggregate.
+-- Pro only: the Overview data comes from the /lua/pro/ aggregate endpoints.
 function isLightView()
     local view = _GET["view"] or false
-    return view and view == 'lightview' and table.len(interface.getIfNames()) > 1
+    return view and view == 'lightview' and ntop.isPro() and table.len(interface.getIfNames()) > 1
 end
 
 -- ##############################################
