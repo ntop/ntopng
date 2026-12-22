@@ -1,6 +1,7 @@
 {
 	"id": "wazuh_alerts",
 	"data_url": "lua/pro/rest/v2/get/wazuh/alerts.lua",
+	"filters_url": "lua/pro/rest/v2/get/wazuh/alerts_filters.lua",
 	"use_current_page": false,
 	"enable_search": true,
 	"paging": true,

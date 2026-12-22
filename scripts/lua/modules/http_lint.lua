@@ -2735,6 +2735,10 @@ local known_parameters = {
    ["wazuh_exception_test_string"] = validatePassword,
    ["wazuh_alert_id"] = validateSingleWord,
    ["min_level"] = validateNumber,
+   ["agent_name"] = validateUnquoted,
+   ["src_ip"] = validateIPV4,
+   ["rule_description"] = validatePassword, -- free text from the Wazuh rules (quotes too), escaped in the SQL
+   ["mitre_tactic"] = validateUnquoted,
 
    -- VULNERABILITY SCAN
    ["scan_type"] = validateSingleWord,

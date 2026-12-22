@@ -1,0 +1,64 @@
+{
+	"id": "wazuh_agents",
+	"data_url": "lua/pro/rest/v2/get/wazuh/agents.lua",
+	"use_current_page": false,
+	"enable_search": true,
+	"paging": true,
+	"display_empty_rows": false,
+	"empty_message_i18n": "wazuh_alert_config.overview.agents_empty",
+	"default_sort": {
+		"column_id": "critical",
+		"sort": 2
+	},
+	"columns": [
+		{
+			"title_i18n": "wazuh_alert_config.agent_name",
+			"data_field": "agent_name",
+			"sortable": true,
+			"min-width": "160px",
+			"class": ["text-nowrap"]
+		},
+		{
+			"title_i18n": "wazuh_alert_config.agent_ip",
+			"data_field": "ip",
+			"sortable": true,
+			"min-width": "120px",
+			"class": ["text-nowrap"]
+		},
+		{
+			"title_i18n": "wazuh_alert_config.band.critical",
+			"data_field": "critical",
+			"sortable": true,
+			"min-width": "90px",
+			"class": ["text-nowrap", "text-end"]
+		},
+		{
+			"title_i18n": "wazuh_alert_config.band.high",
+			"data_field": "high",
+			"sortable": true,
+			"min-width": "90px",
+			"class": ["text-nowrap", "text-end"]
+		},
+		{
+			"title_i18n": "wazuh_alert_config.alerts",
+			"data_field": "alerts",
+			"sortable": true,
+			"min-width": "90px",
+			"class": ["text-nowrap", "text-end"]
+		},
+		{
+			"title_i18n": "wazuh_alert_config.overview.max_level",
+			"data_field": "max_level",
+			"sortable": true,
+			"min-width": "180px",
+			"class": ["text-nowrap"]
+		},
+		{
+			"title_i18n": "wazuh_alert_config.overview.last_alert",
+			"data_field": "last_alert",
+			"sortable": true,
+			"min-width": "150px",
+			"class": ["text-nowrap"]
+		}
+	]
+}
