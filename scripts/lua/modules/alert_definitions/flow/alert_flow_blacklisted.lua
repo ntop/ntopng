@@ -47,7 +47,7 @@ function alert_flow_blacklisted.format(ifid, alert, alert_type_params)
 
     local res = ""
     if is_cat_blacklisted then
-        local href = string.format("<a href='%s/lua/admin/edit_categories.lua?tab=protocols'><i class='fas fa-cog'></i></a>", ntop.getHttpPrefix())
+        local href = string.format("<a href='%s/lua/admin/edit_categories.lua?page=protocols'><i class='fas fa-cog'></i></a>", ntop.getHttpPrefix())
         res = string.format("%s", i18n("blacklisted_category", { config_href = href }))
     end
 

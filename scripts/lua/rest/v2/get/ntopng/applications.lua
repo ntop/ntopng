@@ -20,7 +20,8 @@ end
 
 local ifid = _GET["ifid"] or interface.getId()
 local proto_filter = _GET["l7proto"]
-local category_filter = _GET["category"]
+-- Category id, as cat_<id> (link of the categories table) or <id>
+local category_filter = tonumber((_GET["category"] or ""):gsub("^cat_", ""), 10)
 
 local sortPrefs = "ndpi_application_category"
 local custom_protos = protos_utils.parseProtosTxt()
@@ -54,6 +55,9 @@ local result = {}
 for app_name, app_id in pairs(applications) do
     local record = {}
     local category = ntop.getnDPIProtoCategory(tonumber(app_id))
+    if category_filter and category.id ~= category_filter then
+        goto continue
+    end
     record["application_id"] = app_id
     record["category_id"] = category.id
     record["application"] = app_name
@@ -63,6 +67,7 @@ for app_name, app_id in pairs(applications) do
     record["category"] = categories_utils.getCustomCategoryName(category.id, category.name)
 
     result[#result + 1] = record
+    ::continue::
 end
 
 rest_utils.answer(rest_utils.consts.success.ok, result)

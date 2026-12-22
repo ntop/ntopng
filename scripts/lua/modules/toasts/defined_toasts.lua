@@ -55,16 +55,6 @@ local defined_toats = {
         excluded_subpages = EMPTY_PAGES
     },
     {
-        id = 2,
-        dismissable = true,
-        has_priority = false,
-        predicate = predicates.hosts_geomap,
-        pages = {pages.geo_map.key},
-        subpages = { [pages.hosts.key] = {'geomap'} },
-        excluded_pages = EMPTY_PAGES,
-        excluded_subpages = EMPTY_PAGES
-    },
-    {
         id = 3,
         dismissable = false,
         has_priority = true,

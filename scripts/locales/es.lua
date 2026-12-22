@@ -5065,7 +5065,6 @@ local lang = {
     ["note_working_internet_connection"] = "Tener una conexión a Internet que funcione.",
     ["unavailable_geolocation"] = "Geolocalización no soportada por su navegador o deshabilitada.",
     ["using_default_location"] = "Al utilizar la ubicación predeterminada, es posible que la geolocalización del navegador esté desactivada.",
-    ["warning_accuracy"] = "La precisión de la geolocalización depende de la base de datos de geolocalización y puede ser aproximada.",
   },
   ["graphs"] = {
     ["95_perc"] = "95º Perc.",

@@ -5142,7 +5142,6 @@ local lang = {
     ["note_working_internet_connection"] = "有可用的 網際網路 連線。",
     ["unavailable_geolocation"] = "您的瀏覽器不支援或停用地理定位。",
     ["using_default_location"] = "使用預設位置，也許瀏覽器地理定位已關閉。",
-    ["warning_accuracy"] = "地理定位精度取決於地理定位資料庫，並且可能是近似的。",
   },
   ["graphs"] = {
     ["95_perc"] = "第 95 Perc",

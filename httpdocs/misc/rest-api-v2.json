@@ -20176,6 +20176,44 @@
         }
       }
     },
+    "/lua/rest/v2/get/ntopng/applications.lua": {
+      "get": {
+        "tags": [
+          "Category"
+        ],
+        "summary": "Read the nDPI applications with their category",
+        "description": "Every application known to nDPI with its category, its custom rules (hosts, domains, ports of protos.txt) and whether it is a custom application. Administrators only.",
+        "operationId": "get_ntopng_applications",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "Interface identifier",
+            "required": false,
+            "type": "integer",
+            "format": "int32"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Only the applications of this category: its id, also as cat_<id> (e.g. cat_5)",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          }
+        }
+      }
+    },
     "/lua/rest/v2/get/ntopng/license.lua": {
       "get": {
         "tags": [

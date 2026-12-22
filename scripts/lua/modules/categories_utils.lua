@@ -129,13 +129,13 @@ function categories_utils.get_category_protocols_list(cat_id, return_list)
     local res_str
 
     if overflown_protos and not return_list then
-        res_str = string.format("%s <a href='%s/lua/admin/edit_categories.lua?tab=protocols&category=cat_%i'>%s</a>",
+        res_str = string.format("%s <a href='%s/lua/admin/edit_categories.lua?page=protocols&category=cat_%i'>%s</a>",
             table.concat(res, ', ', 1, max_protocols_in_list), ntop.getHttpPrefix(), cat_id, i18n("and_x_more", {
                 num = overflown_protos
             }))
     elseif overflown_protos and return_list then
         local list = {
-            href = 'lua/admin/edit_categories.lua?tab=protocols&category=cat_',
+            href = 'lua/admin/edit_categories.lua?page=protocols&category=cat_',
             category_id = cat_id,
             label = table.concat(res, ', ', 1, max_protocols_in_list),
             more_protos = i18n("and_x_more", {

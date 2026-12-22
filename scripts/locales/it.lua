@@ -1513,7 +1513,6 @@ local lang = {
     },
     ["graph"] = {
       ["alert_types"] = "Tipi di avviso",
-      ["clear_filters"] = "Azzera filtri",
       ["clear_focus"] = "Mostra tutti gli host",
       ["country"] = "Paese: ",
       ["filter_role_all"] = "Tutti",
@@ -5444,7 +5443,6 @@ local lang = {
     ["note_working_internet_connection"] = "Avere una connessione ad Internet funzionante.",
     ["unavailable_geolocation"] = "La geolocalizzazione non è supportata dal tuo browser o è disabilitata.",
     ["using_default_location"] = "E' in uso la posizione di default.",
-    ["warning_accuracy"] = "L'accuratezza dipende dal database di geolocalizzazione e può essere approssimata",
   },
   ["graphs"] = {
     ["95_perc"] = "95o Perc",

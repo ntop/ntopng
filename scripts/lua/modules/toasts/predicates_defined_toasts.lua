@@ -724,21 +724,6 @@ end
 
 --- @param toast table The toast is the logic model defined in defined_toasts
 --- @param container table Is the table where to put the new toast ui
-function predicates.hosts_geomap(toast, container)
-    if not IS_ADMIN then
-        return
-    end
-
-    local hosts_stats = interface.getHostsInfo()
-    local num = hosts_stats["numHosts"]
-    if (num > 0) then
-        container[#container + 1] = toast_ui:new(toast.id, i18n("warning"), i18n("geo_map.warning_accuracy"),
-            ToastLevel.WARNING, nil, toast.dismissable)
-    end
-end
-
---- @param toast table The toast is the logic model defined in defined_toasts
---- @param container table Is the table where to put the new toast ui
 function predicates.active_scan(toast, container)
     if not IS_ADMIN then
         return

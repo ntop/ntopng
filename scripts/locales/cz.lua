@@ -5065,7 +5065,6 @@ local lang = {
     ["note_working_internet_connection"] = "Mít funkční připojení k internetu.",
     ["unavailable_geolocation"] = "Geolokace nepodporuje váš prohlížeč ani není deaktivována.",
     ["using_default_location"] = "Používá výchozí umístění.",
-    ["warning_accuracy"] = "Přesnost geolokace závisí na geolokační databázi a může být přibližná.",
   },
   ["graphs"] = {
     ["95_perc"] = "95. Perc",

@@ -5065,7 +5065,6 @@ local lang = {
     ["note_working_internet_connection"] = "有可用的 Internet 连接。",
     ["unavailable_geolocation"] = "您的浏览器不支持或禁用地理定位。",
     ["using_default_location"] = "使用默认位置，也许浏览器地理定位已关闭。",
-    ["warning_accuracy"] = "地理定位精度取决于地理定位数据库，并且可能是近似的。",
   },
   ["graphs"] = {
     ["95_perc"] = "第 95 百分位",

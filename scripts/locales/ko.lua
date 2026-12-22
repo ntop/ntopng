@@ -5065,7 +5065,6 @@ local lang = {
     ["note_working_internet_connection"] = "인터넷에 연결되어 있습니다.",
     ["unavailable_geolocation"] = "귀하의 브라우저에서 지리적 위치가 지원되지 않거나 비활성화되어 있습니다.",
     ["using_default_location"] = "기본 위치를 사용하고 있을 수 있으며, 브라우저의 지리적 위치가 꺼져 있을 수 있습니다.",
-    ["warning_accuracy"] = "위치정보 정확도는 위치정보 데이터베이스에 따라 다르며 대략적인 수치일 수 있습니다.",
   },
   ["graphs"] = {
     ["95_perc"] = "95번째 퍼크",

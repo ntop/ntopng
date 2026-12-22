@@ -5065,7 +5065,6 @@ local lang = {
     ["note_working_internet_connection"] = "Verfügen Sie über eine funktionierende Internetverbindung.",
     ["unavailable_geolocation"] = "Die Geolokalisierung wird von Ihrem Browser nicht unterstützt oder ist deaktiviert.",
     ["using_default_location"] = "Standardstandort wird verwendet. Möglicherweise ist die Geolokalisierung im Browser deaktiviert.",
-    ["warning_accuracy"] = "Die Genauigkeit der Geolokalisierung hängt von der Geolokalisierungsdatenbank ab und kann geschätzt werden.",
   },
   ["graphs"] = {
     ["95_perc"] = "95. Perz.",

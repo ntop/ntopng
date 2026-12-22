@@ -5065,7 +5065,6 @@ local lang = {
     ["note_working_internet_connection"] = "動作するインターネット接続が必要です。",
     ["unavailable_geolocation"] = "ブラウザでのジオロケーションがサポートされていないか無効です。",
     ["using_default_location"] = "デフォルトの場所を使用しています。おそらくブラウザのジオロケーションがオフになっています。",
-    ["warning_accuracy"] = "ジオロケーションの精度はジオロケーションデータベースに依存し、概算される場合があります。",
   },
   ["graphs"] = {
     ["95_perc"] = "95パーセンタイル",
