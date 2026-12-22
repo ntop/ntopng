@@ -301,19 +301,20 @@ v = (v << 8) | pool[*off % pool_len];
 }
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
-  u_char table_idx, method_idx, nargs;
+  u_char table_idx, nargs;
+  u_int16_t method_idx;
   luaL_Reg *reg;
   int count = 0, func_idx, rc;
   const u_int8_t *pool;
   size_t pool_len, off = 0;
 
-  if (size < 4) return 0;
+  if (size < 5) return 0;
 
   table_idx = data[0] % 5;
-  method_idx = data[1];
-  nargs = data[2] % 5; /* 0..4 arguments */
-  pool = data + 3;
-  pool_len = size - 3;
+  method_idx = (data[1] << 8) | data[2]; /* 2 bytes: ntop_reg has more than 256 functions */
+  nargs = data[3] % 5; /* 0..4 arguments */
+  pool = data + 4;
+  pool_len = size - 4;
 
   reg = tables[table_idx];
   if (reg == NULL) return 0;
@@ -336,6 +337,23 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   /* ntop.execCmd() and ntop.execCmdAsync() run their argument with /bin/sh by design:
    * a fuzz command is reported as shell corruption */
   if ((strcmp(reg[func_idx].name, "execCmd") == 0) || (strcmp(reg[func_idx].name, "execCmdAsync") == 0)) return 0;
+
+  /* ntop.readModbusDeviceInfo() and ntop.readEthernetIPDeviceInfo() wait for the reply of a device, up to
+   * a fuzz timeout: longer than the fuzzer timeout */
+  if ((strcmp(reg[func_idx].name, "readModbusDeviceInfo") == 0) ||
+      (strcmp(reg[func_idx].name, "readEthernetIPDeviceInfo") == 0)) return 0;
+
+  /* ntop.startPollingBGPPrefixChanges() starts a thread that polls a ZMQ endpoint and survives the input */
+  if (strcmp(reg[func_idx].name, "startPollingBGPPrefixChanges") == 0) return 0;
+
+  /* ntop.allocMem() leaks the memory by design (it is a test function) */
+  if (strcmp(reg[func_idx].name, "allocMem") == 0) return 0;
+
+  /* ntop.shutdown(), ntop.poolsLock(), ntop.poolsUnlock() and ntop.toggleNewDeleteTrace() change a global
+   * state (shutdown requested, lock held, debug traces) that would affect the next inputs */
+  if ((strcmp(reg[func_idx].name, "shutdown") == 0) || (strcmp(reg[func_idx].name, "poolsLock") == 0) ||
+      (strcmp(reg[func_idx].name, "poolsUnlock") == 0) ||
+      (strcmp(reg[func_idx].name, "toggleNewDeleteTrace") == 0)) return 0;
 
   reset_context();
 
