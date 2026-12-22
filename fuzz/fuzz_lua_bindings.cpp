@@ -48,6 +48,7 @@
  */
 
 #include <fcntl.h>
+#include <nss.h>
 #include <unistd.h>
 
 #include "ntop_includes.h"
@@ -181,6 +182,11 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv) {
   unsetenv("HTTP_PROXY_PORT");
   unsetenv("NO_PROXY");
   unsetenv("no_proxy");
+
+  /* No DNS queries: they are slow, not deterministic and reported by oss-fuzz
+   * (SystemSan) as "Arbitrary domain name resolution". The names are searched
+   * only in /etc/hosts, the numeric addresses still work */
+  __nss_configure_lookup("hosts", "files");
 
   Prefs *prefs = NULL;
 
