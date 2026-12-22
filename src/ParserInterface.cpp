@@ -81,8 +81,9 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   Mac *srcMac = NULL, *dstMac = NULL;
   IpAddress srcIP, dstIP;
   u_int32_t in_pkts, in_bytes, out_pkts, out_bytes;
-
 #ifdef NTOPNG_PRO
+  FlowInterfaceStats *in_iface_stats = NULL, *out_iface_stats = NULL;
+
   if (!flow_devices_stats) return false;
 #endif
 
@@ -439,7 +440,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
     if (!flow_devices_stats->checkExporterInterfaces(zflow->unique_source_id, zflow->inIndex,
 						     zflow->outIndex, &zflow->exporter_device_ip,
-						     zflow->nprobe_source_id, &zflow->nprobe_ip)) {
+						     zflow->nprobe_source_id, &zflow->nprobe_ip,
+						     &in_iface_stats, &out_iface_stats)) {
       exportersLimitReached();
       return (false);
     }
@@ -939,24 +941,14 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 
 #ifdef NTOPNG_PRO
   if (zflow->unique_source_id) {
-    if (flow_devices_stats) {
-      flow_devices_stats->incStats(
-          now, zflow->unique_source_id, zflow->inIndex,
-          flow->getStatsProtocol(), out_pkts, out_bytes, in_pkts, in_bytes,
-          zflow->nprobe_source_id);
-
-      /* If the SNMP device is actually an host with an SNMP agent, then traffic
-         can enter and leave it from the same interface (think to a management
-         interface). For this reason it is important to check the outIndex and
-         increase its counters only if it is different from inIndex to avoid
-         double counting. */
-
-      if (zflow->outIndex != zflow->inIndex)
-        flow_devices_stats->incStats(
-            now, zflow->unique_source_id, zflow->outIndex,
-            flow->getStatsProtocol(), in_pkts, in_bytes, out_pkts, out_bytes,
-            zflow->nprobe_source_id);
-    }
+    /* If the SNMP device is actually an host with an SNMP agent, then traffic
+       can enter and leave it from the same interface (think to a management
+       interface). For this reason the outIndex counters are increased only if
+       it is different from inIndex (out_iface_stats is NULL otherwise) to avoid
+       double counting. */
+    flow_devices_stats->incInterfacesStats(now, in_iface_stats, out_iface_stats,
+                                           flow->getStatsProtocol(), out_pkts,
+                                           out_bytes, in_pkts, in_bytes);
   }
 #endif
 
