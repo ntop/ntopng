@@ -12007,9 +12007,8 @@ bool NetworkInterface::stopLiveCapture(int capture_id) {
       NtopngLuaContext* c = (NtopngLuaContext*)live_captures[capture_id];
 
       c->live_capture.stopped = true, rc = true;
-      if (c->live_capture.bpfFilterSet) pcap_freecode(&c->live_capture.fcode);
-      /* live_captures[capture_id] = NULL; */ /* <-- not necessary as mongoose
-         will clean it */
+      /* The slot and the filter are released by the thread of the capture (see
+         ntop_interface_live_capture) */
     }
 
     active_captures_lock.unlock(__FILE__, __LINE__);
