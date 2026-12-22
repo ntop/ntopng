@@ -42,7 +42,6 @@ local lang = {
   ["analysis"] = "Analýza",
   ["analyst_pipeline"] = "Analytik Pipeline",
   ["analyze_db_error"] = "Chyba při vytváření nového runtime rozhraní",
-  ["analyze_pcap"] = "Analyzujte pcap",
   ["analyze_pcap_descr"] = "Vyberte soubor pcap, který chcete nahrát do ntopng pro analýzu",
   ["analyze_pcap_error"] = "Chyba při vytváření nového rozhraní pcap (stejný pcap již nahrán?)",
   ["analyze_pcap_long_descr"] = "Tato stránka vám umožňuje nahrát pcap a analyzovat jej pomocí ntopng.",
@@ -1023,7 +1022,6 @@ local lang = {
     ["alert_queries"] = "Dotazy",
     ["alerts_dropped"] = "Spadl",
     ["alerts_stored"] = "Uloženo",
-    ["analyze_pcap"] = "Analyzujte soubor Pcap",
     ["api_reference"] = "Reference API",
     ["built_on"] = "Postaveno na",
     ["callback_directories"] = "Adresáře uživatelských skriptů",
@@ -7470,7 +7468,6 @@ local lang = {
     ["unsupported_browser"] = "Váš prohlížeč není podporován. <br> Zvažte použití nedávného prohlížeče Firefox nebo Chrome.",
     ["username"] = "Uživatelské jméno",
     ["username_ph"] = "Uživatelské jméno (výchozí správce)",
-    ["web_users"] = "Uživatelé webu",
     ["welcome_to"] = "Vítejte v %{product}",
     ["wrong-credentials"] = "Přihlášení se nezdařilo: neplatné uživatelské jméno nebo heslo.",
   },
@@ -8688,7 +8685,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "Chybí parametr (interní chyba?)",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "Seznam hostitelských fondů",
   },
   ["pools"] = {
     ["add_new_pool"] = "Přidat nový bazén",

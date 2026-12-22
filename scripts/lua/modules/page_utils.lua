@@ -789,7 +789,7 @@ page_utils.menu_entries = {
     },
     analyze_pcap = {
         key = "analyze_pcap",
-        i18n_title = "about.analyze_pcap",
+        i18n_title = "upload_pcap",
         section = "if_stats",
         help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/analyze_pcap.html?utm_source=ntopng"
     },

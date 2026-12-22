@@ -42,7 +42,6 @@ local lang = {
   ["analysis"] = "分析",
   ["analyst_pipeline"] = "アナリストのパイプライン",
   ["analyze_db_error"] = "新しいランタイムインターフェイスの作成中にエラーが発生しました",
-  ["analyze_pcap"] = "PCAPの分析",
   ["analyze_pcap_descr"] = "PCAPファイルをアップロードしてntopngで分析するPCAPファイルを選択してください。",
   ["analyze_pcap_error"] = "新しいPCAPインターフェースの作成中にエラーが発生しました（同じPCAPはすでにアップロードされていますか？）。",
   ["analyze_pcap_long_descr"] = "このページでは、PCAPをアップロードしてntopngで分析できます。",
@@ -1023,7 +1022,6 @@ local lang = {
     ["alert_queries"] = "クエリ",
     ["alerts_dropped"] = "ドロップ",
     ["alerts_stored"] = "保存",
-    ["analyze_pcap"] = "Pcapファイルを分析",
     ["api_reference"] = "APIリファレンス",
     ["built_on"] = "ビルド日時",
     ["callback_directories"] = "コールバックディレクトリ",
@@ -7470,7 +7468,6 @@ local lang = {
     ["unsupported_browser"] = "お使いのブラウザはサポートされていません。<br>最新のFirefoxまたはChromeを使用を検討してください。",
     ["username"] = "ユーザー名",
     ["username_ph"] = "ユーザー名（デフォルトの管理者）",
-    ["web_users"] = "Webユーザー",
     ["welcome_to"] = "%{product}へようこそ",
     ["wrong-credentials"] = "ログインに失敗しました：無効なユーザー名またはパスワード。",
   },
@@ -8688,7 +8685,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "パラメーターが欠落しています（内部エラー？）",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "ホストプールリスト",
   },
   ["pools"] = {
     ["add_new_pool"] = "新しいプールの追加",

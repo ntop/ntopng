@@ -42,7 +42,6 @@ local lang = {
   ["analysis"] = "분석",
   ["analyst_pipeline"] = "분석가 파이프라인",
   ["analyze_db_error"] = "새 런타임 인터페이스를 생성하는 중 오류가 발생했습니다.",
-  ["analyze_pcap"] = "pcap 분석",
   ["analyze_pcap_descr"] = "분석을 위해 ntopng에 업로드할 pcap 파일을 선택하십시오.",
   ["analyze_pcap_error"] = "새 pcap 인터페이스를 생성하는 중 오류가 발생했습니다(동일한 pcap이 이미 업로드되었습니까?)",
   ["analyze_pcap_long_descr"] = "이 페이지에서는 pcap을 업로드하고 ntopng로 분석할 수 있습니다.",
@@ -1023,7 +1022,6 @@ local lang = {
     ["alert_queries"] = "질의",
     ["alerts_dropped"] = "떨어졌다",
     ["alerts_stored"] = "저장됨",
-    ["analyze_pcap"] = "Pcap 파일 분석",
     ["api_reference"] = "API 참조",
     ["built_on"] = "기반으로 구축",
     ["callback_directories"] = "디렉토리 확인",
@@ -7470,7 +7468,6 @@ local lang = {
     ["unsupported_browser"] = "지원되지 않는 브라우저입니다.<br>최신 Firefox나 Chrome을 사용해 보세요.",
     ["username"] = "사용자 이름",
     ["username_ph"] = "사용자 이름(기본 관리자)",
-    ["web_users"] = "웹 사용자",
     ["welcome_to"] = "%{product}에 오신 것을 환영합니다",
     ["wrong-credentials"] = "로그인 실패: 사용자 이름 또는 비밀번호가 잘못되었습니다.",
   },
@@ -8688,7 +8685,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "매개변수가 누락되었습니다(내부 오류?)",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "호스트/네트워크/MAC 풀 목록",
   },
   ["pools"] = {
     ["add_new_pool"] = "새 풀 추가",

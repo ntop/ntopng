@@ -42,7 +42,6 @@ local lang = {
   ["analysis"] = "分析",
   ["analyst_pipeline"] = "分析流程",
   ["analyze_db_error"] = "创建新的运行时接口时出错",
-  ["analyze_pcap"] = "分析PCAP",
   ["analyze_pcap_descr"] = "请选择一个pcap文件上传到ntopng进行分析",
   ["analyze_pcap_error"] = "创建新的 pcap 接口时出错（相同的 pcap 已上传？）",
   ["analyze_pcap_long_descr"] = "此页面允许您上传 pcap 并使用 ntopng 对其进行分析。",
@@ -1023,7 +1022,6 @@ local lang = {
     ["alert_queries"] = "查询",
     ["alerts_dropped"] = "丢弃",
     ["alerts_stored"] = "已储存",
-    ["analyze_pcap"] = "分析 PCAP 文件",
     ["api_reference"] = "API参考",
     ["built_on"] = "构建在",
     ["callback_directories"] = "检查目录",
@@ -7470,7 +7468,6 @@ local lang = {
     ["unsupported_browser"] = "您的浏览器不受支持。<br>请考虑使用最新的 Firefox 或 Chrome。",
     ["username"] = "用户名",
     ["username_ph"] = "用户名（默认:admin）",
-    ["web_users"] = "网络用户",
     ["welcome_to"] = "欢迎来到 %{product}",
     ["wrong-credentials"] = "登录失败：用户名或密码无效。",
   },
@@ -8688,7 +8685,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "参数丢失（内部错误？）",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "主机/网络/MAC 池列表",
   },
   ["pools"] = {
     ["add_new_pool"] = "添加新池",

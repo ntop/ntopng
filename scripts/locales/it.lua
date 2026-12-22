@@ -46,7 +46,6 @@ local lang = {
   ["analyze_db_confirm"] = "I flussi storici dell'intervallo di tempo e dei filtri attuali vengono caricati in una nuova interfaccia chiamata Database e mostrati come flussi live. I flussi caricati sono limitati dalla dimensione della cache dei flussi.",
   ["analyze_db_error"] = "Errore durante la creazione di una nuova interfaccia runtime",
   ["analyze_db_start"] = "Analizza",
-  ["analyze_pcap"] = "Analizza pcap",
   ["analyze_pcap_descr"] = "Si prega di selezionare un file pcap da caricare su ntopng per l'analisi",
   ["analyze_pcap_error"] = "Errore durante la creazione di una nuova interfaccia pcap (stesso pcap già caricato?)",
   ["analyze_pcap_long_descr"] = "Questa pagina ti consente di caricare un file pcap e analizzarlo con ntopng.",
@@ -1049,7 +1048,6 @@ local lang = {
     ["alert_queries"] = "Queries",
     ["alerts_dropped"] = "Perse",
     ["alerts_stored"] = "Salvate",
-    ["analyze_pcap"] = "Analizza File Pcap",
     ["api_reference"] = "Riferimento API",
     ["built_on"] = "Costruito su",
     ["callback_directories"] = "Cartelle degli User Script",
@@ -8224,7 +8222,6 @@ local lang = {
     ["unsupported_browser"] = "Il browser che usi non è supportato.<br>Si consiglia l'utilizzo di una versione recente di Firefox o Chrome.",
     ["username"] = "Nome Utente",
     ["username_ph"] = "Nome Utente (default admin)",
-    ["web_users"] = "Utenti Web",
     ["welcome_to"] = "Benvenuto in %{product}",
     ["wrong-credentials"] = "Login fallito: username o password invalidi.",
   },
@@ -9648,7 +9645,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "Parametro mancante (errore interno ?)",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "Lista Host Pool",
   },
   ["pools"] = {
     ["add_new_pool"] = "Aggiungi nuovo pool",

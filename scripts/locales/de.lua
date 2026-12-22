@@ -42,7 +42,6 @@ local lang = {
   ["analysis"] = "Analyse",
   ["analyst_pipeline"] = "Analysten-Pipeline",
   ["analyze_db_error"] = "Fehler beim Erstellen einer neuen Laufzeitschnittstelle",
-  ["analyze_pcap"] = "PCAP-Analyse",
   ["analyze_pcap_descr"] = "Bitte wählen Sie eine PCAP-Datei aus, die zur Analyse in ntopng hochgeladen werden soll",
   ["analyze_pcap_error"] = "Fehler beim Erstellen einer neuen PCAP-Schnittstelle (dasselbe PCAP bereits hochgeladen?)",
   ["analyze_pcap_long_descr"] = "Auf dieser Seite können Sie ein PCAP hochladen und mit ntopng analysieren.",
@@ -1023,7 +1022,6 @@ local lang = {
     ["alert_queries"] = "Abfragen",
     ["alerts_dropped"] = "Fallen gelassen",
     ["alerts_stored"] = "Gelagert",
-    ["analyze_pcap"] = "PCAP-Datei analysieren",
     ["api_reference"] = "API-Referenz",
     ["built_on"] = "Gebaut auf",
     ["callback_directories"] = "Prüft Verzeichnisse",
@@ -7470,7 +7468,6 @@ local lang = {
     ["unsupported_browser"] = "Ihr Browser wird nicht unterstützt.<br>Bitte verwenden Sie einen aktuellen Firefox oder Chrome.",
     ["username"] = "Nutzername",
     ["username_ph"] = "Benutzername (Standardadministrator)",
-    ["web_users"] = "Webbenutzer",
     ["welcome_to"] = "Willkommen bei %{product}",
     ["wrong-credentials"] = "Anmeldung fehlgeschlagen: ungültiger Benutzername oder ungültiges Passwort.",
   },
@@ -8688,7 +8685,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "Parameter fehlt (interner Fehler?)",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "Host-/Netzwerk-/MAC-Poolliste",
   },
   ["pools"] = {
     ["add_new_pool"] = "Neuen Pool hinzufügen",

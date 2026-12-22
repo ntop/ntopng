@@ -42,7 +42,6 @@ local lang = {
   ["analysis"] = "Analyse",
   ["analyst_pipeline"] = "Pipeline d’analystes",
   ["analyze_db_error"] = "Erreur lors de la création d'une nouvelle interface d'exécution",
-  ["analyze_pcap"] = "Analyser pcap",
   ["analyze_pcap_descr"] = "Veuillez sélectionner un fichier pcap à télécharger sur ntopng pour analyse",
   ["analyze_pcap_error"] = "Erreur lors de la création d'une nouvelle interface pcap (même pcap déjà téléchargé ?)",
   ["analyze_pcap_long_descr"] = "Cette page vous permet de télécharger un pcap et de l'analyser avec ntopng.",
@@ -1023,7 +1022,6 @@ local lang = {
     ["alert_queries"] = "Requêtes",
     ["alerts_dropped"] = "Abandonné",
     ["alerts_stored"] = "Stocké",
-    ["analyze_pcap"] = "Analyser le fichier Pcap",
     ["api_reference"] = "Référence API",
     ["built_on"] = "Construit sur",
     ["callback_directories"] = "Vérifie les répertoires",
@@ -7470,7 +7468,6 @@ local lang = {
     ["unsupported_browser"] = "Votre navigateur n'est pas pris en charge.<br>Veuillez envisager d'utiliser un Firefox ou Chrome récent.",
     ["username"] = "Nom d'utilisateur",
     ["username_ph"] = "Nom d'utilisateur (admin par défaut)",
-    ["web_users"] = "Utilisateurs Web",
     ["welcome_to"] = "Bienvenue sur %{product}",
     ["wrong-credentials"] = "Échec de la connexion : nom d'utilisateur ou mot de passe invalide.",
   },
@@ -8688,7 +8685,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "Le paramètre est manquant (erreur interne ?)",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "Liste des pools d'hôtes/réseaux/MAC",
   },
   ["pools"] = {
     ["add_new_pool"] = "Ajouter un nouveau pool",

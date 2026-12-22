@@ -42,7 +42,6 @@ local lang = {
   ["analysis"] = "分析",
   ["analyst_pipeline"] = "分析流程",
   ["analyze_db_error"] = "建立新的執行階段介面時出錯",
-  ["analyze_pcap"] = "分析 PCAP",
   ["analyze_pcap_descr"] = "請選擇要上傳至 ntopng 進行分析的 PCAP 檔案。",
   ["analyze_pcap_error"] = "建立新的 PCAP 介面時發生錯誤（相同的 PCAP 已上傳？）",
   ["analyze_pcap_long_descr"] = "您可以在此頁面上傳 PCAP 檔案，並使用 ntopng 進行分析。",
@@ -1023,7 +1022,6 @@ local lang = {
     ["alert_queries"] = "查詢",
     ["alerts_dropped"] = "丟棄",
     ["alerts_stored"] = "已儲存",
-    ["analyze_pcap"] = "分析 PCAP 檔案",
     ["api_reference"] = "API 參考",
     ["built_on"] = "構建在",
     ["callback_directories"] = "檢查目錄",
@@ -7550,7 +7548,6 @@ local lang = {
     ["unsupported_browser"] = "您的瀏覽器不受支援。<br>請考慮使用最新的 Firefox 或 Chrome。",
     ["username"] = "使用者名稱",
     ["username_ph"] = "使用者名稱（預設:admin）",
-    ["web_users"] = "網路使用者",
     ["welcome_to"] = "歡迎來到 %{product}",
     ["wrong-credentials"] = "登入失敗：使用者名稱或密碼無效。",
   },
@@ -8777,7 +8774,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "參數丟失（內部錯誤？）",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "主機池清單",
   },
   ["pools"] = {
     ["add_new_pool"] = "新增新池",

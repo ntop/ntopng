@@ -42,7 +42,6 @@ local lang = {
   ["analysis"] = "Análisis",
   ["analyst_pipeline"] = "Canal de analistas",
   ["analyze_db_error"] = "Error al crear una nueva interfaz de tiempo de ejecución",
-  ["analyze_pcap"] = "Analizar pcap",
   ["analyze_pcap_descr"] = "Seleccione un archivo pcap para cargarlo en ntopng para su análisis.",
   ["analyze_pcap_error"] = "Error al crear una nueva interfaz pcap (¿ya se cargó el mismo pcap?)",
   ["analyze_pcap_long_descr"] = "Esta página le permite cargar un pcap y analizarlo con ntopng.",
@@ -1023,7 +1022,6 @@ local lang = {
     ["alert_queries"] = "Consultas",
     ["alerts_dropped"] = "Abandonó",
     ["alerts_stored"] = "almacenado",
-    ["analyze_pcap"] = "Analizar el archivo Pcap",
     ["api_reference"] = "Referencia de API",
     ["built_on"] = "Construida sobre",
     ["callback_directories"] = "Directorios de cheques",
@@ -7470,7 +7468,6 @@ local lang = {
     ["unsupported_browser"] = "Su navegador no es compatible.<br>Considere utilizar un Firefox o Chrome reciente.",
     ["username"] = "Nombre de usuario",
     ["username_ph"] = "Nombre de usuario (por defecto admin)",
-    ["web_users"] = "Usuarios web",
     ["welcome_to"] = "Bienvenido a %{product}",
     ["wrong-credentials"] = "Error al iniciar sesión: nombre de usuario o contraseña no válidos.",
   },
@@ -8688,7 +8685,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "Falta el parámetro (¿error interno?)",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "Lista de host/red/grupo MAC",
   },
   ["pools"] = {
     ["add_new_pool"] = "Agregar nueva piscina",

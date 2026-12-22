@@ -42,7 +42,6 @@ local lang = {
   ["analysis"] = "Análise",
   ["analyst_pipeline"] = "Pipeline do analista",
   ["analyze_db_error"] = "Erro ao criar uma nova interface de tempo de execução",
-  ["analyze_pcap"] = "Analisar pcap",
   ["analyze_pcap_descr"] = "Selecione um arquivo pcap a ser carregado no ntopng para análise",
   ["analyze_pcap_error"] = "Erro ao criar uma nova interface pcap (mesmo pcap já carregado?)",
   ["analyze_pcap_long_descr"] = "Esta página permite fazer upload de um pcap e analisá-lo com ntopng.",
@@ -1023,7 +1022,6 @@ local lang = {
     ["alert_queries"] = "Consultas",
     ["alerts_dropped"] = "Derrubado",
     ["alerts_stored"] = "Armazenado",
-    ["analyze_pcap"] = "Analisar arquivo Pcap",
     ["api_reference"] = "Referência de API",
     ["built_on"] = "Construído em",
     ["callback_directories"] = "Verifica diretórios",
@@ -7470,7 +7468,6 @@ local lang = {
     ["unsupported_browser"] = "Seu navegador não é suportado.<br>Por favor, considere o uso de um Firefox ou Chrome recente.",
     ["username"] = "Nome de usuário",
     ["username_ph"] = "Nome de usuário (administrador padrão)",
-    ["web_users"] = "Usuários da Web",
     ["welcome_to"] = "Bem-vindo ao %{product}",
     ["wrong-credentials"] = "Falha no login: nome de usuário ou senha inválidos.",
   },
@@ -8688,7 +8685,6 @@ local lang = {
     ["pool_parameter_missing_message"] = "Parâmetro está faltando (erro interno ?)",
   },
   ["pool_stats"] = {
-    ["host_pool_list"] = "Lista do Pool de Hosts",
   },
   ["pools"] = {
     ["add_new_pool"] = "Adicionar novo pool",
