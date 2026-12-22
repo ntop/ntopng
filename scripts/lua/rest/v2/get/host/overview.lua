@@ -105,7 +105,7 @@ local ext = {
    charts_available = areHostTimeseriesEnabled() and is_localhost and not h["is_multicast"] or false,
    pool_id = pool_id,
    pool_name = pools:get_pool_name(pool_id),
-   name_for_link = hostinfo2label(h, true),
+   name_for_link = hostinfo2label(h, false), -- no "@vlan": it is the host part of the URL
    resolving = ntop.shouldResolveHost(host_ip) or false,
    notes = getHostNotes({ host = host_ip, vlan = host_vlan }),
    show_syslog = page_utils.showSyslog(),
