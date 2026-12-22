@@ -501,7 +501,7 @@ bool ZMQParserInterface::getKeyId(char* sym, u_int32_t sym_len,
   u_int32_t cur_pen = UNKNOWN_PEN, cur_key_id = UNKNOWN_FLOW_ELEMENT;
   labels_map_t::const_iterator it;
   const char *end = sym + sym_len, *dot, *id_end, *rest;
-  u_int64_t pen_num, id_num;
+  u_int64_t pen_num, id_num = 0;
   bool ret = false;
 
   /* "<pen>.<id>" or "<id>" in one pass (called for each key of each
