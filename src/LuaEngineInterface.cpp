@@ -959,6 +959,12 @@ static int ntop_interface_live_capture(lua_State* vm) {
     ntop->getTrace()->traceEvent(TRACE_INFO, "Capture completed");
   }
 
+  /* Not registered (anymore): the packet thread cannot be using the filter */
+  if (c->live_capture.bpfFilterSet) {
+    pcap_freecode(&c->live_capture.fcode);
+    c->live_capture.bpfFilterSet = false;
+  }
+
   free(bpf);
 
   lua_pushnil(vm);
