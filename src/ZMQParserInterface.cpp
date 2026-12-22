@@ -2873,7 +2873,6 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
     u_int64_t v64 = 0;
     int64_t i64 = 0;
     ndpi_string key, vs;
-    char key_str[64];
     u_int8_t vbkp = 0;
     bool key_is_string = false, value_is_string = false;
     int krc = 0, vrc = 0;
@@ -3000,43 +2999,11 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
         break;
     }
 
-#if 0
-    if(ntop->getTrace()->get_trace_level() >= TRACE_LEVEL_DEBUG) {
-      switch(et) {
-      case ndpi_serialization_uint32:
-      case ndpi_serialization_uint64:
-      case ndpi_serialization_int32:
-      case ndpi_serialization_int64:
-        ntop->getTrace()->traceEvent(TRACE_NORMAL, "Key: %s Key-ID: %u PEN: %u Value: %lld", key_str, key_id, pen, value.int_num);
-        break;
-      case ndpi_serialization_float:
-        ntop->getTrace()->traceEvent(TRACE_NORMAL, "Key: %s Key-ID: %u PEN: %u Value: %.3f", key_str, key_id, pen, value.double_num);
-        break;
-      case ndpi_serialization_string:
-        ntop->getTrace()->traceEvent(TRACE_NORMAL, "Key: %s Key-ID: %u PEN: %u Value: %s", key_str, key_id, pen, value.string);
-        break;
-      default:
-        ntop->getTrace()->traceEvent(TRACE_NORMAL, "Key: %s Key-ID: %u PEN: %u Value: -", key_str, key_id, pen);
-        break;
-      }
-    }
-#endif
-
     if (!rc) { /* Not handled */
-      if (key_is_string) {
-        u_int8_t kbkp = key.str[key.str_len];
-        key.str[key.str_len] = '\0';
-        snprintf(key_str, sizeof(key_str), "%s", key.str);
-        key.str[key.str_len] = kbkp;
-      } else if (pen) {
-        snprintf(key_str, sizeof(key_str), "%u.%u", pen, key_id);
-      } else {
-        snprintf(key_str, sizeof(key_str), "%u", key_id);
-      }
-
       switch (key_id) {
         case 0:  // json additional object added by Flow::serialize()
-          if (strcmp(key_str, "json") == 0 && value_is_string) {
+          if (key_is_string && value_is_string && (key.str_len == 4) &&
+              (memcmp(key.str, "json", 4) == 0)) {
             json_object* additional_o = json_tokener_parse(vs.str);
 
             /* Only iterate it if it is actually a JSON object */
@@ -3070,17 +3037,6 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
             if (additional_o) json_object_put(additional_o);
           }
           break;
-        case UNKNOWN_FLOW_ELEMENT:
-#if 0  // TODO
-	/* Attempt to parse it as an nProbe mini field */
-	if(parseNProbeAgentField(&flow, key_str, &value)) {
-	  if(!flow.hasParsedeBPF()) {
-	    flow->setParsedeBPF();
-	    flow.absolute_packet_octet_counters = true;
-	  }
-	  break;
-	}
-#endif
         default:
 #ifdef NTOPNG_PRO
           if (custom_app_maps ||
@@ -3090,9 +3046,6 @@ int ZMQParserInterface::parseSingleTLVFlow(ndpi_deserializer* deserializer,
 
           ntop->getTrace()->traceEvent(
               TRACE_DEBUG, "Not handled ZMQ field %u.%u", pen, key_id);
-          // ntop->getTrace()->traceEvent(TRACE_NORMAL, "Additional field: %s
-          // (Key-ID: %u PEN: %u)", key_str, key_id, pen);
-
           flow.addAdditionalField(deserializer);
 
           break;
