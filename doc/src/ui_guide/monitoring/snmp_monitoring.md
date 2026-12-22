@@ -3,7 +3,7 @@ title: "SNMP Monitoring: Switch and Router Interface Traffic, Usage and Topology
 description: "SNMP monitoring of switches, routers and firewalls (v1, v2c, v3): interface traffic, errors, congestion, LLDP/CDP topology and threshold alerts."
 outline: [2, 3]
 tab_param: page
-tabs: ["table|Table", "map|Map", "overview|Overview", "interfaces|Interfaces", "rules|Rules", "usage|Usage", "topology|Topology", "interfaces-similarity|Interface Similarity", "interfaces_auto_role|Batch SNMP Interface Role Set"]
+tabs: ["table|Table", "map|Map", "overview|Overview", "interfaces|Interfaces", "rules|Rules", "usage|Usage", "topology|Topology", "interfaces-similarity|Interface Similarity"]
 filter_syntax: value
 filters: ["snmp_admin_status|Admin. Status|", "snmp_status|Oper. Status|", "snmp_if_type|Interface Type|", "err_counters_filter|Errors Filter|errors=Interfaces With Errors;discards=Interfaces With Discards;errors_or_discards=Interfaces With Errors/Discards", "roles|Roles|"]
 ---
@@ -156,7 +156,7 @@ Every port of every device, read at each poll. It needs at least one device. Fil
 | **Uplink/Downlink Speed**, **Usage** | Link speed and how much of it is used. |
 | **Last Change** | When the port status last changed. |
 
-Row buttons: **Historical** opens the interface charts (only with timeseries on) and the menu opens the interface configuration, e.g. to fix a wrong link speed or exclude the port from Usage. The **⋮** menu has **Batch SNMP Interface Role Set** (an extra tab) to give a role to many ports at once.
+Row buttons: **Historical** opens the interface charts (only with timeseries on) and the menu opens the interface configuration, e.g. to fix a wrong link speed or exclude the port from Usage. The **Batch SNMP Interface Role Set** button above the table gives a role to all the ports, of every device, whose name or alias contains a string; the table then shows the new roles.
 
 ## Rules Tab {#tab-rules}
 
