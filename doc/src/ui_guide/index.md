@@ -40,7 +40,7 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 | [Alerts Graph](/ui_guide/alerts/alerts_graph.md) | Graph of hosts linked by alerts: attackers, victims and pivots |
 | [Flow Alerts Analyser](/ui_guide/alerts/alerts_analysis.md) | Bubble chart of the riskiest hosts and alert types |
 | [Syslog](/ui_guide/alerts/syslog_config.md) | Collected syslog messages: search, filters, ingestion rules |
-| [Wazuh Alerts](/ui_guide/alerts/wazuh_alerts.md) | Wazuh SIEM/XDR endpoint alerts, notification rules and exceptions |
+| [Wazuh Alerts](/ui_guide/alerts/wazuh_alerts.md) | Wazuh SIEM/XDR endpoint alerts: overview by severity, alerts, agents at risk, notification rules and exceptions |
 | [Notifications](/ui_guide/alerts/notifications.md) | Send alerts, issues and reports to email, chat, SIEM, webhook |
 | [Notification Endpoints](/ui_guide/alerts/notification_endpoints.md) | Settings of each channel: email, Slack, Teams, syslog/CEF, webhook, Elasticsearch... |
 

@@ -1156,6 +1156,34 @@
             "description": "Only alerts with a rule level >= this",
             "required": false,
             "type": "integer"
+          },
+          {
+            "name": "agent_name",
+            "in": "query",
+            "description": "Only the alerts of this agent (exact name)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "rule_description",
+            "in": "query",
+            "description": "Only the alerts with this rule description (exact text)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "src_ip",
+            "in": "query",
+            "description": "Only the alerts with this source IPv4 address",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "mitre_tactic",
+            "in": "query",
+            "description": "Only the alerts with this MITRE ATT&CK tactic (e.g. Persistence)",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -1163,7 +1191,162 @@
             "description": "OK. rsp: the alerts; recordsTotal/recordsFiltered: number of alerts matching the filters"
           },
           "-3": {
-            "description": "NOT_GRANTED (Enterprise M; writes: administrators only)"
+            "description": "NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/get/wazuh/alerts_filters.lua": {
+      "get": {
+        "tags": [
+          "Wazuh"
+        ],
+        "summary": "Get the filters of the Wazuh alerts",
+        "description": "Filters of the Wazuh alerts list with their options: min level (0-16), and the agents, rule descriptions, source IPs and MITRE tactics of the alerts in the time range (the 200 most frequent of each, with their number of alerts). Same requirements and allowed networks of get/wazuh/alerts.lua.",
+        "operationId": "get_wazuh_alerts_filters",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "Start of the time range (epoch)",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (epoch), after epoch_begin",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK. rsp: [{ name, label, pinned, value: [{ key, value, label, count }] }], name/key: the get/wazuh/alerts.lua parameter of the filter"
+          },
+          "-3": {
+            "description": "NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability)"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS (time range missing or empty)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/get/wazuh/summary.lua": {
+      "get": {
+        "tags": [
+          "Wazuh"
+        ],
+        "summary": "Get the overview of the Wazuh alerts",
+        "description": "Wazuh alerts in a time range by severity band (critical: levels 15-16, high: 12-14, medium: 8-11, low: 0-7): counts, number of agents, trend per band and the 5 most frequent rule descriptions, source IPs and MITRE tactics. Same requirements and allowed networks of get/wazuh/alerts.lua.",
+        "operationId": "get_wazuh_summary",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "Start of the time range (epoch)",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (epoch), after epoch_begin",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK. rsp: { counts: { total, critical, high, medium, low, agents, critical_agents }, trend: { step (seconds), points: [{ time, critical, high, medium, low }] }, rankings: { rule_description, src_ip, mitre_tactic: [{ value, count }] } }"
+          },
+          "-3": {
+            "description": "NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability)"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS (time range missing or empty)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/get/wazuh/agents.lua": {
+      "get": {
+        "tags": [
+          "Wazuh"
+        ],
+        "summary": "Get the Wazuh agents with alerts",
+        "description": "Page of the Wazuh agents that raised alerts in a time range, the ones with the most critical alerts first by default: last IP, number of alerts, critical (levels 15-16) and high (12-14) alerts, highest level and time of the last alert. Same requirements and allowed networks of get/wazuh/alerts.lua.",
+        "operationId": "get_wazuh_agents",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "Start of the time range (epoch)",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (epoch), after epoch_begin",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Row offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "description": "Page size (default 10, max 500)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Column to sort by: agent_name, ip, alerts, critical, high, max_level, last_alert (default critical)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc or desc (default desc)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "map_search",
+            "in": "query",
+            "description": "Text searched in the agent name and IP",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK. rsp: [{ agent_name, ip, alerts, critical, high, max_level, last_alert }]; recordsTotal/recordsFiltered: number of agents"
+          },
+          "-3": {
+            "description": "NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability)"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS (time range missing or empty)"
           }
         }
       }

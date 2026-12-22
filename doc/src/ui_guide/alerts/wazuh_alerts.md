@@ -1,14 +1,14 @@
 ---
 title: "Wazuh Alerts: Correlate SIEM/XDR Endpoint Alerts with Network Traffic"
-description: "Collect Wazuh SIEM/XDR endpoint alerts in ntopng, explore them next to network flows, and choose which ones are notified with rules and exceptions."
+description: "Collect Wazuh SIEM/XDR endpoint alerts in ntopng, see at a glance how many are critical and which agents raised them, explore them next to network flows, and choose which ones are notified with rules and exceptions."
 outline: [2, 3]
 tab_param: tab
-tabs: ["alerts|Alerts", "rules|Rules", "exceptions|Rules Exceptions"]
+tabs: ["overview|Overview", "alerts|Alerts", "agents|Agents", "rules|Rules", "exceptions|Rules Exceptions"]
 ---
 
 # Wazuh Alerts {#wazuh-alerts}
 
-ntopng collects the alerts of [Wazuh](https://wazuh.com), an open-source SIEM and XDR (security monitoring on servers and PCs through agents). Here you see them next to the network data and decide which ones are notified. It answers "what did the endpoints report, and what did the network see at the same time?".
+ntopng collects the alerts of [Wazuh](https://wazuh.com), an open-source SIEM and XDR (security monitoring on servers and PCs through agents, small programs installed on each machine). Here you see them next to the network data and decide which ones are notified. It answers "is anything critical going on, on which machines, and what did the network see at the same time?".
 
 | | |
 |---|---|
@@ -26,17 +26,44 @@ Enable the integration in **Settings › Preferences › External Integrations �
 
 ## What You See {#what-you-see}
 
-The page has three tabs, **Alerts**, **Rules** and **Rules Exceptions**, each with a search box and sortable columns.
+The page has five tabs: **Overview** (opened by default), **Alerts**, **Agents**, **Rules** and **Rules Exceptions**. Overview, Alerts and Agents show the same time range, chosen above them: it stays the same when you move from one tab to another (default: last day).
+
+Wazuh gives every alert a level from 0 to 16. ntopng groups the levels in four severities, shown with the same color everywhere in the page:
+
+| Severity | Levels | Color |
+|---|---|---|
+| **Critical** | 15-16 | red |
+| **High** | 12-14 | yellow |
+| **Medium** | 8-11 | light blue |
+| **Low** | 0-7 | grey |
 
 ## What You Can Do With It {#what-you-can-do}
 
+- **Check if something is critical**: open the page and look at the **Critical** and **High** tiles; a click lists those alerts.
+- **Find the machines at risk**: the **Agents** tab lists the agents with the most critical alerts first.
 - **Correlate endpoint and network**: a Wazuh alert reports a brute force on a server: open its details and follow the attacker IP to the flows seen at the same time.
 - **Get only what matters**: add a rule that notifies alerts of level 10 and up of the `authentication_failed` group one by one.
 - **Silence noise**: add an exception for a known scanner or a noisy rule ID.
 
+## Overview Tab {#tab-overview}
+
+The dashboard of the Wazuh alerts in the selected time range, the most important information first. Every number and every name is a link to the alerts it counts.
+
+- **Tiles**: **Total Alerts**; **Critical** and **High**, the number of alerts of these severities (red or yellow when there is at least one, green when there are none); **Agents**, how many agents raised alerts; **Agents at Risk**, how many of them raised critical alerts. A click on Total Alerts, Critical or High opens the **Alerts** tab with those alerts; a click on Agents or Agents at Risk opens the **Agents** tab.
+- **Alerts over Time by Severity**: how many alerts arrived over time, one colored area per severity. Click a severity in the legend to hide or show it.
+- **Top Rules**, **Top Source IPs**, **Top MITRE ATT&CK Tactics**: the five most frequent rule descriptions, source addresses and MITRE ATT&CK tactics (the attacker goal Wazuh assigns to the rule, e.g. "Persistence"), with the number and the share of the alerts. A click opens the **Alerts** tab with that filter already selected.
+- At the bottom, two lists one at a time, chosen with the tabs above them:
+  - **Top Agents**: the agents with alerts, the most critical first, as in the [Agents tab](#tab-agents).
+  - **Latest Critical and High Alerts**: the alerts of level 12 and up, newest first, with the same columns and **Info** button of the Alerts tab.
+
 ## Alerts Tab {#tab-alerts}
 
-The Wazuh alerts received from the Wazuh manager and stored in ClickHouse. Use the time range selector above the table (default: last 2 hours; presets from 30 minutes to a year) and the **Min Level** filter (**All Levels**, or a Wazuh level from 0 to 16 with its name, e.g. "12 - High Importance Event").
+The Wazuh alerts received from the Wazuh manager and stored in ClickHouse. Use the time range selector above the table (presets from 30 minutes to a year) and the filters:
+
+- **Min Level** and **Agent Name**, always shown.
+- **Description**, **Source IP** and **MITRE Tactic**, under **More Filters**.
+
+**Min Level** lists **All Levels** and every Wazuh level from 0 to 16 with its name (e.g. "12 - High Importance Event"). The other filters list the values of the alerts in the selected time range (the 200 most frequent), with the number of alerts of each one; type in the filter to search a value. A filter shows only the alerts with exactly that value. **Clear filters** removes them all. The links of the Overview and of the Agents tab open this tab with the filters already set.
 
 Columns: **Rule ID**, **Timestamp**, **Level**, **Description**, **Agent Name**, **Agent IP**, **Source IP**, **Source Port**, **Destination IP**, **Destination Port**, **Username**, **Domain** and **Command**. Empty values are shown blank. The page can be opened with a search already applied (e.g. from a host page).
 
@@ -48,6 +75,14 @@ The **Info** button (magnifier) of a row opens the **Wazuh Alert Details** dialo
 - **Explain with AI**: opens a chat with nAnalyst, with ready questions such as "Explain this alert and why it may matter" or how many alerts the host produced in the last 1h or 6h.
 
 This action only reads data and is available to every user.
+
+## Agents Tab {#tab-agents}
+
+The Wazuh agents that raised alerts in the selected time range, the ones with the most critical alerts first. Use it to see which machines need attention.
+
+Columns: **Agent Name**, **Agent IP** (the last one seen, blank when the agent has none, e.g. the Wazuh manager), **Critical** and **High** (number of alerts of these severities), **Alerts** (all the alerts of the agent), **Max Level** (the highest level it reached, with its name) and **Last Alert**. Every column can be sorted and the search box finds an agent by name or IP.
+
+A click on a number opens the **Alerts** tab with the alerts of that agent: all of them (**Alerts**), or the critical ones (**Critical**). The **High** number is a link only when the agent has no critical alerts, because the Alerts tab filters by minimum level and would list the critical ones too.
 
 ## Rules Tab {#tab-rules}
 
