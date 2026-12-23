@@ -3163,6 +3163,7 @@ local lang = {
     ["application_name"] = "Application Name",
     ["application_not_exists"] = "Application \"%{app}\" does not exist!",
     ["apps_and_categories"] = "Applications and Categories",
+    ["builtin_app_no_delete"] = "Built-in application: only the applications you added can be deleted",
     ["category_name"] = "Category Name",
     ["custom_host_category"] = "Custom Host Rule",
     ["custom_hosts"] = "Custom Rules",

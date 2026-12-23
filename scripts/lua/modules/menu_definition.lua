@@ -388,7 +388,7 @@ return function(f)
 			key = "alert_exclusions",
 			i18n = "edit_check.exclusion_list",
 			icon = "fas fa-filter",
-			url = "/lua/pro/admin/edit_alert_exclusions.lua?subdir=host",
+			url = "/lua/pro/admin/edit_alert_exclusions.lua?subdir=hosts",
 			hidden = f.infrastructure_view or f.lightview or f.is_system_ifid or f.no_checks_cap or not f.is_enterprise_m,
 			reason = {
 				f.infrastructure_view and reason(
