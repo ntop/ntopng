@@ -19,7 +19,7 @@ local rest_utils = require("rest_utils")
 local rc = rest_utils.consts.success.ok
 local res = {}
 
-if not isAdministratorOrPrintErr() then
+if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted, res)
    return
 end

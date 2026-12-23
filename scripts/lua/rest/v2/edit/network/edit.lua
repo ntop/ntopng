@@ -19,6 +19,12 @@ end
 local network_id = _POST["network"]
 local network_alias = _POST["custom_name"]
 local network_site = _POST["site_id"]
+local network_cidr = ntop.getNetworkNameById(tonumber(network_id))
+
+if isEmptyString(network_cidr) then
+   rest_utils.answer(rest_utils.consts.err.invalid_args)
+   return
+end
 
 if not isEmptyString(network_site) then
 	local site_utils = require("site_utils")
@@ -27,7 +33,6 @@ if not isEmptyString(network_site) then
 end
 
 if not isEmptyString(network_alias) then
-	local network_cidr = ntop.getNetworkNameById(tonumber(network_id))
 	setLocalNetworkAlias(network_cidr, network_alias)
 end
 

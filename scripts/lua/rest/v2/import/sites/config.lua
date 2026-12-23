@@ -16,7 +16,7 @@ local import_export_rest_utils = require "import_export_rest_utils"
 -- Import Sites configuration
 --
 
-if not isAdministratorOrPrintErr() then
+if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)
    return
 end

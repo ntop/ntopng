@@ -1,6 +1,7 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- @internal: used only by the ntopng GUI, not part of the REST API documentation
 
 --
 -- Read actually date format selected by the user on the user preferences

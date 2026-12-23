@@ -18,7 +18,7 @@ if not (ntop.isnEdge and ntop.isnEdge()) then
    return
 end
 
-if not isAdministratorOrPrintErr() then
+if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)
    return
 end

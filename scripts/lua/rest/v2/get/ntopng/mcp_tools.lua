@@ -1,6 +1,7 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- @internal: used only by the ntopng GUI, not part of the REST API documentation
 -- GET /lua/rest/v2/get/ntopng/mcp_tools.lua
 --
 -- Tools exposed by the ntopng MCP server (/lua/rest/v2/exec/llm/mcp.lua), as in

@@ -1,6 +1,7 @@
 --
 -- (C) 2014-26 - ntop.org
 --
+-- @internal: used only by the ntopng GUI, not part of the REST API documentation
 -- GET /lua/rest/v2/get/ntopng/test_wazuh_connectivity.lua
 --
 -- Tests Wazuh credentials by hitting /security/user/authenticate?raw=true.

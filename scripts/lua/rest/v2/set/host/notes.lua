@@ -23,7 +23,7 @@ local res = {}
 local host_info = url2hostinfo(_POST)
 local custom_notes = _POST["custom_notes"]
 
-if not isAdministratorOrPrintErr() then
+if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)
    return
 end

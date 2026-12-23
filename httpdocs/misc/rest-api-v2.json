@@ -80,52 +80,6 @@
     "http"
   ],
   "paths": {
-    "/lua/pro/rest/v2/charts/host/map.lua": {
-      "get": {
-        "tags": [
-          "Hosts"
-        ],
-        "summary": "Get the hosts map data of an interface",
-        "description": "Enterprise only. Up to 64 local and 64 remote active hosts placed by the chosen criteria. rsp.series: [{name: local|remote, base_url (host details page), data: [{x, y, z (bubble radius in px, 3-33, from the host traffic), meta: {label (host name or IP), url_query (host=<ip>@<vlan>)}}]}]. x/y per bubble_mode: 0 flows as server/client, 1 unreachable flows as server/client, 2 alerted flows as server/client, 3 DNS positive replies/sent queries, 4 SYN sent/received, 5 SYN sent/RST received, 6 SYN sent/SYN-ACK received, 7 TCP packets sent/received, 8 TCP bytes sent/received, 9 active alerted flows as server/client, 10 bytes/packets ratio, 11 client/server score, 12 blacklisted flows as client/server, 13 unidirectional TCP flows as client/server. Modes 4-6 need a packet interface.",
-        "operationId": "get_hosts_map",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "ifid",
-            "in": "query",
-            "description": "Interface identifier",
-            "required": true,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "bubble_mode",
-            "in": "query",
-            "description": "Criteria, 0-13 (default 0)",
-            "required": false,
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 13
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-2": {
-            "description": "INVALID_INTERFACE"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS"
-          }
-        }
-      }
-    },
     "/lua/pro/rest/v2/get/host/scan_port_list.lua": {
       "get": {
         "tags": [
@@ -7101,39 +7055,6 @@
         }
       }
     },
-    "/lua/pro/rest/v2/get/alert/preset/consts.lua": {
-      "get": {
-        "tags": [
-          "Alerts"
-        ],
-        "summary": "Get the alert query presets",
-        "description": "The query presets of an alert page: [{id: 'builtin', list}, {id: 'queries', list}] (empty when the page has none). Enterprise L.",
-        "operationId": "get_alert_preset_consts",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "description": "Alert page (all, host, flow, ...)",
-            "required": false,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-3": {
-            "description": "NOT_GRANTED: no Enterprise L license or no alerts capability"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS: unknown page"
-          }
-        }
-      }
-    },
     "/lua/pro/rest/v2/get/exporters/get_exporters_interfaces_stats.lua": {
       "get": {
         "tags": [
@@ -7223,67 +7144,6 @@
           },
           "-2": {
             "description": "INVALID_INTERFACE"
-          }
-        }
-      }
-    },
-    "/lua/pro/rest/v2/charts/alert/analysis.lua": {
-      "get": {
-        "tags": [
-          "Alerts"
-        ],
-        "summary": "Get flow alerts bubble chart data",
-        "description": "Flow alerts of the last timeframe grouped by client/server/alert type (at most 100 groups): one series per alert type (or one series for the score modes), each point x/y/z (z = bubble radius) with meta.label and meta.url_query (filters for /lua/alert_stats.lua). Enterprise, requires the alerts capability",
-        "operationId": "get_chart_alert_analysis",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "ifid",
-            "in": "query",
-            "description": "Interface identifier",
-            "required": true,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "bubble_mode",
-            "in": "query",
-            "description": "Grouping: 0 score client/server, 1 alert type client/server, 2 alert type client, 3 alert type server, 4 score client, 5 score server (default 0)",
-            "required": false,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "timeframe",
-            "in": "query",
-            "description": "Seconds back from now (default 3600)",
-            "required": false,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "vlan",
-            "in": "query",
-            "description": "VLAN ID (empty: all VLANs)",
-            "required": false,
-            "type": "integer",
-            "format": "int32"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-2": {
-            "description": "INVALID_INTERFACE"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS"
           }
         }
       }
@@ -8189,6 +8049,464 @@
         }
       }
     },
+    "/lua/pro/rest/v2/get/sites/hierarchy.lua": {
+      "get": {
+        "tags": [
+          "Sites"
+        ],
+        "summary": "Get the site hierarchy",
+        "description": "Pro build. Without site_id: rsp.sites, the top level sites by id ({id, name, description, latitude, longitude, networks, reserved}). With site_id: rsp = {sites (its direct sub-sites, with parent), networks, exporters, snmp_devices} (the components of the site, see components).",
+        "operationId": "get_sites_hierarchy",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "site_id",
+            "in": "query",
+            "description": "Id of the site whose sub-sites and components are returned (optional)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "components",
+            "in": "query",
+            "description": "With site_id: none (sub-sites only), direct (default: also the components of the site), all (also the ones of its descendant sites)",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/add/sites/add.lua": {
+      "post": {
+        "tags": [
+          "Sites"
+        ],
+        "summary": "Add a site",
+        "description": "Pro build, administrators only. rsp is a message (the reason on errors).",
+        "operationId": "add_site",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [
+                "sites"
+              ],
+              "properties": {
+                "sites": {
+                  "type": "object",
+                  "description": "The site",
+                  "properties": {
+                    "site_name": {
+                      "type": "string",
+                      "description": "Name, unique (case insensitive)"
+                    },
+                    "site_description": {
+                      "type": "string",
+                      "description": "Description (can be empty)"
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "description": "Latitude, -90..90 (empty: 0)"
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "description": "Longitude, -180..180 (empty: 0)"
+                    },
+                    "site_parent": {
+                      "type": "string",
+                      "description": "Id of the parent site (optional: a top level site)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-62": {
+            "description": "ADD_SITE_FAILED: missing or invalid fields, name already used, too many sites (rsp: the reason)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/edit/sites/edit.lua": {
+      "post": {
+        "tags": [
+          "Sites"
+        ],
+        "summary": "Edit a site",
+        "description": "Pro build, administrators only. rsp is a message (the reason on errors).",
+        "operationId": "edit_site",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [
+                "sites"
+              ],
+              "properties": {
+                "sites": {
+                  "type": "object",
+                  "description": "The site: the Default site (id 0) keeps its name, description and parent, only its coordinates change",
+                  "properties": {
+                    "site_id": {
+                      "type": "string",
+                      "description": "Id of the site to change"
+                    },
+                    "site_name": {
+                      "type": "string",
+                      "description": "Name, unique (case insensitive)"
+                    },
+                    "site_description": {
+                      "type": "string",
+                      "description": "Description (can be empty)"
+                    },
+                    "latitude": {
+                      "type": "number",
+                      "description": "Latitude, -90..90 (empty: 0)"
+                    },
+                    "longitude": {
+                      "type": "number",
+                      "description": "Longitude, -180..180 (empty: 0)"
+                    },
+                    "site_parent": {
+                      "type": "string",
+                      "description": "Id of the parent site (optional: a top level site)"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-63": {
+            "description": "EDIT_SITE_FAILED: unknown site, invalid fields, a site as its own parent (rsp: the reason)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/delete/sites/delete.lua": {
+      "post": {
+        "tags": [
+          "Sites"
+        ],
+        "summary": "Delete a site",
+        "description": "Pro build, administrators only.",
+        "operationId": "delete_site",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [
+                "site_id"
+              ],
+              "properties": {
+                "site_id": {
+                  "type": "string",
+                  "description": "Id of the site"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-62": {
+            "description": "ADD_SITE_FAILED (site_id missing)"
+          },
+          "-64": {
+            "description": "DELETE_SITE_FAILED (unknown site)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/delete/sites/all_sites.lua": {
+      "post": {
+        "tags": [
+          "Sites"
+        ],
+        "summary": "Delete all the sites",
+        "description": "Pro build, administrators only. Removes every user defined site and the network to site associations: every network goes back to the Default site.",
+        "operationId": "delete_all_sites",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [],
+              "properties": {}
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/export/sites/sites.lua": {
+      "get": {
+        "tags": [
+          "Sites"
+        ],
+        "summary": "Export the sites as CSV",
+        "description": "Pro build, administrators only. One row per user defined site, no header, columns name,description,latitude,longitude,id,parent,networks. Without download: rsp.csv; with download: the sites.csv file.",
+        "operationId": "export_sites_csv",
+        "produces": [
+          "application/json",
+          "text/csv"
+        ],
+        "parameters": [
+          {
+            "name": "download",
+            "in": "query",
+            "description": "Any value: answer with the sites.csv attachment instead of JSON",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/import/sites/sites.lua": {
+      "post": {
+        "tags": [
+          "Sites"
+        ],
+        "summary": "Import sites from CSV",
+        "description": "Pro build, administrators only. Adds the sites of the CSV (format of export/sites/sites.lua, header optional; the id and parent columns rebuild the hierarchy, new ids are assigned). rsp.feedback tells how many were imported and why the others were skipped.",
+        "operationId": "import_sites_csv",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [
+                "sites_csv"
+              ],
+              "properties": {
+                "sites_csv": {
+                  "type": "string",
+                  "description": "The CSV text"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK (at least one site imported)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-62": {
+            "description": "ADD_SITE_FAILED: no CSV, or no site imported (rsp.feedback)"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/export/sites/config.lua": {
+      "get": {
+        "tags": [
+          "Configurations"
+        ],
+        "summary": "Export the sites configuration",
+        "description": "Administrators only. The sites as a configuration backup: rsp.modules.sites (the format of import/sites/config.lua). With download: the ntopng_sites_configuration.json file.",
+        "operationId": "export_sites_config",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "download",
+            "in": "query",
+            "description": "Any value: answer with the JSON file as attachment",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/import/sites/config.lua": {
+      "post": {
+        "tags": [
+          "Configurations"
+        ],
+        "summary": "Import the sites configuration",
+        "description": "Administrators only. Restores the sites of a file made by export/sites/config.lua.",
+        "operationId": "import_sites_config",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [
+                "JSON"
+              ],
+              "properties": {
+                "JSON": {
+                  "type": "string",
+                  "description": "The exported configuration file, as a string"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS (not a configuration file)"
+          },
+          "-27": {
+            "description": "CONFIGURATION_FILE_MISMATCH (no sites in the file)"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/reset/sites/config.lua": {
+      "post": {
+        "tags": [
+          "Configurations"
+        ],
+        "summary": "Reset the sites configuration",
+        "description": "Administrators only. Deletes all the user defined sites (as delete/sites/all_sites.lua).",
+        "operationId": "reset_sites_config",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [],
+              "properties": {}
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          }
+        }
+      }
+    },
     "/lua/pro/rest/v2/get/interface/top/ts_stats.lua": {
       "get": {
         "tags": [
@@ -8692,65 +9010,6 @@
             "description": "Text to search in the hosts",
             "required": false,
             "type": "string"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-2": {
-            "description": "INVALID_INTERFACE (missing ifid, or an interface the user cannot see) or NOT_ENABLED (behaviour analysis disabled on the interface)"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS (unknown map)"
-          }
-        }
-      }
-    },
-    "/lua/pro/rest/v2/get/interface/map/filters.lua": {
-      "get": {
-        "tags": [
-          "Maps"
-        ],
-        "summary": "Get the filter values of a service or periodicity map",
-        "description": "VLANs, application protocols, host pools ({ id, name }) and local networks ({ id, name }) seen by the map, optionally only for one host.",
-        "operationId": "get_interface_map_filters",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "ifid",
-            "in": "query",
-            "description": "Interface identifier",
-            "required": true,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "map",
-            "in": "query",
-            "description": "Map",
-            "required": true,
-            "type": "string",
-            "enum": [
-              "service_map",
-              "periodicity_map"
-            ]
-          },
-          {
-            "name": "host",
-            "in": "query",
-            "description": "Only the services of this host: IP or MAC, with @vlan for the VLAN hosts",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "vlan_id",
-            "in": "query",
-            "description": "VLAN identifier",
-            "required": false,
-            "type": "integer"
           }
         ],
         "responses": {
@@ -13721,7 +13980,7 @@
     "/lua/rest/v2/export/snmp/config.lua": {
       "get": {
         "tags": [
-          ""
+          "Configurations"
         ],
         "summary": "Export the SNMP configuration as a JSON file",
         "description": "Export the configuration for the SNMP devices",
@@ -15033,50 +15292,6 @@
           },
           "-1": {
             "description": "NOT_FOUND"
-          },
-          "-2": {
-            "description": "INVALID_INTERFACE"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS"
-          }
-        }
-      }
-    },
-    "/lua/rest/v2/get/category/host_rule_context.lua": {
-      "get": {
-        "tags": [
-          "Configurations"
-        ],
-        "summary": "Get the context of a custom host rule",
-        "description": "For a server name or URL: the host name suggested for a custom host rule, the custom category that already matches it, and the nDPI categories and applications (applications only with a protos file) it can be added to. Administrators only.",
-        "operationId": "get_category_host_rule_context",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "ifid",
-            "in": "query",
-            "description": "Interface identifier",
-            "required": true,
-            "type": "integer",
-            "format": "int32"
-          },
-          {
-            "name": "host",
-            "in": "query",
-            "description": "Server name or URL (e.g. www.example.com)",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
           },
           "-2": {
             "description": "INVALID_INTERFACE"
@@ -20318,6 +20533,206 @@
         }
       }
     },
+    "/lua/rest/v2/get/network/networks_stats.lua": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Get the statistics of the local networks",
+        "description": "One record per local network of the interface: networkId, networkCIDR, networkName (label), networkNameOnly (alias or CIDR), site ({id, name, ...}), hosts, score, hostsScoreRatio (score per host, null without hosts), alertedFlows, bytes_sent, bytes_rcvd, traffic (bytes), throughput (bps), breakdown {percentage_bytes_sent, percentage_bytes_rcvd} (null without traffic).",
+        "operationId": "get_networks_stats",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "Interface identifier",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-2": {
+            "description": "INVALID_INTERFACE"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/edit/network/edit.lua": {
+      "post": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Set the alias or the site of a local network",
+        "description": "Administrators only. An alias equal to the network CIDR removes the alias.",
+        "operationId": "edit_network",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [
+                "network"
+              ],
+              "properties": {
+                "network": {
+                  "type": "integer",
+                  "description": "Local network id (network_id of get/network/networks.lua)"
+                },
+                "custom_name": {
+                  "type": "string",
+                  "description": "Alias (optional)"
+                },
+                "site_id": {
+                  "type": "string",
+                  "description": "Id of the site of the network (optional)"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS (unknown network)"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/get/network/config.lua": {
+      "get": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Get the Network Configuration servers",
+        "description": "Administrators only. The expected servers of Network Configuration > Known Hosts, one record per server type: key (the parameter of set/network/config.lua, e.g. dns_list), value_description (comma separated IP or IP@VLAN, hosts ranges such as 192.168.2.[25-30] allowed), i18n_title, i18n_description.",
+        "operationId": "get_network_config",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          }
+        }
+      }
+    },
+    "/lua/rest/v2/set/network/config.lua": {
+      "post": {
+        "tags": [
+          "Networks"
+        ],
+        "summary": "Set the Network Configuration servers",
+        "description": "Administrators only. Replaces the posted server lists, the others are kept. Each list is comma separated IP, IP@VLAN or host ranges (192.168.2.[25-30]). A list with an invalid value refuses the whole request: nothing is saved.",
+        "operationId": "set_network_config",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens): every key is optional",
+            "schema": {
+              "type": "object",
+              "required": [],
+              "properties": {
+                "dns_list": {
+                  "type": "string",
+                  "description": "DNS servers"
+                },
+                "ntp_list": {
+                  "type": "string",
+                  "description": "NTP servers"
+                },
+                "dhcp_list": {
+                  "type": "string",
+                  "description": "DHCP servers"
+                },
+                "smtp_list": {
+                  "type": "string",
+                  "description": "SMTP servers"
+                },
+                "ftp_list": {
+                  "type": "string",
+                  "description": "FTP servers"
+                },
+                "windows_domain_controller_list": {
+                  "type": "string",
+                  "description": "Windows Domain Controllers"
+                },
+                "ssh_list": {
+                  "type": "string",
+                  "description": "SSH servers"
+                },
+                "powershell_list": {
+                  "type": "string",
+                  "description": "PowerShell servers"
+                },
+                "gateway_list": {
+                  "type": "string",
+                  "description": "Network gateways"
+                },
+                "http_list": {
+                  "type": "string",
+                  "description": "HTTP(S) servers"
+                },
+                "ot_list": {
+                  "type": "string",
+                  "description": "OT servers"
+                },
+                "append_only": {
+                  "type": "boolean",
+                  "description": "Add the posted IPs to the saved lists (duplicates skipped) instead of replacing them"
+                },
+                "remove_only": {
+                  "type": "boolean",
+                  "description": "Remove the posted IPs from the saved lists (matched without the VLAN)"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS: rsp.field is the list with an invalid value"
+          }
+        }
+      }
+    },
     "/lua/rest/v2/get/ntopng/interfaces.lua": {
       "get": {
         "tags": [
@@ -22473,7 +22888,7 @@
     "/lua/rest/v2/import/snmp/config.lua": {
       "post": {
         "tags": [
-          ""
+          "Configurations"
         ],
         "summary": "Import the SNMP configuration providing a JSON file",
         "description": "Import the configuration for the SNMP devices",
@@ -23484,36 +23899,6 @@
         }
       }
     },
-    "/lua/rest/v2/get/active_monitoring/filters.lua": {
-      "get": {
-        "tags": [
-          "Active Monitoring"
-        ],
-        "summary": "Active monitoring table filters",
-        "description": "Filters (measurement types) of the active monitoring table. Requires access to the system interface.",
-        "operationId": "get_active_monitoring_filters",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "ifid",
-            "in": "query",
-            "description": "Interface ID",
-            "required": false,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
-          }
-        }
-      }
-    },
     "/lua/rest/v2/get/active_monitoring/measurements.lua": {
       "get": {
         "tags": [
@@ -23625,61 +24010,6 @@
         }
       }
     },
-    "/lua/pro/rest/v2/get/snmp/page_context.lua": {
-      "get": {
-        "tags": [
-          "SNMP"
-        ],
-        "summary": "Context of the SNMP devices page",
-        "description": "Number and limit of the configured devices, LLDP/CDP availability, polling/timeseries/license flags and the default community used by the SNMP devices page. Administrators only. Requires access to the system interface.",
-        "operationId": "get_snmp_page_context",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
-          }
-        }
-      }
-    },
-    "/lua/pro/rest/v2/get/snmp/device/page_context.lua": {
-      "get": {
-        "tags": [
-          "SNMP"
-        ],
-        "summary": "Context of the SNMP device page",
-        "description": "Device name and the data it exposes (interfaces, LLDP/CDP, BRIDGE, NET-SNMP, Printer MIBs, QoS polling, flow export); found is false for a device not configured. Requires the SNMP capability and access to the system interface.",
-        "operationId": "get_snmp_device_page_context",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "host",
-            "in": "query",
-            "description": "IP address of the SNMP device",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS"
-          }
-        }
-      }
-    },
     "/lua/pro/rest/v2/get/snmp/device/netsnmp.lua": {
       "get": {
         "tags": [
@@ -23770,46 +24100,6 @@
             "in": "query",
             "description": "Only the MACs of this port (SNMP ifIndex)",
             "required": false,
-            "type": "integer"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS"
-          }
-        }
-      }
-    },
-    "/lua/pro/rest/v2/get/snmp/interface/page_context.lua": {
-      "get": {
-        "tags": [
-          "SNMP"
-        ],
-        "summary": "Context of the SNMP interface page",
-        "description": "Device and interface names, role label, learned MACs, timeseries and the interface exporting the flows of this port (exporter_ifid); found is false for an unknown device or interface. Requires the SNMP capability and access to the system interface.",
-        "operationId": "get_snmp_interface_page_context",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "host",
-            "in": "query",
-            "description": "IP address of the SNMP device",
-            "required": true,
-            "type": "string"
-          },
-          {
-            "name": "snmp_port_idx",
-            "in": "query",
-            "description": "SNMP ifIndex of the interface",
-            "required": true,
             "type": "integer"
           }
         ],
@@ -28064,6 +28354,149 @@
           },
           "-5": {
             "description": "INVALID_ARGUMENTS (also when the delete fails)"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/get/network/client_rules.lua": {
+      "get": {
+        "tags": [
+          "Traffic Model"
+        ],
+        "summary": "Get the client rules",
+        "description": "Pro build, administrators only. Rules passing or dropping the traffic of a client towards a server: client, server, l7_proto_id, application (name), action (pass|drop), note, added_by, added_at (epoch), client_live / server_live (the host is an IP active on the interface).",
+        "operationId": "get_client_rules",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/add/network/client_rules.lua": {
+      "post": {
+        "tags": [
+          "Traffic Model"
+        ],
+        "summary": "Add a client rule",
+        "description": "Pro build, administrators only.",
+        "operationId": "add_client_rule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [
+                "rule_client",
+                "rule_server",
+                "rule_action"
+              ],
+              "properties": {
+                "rule_client": {
+                  "type": "string",
+                  "description": "Client: * (any), an IP, a CIDR network or an IPv4 range such as 192.168.2.[1-254]"
+                },
+                "rule_server": {
+                  "type": "string",
+                  "description": "Server, same syntax of rule_client"
+                },
+                "l7_proto_id": {
+                  "type": "integer",
+                  "description": "nDPI application id (optional: any application)"
+                },
+                "rule_action": {
+                  "type": "string",
+                  "description": "pass or drop"
+                },
+                "description": {
+                  "type": "string",
+                  "description": "Note: why the rule exists (optional)"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS: missing or invalid values, or the rule already exists"
+          }
+        }
+      }
+    },
+    "/lua/pro/rest/v2/delete/network/client_rules.lua": {
+      "post": {
+        "tags": [
+          "Traffic Model"
+        ],
+        "summary": "Delete a client rule",
+        "description": "Pro build, administrators only. The rule is identified by client, server and application.",
+        "operationId": "delete_client_rule",
+        "consumes": [
+          "application/json"
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "description": "JSON object (with the csrf of the web session, not needed with API tokens)",
+            "schema": {
+              "type": "object",
+              "required": [
+                "rule_client",
+                "rule_server"
+              ],
+              "properties": {
+                "rule_client": {
+                  "type": "string",
+                  "description": "Client: * (any), an IP, a CIDR network or an IPv4 range such as 192.168.2.[1-254]"
+                },
+                "rule_server": {
+                  "type": "string",
+                  "description": "Server, same syntax of rule_client"
+                },
+                "l7_proto_id": {
+                  "type": "integer",
+                  "description": "nDPI application id (optional: any application)"
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK"
+          },
+          "-3": {
+            "description": "NOT_GRANTED"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS"
           }
         }
       }

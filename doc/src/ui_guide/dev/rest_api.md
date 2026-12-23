@@ -35,7 +35,7 @@ Documented
 : Endpoints described in the API specification, with their parameters.
 
 Undocumented
-: Endpoints installed in this ntopng but missing from the specification. You can still try them, adding the parameters by hand.
+: Endpoints installed in this ntopng but missing from the specification. You can still try them, adding the parameters by hand. The endpoints used only by the ntopng pages are not listed.
 
 Not Installed
 : Endpoints in the specification that this ntopng does not have (removed, renamed, or only in another edition). They show a red **Not Installed** badge in the list.

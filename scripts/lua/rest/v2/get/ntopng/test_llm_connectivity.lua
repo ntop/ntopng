@@ -1,6 +1,7 @@
 --
 -- (C) 2014-26 - ntop.org
 --
+-- @internal: used only by the ntopng GUI, not part of the REST API documentation
 -- GET /lua/rest/v2/get/ntopng/test_llm_connectivity.lua
 --
 -- Tests an LLM API endpoint by POSTing a minimal chat completion request.

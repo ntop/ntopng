@@ -22,7 +22,7 @@ local nedge_import_export = ntop.isnEdge and ntop.isnEdge() and require "nedge_i
 
 local download = _GET["download"] 
 
-if not isAdministratorOrPrintErr() then
+if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)
    return
 end

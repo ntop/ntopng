@@ -1,6 +1,7 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- @internal: used only by the ntopng GUI, not part of the REST API documentation
 -- Flow/host alert type definitions used by the alert-exclusions editor page-alert-exclusions.vue
 --
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/alert_exclusion_types.lua

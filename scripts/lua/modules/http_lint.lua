@@ -3786,6 +3786,10 @@ end
 
 -- ##############################################
 
+-- Names of the parameters of this request refused by the validation: a REST can answer
+-- INVALID_ARGUMENTS instead of ignoring a value it was sent
+http_lint.invalid_params = {}
+
 function http_lint.validationError(t, param, value, message)
     -- TODO graceful exit
     local s_id
@@ -3796,6 +3800,7 @@ function http_lint.validationError(t, param, value, message)
     end
 
     -- Remove the param which failed the validation
+    http_lint.invalid_params[param] = true
     t[param] = nil
 end
 

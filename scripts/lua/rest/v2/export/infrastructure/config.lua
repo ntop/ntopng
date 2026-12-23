@@ -12,7 +12,7 @@ local infrastructure_import_export = require("infrastructure_import_export")
 local rest_utils = require "rest_utils"
 local import_export_rest_utils = require "import_export_rest_utils"
 
-if not isAdministratorOrPrintErr() then
+if not isAdministrator() then
     rest_utils.answer(rest_utils.consts.err.not_granted)
     return
 end

@@ -6,7 +6,7 @@
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 
-require "http_lint" -- also ntop_utils: isAdministrator()
+local http_lint = require "http_lint" -- also ntop_utils: isAdministrator()
 local rest_utils = require "rest_utils"
 
 if not isAdministrator() then
@@ -42,7 +42,15 @@ local function save_list(redis_key, value)
    ntop.setCache(redis_key, parsed)
 end
 
--- Only the posted lists are changed (http_lint drops the invalid ones)
+-- A list with an invalid value (removed from _POST by http_lint) refuses the whole request: nothing is saved
+for _, server in ipairs(network_config_utils.servers) do
+   if http_lint.invalid_params[server.key] then
+      rest_utils.answer(rest_utils.consts.err.invalid_args, { field = server.key })
+      return
+   end
+end
+
+-- Only the posted lists are changed
 for _, server in ipairs(network_config_utils.servers) do
    local value = _POST[server.key]
 
