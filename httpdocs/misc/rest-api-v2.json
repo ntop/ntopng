@@ -14800,7 +14800,7 @@
           "Hosts"
         ],
         "summary": "Get the countries of the active hosts",
-        "description": "The countries (from the geolocation database) of the hosts active on the interface. rsp is an array of records: name (ISO 3166 country code), hosts (active hosts), seen_since (epoch of the first packet), score, bytes_sent, bytes_rcvd, traffic (bytes), throughput (bps). recordsTotal/recordsFiltered: number of countries. Any user can call it (interface restrictions apply).",
+        "description": "The countries (from the geolocation database) of the hosts active on the interface. rsp is an array of records: name (ISO 3166 country code), hosts (active hosts), seen_since (epoch of the first packet), score, bytes_sent (sent by its hosts; between two hosts of the country, what the client sent), bytes_rcvd (received by its hosts; between two hosts of the country, what the client received), traffic (bytes_sent + bytes_rcvd), throughput (bps). recordsTotal/recordsFiltered: number of countries. Any user can call it (interface restrictions apply).",
         "operationId": "get_country_list",
         "produces": [
           "application/json"

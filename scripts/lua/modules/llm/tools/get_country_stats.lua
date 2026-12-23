@@ -18,8 +18,9 @@ return {
    handler = function(args)
       local limit   = tonumber(args and args.limit) or 20
       local sort_by = (args and args.sort_by) or "bytes"
-      local col_map = { bytes = "column_bytes", hosts = "column_num_hosts", score = "column_score" }
-      local sort_col = col_map[sort_by] or "column_bytes"
+      -- Sort columns of NetworkInterface::sortCountries
+      local col_map = { bytes = "column_traffic", hosts = "column_hosts", score = "column_score" }
+      local sort_col = col_map[sort_by] or "column_traffic"
 
       local info = interface.getCountriesInfo({
 	    sortColumn   = sort_col,
@@ -36,7 +37,7 @@ return {
       for _, c in ipairs(info.Countries) do
          rows[#rows + 1] = string.format("%s,%d,%d,%d,%d,%d",
 					 c.country or "??", c.num_hosts or 0,
-					 (c.bytes and c.bytes.sent or 0), (c.bytes and c.bytes.rcvd or 0),
+					 c["bytes.sent"] or 0, c["bytes.rcvd"] or 0,
 					 c.score or 0, c["seen.first"] or 0)
       end
       return table.concat(rows, "\n"), nil

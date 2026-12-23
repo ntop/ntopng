@@ -41,7 +41,7 @@
 			]
 		},
 		{
-			"title_i18n": "proto",
+			"title_i18n": "l4_protocol",
 			"data_field": "proto",
 			"sortable": true,
 			"min-width" : "90px",
@@ -50,7 +50,7 @@
 			]
 		},
 		{
-			"title_i18n": "l7_proto",
+			"title_i18n": "application",
 			"data_field": "l7_proto",
 			"sortable": true,
 			"min-width" : "90px",

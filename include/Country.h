@@ -36,9 +36,6 @@ class Country : public GenericHashEntry,
   char* country_name;
   NetworkStats dirstats;
 
-  inline void incStats(time_t t, u_int64_t num_pkts, u_int64_t num_bytes) {
-    last_seen = t, sent.incStats(t, num_pkts, num_bytes);
-  }
 
  public:
   Country(NetworkInterface* _iface, const char* country);
@@ -55,22 +52,30 @@ class Country : public GenericHashEntry,
     return equal(country->get_country_name());
   }
 
+  /* Sent by the hosts of the country to the other countries */
   inline void incEgress(time_t t, u_int64_t num_pkts, u_int64_t num_bytes,
                         bool broadcast) {
-    incStats(t, num_pkts, num_bytes);
+    last_seen = t, sent.incStats(t, num_pkts, num_bytes);
     dirstats.incEgress(t, num_pkts, num_bytes, broadcast);
   }
 
+  /* Received by the hosts of the country from the other countries */
   inline void incIngress(time_t t, u_int64_t num_pkts, u_int64_t num_bytes,
                          bool broadcast) {
-    incStats(t, num_pkts, num_bytes);
+    last_seen = t, rcvd.incStats(t, num_pkts, num_bytes);
     dirstats.incIngress(t, num_pkts, num_bytes, broadcast);
   }
 
-  inline void incInner(time_t t, u_int64_t num_pkts, u_int64_t num_bytes,
+  /* Between two hosts of the country (once per flow): sent/rcvd from the
+   * client side, so that every byte is counted once in the totals */
+  inline void incInner(time_t t, u_int64_t sent_pkts, u_int64_t sent_bytes,
+                       u_int64_t rcvd_pkts, u_int64_t rcvd_bytes,
                        bool broadcast) {
-    incStats(t, num_pkts, num_bytes);
-    dirstats.incInner(t, num_pkts, num_bytes, broadcast);
+    last_seen = t;
+    sent.incStats(t, sent_pkts, sent_bytes);
+    rcvd.incStats(t, rcvd_pkts, rcvd_bytes);
+    dirstats.incInner(t, sent_pkts + rcvd_pkts, sent_bytes + rcvd_bytes,
+                      broadcast);
   }
 
   void lua(lua_State* vm, DetailsLevel details_level, bool asListElement);

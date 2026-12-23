@@ -10,7 +10,7 @@
   "columns": [
     {
       "id": "actions",
-      "title_i18n": "action",
+      "title_i18n": "actions",
       "sortable": false,
       "min-width": "86px",
       "max-width": "86px",

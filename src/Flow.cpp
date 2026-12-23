@@ -2767,8 +2767,8 @@ void Flow::hosts_periodic_stats_update(NetworkInterface* iface, Host* cli_host,
         // need to update the inner counter (just one time, will intentionally
         // skip this for srv_host)
         cli_country_stats->incInner(
-            tv->tv_sec, diff_sent_packets + diff_rcvd_packets,
-            diff_sent_bytes + diff_rcvd_bytes,
+            tv->tv_sec, diff_sent_packets, diff_sent_bytes, diff_rcvd_packets,
+            diff_rcvd_bytes,
             srv_host->get_ip()->isBroadcastAddress() ||
                 cli_host->get_ip()->isBroadcastAddress());
     }
