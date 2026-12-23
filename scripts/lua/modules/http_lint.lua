@@ -920,6 +920,18 @@ local function isIPv4Range(p)
    return isIPv4(net .. ".0") and (first <= last) and (last <= 255)
 end
 
+-- Email address (keep in sync with regexes.email in regex-validation.js)
+function http_lint.validateEmail(p)
+   local domain = (#p <= 254) and p:match("^[%w%.!#$%%&'*+/=?^_`{|}~-]+@([%w%.-]+)$")
+   if not domain or not domain:find(".", 1, true) then return false end
+
+   for label in (domain .. "."):gmatch("(.-)%.") do
+      if #label > 63 or not (label:match("^%w$") or label:match("^%w[%w-]*%w$")) then return false end
+   end
+
+   return true
+end
+
 local function validateIpAddressWithOptionalVlan(p)
    -- An optional "@?" would make the match quadratic in the length
    local ip_part, vlan_part = p:match("^([^@]+)@(%d*)$")
@@ -2736,6 +2748,11 @@ local known_parameters = {
    ["wazuh_exception_pattern"] = validatePassword,
    ["wazuh_exception_test_string"] = validatePassword,
    ["wazuh_alert_id"] = validateSingleWord,
+   ["wazuh_notification_ip"] = validateSingleWord,
+   ["old_wazuh_notification_ip"] = validateSingleWord,
+   ["wazuh_notification_mail"] = validateSingleWord,
+   ["wazuh_notification_policy_id"] = validateNumber,
+   ["wazuh_notifications_csv"] = {jsonCleanup, validateUnchecked}, -- each line is checked by wazuh_notifications_utils
    ["min_level"] = validateNumber,
    ["agent_name"] = validateUnquoted,
    ["src_ip"] = validateIPV4,

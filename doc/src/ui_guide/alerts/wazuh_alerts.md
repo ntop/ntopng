@@ -3,7 +3,7 @@ title: "Wazuh Alerts: Correlate SIEM/XDR Endpoint Alerts with Network Traffic"
 description: "Collect Wazuh SIEM/XDR endpoint alerts in ntopng, see at a glance how many are critical and which agents raised them, explore them next to network flows, and choose which ones are notified with rules and exceptions."
 outline: [2, 3]
 tab_param: tab
-tabs: ["overview|Overview", "alerts|Alerts", "agents|Agents", "rules|Rules", "exceptions|Rules Exceptions"]
+tabs: ["overview|Overview", "alerts|Alerts", "agents|Agents", "rules|Rules", "exceptions|Rules Exceptions", "notifications|Notifications"]
 ---
 
 # Wazuh Alerts {#wazuh-alerts}
@@ -16,7 +16,7 @@ ntopng collects the alerts of [Wazuh](https://wazuh.com), an open-source SIEM an
 | **URL** | `/lua/pro/wazuh_alert_config.lua` |
 | **Available since** | ntopng 7.0 |
 | **License** | Enterprise L and up |
-| **Requirements** | Flows dump to ClickHouse enabled (`-F clickhouse`), Wazuh enabled in Preferences, Wazuh alerts forwarded to ntopng. Only administrators can add, edit or delete rules and exceptions |
+| **Requirements** | Flows dump to ClickHouse enabled (`-F clickhouse`), Wazuh enabled in Preferences, Wazuh alerts forwarded to ntopng. Only administrators can add, edit or delete rules and exceptions, and see the Notifications tab |
 
 ::: info
 Enable the integration in **Settings › Preferences › External Integrations › Wazuh**, then forward the Wazuh alerts to ntopng as described in [Wazuh Alerts Collection](/third_party_integrations/wazuh.md#wazuh-alerts-collection). Until then the page shows **Feature Not Available**, as in the screenshot below. The menu entry is hidden without the license or the ClickHouse dump.
@@ -26,7 +26,7 @@ Enable the integration in **Settings › Preferences › External Integrations �
 
 ## What You See {#what-you-see}
 
-The page has five tabs: **Overview** (opened by default), **Alerts**, **Agents**, **Rules** and **Rules Exceptions**. Overview, Alerts and Agents show the same time range, chosen above them: it stays the same when you move from one tab to another (default: last day).
+The page has six tabs: **Overview** (opened by default), **Alerts**, **Agents**, **Rules**, **Rules Exceptions** and **Notifications** (administrators only). Overview, Alerts and Agents show the same time range, chosen above them: it stays the same when you move from one tab to another (default: last day).
 
 Wazuh gives every alert a level from 0 to 16. ntopng groups the levels in four severities, shown with the same color everywhere in the page:
 
@@ -44,6 +44,7 @@ Wazuh gives every alert a level from 0 to 16. ntopng groups the levels in four s
 - **Correlate endpoint and network**: a Wazuh alert reports a brute force on a server: open its details and follow the attacker IP to the flows seen at the same time.
 - **Get only what matters**: add a rule that notifies alerts of level 10 and up of the `authentication_failed` group one by one.
 - **Silence noise**: add an exception for a known scanner or a noisy rule ID.
+- **Tell the owner of each machine**: import a CSV with the IP of the machines and the mail of who manages them.
 
 ## Overview Tab {#tab-overview}
 
@@ -86,7 +87,7 @@ A click on a number opens the **Alerts** tab with the alerts of that agent: all 
 
 ## Rules Tab {#tab-rules}
 
-Rules choose which Wazuh alerts are notified, by level, group and pattern, in priority order. Some default rules are installed with ntopng. Notifications go to the recipients of the policies that send **Wazuh Alerts** (see [Notifications](/ui_guide/alerts/notifications.md)).
+Rules choose which Wazuh alerts are notified, by level, group and pattern, in priority order. Some default rules are installed with ntopng. Notifications go to the recipients of the policies that send **Wazuh Alerts** (see [Notifications](/ui_guide/alerts/notifications.md)), and to the mails of the [Notifications tab](#tab-notifications).
 
 Columns: **ID**, **Priority**, **Min Level**, **Groups** (`*` when empty), **Immediate**, **Subject**, **Pattern**, **Enabled** (check or cross) and **Comment**.
 
@@ -133,6 +134,41 @@ Columns: **Exception ID**, **Enabled**, **Rule ID**, **Agent Name**, **Source IP
 | **Enabled**, **Comment** | As for rules | on, `Known scanner` |
 
 On **Add** the exception is active at once for new alerts. **Edit** and **Delete** work as for rules (administrators only; the dialog is titled **Edit Wazuh Alert Exception**).
+
+## Notifications Tab {#tab-notifications}
+
+Sends by email the alerts of a machine to who manages it: a list of Wazuh agent IPs, each with a mail address. The tab is visible to administrators only.
+
+An alert is sent to a mail when all these conditions are met:
+
+- it matches a rule, whichever it is, and no exception;
+- its level is at least the **Min Level** of the mail, the same for all its machines;
+- its **Agent IP** is one of the IPs of the mail, or the mail has `*` (any machine).
+
+Rules with **Immediate** on send the alert at once. With **Immediate** off, each mail receives its own digest, with only the alerts of its machines.
+
+Columns: **Agent IP**, **Mail**, **Min Level** and **Connection**. Each mail is an Email recipient with a policy sending **Wazuh Alerts**, both listed in [Notifications](/ui_guide/alerts/notifications.md): the policies created there for an Email recipient are in this table too, with `*` when they have no agents. Agents selected by name in a policy are not shown. They count towards the limits of that page (64 recipients, 128 policies).
+
+### Add Notification {#add-notification}
+
+**Add notification** asks for the **Agent IP** (an IPv4 address, or `*`), the **Mail**, the **Min Level** (default 12) and the **Connection** (mail server), an existing one or a new one. Level and connection are used when the mail is a new one: a mail already in the list keeps its own.
+
+**Edit** and **Delete** are in the menu of each row. Changing the level with **Edit** applies to all the machines of the mail. Deleting the last IP of a mail also deletes its policy; the recipient is kept. When a policy has several recipients, its rows can be changed only from the Notifications page.
+
+### Import CSV {#import-csv}
+
+**Import CSV** is in the menu (⋮) next to **Add notification**.
+
+The file has one `ip,mail` per line; a first line `ip,mail` is optional. Repeat the mail to give it more machines:
+
+```
+ip,mail
+192.0.2.10,web-team@example.com
+192.0.2.11,web-team@example.com
+*,soc@example.com
+```
+
+The import adds the entries to the list: the ones already present are ignored, nothing is removed. The level and the connection chosen in the dialog are used by all the new mails, while a mail already in the list keeps its own. If a mail has `*`, its other IPs are not added. If a line is not valid nothing is imported, and the message lists the lines to fix.
 
 ## Related Pages {#related-pages}
 

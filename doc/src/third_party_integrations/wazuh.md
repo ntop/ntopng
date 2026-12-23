@@ -116,6 +116,8 @@ In order to deliver notifications to remote users, you need to configure a Recip
 
 ![Wazuh Alert Recipient](../img/wazuh_recipient.png)
 
+To send the alerts of each machine to a different mail address, use instead the [Notifications tab](/ui_guide/alerts/wazuh_alerts.md#tab-notifications) of the Wazuh Alerts page, where the list can also be imported from a CSV file.
+
 ## Wazuh Assets Collection {#wazuh-assets-collection}
 
 Wazuh deploys agents on monitored endpoints that continuously report status, operating system details, connectivity information, and security events to a central Wazuh Manager. By connecting ntopng to the Wazuh Manager REST API, the asset inventory can be automatically enriched with this agent-level data.
