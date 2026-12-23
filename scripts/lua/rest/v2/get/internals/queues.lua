@@ -11,6 +11,12 @@ local rest_utils   = require "rest_utils"
 
 -- ################################################
 
+-- Same users of System > Internals: the ones allowed on the system interface
+if not isAllowedSystemInterface() then
+   rest_utils.answer(rest_utils.consts.err.not_granted)
+   return
+end
+
 local ifid = _GET["ifid"]
 if isEmptyString(ifid) then ifid = getSystemInterfaceId() end
 

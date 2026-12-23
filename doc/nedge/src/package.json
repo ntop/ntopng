@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node ../../src/tools/rest-api-md.mjs api/rest/rest-api-v2-nedge-ext.json api/rest/api_v2.md",
+    "prebuild": "node ../../src/tools/rest-api-md.mjs api/rest/rest-api-v2-nedge-ext.json api/rest/api_v2.md",
     "dev": "vitepress dev . --host 0.0.0.0 --port 5173",
     "build": "vitepress build .",
     "postbuild": "node tools/legacy-images.mjs",

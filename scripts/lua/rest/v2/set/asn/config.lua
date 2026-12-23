@@ -7,7 +7,7 @@ local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 
 require "lua_utils"
-require "http_lint"
+local http_lint = require "http_lint"
 local rest_utils = require "rest_utils"
 local as_utils = require "as_utils"
 
@@ -30,6 +30,14 @@ local function normalize(value)
    return table.concat(asns, ",")
 end
 
+-- A list with an invalid value (removed from _POST by http_lint) refuses the whole request: nothing is saved
+for _, list in ipairs(as_utils.asn_lists) do
+   if http_lint.invalid_params[list.key] then
+      rest_utils.answer(rest_utils.consts.err.invalid_args, { field = list.key })
+      return
+   end
+end
+
 -- An ASN can be in one category only: the posted lists are checked together with the saved ones
 local category_of_asn = {}
 for _, list in ipairs(as_utils.asn_lists) do
@@ -44,7 +52,7 @@ for _, list in ipairs(as_utils.asn_lists) do
    end
 end
 
--- Only the posted lists are changed (http_lint drops the invalid ones)
+-- Only the posted lists are changed
 for _, list in ipairs(as_utils.asn_lists) do
    local value = _POST[list.key]
    if value then

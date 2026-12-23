@@ -62,6 +62,12 @@ Method filter
 Category
 : A searchable menu of all the categories. Choosing one shows only that category, open.
 
+License
+: Choose your license to see only the endpoints you can use with it (the ones of your edition and of the lower ones). The selected endpoint shows its license as a badge.
+
+Data
+: **Live** endpoints read the data in memory of the interfaces (active hosts and flows); **Historical** ones read the data stored in ClickHouse and need it. The selected endpoint shows it as a badge.
+
 Show Undocumented
 : On by default. Turn it off to hide the endpoints that are not in the specification.
 

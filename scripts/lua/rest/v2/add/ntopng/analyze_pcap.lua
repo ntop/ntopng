@@ -32,8 +32,8 @@ if ifid then
 end
 
 if not uploaded_file then
-   rc = rest_utils.consts.err.invalid_args
-   rest_utils.answer(rc)
+   rest_utils.answer(rest_utils.consts.err.invalid_args)
+   return
 end
 
 if(create_new_iface == "true") then

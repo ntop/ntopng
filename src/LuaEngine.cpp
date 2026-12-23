@@ -1324,6 +1324,7 @@ static bool isStateChangingURI(const char* uri) {
       "/lua/install_update.lua",
       "/lua/admin/service_restart.lua",
       "/lua/reset_broadcast_domains.lua",
+      "/lua/rest/v2/get/ntopng/restart.lua",
       "/lua/rest/v2/get/ntopng/test_url_connectivity.lua",
       "/lua/rest/v2/get/ntopng/test_wazuh_connectivity.lua",
       "/lua/rest/v2/get/ntopng/test_llm_connectivity.lua",

@@ -21,7 +21,6 @@ end
 
 local enabled = _POST["list_enabled"]
 local list_name = _POST["list_name"]
-local category = tonumber(_POST["category"])
 local url = _POST["url"]
 local reset_url = _POST["reset_url"] or false
 local list_update = tonumber(_POST["list_update"])
@@ -31,12 +30,17 @@ if enabled == "on" then
 else
     enabled = false
 end
-if isEmptyString(enabled) or isEmptyString(list_name) or isEmptyString(category) or (isEmptyString(url) and not reset_url) or
+if isEmptyString(enabled) or isEmptyString(list_name) or (isEmptyString(url) and not reset_url) or
     isEmptyString(list_update) then
     rest_utils.answer(rest_utils.consts.err.bad_content)
     return
 end
 
+-- An unknown list would be ignored (edit) or break the URL reset
+if not lists_utils.getCategoryLists()[list_name] then
+    rest_utils.answer(rest_utils.consts.err.invalid_args)
+    return
+end
 
 if (reset_url) then
     lists_utils.reset_blacklist_url(list_name, enabled)

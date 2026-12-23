@@ -18,6 +18,12 @@ if isEmptyString(list_name) then
    rest_utils.answer(rest_utils.consts.err.bad_content)
    return 
 end
+
+-- An unknown list would get the update flag of a list that does not exist
+if not lists_utils.getCategoryLists()[list_name] then
+   rest_utils.answer(rest_utils.consts.err.invalid_args)
+   return
+end
 lists_utils.updateList(list_name)
 
 rest_utils.answer(rest_utils.consts.success.ok)

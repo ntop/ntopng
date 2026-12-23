@@ -99,7 +99,7 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `ifid` | query | Interface identifier | integer |
+| `ifid` | query | Interface identifier (required) | integer |
 
 **Responses**
 
@@ -129,8 +129,8 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `interface` | formData | Physical interface | string |
-| `vlan_id` | formData | VLAN ID | string |
+| `interface` | formData | Physical interface (required) | string |
+| `vlan_id` | formData | VLAN ID (required) | string |
 
 **Responses**
 
@@ -148,7 +148,7 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `delete_vlan` | formData | VLAN ID | string |
+| `delete_vlan` | formData | VLAN ID (required) | string |
 
 **Responses**
 
@@ -186,8 +186,8 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `interface` | formData | WAN interface name | string |
-| `enabled` | formData | New interface enable state: 'true' or 'false' | string |
+| `interface` | formData | WAN interface name (required) | string |
+| `enabled` | formData | New interface enable state: 'true' or 'false' (required) | string |
 
 **Responses**
 
@@ -217,7 +217,7 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `default_policy` | formData | Policy: accept or deny | string |
+| `default_policy` | formData | Policy: accept or deny (required) | string |
 
 **Responses**
 
@@ -247,12 +247,12 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `src_type` | formData | Source type: 'cidr' or 'interface' | string |
-| `src_value` | formData | Source (e.g. '192.168.1.0/24' or 'eno2.11') | string |
-| `dst_type` | formData | Destination type: 'cidr' or 'interface' | string |
-| `dst_value` | formData | Destination (e.g. '192.168.1.0/24' or 'eno2.11') | string |
+| `src_type` | formData | Source type: 'cidr' or 'interface' (required) | string |
+| `src_value` | formData | Source (e.g. '192.168.1.0/24' or 'eno2.11') (required) | string |
+| `dst_type` | formData | Destination type: 'cidr' or 'interface' (required) | string |
+| `dst_value` | formData | Destination (e.g. '192.168.1.0/24' or 'eno2.11') (required) | string |
 | `bidirectional` | formData | Bidirectionsl: 'true' or 'false' | string |
-| `policy` | formData | Policy: 'accept' or 'deny' | string |
+| `policy` | formData | Policy: 'accept' or 'deny' (required) | string |
 
 **Responses**
 
@@ -270,7 +270,7 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `rule_id` | formData | Rule ID to edit | string |
+| `rule_id` | formData | Rule ID to edit (required) | string |
 | `new_rule_id` | formData | New Rule ID | string |
 | `src_type` | formData | Source type: 'cidr' or 'interface' | string |
 | `src_value` | formData | Source (e.g. '192.168.1.0/24' or 'eno2.11') | string |
@@ -295,7 +295,7 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `rule_id` | formData | Rule ID to delete | string |
+| `rule_id` | formData | Rule ID to delete (required) | string |
 
 **Responses**
 
@@ -325,12 +325,12 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `repeater_type` | formData | Repeater type (e.g. 'custom') | string |
-| `ip` | formData | Multicast IP address | string |
-| `interfaces` | formData | Trusted interfaces | string |
-| `interface_details` | formData |  | string |
-| `restricted_interfaces` | formData | Restricted interfaces | string |
-| `restricted_interface_details` | formData |  | string |
+| `repeater_type` | formData | Repeater type (e.g. 'custom') (required) | string |
+| `ip` | formData | Multicast IP address (required) | string |
+| `interfaces` | formData | Trusted interfaces (required) | string |
+| `interface_details` | formData | (required) | string |
+| `restricted_interfaces` | formData | Restricted interfaces (required) | string |
+| `restricted_interface_details` | formData | (required) | string |
 
 **Responses**
 
@@ -348,14 +348,14 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `repeater_id` | formData | Repeater rule ID | string |
-| `new_repeater_id` | formData | New repeater rule ID | string |
-| `repeater_type` | formData | Repeater type (e.g. 'custom') | string |
-| `ip` | formData | Multicast IP address | string |
-| `interfaces` | formData | Trusted interfaces | string |
-| `interface_details` | formData |  | string |
-| `restricted_interfaces` | formData | Restricted interfaces | string |
-| `restricted_interface_details` | formData |  | string |
+| `repeater_id` | formData | Repeater rule ID (required) | string |
+| `new_repeater_id` | formData | New repeater rule ID (required) | string |
+| `repeater_type` | formData | Repeater type (e.g. 'custom') (required) | string |
+| `ip` | formData | Multicast IP address (required) | string |
+| `interfaces` | formData | Trusted interfaces (required) | string |
+| `interface_details` | formData | (required) | string |
+| `restricted_interfaces` | formData | Restricted interfaces (required) | string |
+| `restricted_interface_details` | formData | (required) | string |
 
 **Responses**
 
@@ -373,7 +373,7 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `repeater_id` | formData | Repeater rule ID | string |
+| `repeater_id` | formData | Repeater rule ID (required) | string |
 
 **Responses**
 
@@ -397,7 +397,8 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `body` | body | JSON payload | object |
+| `interface` | body | Interface name on which flows will be dropped (e.g. nf:0) (required) | string |
+| `host` | body | Host IP address (e.g. 1.2.3.4) (required) | string |
 
 **Responses**
 

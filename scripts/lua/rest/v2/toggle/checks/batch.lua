@@ -17,13 +17,13 @@ local auth        = require "auth"
 --
 -- POST body fields:
 --   check_subdir  string   — subdir the checks belong to (e.g. "host", "flow")
---   script_keys   string   — JSON-encoded array of check key names
+--   script_keys   string   — comma-separated check key names
 --   enabled       string   — "true" to enable, "false" to disable
 --
 -- Example:
 --   curl -u admin:admin -X POST http://localhost:3000/lua/rest/v2/toggle/checks/batch.lua \
 --     -d 'check_subdir=host' \
---     -d 'script_keys=["check_a","check_b"]' \
+--     -d 'script_keys=check_a,check_b' \
 --     -d 'enabled=false'
 --
 

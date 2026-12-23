@@ -7,7 +7,7 @@
 -- needed for a status dot in one round trip.
 --
 -- Params:
---   ifid          - single interface id (default: default interface / "all" below)
+--   ifid          - single interface id (required unless iffilter=all)
 --   iffilter=all  - return one entry per monitored interface, keyed by ifid
 --
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/health.lua?iffilter=all
