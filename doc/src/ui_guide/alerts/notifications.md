@@ -114,6 +114,8 @@ The **Alerts database** row is built in: it stores the alerts you see in the web
 | **Enabled** | A disabled policy sends nothing and is kept. | on |
 | **Send** | The type: **Alerts**, **Reports**, **Active Scan Reports**, **Wazuh Alerts**, or **Issues** (one notification when a problem is opened, escalated, reopened or resolved, instead of one per alert). Only the types available on your system are listed. | `Alerts` |
 | Severity buttons | **All** (Notice and above), **Important** (Warning and above), **Severe** (Error and above), **Emergency only**. Shown for alerts and issues. | **Severe** |
+| **Min Level** | Only for **Wazuh Alerts**: the alerts of at least this Wazuh level. | `12 - High Importance Event` |
+| **Agents** | Only for **Wazuh Alerts**: the alerts of the selected Wazuh agents, by name or IP address. None selected: all the agents. See also the [Notifications tab](/ui_guide/alerts/wazuh_alerts.md#tab-notifications) of the Wazuh Alerts page. | `192.0.2.10` |
 | **Tags** | Only the alerts with at least one of the selected tags. | |
 | **Advanced filters** | See below. | |
 | **Recipients** | Who receives it. A recipient reached by more policies gets each notification once. | `Security team` |
