@@ -10083,6 +10083,11 @@ local lang = {
     ["tags_note"] = "Only the alerts with at least one of the selected tags. To send only some alerts, tag their checks or the hosts",
     ["too_many_policies"] = "Too many policies: delete one to add a new one",
     ["too_many_recipients"] = "Too many recipients: delete one to add a new one",
+    ["wazuh_agents"] = "Agents",
+    ["wazuh_level_and_above"] = "Level %{level} and above",
+    ["wazuh_min_level_note"] = "Only the Wazuh alerts of at least this level (0: all the levels)",
+    ["wazuh_add_agent_ip"] = "Add the agent with IP %{name}",
+    ["wazuh_agents_note"] = "Only the alerts of the selected Wazuh agents; type the IP address of an agent that has not sent alerts yet. None selected: all the agents",
   },
   ["notification_endpoint"] = {
     ["discord"] = {

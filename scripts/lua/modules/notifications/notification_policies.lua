@@ -2,8 +2,9 @@
 -- (C) 2026 - ntop.org
 --
 -- Notification policies: the notifications matching the condition of a policy (type, minimum
--- severity, categories, host pools, active monitoring hosts, tags) are delivered to its
--- recipients, once per recipient also when more policies match. An empty list is no filter.
+-- severity, categories, host pools, active monitoring hosts, tags; for the Wazuh alerts the
+-- Wazuh agents and the minimum Wazuh level) are delivered to its recipients, once per recipient also
+-- when more policies match. An empty list is no filter.
 -- Alerts raised in C++ are matched by the NotificationPolicy class (registered here), the
 -- other notifications by notification_policies.matches (see recipients.dispatch_notification).
 --
@@ -26,6 +27,8 @@ local DETAILS_KEY = "ntopng.prefs.notification_policies.policy_id_%d.details"
 -- Notification types also delivered by the C++ alerts (see register_policy)
 local ALERTS_TYPE = "alerts"
 local ISSUES_TYPE = "issues"
+-- Filtered by agent (names or IP addresses of the Wazuh agents) and by minimum Wazuh level (0-16)
+local WAZUH_ALERTS_TYPE = "wazuh_alerts"
 
 -- ##############################################
 
@@ -104,6 +107,8 @@ local function save_policy(policy)
         host_pools = policy.host_pools,
         am_hosts = policy.am_hosts,
         tags = policy.tags,
+        wazuh_agents = policy.wazuh_agents,
+        wazuh_min_level = policy.wazuh_min_level,
         recipient_ids = policy.recipient_ids
     }))
 
@@ -145,6 +150,10 @@ local function check_policy(policy, policy_id)
     policy.am_hosts = policy.am_hosts or {}
     policy.tags = policy.tags or {}
     policy.recipient_ids = policy.recipient_ids or {}
+    -- The agents and the level filter only the Wazuh alerts
+    local is_wazuh = (policy.notifications_type == WAZUH_ALERTS_TYPE)
+    policy.wazuh_agents = is_wazuh and policy.wazuh_agents or {}
+    policy.wazuh_min_level = is_wazuh and policy.wazuh_min_level or 0
 
     for _, recipient_id in ipairs(policy.recipient_ids) do
         local recipient = recipients.get_recipient(recipient_id)
@@ -167,7 +176,7 @@ end
 
 -- @brief Add a policy
 -- @param policy A table with name, enabled, notifications_type, minimum_severity, check_categories,
---        host_pools, am_hosts, tags (lists of already-validated ids) and recipient_ids
+--        host_pools, am_hosts, tags (lists of already-validated ids), wazuh_agents (names or IP addresses), wazuh_min_level and recipient_ids
 -- @return A table with status "OK" and the policy_id, or status "failed" and an error
 function notification_policies.add_policy(policy)
     if not _lock() then
@@ -266,6 +275,9 @@ function notification_policies.get_policy(policy_id)
 
     if policy then
         policy.policy_id = policy_id
+        -- Policies saved before the Wazuh filters
+        policy.wazuh_agents = policy.wazuh_agents or {}
+        policy.wazuh_min_level = policy.wazuh_min_level or 0
     end
 
     return policy
@@ -403,7 +415,7 @@ end
 
 -- @brief Whether a notification matches a policy
 -- @param policy The policy (see get_policy)
--- @param notification The notification (alert, issue, report...)
+-- @param notification The notification (alert, issue, report...; the Wazuh alerts list the name and IP of their agent in wazuh_agents, their level in wazuh_level)
 -- @param notification_type The notification type (nil for the alerts and the issues)
 -- @param category_id The alert category of the notification
 -- @param severity_id The severity of the notification, nil when not known (not filtered)
@@ -418,6 +430,26 @@ function notification_policies.matches(policy, notification, notification_type, 
     -- Reports, active scans...: no filters
     if notification_type and notification_type ~= ALERTS_TYPE then
         if policy.notifications_type ~= notification_type then
+            return false
+        end
+
+        if notification_type ~= WAZUH_ALERTS_TYPE then
+            return true
+        end
+
+        -- Wazuh alerts: at least the minimum level (not filtered when not known)
+        if notification.wazuh_level and (notification.wazuh_level < policy.wazuh_min_level) then
+            return false
+        end
+
+        -- Of at least one of the selected agents (by name or IP address)
+        if #policy.wazuh_agents > 0 then
+            for _, agent_name in ipairs(notification.wazuh_agents or {}) do
+                if table.contains(policy.wazuh_agents, agent_name) then
+                    return true
+                end
+            end
+
             return false
         end
 

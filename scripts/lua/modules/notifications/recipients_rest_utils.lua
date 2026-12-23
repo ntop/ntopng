@@ -122,6 +122,31 @@ end
 
 -- ##############################################
 
+-- @brief Parses a comma-separated list of Wazuh agents, names or IP addresses (filtering the
+--        Wazuh alerts). Not checked against the agents of the stored alerts
+-- @return A lua array of agent names and IP addresses
+function recipients_rest_utils.parse_wazuh_agents(agents_string)
+   if isEmptyString(agents_string) then return {} end
+
+   return agents_string:split(",") or { agents_string }
+end
+
+-- ##############################################
+
+-- @brief Parses a minimum Wazuh level (0-16)
+-- @return The level, 0 (no filter) when not valid
+function recipients_rest_utils.parse_wazuh_min_level(level_string)
+   local level = tonumber(level_string)
+
+   if level and (level >= 0) and (level <= 16) then
+      return math.floor(level)
+   end
+
+   return 0
+end
+
+-- ##############################################
+
 -- @brief Parses and validates a severity id string and returns it as a number
 -- @param minimum_severity_id_string An string with an integer severity id as found in `alert_severities`
 -- @return A valid integer severity id or nil when validation fails
@@ -142,7 +167,7 @@ function recipients_rest_utils.parse_minimum_severity(minimum_severity_id_string
 -- @brief Parses a notification policy of a v2 notification REST request
 -- @param post The request params (_POST)
 -- @return A table with the policy (see notification_policies.add_policy), with validated
---         filters. An empty category, host pool, active monitoring host or tag list is no filter
+--         filters. An empty category, host pool, active monitoring host, tag or Wazuh agent list is no filter
 function recipients_rest_utils.parse_policy(post)
    return {
       name = post["policy_name"],
@@ -153,6 +178,8 @@ function recipients_rest_utils.parse_policy(post)
       host_pools = recipients_rest_utils.parse_host_pools(post["policy_host_pools"]),
       am_hosts = recipients_rest_utils.parse_am_hosts(post["policy_am_hosts"]),
       tags = recipients_rest_utils.parse_tags(post["policy_labels"]),
+      wazuh_agents = recipients_rest_utils.parse_wazuh_agents(post["policy_wazuh_agents"]),
+      wazuh_min_level = recipients_rest_utils.parse_wazuh_min_level(post["policy_wazuh_min_level"]),
       recipient_ids = recipients_rest_utils.parse_ids(post["policy_recipients"]),
    }
 end

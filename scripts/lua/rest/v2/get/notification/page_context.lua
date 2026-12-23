@@ -63,8 +63,9 @@ for _, category in pairs(alert_categories) do
 end
 table.sort(categories, function(a, b) return a.id < b.id end)
 
+local available_types = recipients.get_notification_types()
 local notification_types = {}
-for key in pairsByKeys(recipients.get_notification_types()) do
+for key in pairsByKeys(available_types) do
    notification_types[#notification_types + 1] = key
 end
 
@@ -89,6 +90,19 @@ for _, tag in ipairs(tag_badge_utils.getTags()) do
    tags[#tags + 1] = { id = tag.id, name = tag.name, color = tag.color }
 end
 
+-- Wazuh agents of the stored Wazuh alerts (any time, by name, at most the largest page of
+-- getAgents), to filter the Wazuh Alerts policies: the others can be typed by IP address
+local MAX_WAZUH_AGENTS = 500
+local wazuh_agents = {}
+if available_types.wazuh_alerts and hasClickHouseSupport() then
+   package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
+   local wazuh_alert_config_utils = require "wazuh_alert_config_utils"
+
+   if wazuh_alert_config_utils.isAvailable() then
+      wazuh_agents = wazuh_alert_config_utils.getAgents(0, MAX_WAZUH_AGENTS, "agent_name", "asc")
+   end
+end
+
 -- Scripts the Shell channel can run (same folders as shell.runScript)
 local shell_scripts = {}
 for _, dir in ipairs({ "/usr/share/ntopng/scripts/shell/", dirs.installdir .. "/scripts/shell/" }) do
@@ -108,5 +122,6 @@ rest_utils.answer(rest_utils.consts.success.ok, {
    host_pools = pools,
    am_hosts = am_hosts,
    tags = tags,
+   wazuh_agents = wazuh_agents,
    shell_scripts = shell_scripts,
 })
