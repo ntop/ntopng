@@ -2763,7 +2763,7 @@ local known_parameters = {
    ["agent_name"] = validateUnquoted,
    ["src_ip"] = validateIPV4,
    ["rule_description"] = validatePassword, -- free text from the Wazuh rules (quotes too), escaped in the SQL
-   ["mitre_tactic"] = validateUnquoted,
+   ["rule_mitre_tactic"] = validateUnquoted, -- a MITRE ATT&CK tactic name of the Wazuh rules
 
    -- VULNERABILITY SCAN
    ["scan_type"] = validateSingleWord,

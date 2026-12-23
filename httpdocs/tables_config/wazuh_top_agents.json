@@ -26,7 +26,7 @@
 			]
 		},
 		{
-			"title_i18n": "wazuh_alert_config.band.critical",
+			"title_i18n": "security_sources.band.critical",
 			"data_field": "critical",
 			"sortable": false,
 			"min-width": "90px",
@@ -36,7 +36,7 @@
 			]
 		},
 		{
-			"title_i18n": "wazuh_alert_config.band.high",
+			"title_i18n": "security_sources.band.high",
 			"data_field": "high",
 			"sortable": false,
 			"min-width": "90px",

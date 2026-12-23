@@ -1294,7 +1294,7 @@
             "type": "string"
           },
           {
-            "name": "mitre_tactic",
+            "name": "rule_mitre_tactic",
             "in": "query",
             "description": "Only the alerts with this MITRE ATT&CK tactic (e.g. Persistence)",
             "required": false,
@@ -1341,7 +1341,7 @@
         ],
         "responses": {
           "0": {
-            "description": "OK. rsp: { counts: { total, critical, high, medium, low, agents, critical_agents }, trend: { step (seconds), points: [{ time, critical, high, medium, low }] }, rankings: { rule_description, src_ip, mitre_tactic: [{ value, count }] } }"
+            "description": "OK. rsp: { counts: { total, critical, high, medium, low, agents, critical_agents }, trend: { step (seconds), points: [{ time, critical, high, medium, low }] }, rankings: { rule_description, src_ip, rule_mitre_tactic: [{ value, count }] } }"
           },
           "-3": {
             "description": "NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability)"
