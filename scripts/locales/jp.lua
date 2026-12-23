@@ -1126,8 +1126,6 @@ local lang = {
       ["licenses_expiring_soon"] = "%{count} 30 日以内に有効期限が切れるライセンス",
       ["maintenance"] = "メンテナンス",
       ["menu_entry"] = "ライセンスと更新",
-      ["modal_notes_add_auth_token"] = "認証中。 「トークン」フィールドに、電子メールで受信した認証トークンを挿入します。",
-      ["modal_notes_retrieve_licenses"] = "ライセンスの購入に使用した電子メール アドレスを入力し、[電子メールを送信] ボタンをクリックします。",
       ["no_data"] = "要求された電子メール アドレスにライセンスが見つかりませんでした",
       ["no_licenses_yet"] = "ライセンスがまだロードされていません: <i class='fas fa-cog'></i> ボタンを使用して資格情報を設定してください",
       ["order_id"] = "注文ID",

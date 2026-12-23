@@ -1126,8 +1126,6 @@ local lang = {
       ["licenses_expiring_soon"] = "%{count} 라이센스가 30일 이내에 만료됩니다.",
       ["maintenance"] = "유지",
       ["menu_entry"] = "라이센스 및 갱신",
-      ["modal_notes_add_auth_token"] = "인증에서. 토큰 필드에 이메일로 받은 인증 토큰을 입력하세요.",
-      ["modal_notes_retrieve_licenses"] = "라이센스 구매에 사용한 이메일 주소를 입력하고 '이메일 보내기' 버튼을 클릭하세요.",
       ["no_data"] = "요청한 이메일 주소에 해당하는 라이선스를 찾을 수 없습니다.",
       ["no_licenses_yet"] = "아직 로드된 라이선스가 없습니다. 자격 증명을 설정하려면 <i class='fas fa-cog'></i> 버튼을 사용하세요.",
       ["order_id"] = "주문 ID",

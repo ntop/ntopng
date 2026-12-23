@@ -1126,8 +1126,6 @@ local lang = {
       ["licenses_expiring_soon"] = "%{count} licence(y) vyprší do 30 dnů",
       ["maintenance"] = "Údržba",
       ["menu_entry"] = "Licence a prodloužení",
-      ["modal_notes_add_auth_token"] = "V Auth. Do pole Token vložte ověřovací token přijatý e-mailem",
-      ["modal_notes_retrieve_licenses"] = "Zadejte e-mailovou adresu použitou k nákupu licencí a klikněte na tlačítko 'Odeslat e-mail'",
       ["no_data"] = "Pro požadovanou e-mailovou adresu nebyly nalezeny žádné licence",
       ["no_licenses_yet"] = "Dosud nejsou načteny žádné licence: pomocí tlačítka <i class='fas fa-cog'></i> nastavte své přihlašovací údaje",
       ["order_id"] = "ID objednávky",

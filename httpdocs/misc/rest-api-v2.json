@@ -1150,46 +1150,6 @@
         }
       }
     },
-    "/lua/pro/rest/v2/get/wazuh/alerts_filters.lua": {
-      "get": {
-        "tags": [
-          "Wazuh"
-        ],
-        "summary": "Get the filters of the Wazuh alerts",
-        "description": "Filters of the Wazuh alerts list with their options: min level (0-16), and the agents, rule descriptions, source IPs and MITRE tactics of the alerts in the time range (the 200 most frequent of each, with their number of alerts). Same requirements and allowed networks of get/wazuh/alerts.lua.",
-        "operationId": "get_wazuh_alerts_filters",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "epoch_begin",
-            "in": "query",
-            "description": "Start of the time range (epoch)",
-            "required": true,
-            "type": "integer"
-          },
-          {
-            "name": "epoch_end",
-            "in": "query",
-            "description": "End of the time range (epoch), after epoch_begin",
-            "required": true,
-            "type": "integer"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK. rsp: [{ name, label, pinned, value: [{ key, value, label, count }] }], name/key: the get/wazuh/alerts.lua parameter of the filter"
-          },
-          "-3": {
-            "description": "NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability)"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS (time range missing or empty)"
-          }
-        }
-      }
-    },
     "/lua/pro/rest/v2/get/wazuh/summary.lua": {
       "get": {
         "tags": [

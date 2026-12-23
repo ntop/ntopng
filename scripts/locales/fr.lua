@@ -1126,8 +1126,6 @@ local lang = {
       ["licenses_expiring_soon"] = "%{count} licence(s) expirant dans les 30 jours",
       ["maintenance"] = "Entretien",
       ["menu_entry"] = "Licences et renouvellements",
-      ["modal_notes_add_auth_token"] = "Dans l'Auth. Champ Token, insérez le Token d'Authentification reçu par email",
-      ["modal_notes_retrieve_licenses"] = "Insérez l'adresse e-mail utilisée pour acheter les licences et cliquez sur le bouton 'Envoyer un e-mail'",
       ["no_data"] = "Aucune licence trouvée pour l'adresse e-mail demandée",
       ["no_licenses_yet"] = "Aucune licence chargée pour le moment : utilisez le bouton <i class='fas fa-cog'></i> pour définir vos informations d'identification",
       ["order_id"] = "Numéro de commande",

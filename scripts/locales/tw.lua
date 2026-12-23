@@ -1126,8 +1126,6 @@ local lang = {
       ["licenses_expiring_soon"] = "%{count} 授權將在 30 天內到期",
       ["maintenance"] = "維護",
       ["menu_entry"] = "授權和續訂",
-      ["modal_notes_add_auth_token"] = "在授權中。權杖欄位，插入透過電子郵件收到的身分驗證權杖",
-      ["modal_notes_retrieve_licenses"] = "步驟 1：輸入用於登入 shop.ntop.org 的電子郵件，然後按一下「傳送電子郵件」。步驟 2：貼上收到的權杖，然後按一下「取得」。",
       ["no_data"] = "沒有找到所請求的電子郵件地址的授權",
       ["no_licenses_yet"] = "尚未載入授權：使用 <i class='fas fa-cog'></i> 按鈕設定您的認證資訊",
       ["order_id"] = "訂單號",

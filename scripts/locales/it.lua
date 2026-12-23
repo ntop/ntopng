@@ -1152,8 +1152,6 @@ local lang = {
       ["licenses_expiring_soon"] = "%{count} licenze in scadenza entro 30 giorni",
       ["maintenance"] = "Manutenzione",
       ["menu_entry"] = "Licenze e rinnovi",
-      ["modal_notes_add_auth_token"] = "Nell'Aut. Nel campo Token, inserire il Token di Autenticazione ricevuto via email",
-      ["modal_notes_retrieve_licenses"] = "Inserisci l'indirizzo e-mail utilizzato per acquistare le licenze e fai clic sul pulsante 'Invia e-mail'",
       ["no_data"] = "Nessuna licenza trovata per l'indirizzo e-mail richiesto",
       ["no_licenses_yet"] = "Nessuna licenza ancora caricata: utilizza il pulsante <i class='fas fa-cog'></i> per impostare le tue credenziali",
       ["order_id"] = "ID dell'ordine",

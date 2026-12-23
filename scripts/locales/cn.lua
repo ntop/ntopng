@@ -1126,8 +1126,6 @@ local lang = {
       ["licenses_expiring_soon"] = "%{count} 许可证将在 30 天内到期",
       ["maintenance"] = "维护",
       ["menu_entry"] = "许可证和续订",
-      ["modal_notes_add_auth_token"] = "在“认证令牌”字段中，输入通过电子邮件收到的身份验证令牌",
-      ["modal_notes_retrieve_licenses"] = "第 1 步：输入在 shop.ntop.org 上使用的电子邮件，然后点击“发送电子邮件”。第 2 步：粘贴您收到的令牌，然后点击“取回”",
       ["no_data"] = "没有找到所请求的电子邮件地址的许可证",
       ["no_licenses_yet"] = "尚未加载许可证：使用 <i class='fas fa-cog'></i> 按钮设置您的凭据",
       ["order_id"] = "订单号",

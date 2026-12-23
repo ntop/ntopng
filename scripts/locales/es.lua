@@ -1126,8 +1126,6 @@ local lang = {
       ["licenses_expiring_soon"] = "%{count} licencia(s) que vencen dentro de los 30 días",
       ["maintenance"] = "Mantenimiento",
       ["menu_entry"] = "Licencias y renovaciones",
-      ["modal_notes_add_auth_token"] = "En la Auth. Campo Token, inserte el Token de autenticación recibido por correo electrónico",
-      ["modal_notes_retrieve_licenses"] = "Introduzca la dirección de correo electrónico utilizada para comprar las licencias y haga clic en el botón 'Enviar correo electrónico'",
       ["no_data"] = "No se encontraron licencias para la dirección de correo electrónico solicitada",
       ["no_licenses_yet"] = "Aún no se han cargado licencias: utilice el botón <i class='fas fa-cog'></i> para configurar sus credenciales",
       ["order_id"] = "ID de pedido",

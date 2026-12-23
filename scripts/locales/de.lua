@@ -1126,8 +1126,6 @@ local lang = {
       ["licenses_expiring_soon"] = "%{count} Lizenz(en), die innerhalb von 30 Tagen ablaufen",
       ["maintenance"] = "Wartung",
       ["menu_entry"] = "Lizenzen und Verlängerungen",
-      ["modal_notes_add_auth_token"] = "Im Auth. Geben Sie im Feld „Token“ das per E-Mail erhaltene Authentifizierungstoken ein",
-      ["modal_notes_retrieve_licenses"] = "Geben Sie die E-Mail-Adresse ein, mit der Sie die Lizenzen erworben haben, und klicken Sie auf die Schaltfläche „E-Mail senden“.",
       ["no_data"] = "Für die angeforderte E-Mail-Adresse wurden keine Lizenzen gefunden",
       ["no_licenses_yet"] = "Noch keine Lizenzen geladen: Verwenden Sie die Schaltfläche <i class='fas fa-cog'></i>, um Ihre Anmeldeinformationen festzulegen",
       ["order_id"] = "Bestell-ID",
