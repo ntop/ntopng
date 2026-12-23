@@ -24,6 +24,10 @@ local setup_wizard_utils = require "setup_wizard_utils"
 --   wizard_action = "finish"   the wizard does not open again at login
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"wizard_action": "finish"}' http://localhost:3000/lua/rest/v2/set/ntopng/setup_wizard.lua
 --
+-- Params (POST JSON body):
+--   wizard_values  string  JSON string with the values, validated by the REST
+--   wizard_action  string  action of POST /set/ntopng/setup_wizard
+--
 
 if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)

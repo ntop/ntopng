@@ -1,8 +1,16 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the blacklists
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/system/blacklists/blacklists.lua?category=<category>&enabled_status=<enabled_status>"
+--
+-- Params (GET query):
+--   category        string  Category id
+--   enabled_status  string  enabled (default), disabled or all
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST: this script does not load lua_utils
 
 require "ntop_utils"
 require "lua_utils_get"

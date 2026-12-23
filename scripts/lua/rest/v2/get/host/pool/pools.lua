@@ -1,6 +1,12 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get one or all host pools
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/pool/pools.lua?pool=1"
+--
+-- Params (GET query):
+--   pool  integer  required  Host Pool ID
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package.path

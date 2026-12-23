@@ -15,6 +15,16 @@ local host_alert_store = require "host_alert_store".new()
 -- host alert explorer table.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/host/alert/geomap.lua?ifid=0&epoch_begin=..&epoch_end=..
 --
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   epoch_begin  integer  required  Start time (epoch)
+--   epoch_end    integer  required  End time (epoch)
+--   status       string             Alerts status: 'historical' (require attention, default), 'engaged' or 'any'
+--   alert_id     string             Alert type (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   severity     string             Severity (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   score        string             Score (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   ip           string             Host IP (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--
 
 local ifid = _GET["ifid"]
 

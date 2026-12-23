@@ -26,12 +26,20 @@
 --     "iface": [ ... ]
 --   }
 --
+-- Get the timeseries catalog
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/timeseries/catalog.lua?entity=host&ifid=0"
+--
+-- Params (GET query):
+--   entity  string   Entity, e.g. host, iface, subnet, asn
+--   ifid    integer  Interface
+--
 
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/handlers/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST: this script does not load lua_utils
 if ntop.isPro and ntop.isPro() then
     package.path = dirs.installdir .. "/scripts/lua/pro/modules/timeseries/handlers/?.lua;" .. package.path
 end

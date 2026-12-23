@@ -12,6 +12,8 @@ package.path = dirs.installdir .. "/scripts/lua/modules/notifications/?.lua;" ..
 -- Admin only: params include credentials.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/notification/endpoints.lua"
 --
+-- Params (GET query): none
+--
 
 -- lua_utils (~14 ms) is loaded anyway: endpoints.get_types() loads the channel modules
 -- (notifications/endpoints/*.lua), which require it

@@ -1,6 +1,40 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the active flows
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/active_list.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid              integer  required  Interface id
+--   start             integer            Index of the first flow (paging)
+--   length            integer            Number of flows to return (paging), at most 1000
+--   sort              string             Column to sort by: protocol, score, first_seen, last_seen, duration, throughput, bytes, qoe, cli_asn, srv_asn, transit_asn, cli_asn_asnmode_disabled, srv_asn_asnmode_disabled, flow_exporter, in_index, out_index. Any other value sorts by throughput
+--   order             string             asc or desc
+--   map_search        string             Text to search in the flows
+--   application       string             Application (nDPI id, or <master>.<app>)
+--   l4proto           integer            Layer 4 protocol number (e.g. 6 TCP, 17 UDP)
+--   flowhosts_type    string             local_only, remote_only, local_origin_remote_target, remote_origin_local_target, ip_version_4, ip_version_6
+--   status            string             normal, alerted, connecting, closed, error, or an alert type id
+--   traffic_type      string             unicast, broadcast_multicast, one_way_unicast, one_way_broadcast_multicast
+--   host              string             Flows of this host (IP[@vlan])
+--   client            string             Flows with this client
+--   server            string             Flows with this server
+--   port              integer            Flows with this port
+--   vlan              integer            VLAN id
+--   network           integer            Local network id
+--   host_pool_id      integer            Host pool id
+--   site_id           integer            Site id
+--   dst_asn           integer            Destination AS number
+--   peer_asn          integer            Peer AS number of either the client or the server
+--   qoe               string             Quality of Experience class, 0 (worst) to 5 (best)
+--   deviceIP          string             Flow exporter IP
+--   inIfIdx           integer            Exporter input interface index
+--   outIfIdx          integer            Exporter output interface index
+--   interface_filter  integer            Sub-interface (view interfaces)
+--   flow_risk         integer            nDPI flow risk id
+--   category          string             An nDPI protocol category name
+--   version           string             IP version: 4 or 6
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

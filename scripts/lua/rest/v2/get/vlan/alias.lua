@@ -13,6 +13,9 @@ local rest_utils = require "rest_utils"
 -- Alias of a VLAN ("" when not set)
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/vlan/alias.lua?vlan=10"
 --
+-- Params (GET query):
+--   vlan  integer  required  VLAN id (1-4095)
+--
 
 local vlan_id = tonumber(_GET["vlan"])
 

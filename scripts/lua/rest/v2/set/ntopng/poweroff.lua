@@ -12,6 +12,8 @@ local sys_utils  = require("sys_utils")
 -- Power off the nEdge
 -- Example: curl -u admin:admin -X POST http://localhost:3000/lua/rest/v2/set/ntopng/poweroff.lua
 --
+-- Params (POST JSON body): none
+--
 
 if not (ntop.isnEdge and ntop.isnEdge()) then
    rest_utils.answer(rest_utils.consts.err.not_granted)

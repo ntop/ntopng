@@ -10,6 +10,12 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- (administrators): the host sending the logs and the type of its logs (a syslog check).
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "5", "syslog_producer_host": "192.168.1.1", "syslog_producer": "suricata"}' http://localhost:3000/lua/rest/v2/add/syslog/producer.lua
 --
+-- Params (POST JSON body):
+--   ifid                      integer  required  Interface identifier (a syslog interface)
+--   syslog_producer_host      string   required  IP address or host name of the producer
+--   syslog_producer           string   required  Type of its logs: the name of a syslog check (e.g. suricata)
+--   old_syslog_producer_host  string             The producer to change (optional)
+--
 
 require "http_lint"
 require "ntop_utils"

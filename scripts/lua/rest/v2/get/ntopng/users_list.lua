@@ -20,6 +20,8 @@ local locales_utils = require "locales_utils"
 -- (Not get/ntopng/users.lua: that public endpoint returns ntop.getUsers() as is)
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/users_list.lua
 --
+-- Params (GET query): none
+--
 
 local is_admin = isAdministrator()
 local logged_user = _SESSION and _SESSION["user"] or ""

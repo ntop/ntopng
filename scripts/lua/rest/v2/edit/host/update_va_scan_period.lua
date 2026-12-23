@@ -1,6 +1,12 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Change the periodicity of every scan
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"scan_frequency":"<scan_frequency>"}' http://localhost:3000/lua/rest/v2/edit/host/update_va_scan_period.lua
+--
+-- Params (POST JSON body):
+--   scan_frequency  string  required  disabled, 1day (every night) or 1week (every week)
+--
 
 
 local dirs = ntop.getDirs()

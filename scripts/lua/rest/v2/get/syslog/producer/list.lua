@@ -1,6 +1,12 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Get the syslog producers
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/syslog/producer/list.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

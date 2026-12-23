@@ -1,6 +1,17 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the top autonomous systems of an interface
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/asn/get_top_asn.lua?ifid=0&is_live=true&epoch_begin=1735689600"
+--
+-- Params (GET query):
+--   ifid            integer  Interface identifier (default: the current interface)
+--   is_live         boolean  true (default) live data, false historical data (ClickHouse)
+--   epoch_begin     integer  Historical only: start of the time range (epoch)
+--   epoch_end       integer  Historical only: end of the time range (epoch)
+--   show_as         string   all (default), my_as, my_customer_as, remote_as or other_as
+--   interface_role  string   Enterprise M: all (default), ix, peering or transit
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

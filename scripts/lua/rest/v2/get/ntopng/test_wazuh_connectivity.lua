@@ -10,6 +10,13 @@
 --   username - Wazuh username (required)
 --   password - Wazuh password (required)
 --
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/test_wazuh_connectivity.lua?url=<url>&username=mario&password=<password>"
+--
+-- Params (GET query):
+--   url       string  An URL
+--   username  string  A ntopng user name, new or existing
+--   password  string  User password
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

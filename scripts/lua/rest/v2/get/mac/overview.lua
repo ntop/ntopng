@@ -11,6 +11,11 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 -- counters, raw values. counters=true: only the counters (polled by the page).
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/mac/overview.lua?ifid=0&host=AA:BB:CC:DD:EE:FF"
 --
+-- Params (GET query):
+--   ifid      integer  required  Interface identifier
+--   host      string   required  MAC address (e.g. AA:BB:CC:DD:EE:FF)
+--   counters  boolean            true: only the live counters
+--
 
 require "http_lint"
 local rest_utils = require "rest_utils"

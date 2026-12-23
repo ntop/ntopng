@@ -12,6 +12,10 @@ local rest_utils = require("rest_utils")
 -- Set host alias
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"network_cidr" : "192.168.2.0/24", "custom_name" : "Mario's Network"}' http://localhost:3000/lua/rest/v2/set/network/alias.lua
 --
+-- Params (POST JSON body):
+--   network_cidr  string  required  Network CIDR
+--   custom_name   string  required  Custom name
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

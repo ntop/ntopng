@@ -18,6 +18,8 @@ local presets_utils = require "presets_utils"
 -- rest/v2/get/device/protocol_policies.lua.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/device/protocols_context.lua
 --
+-- Params (GET query): none
+--
 
 if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)

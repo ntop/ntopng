@@ -1,6 +1,19 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get L7 statistics for an interface
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/interface/l7/stats.lua?ifid=0&ndpistats_mode=<ndpistats_mode>"
+--
+-- Params (GET query):
+--   ifid            integer  required  Interface identifier
+--   ndpistats_mode  string   required  Stats mode: 'sinceStartup' or 'count'
+--   breed           boolean            Show breed
+--   ndpi_category   boolean            Show nDPI category
+--   all_values      boolean            Return all the values available
+--   max_values      int16              Get at most max_values, by default 5
+--   collapse_stats  boolean            Collapse the returned stats into 'Other' stats if bytes/flows are too low (< 3%)
+--   show_top        boolean            Used by rest/v2/get/interface/l7/stats.lua to know whether to display the top max_value statistics
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

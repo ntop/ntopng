@@ -12,6 +12,10 @@
 --
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/health.lua?iffilter=all
 --
+-- Params (GET query):
+--   ifid      integer  Interface identifier (required unless iffilter=all)
+--   iffilter  string   all: every interface
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

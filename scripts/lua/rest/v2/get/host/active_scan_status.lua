@@ -1,6 +1,11 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Scans in progress
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/active_scan_status.lua"
+--
+-- Params (GET query): none
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/active_scan/?.lua;" .. package.path

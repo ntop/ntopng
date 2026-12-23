@@ -1,6 +1,15 @@
 --
 -- (C) 2021 - ntop.org
 --
+-- Get interface network discovery data
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/network/discovery/discover.lua?ifid=0&operating_system=1&device_type=1&manufacturer=<manufacturer>"
+--
+-- Params (GET query):
+--   ifid              integer  required  Interface identifier
+--   operating_system  integer  required  Operating System identifier
+--   device_type       integer  required  Device type identifier
+--   manufacturer      string   required  Manufacturer of the device
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

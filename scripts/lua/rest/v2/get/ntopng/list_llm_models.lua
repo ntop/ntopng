@@ -10,6 +10,13 @@
 --   llm_token - bearer / API key
 --   llm_key   - entry key name, used to detect the provider (e.g. "anthropic_url")
 --
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/list_llm_models.lua?url=<url>&llm_token=<llm_token>&llm_key=<llm_key>"
+--
+-- Params (GET query):
+--   url        string  An URL
+--   llm_token  string  LLM API key / bearer token (test_llm_connectivity)
+--   llm_key    string  entry key name for provider detection (test_llm_connectivity)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

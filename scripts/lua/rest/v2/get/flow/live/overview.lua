@@ -14,6 +14,13 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- counters=true: only rsp.flow (polled for the live values). bgp=true: also ext.bgp_info.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/live/overview.lua?ifid=0&flow_key=1&flow_hash_id=2"
 --
+-- Params (GET query):
+--   ifid          integer  required  Interface identifier
+--   flow_key      integer  required  Flow key (key of the live flows list)
+--   flow_hash_id  integer  required  Flow hash id (hash_id of the live flows list)
+--   counters      boolean            true: only rsp.flow and rsp.now (for polling the live values)
+--   bgp           boolean            true: also rsp.ext.bgp_info (BGP/BMP information of the peers)
+--
 
 -- http_lint (validates _GET, ntop_utils) + rest_utils: enough for the polled counters
 require "http_lint"

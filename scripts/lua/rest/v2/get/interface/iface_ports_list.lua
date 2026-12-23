@@ -2,6 +2,12 @@
 -- (C) 2013-26 - ntop.org
 --
 -- @internal: used only by the ntopng GUI, not part of the REST API documentation
+--
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/interface/iface_ports_list.lua?clisrv=<clisrv>"
+--
+-- Params (GET query):
+--   clisrv  string  Client or Server filter
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

@@ -15,7 +15,19 @@ local rest_utils = require("rest_utils")
 
 --
 -- Read list of active flows
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/flow/active.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/active.lua?ifid=0&host=192.168.1.10"
+--
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   currentPage  integer            Pagination: page (optional)
+--   perPage      integer            Pagination: items per page (optional), at most 1000
+--   sortColumn   string             Pagination: column for sorting (e.g. 'score') (optional)
+--   sortOrder    string             Pagination: sorting order: 'asc' or 'desc' (optional)
+--   host         string   required  Host address filter (optional)
+--   vlan         integer            VLAN ID filter (optional)
+--   l4proto      string             L4 protocol filter (optional)
+--   application  string             Application protocol filter (optional)
+--   verbose      boolean            Add more details including TCP stats (optional)
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

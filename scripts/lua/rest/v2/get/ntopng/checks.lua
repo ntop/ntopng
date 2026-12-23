@@ -13,6 +13,8 @@ local checks     = require "checks"
 -- Returns the list of checks (user scripts) with their metadata and runtime stats.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/checks.lua
 --
+-- Params (GET query): none
+--
 
 -- Developer pages (Developer > Catalog): users with the developer capability
 if not auth.has_capability(auth.capabilities.developer) then

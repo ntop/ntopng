@@ -5,7 +5,10 @@
 
 --
 -- Read actually date format selected by the user on the user preferences
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/timseries/date_format.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/timeseries/date_format.lua?is_range_picker=true"
+--
+-- Params (GET query):
+--   is_range_picker  boolean  Format for the date range picker (true/false)
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
@@ -13,6 +16,7 @@
 local dirs = ntop.getDirs()
 
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST: this script does not load lua_utils
 
 local rest_utils = require("rest_utils")
 require "lua_utils_generic"

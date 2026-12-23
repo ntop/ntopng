@@ -11,6 +11,8 @@ package.path = dirs.installdir .. "/scripts/lua/modules/notifications/?.lua;" ..
 -- delivery stats. Raw values only.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/notification/recipients.lua"
 --
+-- Params (GET query): none
+--
 
 -- http_lint (validates the params, loads ntop_utils: isAdministrator, isEmptyString). No lua_utils:
 -- reading/deleting recipients does not load the channel modules

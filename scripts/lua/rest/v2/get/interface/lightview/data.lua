@@ -18,6 +18,8 @@ local auth = require "auth"
 --
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/interface/lightview/data.lua
 --
+-- Params (GET query): none
+--
 
 local rc = rest_utils.consts.success.ok
 local prefs = ntop.getPrefs()

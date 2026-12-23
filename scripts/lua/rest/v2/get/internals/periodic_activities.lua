@@ -1,6 +1,14 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Get the periodic activities
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/internals/periodic_activities.lua?ifid=0&periodic_script=minute&periodic_script_issue=<periodic_script_issue>"
+--
+-- Params (GET query):
+--   ifid                   integer  Interface identifier (-1: the system one; none: all)
+--   periodic_script        string   Only this activity (e.g. minute)
+--   periodic_script_issue  string   Only the activities with this issue (any_issue: any)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

@@ -13,7 +13,10 @@ local rest_utils = require("rest_utils")
 
 --
 -- Read checks configuration
--- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/get/checks/config.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/checks/config.lua?download=true"
+--
+-- Params (GET query):
+--   download  boolean  required  Download the data or not
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

@@ -17,6 +17,9 @@ local graph_utils = require "graph_utils"
 -- checked by the timeseries REST APIs, this only returns prefs and flags.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/timeseries/page_context.lua?ifid=-1"
 --
+-- Params (GET query):
+--   ifid  number  required  An ntopng interface ID
+--
 
 local ifid = tonumber(_GET["ifid"])
 

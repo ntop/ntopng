@@ -15,6 +15,12 @@ local rest_utils = require("rest_utils")
 -- Read information about a host
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1", "query" : "192.168.1.1"}' http://localhost:3000/lua/rest/v2/get/host/find.lua
 --
+-- Params (GET query):
+--   query          string   required  Text to search
+--   ifid           integer            Interface
+--   hosts_only     string             Only hosts
+--   any_interface  string             Search every interface
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

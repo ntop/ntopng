@@ -9,10 +9,21 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 
 --
 -- Edit a notification policy (same params as add/notification/policy.lua, plus policy_id).
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"csrf":"...",
---   "policy_id":"0","policy_name":"Critical to Ops","policy_notifications_type":"alerts",
---   "policy_minimum_severity":"7","policy_enabled":"false","policy_recipients":"1"}'
---   "http://localhost:3000/lua/rest/v2/edit/notification/policy.lua"
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"policy_id":1,"policy_name":"<policy_name>","policy_notifications_type":"<policy_notifications_type>"}' http://localhost:3000/lua/rest/v2/edit/notification/policy.lua
+--
+-- Params (POST JSON body):
+--   policy_id                  integer  required  Policy id
+--   policy_name                string   required  Policy name (unique)
+--   policy_enabled             boolean            false: the policy delivers nothing (default: true)
+--   policy_notifications_type  string   required  What the policy delivers: alerts, reports, active_scans, wazuh_alerts (Enterprise M+), issues (Enterprise XXL+ with the issues enabled)
+--   policy_minimum_severity    integer            Minimum severity id (default: notice)
+--   policy_check_categories    string             Comma-separated alert category ids (empty: all)
+--   policy_host_pools          string             Comma-separated host pool ids (empty: all)
+--   policy_am_hosts            string             Comma-separated active monitoring host keys (empty: all)
+--   policy_labels              string             Comma-separated tag ids, at least one on the alert (empty: all)
+--   policy_wazuh_agents        string             Wazuh alerts only: comma-separated names or IP addresses of the Wazuh agents (empty: all)
+--   policy_wazuh_min_level     integer            Wazuh alerts only: minimum Wazuh level, 0-16 (default: 0, all)
+--   policy_recipients          string             Comma-separated recipient ids (builtin recipient excluded)
 --
 
 -- lua_utils: the validation of the recipients loads the channel modules, which require it

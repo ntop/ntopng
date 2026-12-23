@@ -10,6 +10,11 @@
 -- Query params:
 --   url  - the URL to test (required)
 --
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/test_url_connectivity.lua?url=<url>"
+--
+-- Params (GET query):
+--   url  string  An URL
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

@@ -15,6 +15,11 @@ local callback_utils = require("callback_utils")
 -- Read information about a host and maps host fields into custom fields
 -- Example: curl -s -u admin:admin -H "Content-Type: application/json"  -H "Content-Type: application/json" -d '{"host": "192.168.2.222", "ifid":"0"}' http://localhost:3000/lua/rest/v2/get/host/custom_data.lua
 --
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   host         string             Host address
+--   field_alias  string             Field alias
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

@@ -13,6 +13,8 @@ local rest_utils = require("rest_utils")
 -- Flows created per day, extrapolated from the flows counted since startup
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/flow_storage_estimate.lua
 --
+-- Params (GET query): none
+--
 
 if not isAdministrator() then
     rest_utils.answer(rest_utils.consts.err.not_granted)

@@ -1,6 +1,11 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Export the nDPI protocol rules
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ndpi/export/protocols.lua"
+--
+-- Params (GET query): none
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

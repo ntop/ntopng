@@ -12,7 +12,12 @@ local rest_utils = require("rest_utils")
 
 --
 -- Read number of active flows per protocol
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/flow/l7/iec104.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/l7/iec104.lua?ifid=0&flow_key=1&flow_hash_id=1"
+--
+-- Params (GET query):
+--   ifid          number  required  An ntopng interface ID
+--   flow_key      number  required  The key of the flow
+--   flow_hash_id  number  required  The ID uniquely identifying the flow in the hash table
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

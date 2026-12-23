@@ -2,6 +2,17 @@
 -- (C) 2013-26 - ntop.org
 --
 -- @internal: used only by the ntopng GUI, not part of the REST API documentation
+--
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/asn/pie.lua?asn=3269&ifid=0&criteria_as=<criteria_as>"
+--
+-- Params (GET query):
+--   asn          list    An ASN number
+--   ifid         number  An ntopng interface ID
+--   criteria_as  string  Sankey AS criteria: as_transit_only_criteria, ingress_egress_traffic_criteria, traffic_between_ases or user_traffic_breakdown
+--   type         string  historical: ClickHouse data; any other value: live data
+--   epoch_begin  number  A timestamp value to indicate start time
+--   epoch_end    number  A timestamp value to indicate end time
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 
@@ -19,7 +30,7 @@ local operators = flow_data.getOperators()
 local asn = tonumber(_GET["asn"] or 0)
 local ifid = _GET["ifid"] or interface.getId()
 local criteria_as = _GET["criteria_as"]
-local data_type = _GET["type"] or ""
+local data_type = _GET["type"] or "" -- historical: ClickHouse data; any other value: live data
 local epoch_begin = nil
 local epoch_end = nil
 local res = {}

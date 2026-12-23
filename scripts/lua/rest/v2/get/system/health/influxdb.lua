@@ -1,6 +1,11 @@
 --
 -- (C) 2021 - ntop.org
 --
+-- Get InfluxDB Stats
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/system/health/influxdb.lua"
+--
+-- Params (GET query): none
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

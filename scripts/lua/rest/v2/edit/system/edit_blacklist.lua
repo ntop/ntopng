@@ -1,6 +1,16 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Edit a blacklist
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"list_name":"<list_name>","list_enabled":"<list_enabled>","list_update":1}' http://localhost:3000/lua/rest/v2/edit/system/edit_blacklist.lua
+--
+-- Params (POST JSON body):
+--   list_name     string   required  Name of the list (get/system/blacklists/blacklists.lua)
+--   list_enabled  string   required  on to enable it, anything else to disable it
+--   url           string             Download URL (required unless reset_url)
+--   reset_url     boolean            Restore the default URL
+--   list_update   integer  required  Update interval in seconds
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

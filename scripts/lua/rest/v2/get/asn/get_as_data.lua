@@ -15,6 +15,19 @@ local rest_utils = require "rest_utils"
 -- the page, recordsTotal = the rows matching the search. Without length: every row.
 -- Example: curl -u admin:admin -H "Content-Type: application/json" "http://localhost:3000/lua/rest/v2/get/asn/get_as_data.lua?ifid=1&start=0&length=10&sort=traffic&order=desc"
 --
+-- Params (GET query):
+--   ifid            integer  Interface identifier (default: the current interface)
+--   is_live         boolean  true (default) live data, false historical data (ClickHouse)
+--   epoch_begin     integer  Historical only: start of the time range (epoch)
+--   epoch_end       integer  Historical only: end of the time range (epoch)
+--   show_as         string   all (default), my_as, my_customer_as, remote_as or other_as (ASN configuration)
+--   interface_role  string   Enterprise M: all (default), ix, peering or transit (SNMP interface role)
+--   start           integer  Paging: index of the first record (default 0)
+--   length          integer  Paging: number of records (default: every record)
+--   sort            string   Paging: as_number, name, score, throughput or traffic (default); live also num_hosts and alerted_flows
+--   order           string   Paging: asc or desc (default)
+--   map_search      string   Paging: text matched (case insensitive) on the ASN number and name
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

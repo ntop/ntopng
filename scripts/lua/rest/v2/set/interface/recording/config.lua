@@ -14,6 +14,18 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- An invalid value answers INVALID_ARGUMENTS with the field name.
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "0", "record_traffic": "1", "disk_space": "10"}' http://localhost:3000/lua/rest/v2/set/interface/recording/config.lua
 --
+-- Params (POST JSON body):
+--   ifid                  integer  required  Interface identifier
+--   record_traffic        string             1 / 0: continuous recording
+--   disk_space            integer            Max disk space (GB, >= 1, default 10)
+--   bpf_filter            string             Capture filter (nBPF), empty: all the traffic
+--   snaplen               integer            Capture length (14-16384 bytes, default 1536)
+--   max_file_size         integer            Max PCAP file size (MB, empty: computed from the link speed)
+--   smart_record_traffic  string             1 / 0: smart recording (Enterprise XL)
+--   smart_disk_space      integer            Max smart disk space (GB, Enterprise XL)
+--   custom_name           string             External interface to record (ZMQ collectors)
+--   flow_export           string             1 / 0: n2disk exports the flows to this interface (ZMQ collectors)
+--
 
 -- http_lint: validates the JSON body (CSRF included) into _POST
 require "http_lint"

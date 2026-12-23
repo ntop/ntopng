@@ -1,6 +1,14 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the details of an active flow
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/live/flow_details.lua?flow_key=<flow_key>&flow_hash_id=<flow_hash_id>"
+--
+-- Params (GET query):
+--   ifid          integer            Interface
+--   flow_key      string   required  key of the flow (get/flow/active_list.lua)
+--   flow_hash_id  string   required  hash_id of the flow
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/pro/scripts/lua/modules/llm/?.lua;" .. package.path

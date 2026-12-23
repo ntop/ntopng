@@ -17,6 +17,20 @@ local rest_utils = require "rest_utils"
 -- the page, recordsTotal = the rows matching the search. Without length: every row.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/asn/get_transit_as_data.lua?ifid=0&is_live=true&start=0&length=10&sort=transit_traffic&order=desc"
 --
+-- Params (GET query):
+--   ifid            integer  Interface identifier (default: the current interface)
+--   asn             integer  Only the records of this transit AS (default: every transit AS)
+--   is_live         boolean  true (default) live data, false historical data (ClickHouse)
+--   epoch_begin     integer  Historical only: start of the time range (epoch)
+--   epoch_end       integer  Historical only: end of the time range (epoch)
+--   interface_role  string   Enterprise M: all (default), ix, peering or transit (SNMP interface role)
+--   start           integer  Paging: index of the first record (default 0)
+--   length          integer  Paging: number of records (default: every record)
+--   sort            string   Paging: transit_asn, transit_as (name), dst_asn, dst_as (name), transit_share, transit_traffic (default) or traffic
+--   order           string   Paging: asc or desc (default)
+--   map_search      string   Paging: text matched (case insensitive) on the ASN numbers and names
+--   group_by        string   HR chart group-by dimension (l7proto, l4proto, cli_asn, ...)
+--
 
 -- Fields the live rows can be sorted by: column id of the GUI table (as_stats_transit.json) -> field
 local LIVE_SORT_FIELDS = {

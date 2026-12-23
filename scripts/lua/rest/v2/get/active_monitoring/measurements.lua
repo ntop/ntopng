@@ -1,6 +1,11 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Active monitoring measurement types
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/active_monitoring/measurements.lua"
+--
+-- Params (GET query): none
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

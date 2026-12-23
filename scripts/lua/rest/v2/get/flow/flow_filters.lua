@@ -2,6 +2,21 @@
 -- (C) 2013-26 - ntop.org
 --
 -- @internal: used only by the ntopng GUI, not part of the REST API documentation
+--
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/flow_filters.lua?host=192.168.1.10&talking_with=<talking_with>&client=<client>"
+--
+-- Params (GET query):
+--   host            string  an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
+--   talking_with    string  A filter for hosts in each of the two directions
+--   client          string  Only the flows of this client host
+--   server          string  Only the flows of this server host
+--   flow_info       string  Flow info filter (e.g. a DNS query or a TLS server name)
+--   flowhosts_type  string  A filter for local/remote hosts in each of the two directions
+--   asn             list    An ASN number
+--   port            number  An application port
+--   deviceIP        string  The switch/router probe ip address (%EXPORTER_IPV4/6_ADDRESS)
+--   ifIdx           number  A generic switch/router port id
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package.path
@@ -24,7 +39,7 @@ local site_utils = require("site_utils")
 
 local ifstats = interface.getStats()
 local host = _GET["host"]
-local talking_with = _GET["talkingWith"]
+local talking_with = _GET["talking_with"]
 local client = _GET["client"]
 local server = _GET["server"]
 local flow_info = _GET["flow_info"]

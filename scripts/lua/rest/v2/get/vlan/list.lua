@@ -1,6 +1,12 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the VLANs of an interface
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/vlan/list.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid  integer  Interface identifier (default: the current interface)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

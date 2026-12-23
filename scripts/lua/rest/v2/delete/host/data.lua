@@ -15,6 +15,11 @@ local delete_data_utils = require "delete_data_utils"
 --   -d '{"ifid":"1","host":"192.168.1.1","vlan":"0"}' \
 --   http://localhost:3000/lua/rest/v2/delete/host/data.lua
 --
+-- Params (POST JSON body):
+--   ifid  integer  required  Interface
+--   host  string   required  Host IP or network
+--   vlan  integer            VLAN id (default 0)
+--
 
 local rc = rest_utils.consts.success.ok
 local res = {}

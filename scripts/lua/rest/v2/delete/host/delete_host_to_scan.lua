@@ -1,6 +1,15 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Remove hosts to scan
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"host":"192.168.1.10","scan_type":"<scan_type>","delete_all_scan_hosts":true}' http://localhost:3000/lua/rest/v2/delete/host/delete_host_to_scan.lua
+--
+-- Params (POST JSON body):
+--   host                      string   Host address
+--   scan_type                 string   Scan type: tcp_portscan, udp_portscan, ipv4_netscan (the ids of get/host/active_scan_type_list.lua)
+--   delete_all_scan_hosts     boolean  true: remove every host
+--   delete_failed_scan_hosts  boolean  true: remove the hosts whose last scan failed
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

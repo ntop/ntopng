@@ -23,6 +23,13 @@ sendHTTPHeader('application/json')
 -- Read scheduled pcap extraction tasks
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/pcap/extraction/tasks.lua
 --
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   currentPage  integer            The currently displayed page number (used for pagination)
+--   perPage      integer            Number of results per page (used for pagination)
+--   sortColumn   string             A sort column
+--   sortOrder    string             A sort order
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

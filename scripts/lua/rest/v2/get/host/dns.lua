@@ -9,6 +9,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- DNS counters of an active host (host details > DNS): queries and replies sent/rcvd and the DoH/DoT servers it used.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/dns.lua?ifid=0&host=192.168.1.1@0"
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--   host  string   required  Host address (IP or IP@VLAN if traffic is tagged)
+--
 
 require "http_lint"
 require "label_utils"

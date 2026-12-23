@@ -10,6 +10,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- (one connected device) and the trunk ports. Enterprise M.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/mac/snmp_location.lua?ifid=0&host=AA:BB:CC:DD:EE:FF"
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--   host  string   required  MAC address (e.g. AA:BB:CC:DD:EE:FF)
+--
 
 require "http_lint"
 local rest_utils = require "rest_utils"

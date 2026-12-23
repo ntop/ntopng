@@ -10,9 +10,11 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 --
 -- Send a test message to a recipient before (or without) saving it. The connection is an
 -- existing one (endpoint_id) or a not yet saved one (endpoint_conf_type + its params).
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"csrf":"...",
---   "endpoint_id":"2","email_recipient":"ops@example.com"}'
---   "http://localhost:3000/lua/rest/v2/exec/notification/test_recipient.lua"
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"endpoint_id":1,"endpoint_conf_type":"<endpoint_conf_type>"}' http://localhost:3000/lua/rest/v2/exec/notification/test_recipient.lua
+--
+-- Params (POST JSON body):
+--   endpoint_id         integer  Existing connection id
+--   endpoint_conf_type  string   Channel type of a not yet saved connection
 --
 
 -- lua_utils (~14 ms) is loaded anyway: endpoints.get_types() loads the channel modules

@@ -1981,6 +1981,12 @@ http_lint.validateListItems = validateListItems
 
 -- NOTE: Put here all the parameters to validate
 
+-- Alert entity id, or a timeseries entity of get/timeseries/catalog.lua
+local validateTimeseriesEntity = validateChoiceInline({"iface", "host", "mac", "network", "subnet", "asn", "country", "os", "vlan", "host_pool", "pod", "container", "hash_state", "system", "profile", "redis", "influxdb", "active_monitoring", "snmp_interface", "snmp_device", "observation_point", "flow_dev", "flow_port", "sflow_dev", "sflow_port", "flow", "flow_aggr"})
+local function validateEntity(e)
+   return validateNumber(e) or validateTimeseriesEntity(e)
+end
+
 local known_parameters = {
    -- UNCHECKED (Potentially Dangerous)
    ["custom_name"] = validateUnchecked, -- A custom interface/host name
@@ -2039,7 +2045,7 @@ local known_parameters = {
    ["begin_time_clause"] = validateUnquoted,
    ["end_time_clause"] = validateUnquoted,
    ["flow_clause"] = validateSingleWord, -- deprecated (keeping for backward compatibility)
-   ["flow_info"] = validateSingleWord,
+   ["flow_info"] = validateSingleWord, -- Flow info filter (e.g. a DNS query or a TLS server name)
    ["topk_clause"] = validateSingleWord,
    ["maxhits_clause"] = validateNumber,
    ["ni_query_type"] = validatenIndexQueryType,
@@ -2049,7 +2055,7 @@ local known_parameters = {
    -- HOST SPECIFICATION
    ["host"] = validateHost, -- an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
    ["versus_host"] = validateHost, -- an host for comparison
-   ["filters_to_display"] = validateListOfTypeInline(validateSingleWord),
+   ["filters_to_display"] = validateListOfTypeInline(validateSingleWord), -- Comma separated filters to return (default: all)
    ["mac"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateMac))), -- a MAC address
    ["cli_mac"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateMac))), -- a MAC address
    ["srv_mac"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateMac))), -- a MAC address
@@ -2084,9 +2090,9 @@ local known_parameters = {
    ["l7_transport_version"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateUnquoted))),
    ["pqc_state"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateNumber))),
    ["pqc_distribution"] = validateChoiceInline({"version", "key_exchange", "group"}), -- pro/rest/v2/get/pqc/distribution.lua
-   ["pqc_asset_distribution"] = validateChoiceInline({"role", "process", "group", "filters"}), -- pro/rest/v2/get/pqc/asset.lua
-   ["pqc_asset_state"] = validateEmptyOr(validateNumber), -- pro/rest/v2/get/pqc/asset.lua
-   ["pqc_asset_process"] = validateEmptyOr(validateUnquoted), -- pro/rest/v2/get/pqc/asset.lua
+   ["pqc_asset_distribution"] = validateChoiceInline({"role", "process", "group", "filters"}), -- role, process or group (KPIs and pie charts), or filters (the filter options)
+   ["pqc_asset_state"] = validateEmptyOr(validateNumber), -- Only the assets in this state
+   ["pqc_asset_process"] = validateEmptyOr(validateUnquoted), -- Only the assets of this process
    ["pqc_dimension"] = validateChoiceInline({"version", "key_exchange", "group", "cipher", "compliance"}), -- pro/rest/v2/get/pqc/{trend,drilldown,export}.lua
    ["pqc_bucket"] = validateChoiceInline({"15min", "hour", "day", "week", "month"}),
    ["pqc_compliant"] = http_lint.validateBool,
@@ -2134,7 +2140,7 @@ local known_parameters = {
    ["appl_latency"] = validateEmptyOr(validateFilters(validateFloat)), -- Application latency
    ["flow_status_num"] = validateEmptyOr(validateFilters(validateUnquoted)), -- Flow Status, used by db queries
    ["vhost"] = validateHTTPHost, -- HTTP server name or IP address
-   ["version"] = validateIpVersion, -- To specify an IPv4 or IPv6
+   ["version"] = validateIpVersion, -- IP version: 4 or 6
    ["ip_version"] = validateListOfTypeInline(validateFilters(validateIpVersion)), -- To specify an IPv4 or IPv6
    ["vlan"] = validateEmptyOr(validateNumber), -- A VLAN id
    ["vlan_id"] = validateEmptyOr(validateListOfTypeInline(validateFilters(validateNumber))), -- A VLAN id
@@ -2180,7 +2186,7 @@ local known_parameters = {
    ["allow_pcap_download"] = validateEmptyOr(validateBool),
    ["allow_historical_flows"] = validateBool,
    ["allow_alerts"] = validateBool,
-   ["is_range_picker"] = validateBool,
+   ["is_range_picker"] = validateBool, -- Format for the date range picker (true/false)
 
    -- NDPI
    ["application"] = validateProtocolIdOrNameorCategory, -- An nDPI application protocol name
@@ -2257,14 +2263,14 @@ local known_parameters = {
 
    -- AGGREGATION
    ["grouped_by"] = validateSingleWord, -- A group criteria
-   ["count"] = validateSingleWord, -- Sql count parameter
+   ["count"] = validateSingleWord, -- Number of points or records requested
    ["aggregation"] = validateAggregation, -- A mode for graphs aggregation
    ["limit"] = validateNumber, -- To limit results
    ["all"] = validateBool, -- To remove limit on results
 
    -- NAVIGATION
    ["gui"] = validateBool, -- Return data in html format (backward compatibility)
-   ["page"] = validateSingleWord, -- Currently active subpage tab
+   ["page"] = validateSingleWord, -- Page the request refers to (e.g. alerts, flows, overview)
    ["category_id"] = validateNumber, -- rest/v2/add/category/host_rule.lua: nDPI category id
    ["application_id"] = validateNumber, -- rest/v2/add/category/host_rule.lua: nDPI application id
    ["bgp"] = validateBool, -- rest/v2/get/flow/live/overview.lua: also the BGP info of the flow
@@ -2282,7 +2288,7 @@ local known_parameters = {
    ["component_time_window"] = validateSingleWord,
    ["component_params"] = {jsonCleanup, validateJSON},
    ["components"] = validateColumnsIds, -- Comma separated list of component ids
-   ["top_field"] = validateSingleWord,
+   ["top_field"] = validateSingleWord, -- Field the top list is sorted by
    ["system_interface"] = validateBool,
 
    -- CONFIGSETS
@@ -2396,7 +2402,7 @@ local known_parameters = {
    ["dashboard_mode"] = validateDashboardMode, -- Dashboard mode
    ["device_responsiveness"] = validateDeviceResponsiveness, -- Device responsiveness
    ["counters_since"] = validateCounterSince, -- Select actual or absolute counters
-   ["timeframe"] = validateUnquoted, -- alerts_analysis_utils.lua
+   ["timeframe"] = validateUnquoted, -- Time frame (seconds)
    ["err_counters_filter"] = validateErrorsFilter, -- Filter by errrrs, discards, both
    ["country"] = validateListOfTypeInline(validateFilters(validateCountry)), -- Country code
    ["cli_country"] = validateListOfTypeInline(validateFilters(validateCountry)), -- Country code
@@ -2404,7 +2410,7 @@ local known_parameters = {
    ["flow_key"] = validateNumber, -- The key of the flow
    ["flow_hash_id"] = validateNumber, -- The ID uniquely identifying the flow in the hash table
    ["user"] = validateSingleWord, -- The user ID
-   ["snapshot_name"] = validateSingleWord, -- The user ID
+   ["snapshot_name"] = validateSingleWord, -- Name of the filters snapshot
    ["command"] = validateSingleWord, -- The user ID
    ["report_name"] = validateSingleWord, -- The report name
    ["report_template"] = validateSingleWord, -- The report template
@@ -2455,7 +2461,7 @@ local known_parameters = {
    ["mitre_id"] = validateListOfTypeInline(validateFilters(validateSingleWord)),
    ["mitre_tactic"] = validateListOfTypeInline(validateFilters(validateNumber)),
    ["mitre_technique"] = validateListOfTypeInline(validateFilters(validateNumber)),
-   ["alert_map"] = http_lint.validateAlertsMap,
+   ["alert_map"] = http_lint.validateAlertsMap, -- Bitmap of the alerts of a flow, as stored in the flow alert
    ["mitre_subtechnique"] = validateListOfTypeInline(validateFilters(validateNumber)),
    ["description"] = validateUnquoted,
    ["alert_l7_proto"] = validateNumber, -- An alert l7 protocol
@@ -2464,7 +2470,7 @@ local known_parameters = {
    ["severity"] = validateListOfTypeInline(validateFilters(validateNumber)), -- Same as alert_severity
    ["alert_status"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An alert status enum
    ["alert_granularity"] = validateNumber, -- An alert granularity
-   ["entity"] = validateNumber, -- An alert entity type
+   ["entity"] = validateEntity, -- An alert entity id, or a timeseries entity (get/timeseries/catalog.lua)
    ["by_24h"] = validateBool, -- Used to know if the new or the old timeseries format is requested
    ["dns_answer"] = validateListOfTypeInline(validateFilters(validateSingleWord)),
    ["dns_query"] = validateListOfTypeInline(validateFilters(validateSingleWord)),
@@ -2499,7 +2505,7 @@ local known_parameters = {
    ["src_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
    ["dst_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- An ASN number
    ["peer_asn"] = validateListOfTypeInline(validateFilters(validateNumber)), -- A peer ASN number
-   ["asn_filter"] = validateChoiceInline({"src_asn", "dst_asn", "peer_asn"}), -- rest/v2/get/flow/asn_filter_options.lua
+   ["asn_filter"] = validateChoiceInline({"src_asn", "dst_asn", "peer_asn"}), -- AS filter whose options are listed: src_asn, dst_asn or peer_asn
    ["country_id"] = validateNumber, -- A Country Code
    ["module"] = validateTopModule, -- A top script module
    ["step"] = validateNumber, -- A step value
@@ -2539,9 +2545,9 @@ local known_parameters = {
    ["intfs"] = validateInterfacesList, -- a list of network interfaces ids
    ["search"] = validateBool, -- When set, a search should be performed
    ["search_flows"] = validateBool, -- When set, a flow search should be performed
-   ["custom_column"] = validateCustomColumn,
-   ["criteria"] = validateSankeyCriteria,
-   ["criteria_as"] = validateSankeyAsCriteria,
+   ["custom_column"] = validateCustomColumn, -- Extra column of the hosts list (one of custom_column_utils.available_custom_columns)
+   ["criteria"] = validateSankeyCriteria, -- Sankey criteria: flow_volume_criteria or flow_drops_criteria
+   ["criteria_as"] = validateSankeyAsCriteria, -- Sankey AS criteria: as_transit_only_criteria, ingress_egress_traffic_criteria, traffic_between_ases or user_traffic_breakdown
    ["criteria_exporter_interface_view"] = validateSankeyExporterInterfaceCriteria,
    ["aggregation_criteria"] = validateSingleWord,
    ["host_locality"] = validateEmptyOr(validateHostLocality), -- Local/remote host filter of the per-host aggregation
@@ -2560,7 +2566,7 @@ local known_parameters = {
    ["global_flow_victim_threshold"] = validateEmptyOr(validateNumber),
    ["re_arm_minutes"] = validateEmptyOr(validateNumber), -- Number of minute before alert re-arm check
    ["device_type"] = validateNumber,
-   ["site_mode"] = validateNumber,
+   ["site_mode"] = validateNumber, -- Aggregate the map by site (true/false)
    ["ewma_alpha_percent"] = validateNumber,
    ["sidebar_collapsed"] = validateNumber,
    ["senders_receivers"] = validateSendersReceivers, -- Used in top scripts
@@ -2590,10 +2596,10 @@ local known_parameters = {
    ["field_alias"] = validateListOfTypeInline(validateFieldAlias),
    ["dscp_class"] = validateSingleWord,
    ["host_pool_members"] = validateUnquoted,
-   ["type"] = validateSingleWord,
+   ["type"] = validateSingleWord, -- Type (the values depend on the endpoint)
    ["frequency"] = validateSingleWord,
    ["metric_type"] = validateSingleWord,
-   ["rule_id"] = validateSingleWord,
+   ["rule_id"] = validateSingleWord, -- Id of the traffic rule
    ["new_rule_id"] = validateSingleWord,
    ["extra_metric"] = validateSingleWord,
    ["rule_type"] = validateSingleWord,
@@ -2633,11 +2639,11 @@ local known_parameters = {
    ["provider"] = validateUnquoted,
    ["prompt"] = validateUnquoted,
    ["stream"] = validateBool,
-   ["chatId"] = validateUUID,
-   ["sequence"] = validateNumber,
-   ["edit_from_sequence"] = validateNumber,
-   ["title"] = validateUnquoted,
-   ["concise"] = validateBool,
+   ["chatId"] = validateUUID, -- UUID of the nAnalyst chat
+   ["sequence"] = validateNumber, -- Sequence number of the message in the chat
+   ["edit_from_sequence"] = validateNumber, -- Sequence of the edited message: the following ones are replaced
+   ["title"] = validateUnquoted, -- Title of the chat
+   ["concise"] = validateBool, -- Ask for a short answer (true/false)
    ["no_store"] = validateBool, -- when true, completion.lua skips persisting chat/token-usage rows (used by test/regression harnesses)
    ["output_price_usd"] = validateFloat,
    ["input_price_usd"] = validateFloat,
@@ -2645,7 +2651,7 @@ local known_parameters = {
    ["llm_token"] = validateUnquoted,  -- LLM API key / bearer token (test_llm_connectivity)
    ["llm_key"] = validateSingleWord,  -- entry key name for provider detection (test_llm_connectivity)
    ["edit"] = validateBool,
-   ["page_context"] = validateUnquoted,
+   ["page_context"] = validateUnquoted, -- JSON tag of the page the chat was started from (stored only)
    ["is_active"] = validateBool,
    ["sql_query"] = {jsonCleanup, validatePcap},          -- SQL may contain <>/operators; bypass httpPurifyParam
    ["widget"] = {jsonCleanup, validatePcap},             -- JSON widget spec, embeds a raw sql_query
@@ -2665,9 +2671,9 @@ local known_parameters = {
    ["ai_policy_name"] = {jsonCleanup, validatePcap},
    ["ai_policy_id"] = validateUUID,
    ["active"] = validateBool,
-   ["page_filter"] = validateUnquoted,
+   ["page_filter"] = validateUnquoted, -- Page the chats were started from (e.g. live_flows, hist_flow_details; empty: all)
    ["alert_description"] = validateUnquoted,
-   ["pinned"] = validateNumber,
+   ["pinned"] = validateNumber, -- 1 to pin the chat, 0 to unpin it
    ["custom_score"] = validateNumber,
    ["message_variables"] = {jsonCleanup, validateJSON}, -- used for policy template formatting of custom alert
    ["message_template"] = validateUnchecked, -- free-text template string for custom alert messages
@@ -2698,7 +2704,7 @@ local known_parameters = {
 
    -- MOSAIC
    ["mosaic_url"] = validateUnquoted,
-   ["mosaic_api_key"] = {passwordCleanup, validatePassword},
+   ["mosaic_api_key"] = {passwordCleanup, validatePassword}, -- Mosaic API key to test
    ["mosaic_target"] = function(p) return validateDomain(p) or validateIpAddress(p) end,
    ["mosaic_ip"] = validateIpAddress,
    ["mosaic_domains"] = validateListOfTypeInline(validateDomain),
@@ -2711,8 +2717,8 @@ local known_parameters = {
    ["syslog_rule_source"] = validateEmptyOr(validateNetwork),
    ["syslog_rule_pattern"] = validateEmptyOr(validateMessage),
    ["syslog_rule_comment"] = validateEmptyOr(validateMessage),
-   ["syslog_test_pattern"] = validateMessage,
-   ["syslog_test_message"] = validateMessage,
+   ["syslog_test_pattern"] = validateMessage, -- Syslog pattern to test
+   ["syslog_test_message"] = validateMessage, -- Syslog message the pattern is tested on
 
    -- Syslog events
    ["syslog_ip"] = validateEmptyOr(validateIpAddress),
@@ -2720,8 +2726,8 @@ local known_parameters = {
    ["syslog_hostname"] = validateMessage,
    ["syslog_app_name"] = validateMessage,
    ["syslog_facility"] = validateMessage,
-   ["syslog_facet_id"] = validateChoiceInline({"severity", "ip", "hostname", "app_name", "facility"}),
-   ["syslog_facet_search"] = validateMessage,
+   ["syslog_facet_id"] = validateChoiceInline({"severity", "ip", "hostname", "app_name", "facility"}), -- Syslog facet: severity, ip, hostname, app_name or facility
+   ["syslog_facet_search"] = validateMessage, -- Text to search in the facet values
 
    -- WAZUH Alert Rules / Alert Exceptions (private config)
    ["wazuh_rule_id"] = validateSingleWord,
@@ -2746,7 +2752,7 @@ local known_parameters = {
    ["wazuh_exception_enabled"] = validateBool,
    ["wazuh_exception_comment"] = validateUnquoted,
    ["wazuh_exception_pattern"] = validatePassword,
-   ["wazuh_exception_test_string"] = validatePassword,
+   ["wazuh_exception_test_string"] = validatePassword, -- Text the Wazuh exception pattern is tested on
    ["wazuh_alert_id"] = validateSingleWord,
    ["wazuh_notification_ip"] = validateSingleWord,
    ["old_wazuh_notification_ip"] = validateSingleWord,
@@ -2822,35 +2828,35 @@ local known_parameters = {
    ["timeout_sec"] = validateNumber,
 
    -- nAnalyst skills
-   ["skill_name"] = validateSingleWord,
-   ["skill_markdown"] = {jsonCleanup, validateUnchecked},
-   ["skill_enabled"] = validateBool,
+   ["skill_name"] = validateSingleWord, -- Name of the nAnalyst skill
+   ["skill_markdown"] = {jsonCleanup, validateUnchecked}, -- Markdown text of the skill
+   ["skill_enabled"] = validateBool, -- Enable the skill (true/false)
 
    -- nAnalyst investigations
-   ["investigation_name"] = validateSingleWord,
-   ["investigation_action"] = validateChoiceInline({"save", "toggle", "delete", "run", "test", "pause"}),
-   ["investigation_description"] = validateUnchecked,
-   ["investigation_instructions"] = {jsonCleanup, validateUnchecked},
-   ["investigation_skills"] = validateUnchecked,
-   ["investigation_period"] = validateChoiceInline({"min", "5min", "hourly", "daily"}),
-   ["investigation_scope"] = validateChoiceInline({"read_only"}),
-   ["investigation_notify"] = validateChoiceInline({"findings", "always"}),
-   ["investigation_recipient"] = validateEmptyOr(validateUnquoted),
-   ["investigation_provider"] = validateEmptyOr(validateSingleWord),
-   ["investigation_enabled"] = validateBool,
-   ["investigation_edit"] = validateBool,
-   ["investigation_paused"] = validateBool,
-   ["investigation_run_id"] = validateSingleWord,
-   ["investigation_limit"] = validateNumber,
+   ["investigation_name"] = validateSingleWord, -- Name of the nAnalyst investigation
+   ["investigation_action"] = validateChoiceInline({"save", "toggle", "delete", "run", "test", "pause"}), -- Action: save, toggle, delete, run, test or pause
+   ["investigation_description"] = validateUnchecked, -- Description of the investigation
+   ["investigation_instructions"] = {jsonCleanup, validateUnchecked}, -- Instructions given to the model
+   ["investigation_skills"] = validateUnchecked, -- Comma separated skills the investigation can use
+   ["investigation_period"] = validateChoiceInline({"min", "5min", "hourly", "daily"}), -- Run period: min, 5min, hourly or daily
+   ["investigation_scope"] = validateChoiceInline({"read_only"}), -- Scope of the tools: read_only
+   ["investigation_notify"] = validateChoiceInline({"findings", "always"}), -- When to notify: findings or always
+   ["investigation_recipient"] = validateEmptyOr(validateUnquoted), -- Notification recipient of the findings
+   ["investigation_provider"] = validateEmptyOr(validateSingleWord), -- LLM provider (empty: the default one)
+   ["investigation_enabled"] = validateBool, -- Enable the investigation (true/false)
+   ["investigation_edit"] = validateBool, -- Edit an existing investigation instead of adding one (true/false)
+   ["investigation_paused"] = validateBool, -- Pause the investigation (true/false)
+   ["investigation_run_id"] = validateSingleWord, -- Id of one run of the investigation
+   ["investigation_limit"] = validateNumber, -- Maximum number of runs returned
 
    -- nAnalyst MCP client servers (mcp_servers.lua checks the values again before saving)
-   ["mcp_server_id"] = validateSingleWord,
-   ["mcp_name"] = validateUnquoted,
-   ["mcp_url"] = validateUnquoted,
-   ["mcp_enabled"] = validateBool,
-   ["mcp_header_name"] = validateEmptyOr(validateSingleWord),
+   ["mcp_server_id"] = validateSingleWord, -- Id of the MCP server
+   ["mcp_name"] = validateUnquoted, -- Name of the MCP server
+   ["mcp_url"] = validateUnquoted, -- URL of the MCP server
+   ["mcp_enabled"] = validateBool, -- Enable the MCP server (true/false)
+   ["mcp_header_name"] = validateEmptyOr(validateSingleWord), -- Name of the HTTP header that carries the MCP token
    ["mcp_header_value"] = validateUnchecked, -- secret, only sent as an HTTP header (control chars refused)
-   ["mcp_timeout"] = validateNumber,
+   ["mcp_timeout"] = validateNumber, -- Timeout of the MCP calls (seconds)
    ["mcp_enabled_tools"] = validateUnchecked, -- comma separated tool names, only compared with the cached list
 
    -- AI Audit Log deep-link filter (page-ai-audit.vue)
@@ -3143,7 +3149,7 @@ local known_parameters = {
    ["email_recipient"] = validateSingleWord,
    ["email"] = validateSingleWord,
    ["auth_token"] = validateSingleWord,
-   ["force_new"] = validateBool,
+   ["force_new"] = validateBool, -- Ask the shop for a new auth token even if one is stored (true/false)
    ["smtp_server"] = validateServer,
    ["smtp_port"] = validateEmptyOr(validation_utils.validatePortRange),
    ["smtp_username"] = validateEmptyOr(validateSingleWord),
@@ -3230,7 +3236,7 @@ local known_parameters = {
 
    -- Save columns config new tables
    ["visible_columns_ids"] = validateColumnsIds,
-   ["table_id"] = validateTableId,
+   ["table_id"] = validateTableId, -- Id of the GUI table (httpdocs/tables_config) the settings belong to
 
    -- Error report
    ["message"] = validateSingleWord,
@@ -3278,12 +3284,12 @@ local known_parameters = {
    ["unicast_only"] = validateBool,
    ["iflocalstat_mode"] = validateIfaceLocalStatsMode, -- A mode for iface_local_stats.lua
    ["clisrv"] = validateClientOrServer, -- Client or Server filter
-   ["client"] = validateHost,
-   ["server"] = validateHost,
+   ["client"] = validateHost, -- Only the flows of this client host
+   ["server"] = validateHost, -- Only the flows of this server host
    ["report"] = validateReportMode, -- A mode for traffic report
    ["use_server_timezone"] = validateBool,
    ["report_zoom"] = validateBool, -- True if we are zooming in the report
-   ["format"] = validatePrintFormat, -- a print format
+   ["format"] = validatePrintFormat, -- Answer format (e.g. json or txt)
    ["nedge_config_action"] = validatenEdgeAction, -- system_setup_ui_utils.lua
    ["locale"] = validateCountry, -- locale used in test_locale.lua
    ["render"] = validateBool, -- True if report should be rendered
@@ -3291,8 +3297,8 @@ local known_parameters = {
    ["daily"] = validateBool, -- used by report.lua
    ["json"] = validateBool, -- True if json output should be generated
    ["extended"] = validateBool, -- Flag for extended report
-   ["tracked"] = validateNumber, --
-   ["ajax_format"] = validateAjaxFormat, -- iface_hosts_list
+   ["tracked"] = validateNumber, -- Host status filter (number, as used by the hosts list)
+   ["ajax_format"] = validateAjaxFormat, -- Answer format requested by the GUI table
    ["host_stats_flows"] = validateBool, -- True if host_get_json should return statistics regarding host flows
    ["showall"] = validateBool, -- report.lua
    ["addvlan"] = validateBool, -- True if VLAN must be added to the result
@@ -3304,7 +3310,7 @@ local known_parameters = {
    ["id_to_delete"] = validateIdToDelete, -- alert_utils.lua, alert ID to delete
    ["to_delete"] = validateLocalGlobal, -- alert_utils.lua, set if alert configuration should be dropped
    ["SaveAlerts"] = validateEmpty, -- alert_utils.lua, set if alert configuration should change
-   ["host_pool_id"] = validateNumber, -- change_user_prefs, new pool id for host
+   ["host_pool_id"] = validateNumber, -- Host pool id
    ["host_pool_label"] = validateSingleWord,
    ["old_host_pool_id"] = validateNumber, -- change_user_prefs, old pool id for host
    ["del_l7_proto"] = validateShapedElement, -- if_stats.lua, ID of the protocol to delete from rule
@@ -3326,7 +3332,7 @@ local known_parameters = {
    ["host_quota"] = validateEmptyOr(validateNumber), -- max traffi quota for host
    ["allowed_interface"] = validateEmptyOr(validateInterface), -- the interface an user is allowed to configure
    ["allowed_networks"] = validateNetworksList, -- a list of networks the user is allowed to monitor
-   ["allowed_host_pools"] = validateEmptyOr(validateListOfTypeInline(validateNumber)),
+   ["allowed_host_pools"] = validateEmptyOr(validateListOfTypeInline(validateNumber)), -- Comma separated host pool ids the user can see (empty: all)
    ["switch_interface"] = validateInterface, -- a new active ntopng interface
    ["switch_instance"] = validateInterface, -- a new active ntopng infrastructure instance
    ["qos_class_id"] = validateNumber,
@@ -3351,8 +3357,8 @@ local known_parameters = {
    ["delete_user"] = validateSingleWord,
    ["drop_flow_policy"] = validateBool, -- true if target flow should be dropped
    ["drop_host_policy"] = validateBool, -- true if target flow should be dropped
-   ["traffic_type"] = validateBroadcastUnicast, -- flows_stats.lua
-   ["alert_type"] = validateAlertTypeAndSeverity, -- flows_stats.lua
+   ["traffic_type"] = validateBroadcastUnicast, -- Traffic direction: one_way or bidirectional
+   ["alert_type"] = validateAlertTypeAndSeverity, -- Alert type id
    ["flow_status"] = validateAlertType, -- flows_stats.lua
    ["alert_type_severity"] = validateAlertTypeSeverity, -- flows_stats.lua
    ["alert_type_num"] = validateAlertTypeNumber, -- charts
@@ -3438,8 +3444,11 @@ local known_parameters = {
    ["top_hidden"] = validateBool,
    ["packets_drops_perc"] = validateEmptyOr(validateNumber),
    ["operating_system"] = validateNumber,
-   ["action"] = validateSingleWord, -- generic
-   ["table"] = validateSingleWord,
+   ["action"] = validateSingleWord, -- Action requested (the values depend on the endpoint)
+   ["demo_id"] = validateSingleWord, -- Demo tour id (e.g. ntopng_overview)
+   ["step_index"] = validateNumber, -- Demo tour step reached
+   ["schema"] = validateSingleWord, -- Timeseries schema name (e.g. host:traffic)
+   ["table"] = validateSingleWord, -- Database table name (letters, digits and underscores)
    ["devices"] = {jsonCleanup, validateJSON},
    ["devices_csv"] = {jsonCleanup, validateUnquoted},
    ["sites_csv"] = validateUnquoted,
@@ -3450,7 +3459,7 @@ local known_parameters = {
    ["ts_compare"] = validateZoom,
    -- batch.lua POST body: queries array and per-query fields
    ["queries"]   = validateUnchecked,   -- array of {id, ts_schema, ts_query, ...}
-   ["no_fill"] = validateBool,
+   ["no_fill"] = validateBool, -- Do not fill the missing points of the timeseries (true/false)
    ["detail_view"] = validateSingleWord,
    ["initial_point"] = validateBool,
    ["extract_now"] = validateBool,
@@ -3461,9 +3470,9 @@ local known_parameters = {
    ["allow_admin_access"] = validateBool,
    ["accept_tos"] = validateBool,
    ["no_timeout"] = validateBool,
-   ["bubble_mode"] = validateNumber,
+   ["bubble_mode"] = validateNumber, -- Bubble chart mode id (e.g. 0 all flows, 1 unreachable flows, 2 alerted flows)
    ["supernode"] = validateSingleWord,
-   ["ts_aggregation"] = validateChoiceInline({"raw", "1h", "1d"}),
+   ["ts_aggregation"] = validateChoiceInline({"raw", "1h", "1d"}), -- Timeseries aggregation: raw, 1h or 1d
    ["fw_rule_id"] = validateSingleWord,
    ["external_port"] = validation_utils.validatePortRange,
    ["internal_port"] = validation_utils.validatePortRange,
@@ -3490,15 +3499,15 @@ local known_parameters = {
    ["old_syslog_producer"] = validateSingleWord,
    ["old_syslog_producer_host"] = validateSingleWord,
    ["query_preset"] = validateEmptyOr(validateSingleWord),
-   ["new_charts"] = validateBool,
-   ["sankey_version"] = validateNumber,
-   ["blacklist_name"] = validateUnquoted,
+   ["new_charts"] = validateBool, -- Return the pie data in the format of the new charts (true/false)
+   ["sankey_version"] = validateNumber, -- Sankey layout version requested by the chart
+   ["blacklist_name"] = validateUnquoted, -- Name of the blacklist
    ["reset_url"] = validateBool,
    ["as"] = validateNumber,
-   ["exporter_source_id"] = validateUUID,
+   ["exporter_source_id"] = validateUUID, -- UUID of the flow exporter source
    ["probe_uuid"] = validateUUID,
    ["probe_source_id"] = validateUUID,
-   ["telemetry"] = validateBool,
+   ["telemetry"] = validateBool, -- Include the flow telemetry data (true/false)
    ["preset"] = validateSingleWord,
     ["rules"] = validateUnquoted,
     ["include_empty_ts"] = validateBool,
@@ -3520,7 +3529,7 @@ local known_parameters = {
     -- exporter sites
     ["latitude"] = validateSingleWord,
     ["longitude"] = validateSingleWord,
-    ["site"] = validateSingleWord,
+    ["site"] = validateSingleWord, -- Site name
     ["next_hop_site"] = validateSingleWord,
     ["site_id"] = validateSingleWord,
     ["site_parent"] = validateNumber,
@@ -3561,14 +3570,14 @@ local known_parameters = {
     ["is_csv"] = validateBool,
 
     -- json POST DATA
-    ["payload"] = {jsonCleanup, validateJSON},
+    ["payload"] = {jsonCleanup, validateJSON}, -- JSON object with the parameters, for x-www-form-urlencoded requests (its fields are copied into _GET/_POST)
     ["JSON"] = {jsonCleanup, validateJSON},
     ["host_threshold_rules"] = {jsonCleanup, validateJSON},
     ["content"] = validateUnchecked,
 
     -- POST pcap
     ["pcap"] = validatePcap,
-    ["uploaded_file"] = validateUploadedFile,
+    ["uploaded_file"] = validateUploadedFile, -- File uploaded with the request (multipart/form-data)
     ["create_new_iface"] = validateBool,
 
     -- See https://github.com/ntop/ntopng/issues/4275
@@ -3585,10 +3594,10 @@ local known_parameters = {
     ["sort"] = validateSingleWord,
     ["order"] = validateSortOrder,
     ["length"] = validateNumber,
-    ["draw"] = validateNumber,
+    ["draw"] = validateNumber, -- DataTables request counter, sent back as it is in the answer
     ["visible_columns"] = validateEmptyOr(validateListOfTypeInline(validateSingleWord)),
     ["instance_name"] = validateSingleWord, -- used in flow explorer
-    ["hide_exporters_name"] = validateBool,
+    ["hide_exporters_name"] = validateBool, -- Hide the flow exporter names in the filters (true/false)
     ["append_only"] = validateBool,
     ["remove_only"] = validateBool,
     ["dns_list"] = validateEmptyOr(validateListOfTypeInline(validateIpAddressWithOptionalVlan)),
@@ -3694,7 +3703,7 @@ local special_parameters = { --[[Suffix validator]]
     -- only client parameters
     ["timeseries_groups"] = {validateUnchecked, validateUnchecked},
     ["timeseries_groups_mode"] = {validateUnchecked, validateUnchecked},
-    ["subnet"] = {validateUnchecked, validateUnchecked}
+    ["subnet"] = {validateUnchecked, validateUnchecked} -- Network in CIDR format
 }
 
 -- #################################################################

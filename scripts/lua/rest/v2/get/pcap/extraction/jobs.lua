@@ -13,6 +13,9 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- The DataTables version, with formatted values, is rest/v2/get/pcap/extraction/tasks.lua.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/pcap/extraction/jobs.lua?ifid=0"
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--
 
 -- No lua_utils: http_lint validates _GET, recording_utils loads what it needs
 require "http_lint"

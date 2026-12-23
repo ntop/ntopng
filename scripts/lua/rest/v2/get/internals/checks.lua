@@ -1,6 +1,13 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Get the checks statistics
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/internals/checks.lua?ifid=0&check_target=Host"
+--
+-- Params (GET query):
+--   ifid          integer  Interface (default: the system one)
+--   check_target  string   Only the checks of this target (e.g. Host)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

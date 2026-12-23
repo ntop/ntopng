@@ -15,7 +15,12 @@ local auth = require "auth"
 
 --
 -- Read alerts data
--- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/as/alert/alert_details.lua?ifid=1&status=historical&row_id=1&tstamp=1700000000"
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/as/alert/alert_details.lua?ifid=0&tstamp=1"
+--
+-- Params (GET query):
+--   ifid    number  required  An ntopng interface ID
+--   row_id  string            A number used to identify a record in a database
+--   tstamp  number  required  A timestamp value
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

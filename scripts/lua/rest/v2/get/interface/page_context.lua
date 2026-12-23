@@ -12,6 +12,9 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- computed them. Only raw values: the page builds labels and reasons.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/interface/page_context.lua?ifid=0"
 --
+-- Params (GET query):
+--   ifid  number  required  An ntopng interface ID
+--
 
 -- No lua_utils (hundreds of ms to load): http_lint validates _GET, the helpers come
 -- from check_redis_prefs (timeseries/alerts prefs), label_utils (name), recording_utils

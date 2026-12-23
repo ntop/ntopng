@@ -1,6 +1,11 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Import the SNMP configuration providing a JSON file
+-- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/import/snmp/config.lua
+--
+-- Params (POST JSON body): none
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/import_export/?.lua;" .. package.path

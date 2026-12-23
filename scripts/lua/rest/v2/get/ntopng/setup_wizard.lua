@@ -18,6 +18,8 @@ local setup_wizard_utils = require "setup_wizard_utils"
 -- the runtime preferences.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/setup_wizard.lua
 --
+-- Params (GET query): none
+--
 
 if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)

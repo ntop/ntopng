@@ -1,6 +1,11 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Delete all defined recipients and reset them to factory-defaults
+-- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/delete/recipients.lua
+--
+-- Params (POST JSON body): none
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

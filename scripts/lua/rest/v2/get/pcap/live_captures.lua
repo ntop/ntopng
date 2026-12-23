@@ -3,6 +3,12 @@
 --
 -- Live captures (pcap downloads) running on the interface
 --
+-- Get the running live captures
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/pcap/live_captures.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid  integer  Interface identifier (default: the current interface)
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

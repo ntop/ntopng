@@ -1,6 +1,12 @@
 --
 -- (C) 2021 - ntop.org
 --
+-- Start a network discovery
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/network/discovery/run_discovery.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid  integer  required  Interface
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

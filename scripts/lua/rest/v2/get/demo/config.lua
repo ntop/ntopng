@@ -5,18 +5,22 @@
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST: this script does not load lua_utils
 
 local rest_utils = require "rest_utils"
 local demo_utils = require "demo_utils"
 
 --
 -- Get the full step config for a demo tour, plus the current user's saved progress
--- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/demo/config.lua?id=ntopng_overview"
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/demo/config.lua?demo_id=ntopng_overview"
+--
+-- Params (GET query):
+--   demo_id  string  required  Demo tour id (e.g. ntopng_overview)
 --
 
 local res = {}
 
-local demo_id = _GET["id"]
+local demo_id = _GET["demo_id"]
 local username = _SESSION and _SESSION["user"]
 
 if isEmptyString(demo_id) then

@@ -11,6 +11,12 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- flows/contacts counters).
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": 0, "host": "192.168.1.1@0", "resetstats_mode": "reset_all"}' http://localhost:3000/lua/rest/v2/set/host/reset_stats.lua
 --
+-- Params (POST JSON body):
+--   ifid             integer  required  Interface identifier
+--   host             string   required  Host address (IP or IP@VLAN if traffic is tagged)
+--   resetstats_mode  string             What to reset (default reset_all)
+--   csrf             string             CSRF token (not needed with HTTP authentication)
+--
 
 require "http_lint"
 require "label_utils"

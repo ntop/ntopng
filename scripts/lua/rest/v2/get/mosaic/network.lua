@@ -9,6 +9,20 @@
 -- range, paged by the database, else those of the live flows (the TLS server name, else the HTTP host).
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/mosaic/network.lua?ifid=0&epoch_begin=1790000000&epoch_end=1790003600&start=0&length=25"
 --
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   epoch_begin  integer            Start of the time range (Unix epoch, with epoch_end, needs ClickHouse)
+--   epoch_end    integer            End of the time range (Unix epoch)
+--   start        integer            Starting record (e.g. start=100, it will start returning records from the 101st)
+--   length       integer            Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit)
+--   sort         string             Column to sort by
+--   order        string             asc or desc
+--   map_search   string             Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573)
+--   sortColumn   string             A sort column
+--   sortOrder    string             A sort order
+--   currentPage  integer            The currently displayed page number (used for pagination)
+--   perPage      integer            Number of results per page (used for pagination)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

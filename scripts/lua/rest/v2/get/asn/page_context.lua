@@ -20,6 +20,10 @@ local auth = require "auth"
 -- ClickHouse ASN data. Internal (page UI)
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/asn/page_context.lua?ifid=1&asn=3"
 --
+-- Params (GET query):
+--   ifid  number  required  An ntopng interface ID
+--   asn   list              An ASN number
+--
 
 -- ?ifid= selects the interface; interface.select silently falls back to an allowed one: check it
 local ifid = _GET["ifid"]

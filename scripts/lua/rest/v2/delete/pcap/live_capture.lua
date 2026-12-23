@@ -3,6 +3,13 @@
 --
 -- Stops a live capture (POST { ifid, capture_id }), administrators only
 --
+-- Stop a live capture
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid":0,"capture_id":1}' http://localhost:3000/lua/rest/v2/delete/pcap/live_capture.lua
+--
+-- Params (POST JSON body):
+--   ifid        integer  required  Interface of the capture
+--   capture_id  integer  required  Id returned by get/pcap/live_captures.lua
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

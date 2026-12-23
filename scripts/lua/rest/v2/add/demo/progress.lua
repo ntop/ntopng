@@ -5,24 +5,30 @@
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST: this script does not load lua_utils
 
 local rest_utils = require "rest_utils"
 local demo_utils = require "demo_utils"
 
 --
 -- Update a user's progress on a demo tour: advance a step, mark complete, or dismiss ("never show again")
--- Example: curl -u admin:admin -X POST --data-urlencode "id=ntopng_overview" \
+-- Example: curl -u admin:admin -X POST --data-urlencode "demo_id=ntopng_overview" \
 --   --data-urlencode "action=step" --data-urlencode "step_index=2" \
 --   http://localhost:3000/lua/rest/v2/add/demo/progress.lua
+--
+-- Params (POST JSON body):
+--   demo_id     string  required  Demo tour id (e.g. ntopng_overview)
+--   action      string            step, complete, dismiss or reset (replay from scratch)
+--   step_index  number            Step reached (action step)
 --
 -- action: "step" (requires step_index) | "complete" | "dismiss" | "reset" (replay from scratch)
 --
 
 local res = {}
 
-local demo_id = _POST["id"]
-local action = _POST["action"]
-local step_index = _POST["step_index"]
+local demo_id = _POST["demo_id"]
+local action = _POST["action"] -- step, complete, dismiss or reset (replay from scratch)
+local step_index = _POST["step_index"] -- Step reached (action step)
 local username = _SESSION and _SESSION["user"]
 
 if isEmptyString(demo_id) or isEmptyString(action) then

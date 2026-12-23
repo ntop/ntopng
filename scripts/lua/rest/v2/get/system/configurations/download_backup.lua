@@ -1,6 +1,13 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get system configuration automatic backup
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/system/configurations/download_backup.lua?epoch=1&download=true"
+--
+-- Params (GET query):
+--   epoch     integer  required  The epoch of the backup
+--   download  boolean  required  Download the backup or just retrive info
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/system_config/?.lua;" .. package.path

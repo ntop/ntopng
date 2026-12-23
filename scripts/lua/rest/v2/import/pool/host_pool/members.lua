@@ -1,6 +1,13 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Import host pool members
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"pool":1,"host_pool_members":"<host_pool_members>"}' http://localhost:3000/lua/rest/v2/import/pool/host_pool/members.lua
+--
+-- Params (POST JSON body):
+--   pool               integer  required  Pool identifier
+--   host_pool_members  string   required  A newline-separated list of host pool members
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package.path

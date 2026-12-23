@@ -11,6 +11,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- and which views it has (the old host_details.lua navbar). Internal: only meaningful for the page.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/page_context.lua?ifid=0&host=192.168.1.1@0"
 --
+-- Params (GET query):
+--   ifid  number  required  An ntopng interface ID
+--   host  string  required  an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
+--
 
 require "http_lint"
 -- lua_utils: fingerprint_utils requires it anyway

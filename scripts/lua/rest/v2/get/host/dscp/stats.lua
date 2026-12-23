@@ -14,6 +14,12 @@ local dscp_consts = require "dscp_consts"
 -- Read DSCP statistics for a hsot
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1", "host" : "192.168.56.103", "direction": "recv"}' http://localhost:3000/lua/rest/v2/get/host/dscp/stats.lua
 --
+-- Params (GET query):
+--   ifid       integer  required  Interface identifier
+--   host       string   required  Host address
+--   vlan       integer            VLAN ID
+--   direction  boolean            Select direction: 'sent' or 'recvd' (default)
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

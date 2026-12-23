@@ -13,7 +13,13 @@ local all_alert_store = require "all_alert_store".new()
 
 --
 -- Read alerts count by time
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/alert/severity/counters.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/alert/severity/counters.lua?ifid=0&status=historical&epoch_begin=1735689600&epoch_end=1735693200"
+--
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   status       string   required  Status filter (historical, historical-flows)
+--   epoch_begin  integer  required  Start time (epoch)
+--   epoch_end    integer  required  End time (epoch)
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

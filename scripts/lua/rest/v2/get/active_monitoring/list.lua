@@ -1,6 +1,14 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- List the active monitoring measurements
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/active_monitoring/list.lua?ifid=0&measurement=icmp&only_alerted_hosts=true"
+--
+-- Params (GET query):
+--   ifid                string   Interface ID
+--   measurement         string   Only this measurement type (e.g. icmp, http)
+--   only_alerted_hosts  boolean  Only the measurements with engaged alerts
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

@@ -13,6 +13,12 @@
 -- hidden+reason into drop-entirely vs keep-but-dimmed — see its doc comment.
 -- No flag-name indirection: write whatever Lua condition you need.
 --
+-- Menu and shared page flags
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/menu.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid  string  Interface ID
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/pro/scripts/lua/enterprise/modules/?.lua;" .. package.path

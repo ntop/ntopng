@@ -12,6 +12,8 @@ local rc = rest_utils.consts.success.ok
 -- Restart ntopng
 -- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/get/ntopng/restart.lua
 --
+-- Params (GET query): none
+--
 
 if not isAdministrator() then
     rest_utils.answer(rest_utils.consts.err.not_granted)

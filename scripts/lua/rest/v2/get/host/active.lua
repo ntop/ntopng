@@ -15,6 +15,26 @@ local host_pools_instance = host_pools:create()
 -- Read list of active hosts
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/host/active.lua
 --
+-- Params (GET query):
+--   ifid          integer  required  Interface identifier
+--   currentPage   integer            Pagination: page (optional)
+--   perPage       integer            Pagination: items per page (optional)
+--   sortColumn    string             Pagination: column for sorting (e.g. ip, name, since, last, alerts, country, vlan, num_flows, traffic, thpt) (optional)
+--   sortOrder     string             Pagination: sorting order: 'asc' or 'desc' (optional)
+--   all           boolean            Get all hosts (optional)
+--   mode          string             Mode filter: all, local, remote, broadcast_domain, filtered, blacklisted, dhcp (optional)
+--   version       string             IP version: 4 or 6
+--   protocol      string             An nDPI application protocol ID or name
+--   traffic_type  string             Traffic direction: one_way or bidirectional
+--   asn           string             An ASN number
+--   vlan          integer            A VLAN id
+--   network       string             A network ID/name
+--   network_cidr  string             An IPv4 or IPv6 subnet in CIDR format
+--   pool          integer            A pool ID
+--   country       string             Country code
+--   os            integer            An Operating System id
+--   mac           string             a MAC address
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

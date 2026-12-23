@@ -10,6 +10,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- the PCAP extracted so far is kept (status "stopped").
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "0", "job_id": "3"}' http://localhost:3000/lua/rest/v2/set/pcap/extraction/stop_job.lua
 --
+-- Params (POST JSON body):
+--   ifid    integer  required  Interface identifier
+--   job_id  integer  required  Job ID
+--
 
 -- http_lint: validates the JSON body (CSRF included) into _POST
 require "http_lint"

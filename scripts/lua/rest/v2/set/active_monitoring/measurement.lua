@@ -1,6 +1,20 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Add or edit an Active Monitoring measurement
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"action":"<action>","am_host":"<am_host>","measurement":"icmp"}' http://localhost:3000/lua/rest/v2/set/active_monitoring/measurement.lua
+--
+-- Params (POST JSON body):
+--   action           string  required  add or edit
+--   am_host          string  required  Host or URL to measure
+--   measurement      string  required  Measurement type (e.g. icmp, cicmp, http, https, throughput, speedtest)
+--   ifname           string            Interface used for the measurement
+--   threshold        string            Alert threshold (unit of the measurement)
+--   granularity      string            How often to measure (e.g. min, 5mins, hour)
+--   tag_ids          string            Comma separated ids of the tags added to the alerts of the measurement, empty for none. Not sent: an edit keeps the current tags
+--   old_host         string            With action=edit: the current host
+--   old_measurement  string            With action=edit: the current measurement
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

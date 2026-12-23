@@ -12,8 +12,11 @@ local rest_utils = require "rest_utils"
 
 --
 -- Get local stats distribution for an interface
--- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v1/get/interface/localstats.lua?ifid=1&iflocalstat_mode=distribution"
--- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v1/get/interface/localstats.lua?ifid=1"
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/interface/iface_local_stats.lua?ifid=0&iflocalstat_mode=<iflocalstat_mode>"
+--
+-- Params (GET query):
+--   ifid              number  An ntopng interface ID
+--   iflocalstat_mode  string  A mode for iface_local_stats.lua
 --
 
 local rc = rest_utils.consts.success.ok

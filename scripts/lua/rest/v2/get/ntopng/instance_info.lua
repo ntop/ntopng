@@ -1,6 +1,11 @@
 --
 -- (C) 2020-26 - ntop.org
 --
+-- Get the instance summary
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/instance_info.lua"
+--
+-- Params (GET query): none
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

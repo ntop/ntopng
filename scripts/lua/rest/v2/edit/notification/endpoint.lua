@@ -10,10 +10,11 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 --
 -- Edit a notification connection (endpoint): name and params (all of them: missing optional
 -- params are cleared). Builtin connections can not be edited.
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"csrf":"...",
---   "endpoint_id":"2","endpoint_conf_name":"Slack","slack_sender_username":"ntopng",
---   "slack_webhook":"https://hooks.slack.com/..."}'
---   "http://localhost:3000/lua/rest/v2/edit/notification/endpoint.lua"
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"endpoint_id":1}' http://localhost:3000/lua/rest/v2/edit/notification/endpoint.lua
+--
+-- Params (POST JSON body):
+--   endpoint_id         integer  required  Connection id
+--   endpoint_conf_name  string             Connection name
 --
 
 -- lua_utils (~14 ms) is loaded anyway: endpoints.get_types() loads the channel modules

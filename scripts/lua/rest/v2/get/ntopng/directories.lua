@@ -15,6 +15,8 @@ local alert_consts = require "alert_consts"
 -- Returns ntopng directory paths for the Directories page.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/directories.lua
 --
+-- Params (GET query): none
+--
 
 -- Developer pages (Developer > Catalog): users with the developer capability
 if not auth.has_capability(auth.capabilities.developer) then

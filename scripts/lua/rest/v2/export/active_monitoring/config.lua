@@ -15,6 +15,9 @@ local import_export_rest_utils = require "import_export_rest_utils"
 -- Export Active Monitoring configuration
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/export/active_monitoring/config.lua
 --
+-- Params (GET query):
+--   download  boolean  Download as file (no REST envelope)
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

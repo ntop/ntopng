@@ -17,6 +17,9 @@ local toasts_manager = require("toasts_manager")
 -- (the toasts of a single page come with its full load)
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/toasts.lua?ifid=1"
 --
+-- Params (GET query):
+--   ifid  number  An ntopng interface ID
+--
 
 local ifid = _GET["ifid"]
 

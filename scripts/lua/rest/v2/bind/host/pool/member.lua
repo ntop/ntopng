@@ -1,6 +1,13 @@
 --
 -- (C) 2013-21 - ntop.org
 --
+-- Bind a member to an host pool
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/bind/host/pool/member.lua?pool=1&member=<member>"
+--
+-- Params (GET query):
+--   pool    integer  required  Host Pool ID
+--   member  string   required  IP/MAC/Network CIDR to add to the Host Pool ID
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

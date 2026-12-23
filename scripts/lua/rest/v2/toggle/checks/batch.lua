@@ -26,6 +26,11 @@ local auth        = require "auth"
 --     -d 'script_keys=check_a,check_b' \
 --     -d 'enabled=false'
 --
+-- Params (POST JSON body):
+--   check_subdir  string  required  Subdir of the checks (e.g. host, flow)
+--   script_keys   string  required  Comma separated check keys
+--   enabled       string  required  true or false
+--
 
 if not auth.has_capability(auth.capabilities.checks) then
    rest_utils.answer(rest_utils.consts.err.not_granted)

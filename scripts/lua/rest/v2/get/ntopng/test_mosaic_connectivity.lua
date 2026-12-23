@@ -9,6 +9,12 @@
 --   url            - ntop Mosaic base URL (required)
 --   mosaic_api_key - ntop Mosaic API key (required)
 --
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/test_mosaic_connectivity.lua?url=<url>&mosaic_api_key=<mosaic_api_key>"
+--
+-- Params (GET query):
+--   url             string  An URL
+--   mosaic_api_key  string  Mosaic API key to test
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

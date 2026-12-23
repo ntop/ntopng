@@ -11,6 +11,14 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 -- host pool (not on view interfaces). JSON POST with the CSRF token.
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": 0, "host": "AA:BB:CC:DD:EE:FF", "custom_name": "printer", "device_type": 1, "pool": 0}' http://localhost:3000/lua/rest/v2/set/mac/config.lua
 --
+-- Params (POST JSON body):
+--   ifid         integer  required  Interface identifier
+--   host         string   required  MAC address
+--   custom_name  string             Alias (optional, empty: removed)
+--   device_type  integer            Device type id (optional)
+--   pool         integer            Host pool id (optional)
+--   csrf         string             CSRF token (not needed with HTTP authentication)
+--
 
 require "http_lint"
 local rest_utils = require "rest_utils"

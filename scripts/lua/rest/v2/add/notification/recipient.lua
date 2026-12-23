@@ -12,10 +12,14 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 -- a new one created in the same call (endpoint_conf_type + its params): when the recipient
 -- can not be added, the new connection is removed again. recipient_policies: the notification
 -- policies delivering to it.
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"csrf":"...",
---   "recipient_name":"Ops","endpoint_conf_type":"slack","slack_sender_username":"ntopng",
---   "slack_webhook":"https://hooks.slack.com/...","recipient_policies":"0,2"}'
---   "http://localhost:3000/lua/rest/v2/add/notification/recipient.lua"
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"recipient_name":"<recipient_name>"}' http://localhost:3000/lua/rest/v2/add/notification/recipient.lua
+--
+-- Params (POST JSON body):
+--   recipient_name      string   required  Recipient name (unique)
+--   endpoint_id         integer            Existing connection id (omit to create a new connection)
+--   endpoint_conf_type  string             Channel type of the new connection (email, slack, telegram, webhook...)
+--   endpoint_conf_name  string             Name of the new connection (default: the recipient name)
+--   recipient_policies  string             Comma separated ids of the notification policies delivering to the recipient (e.g. 0,2)
 --
 
 -- lua_utils (~14 ms) is loaded anyway: endpoints.get_types() loads the channel modules

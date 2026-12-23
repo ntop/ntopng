@@ -13,6 +13,8 @@ local demo_utils = require "demo_utils"
 -- List every registered demo tour with its should_show status for the current user
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/demo/status.lua"
 --
+-- Params (GET query): none
+--
 
 local res = {}
 

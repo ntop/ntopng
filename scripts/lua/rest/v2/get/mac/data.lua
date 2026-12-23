@@ -14,6 +14,10 @@ local rest_utils = require("rest_utils")
 -- Read information about a host
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1", "mac" : "FF:FF:FF:FF:FF:FF"}' http://localhost:3000/lua/rest/v2/get/mac/data.lua
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--   mac   string             Mac Address to get information
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

@@ -1,6 +1,12 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Edit tags
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"tags":"<tags>"}' http://localhost:3000/lua/rest/v2/edit/tag/tag.lua
+--
+-- Params (POST JSON body):
+--   tags  array  required  [{tag_id, tag_name, color, description, tag_protocols, tag_risks, tag_ttl}]
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

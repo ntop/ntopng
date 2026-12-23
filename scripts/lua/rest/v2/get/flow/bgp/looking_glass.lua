@@ -4,8 +4,15 @@
 -- BGP Looking Glass: the routes (one row per prefix and peer) of the RIB entry of an IP.
 -- Raw values only, the page (page-bgp-looking-glass.vue) formats them.
 --
+-- Get the BGP routes of an IP address
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/bgp/looking_glass.lua?host=192.168.1.10"
+--
+-- Params (GET query):
+--   host  string  required  IPv4 or IPv6 address
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST: this script does not load lua_utils
 
 require "ntop_utils"
 local json = require "dkjson"

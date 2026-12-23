@@ -12,6 +12,10 @@ local rest_utils = require("rest_utils")
 -- Set host alias
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid" : "9", "custom_name" : "Mario's Interface"}' http://localhost:3000/lua/rest/v2/set/interface/alias.lua
 --
+-- Params (POST JSON body):
+--   ifid         string  required  Interface ID
+--   custom_name  string  required  Custom name
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

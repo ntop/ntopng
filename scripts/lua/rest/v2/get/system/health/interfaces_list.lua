@@ -3,6 +3,11 @@
 --
 -- Health > Interfaces Status: one record per monitored interface (raw counters)
 --
+-- Get the counters of every interface
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/system/health/interfaces_list.lua"
+--
+-- Params (GET query): none
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

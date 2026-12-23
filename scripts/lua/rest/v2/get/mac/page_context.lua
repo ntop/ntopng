@@ -11,6 +11,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- which views it has (the old mac_details.lua navbar). Internal: only meaningful for the page.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/mac/page_context.lua?ifid=0&host=AA:BB:CC:DD:EE:FF"
 --
+-- Params (GET query):
+--   ifid  number  required  An ntopng interface ID
+--   host  string  required  an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
+--
 
 require "http_lint"
 require "lua_utils_get"

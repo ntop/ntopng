@@ -1,6 +1,35 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the active hosts list
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/active_list.lua?ifid=0&start=0&length=10"
+--
+-- Params (GET query):
+--   ifid           integer  Interface identifier (optional, default: the selected one). An interface the user cannot access answers INVALID_INTERFACE
+--   start          integer  Pagination: index of the first host (optional)
+--   length         integer  Pagination: number of hosts (optional)
+--   sort           string   Sort column: ip_address, hostname, vlan, num_flows, alerts, score, first_seen, throughput, bytes, location (nEdge only). Any other value sorts by ip_address (optional)
+--   order          string   Sort order: asc or desc (optional)
+--   map_search     string   Text search on the hosts (optional)
+--   mode           string   Hosts filter: local, local_no_tx, local_no_tcp_tx, remote, remote_no_tx, remote_no_tcp_tx, broadcast_domain, broadcast_multicast, filtered, blacklisted, dhcp (optional)
+--   version        integer  IP version: 4 or 6 (optional)
+--   traffic_type   string   Direction: one_way or bidirectional (optional)
+--   vlan           integer  VLAN id (optional)
+--   network        integer  Local network id (optional)
+--   network_cidr   string   Network in CIDR format (optional)
+--   pool           integer  Host pool id (optional)
+--   asn            integer  Autonomous System number (optional)
+--   country        string   Country code, e.g. IT (optional)
+--   os             integer  Operating system id (optional)
+--   mac            string   MAC address (optional)
+--   protocol       integer  nDPI application protocol id (optional)
+--   deviceIP       string   Flow exporter IP (optional)
+--   location       string   nEdge only: lan, wan or unknown (optional)
+--   label          integer  Host tag id (optional)
+--   all            boolean  To remove limit on results
+--   custom_column  string   Extra column of the hosts list (one of custom_column_utils.available_custom_columns)
+--   tracked        integer  Host status filter (number, as used by the hosts list)
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

@@ -21,6 +21,15 @@
 --
 -- This is a NEW endpoint — it does not modify any existing Lua page.
 --
+-- Set a preference
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"pref_section":"<pref_section>","pref_key":"<pref_key>","pref_value":"<pref_value>"}' http://localhost:3000/lua/rest/v2/set/ntopng/preferences.lua
+--
+-- Params (POST JSON body):
+--   pref_section  string  required  Section id (get/ntopng/prefs_schema.lua)
+--   pref_key      string  required  Entry key
+--   pref_value    string  required  New value
+--   payload       string            JSON object with the parameters, for x-www-form-urlencoded requests (its fields are copied into _GET/_POST)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

@@ -11,6 +11,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 -- that can be chosen (none on view interfaces: the pool is set on the viewed ones).
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/mac/config.lua?ifid=0&host=AA:BB:CC:DD:EE:FF"
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--   host  string   required  MAC address (e.g. AA:BB:CC:DD:EE:FF)
+--
 
 require "http_lint"
 local rest_utils = require "rest_utils"

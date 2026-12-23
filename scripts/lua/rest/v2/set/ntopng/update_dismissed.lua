@@ -9,6 +9,11 @@
 --
 -- POST body: { "version": "<version_string>" }
 --
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"update_version":"<update_version>"}' http://localhost:3000/lua/rest/v2/set/ntopng/update_dismissed.lua
+--
+-- Params (POST JSON body):
+--   update_version  string  required  dismissed update version string
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

@@ -11,6 +11,11 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- alert_stats.lua computed for PageAlertStats. Only raw values (i18n keys, no labels).
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/alert/page_context.lua?ifid=0&page=flow&query_preset="
 --
+-- Params (GET query):
+--   ifid          number  required  An ntopng interface ID
+--   page          string            Page the request refers to (e.g. alerts, flows, overview)
+--   query_preset  string            Query preset id (preset/consts.lua), empty for the raw flows
+--
 
 -- http_lint (validates _GET) + the light modules of rest_utils, not the whole lua_utils
 require "http_lint"

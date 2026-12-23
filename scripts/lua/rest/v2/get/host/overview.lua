@@ -12,6 +12,11 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 -- counters=true: only the host values (polled by the page every few seconds).
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/overview.lua?ifid=0&host=192.168.1.1@0"
 --
+-- Params (GET query):
+--   ifid      integer  required  Interface identifier
+--   host      string   required  Host address (IP or IP@VLAN if traffic is tagged)
+--   counters  boolean            true: only the host values (no ext), for the live updates
+--
 
 require "http_lint"
 require "label_utils"

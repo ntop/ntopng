@@ -20,6 +20,9 @@ local auth = require "auth"
 -- Export Pool configuration
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/export/pool/config.lua
 --
+-- Params (GET query):
+--   download  boolean  Download as file (no REST envelope)
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

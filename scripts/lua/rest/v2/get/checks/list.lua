@@ -25,6 +25,11 @@ local tag_badge_utils = require "tag_badge_utils"
 --   curl -u admin:admin \
 --     'http://localhost:3000/lua/rest/v2/get/checks/list.lua?check_subdir=host&ifid=0'
 --
+-- Params (GET query):
+--   check_subdir  string   required  Family of the checks (e.g. host, flow), all for every family
+--   ifid          integer            Interface ID
+--   status        string             all (default), enabled or disabled
+--
 
 if not auth.has_capability(auth.capabilities.checks) then
    rest_utils.answer(rest_utils.consts.err.not_granted)

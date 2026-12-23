@@ -11,6 +11,8 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 -- List the notification policies, with the names of their recipients.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/notification/policies.lua"
 --
+-- Params (GET query): none
+--
 
 require "http_lint"
 local rest_utils = require "rest_utils"

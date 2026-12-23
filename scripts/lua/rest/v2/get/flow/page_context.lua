@@ -11,6 +11,9 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- flows_stats.lua computed for its views. Only raw values: labels are built by the page.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/page_context.lua?ifid=0"
 --
+-- Params (GET query):
+--   ifid  number  An ntopng interface ID
+--
 
 -- http_lint (validates _GET) + the light modules of rest_utils, not the whole lua_utils
 require "http_lint"

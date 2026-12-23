@@ -1,6 +1,12 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Delete a tag
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"tag_id":1}' http://localhost:3000/lua/rest/v2/delete/tag/tag.lua
+--
+-- Params (POST JSON body):
+--   tag_id  integer  required  Tag id
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

@@ -15,6 +15,8 @@ local lists_utils = require "lists_utils"
 -- Hot reload enabled blacklists in ntopng
 -- Example: curl -X POST -u admin:admin http://localhost:3000/lua/rest/v2/blacklist/reload.lua
 --
+-- Params (POST JSON body): none
+--
 
 if not isAdministrator() then
     rest_utils.answer(rest_utils.consts.err.not_granted)

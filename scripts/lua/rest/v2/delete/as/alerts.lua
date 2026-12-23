@@ -16,6 +16,9 @@ local as_alert_store = require "as_alert_store".new()
 -- Delete as alerts for the given interface
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/delete/as/alerts.lua
 --
+-- Params (POST JSON body):
+--   ifid  integer  required  Interface
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

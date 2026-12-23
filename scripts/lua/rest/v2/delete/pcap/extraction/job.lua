@@ -10,6 +10,11 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- installed). all=true instead of job_id: every job of the interface (the running ones are stopped).
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "0", "job_id": "3"}' http://localhost:3000/lua/rest/v2/delete/pcap/extraction/job.lua
 --
+-- Params (POST JSON body):
+--   ifid    integer  required  Interface identifier
+--   job_id  integer            Job ID
+--   all     string             true: all the jobs of the interface
+--
 
 -- http_lint: validates the JSON body (CSRF included) into _POST
 require "http_lint"

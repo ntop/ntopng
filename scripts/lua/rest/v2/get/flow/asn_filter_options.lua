@@ -17,6 +17,18 @@ local as_utils = require "as_utils"
 --   curl -u admin:admin \
 --     'http://localhost:3000/lua/rest/v2/get/flow/asn_filter_options.lua?ifid=0&asn_filter=peer_asn&map_search=goo&start=0&length=100'
 --
+-- Params (GET query):
+--   ifid          number  An ntopng interface ID
+--   asn_filter    string  AS filter whose options are listed: src_asn, dst_asn or peer_asn
+--   map_search    string  Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573)
+--   start         number  Starting record (e.g. start=100, it will start returning records from the 101st)
+--   length        number  Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit)
+--   host          string  an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
+--   talking_with  string  A filter for hosts in each of the two directions
+--   client        string  Only the flows of this client host
+--   server        string  Only the flows of this server host
+--   flow_info     string  Flow info filter (e.g. a DNS query or a TLS server name)
+--
 
 -- Filter -> ASNs of the active flows stats (getActiveFlowsStats): the peer ASNs are the transit ones
 local FLOW_STATS_KEYS = { src_asn = "src_asn", dst_asn = "dst_asn", peer_asn = "transit_asn" }
@@ -43,7 +55,7 @@ if ifid then
 end
 
 -- The same flows of the filters (flow_filters.lua)
-local flowstats = interface.getActiveFlowsStats(_GET["host"], nil, false, _GET["talkingWith"], _GET["client"],
+local flowstats = interface.getActiveFlowsStats(_GET["host"], nil, false, _GET["talking_with"], _GET["client"],
    _GET["server"], _GET["flow_info"])
 -- The names known by the flows (keyed by string), the others are read only when needed (as_utils.getASNames)
 local asn_names = flowstats.asn_names or {}

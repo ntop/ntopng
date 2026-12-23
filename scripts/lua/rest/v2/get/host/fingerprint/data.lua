@@ -1,3 +1,13 @@
+--
+-- Get the client fingerprints of a host
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/fingerprint/data.lua?ifid=0&host=192.168.1.10&fingerprint_type=ja4"
+--
+-- Params (GET query):
+--   ifid              integer  required  Interface identifier
+--   host              string   required  Host address
+--   vlan              integer            VLAN ID
+--   fingerprint_type  string   required  The fingerprint type
+--
  --
 -- (C) 2013-21 - ntop.org
 --

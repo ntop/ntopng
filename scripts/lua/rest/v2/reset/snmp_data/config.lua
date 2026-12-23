@@ -15,7 +15,9 @@ local auth = require "auth"
 
 --
 -- Reset SNMP configuration
--- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/reset/snmp/config.lua
+-- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/reset/snmp_data/config.lua
+--
+-- Params (POST JSON body): none
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

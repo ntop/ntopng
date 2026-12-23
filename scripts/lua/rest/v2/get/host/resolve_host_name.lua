@@ -1,6 +1,12 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Resolve the name of a host
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/resolve_host_name.lua?host=192.168.1.10"
+--
+-- Params (GET query):
+--   host  string  required  Host IP
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/host/?.lua;" .. package.path

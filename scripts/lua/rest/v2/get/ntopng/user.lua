@@ -16,6 +16,9 @@ local locales_utils = require "locales_utils"
 -- Administrators can read any user, the other users only themselves.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/user.lua?username=admin"
 --
+-- Params (GET query):
+--   username  string  required  User name
+--
 
 local logged_user = _SESSION and _SESSION["user"] or ""
 local username = _GET["username"]

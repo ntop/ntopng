@@ -16,7 +16,9 @@ local rest_utils = require("rest_utils")
 
 --
 -- Return interfaces informations
--- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/system/health/interfaces_stats.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/system/health/interfaces.lua"
+--
+-- Params (GET query): none
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

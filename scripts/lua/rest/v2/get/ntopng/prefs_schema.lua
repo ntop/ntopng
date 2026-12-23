@@ -4,6 +4,12 @@
 -- GET /lua/rest/v2/get/ntopng/prefs_schema.lua
 --
 -- Returns the full typed preference schema plus current Redis values.
+--
+-- Get the preferences schema
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/prefs_schema.lua"
+--
+-- Params (GET query): none
+--
 
 
 local dirs = ntop.getDirs()

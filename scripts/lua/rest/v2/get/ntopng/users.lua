@@ -14,6 +14,8 @@ local rest_utils = require("rest_utils")
 -- Get all available users
 -- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/get/ntopng/users.lua
 --
+-- Params (GET query): none
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

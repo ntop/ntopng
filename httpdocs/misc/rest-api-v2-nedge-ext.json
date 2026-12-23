@@ -205,6 +205,41 @@
           "application/json"
         ],
         "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Starting record (e.g. start=100, it will start returning records from the 101st)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "description": "Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Column to sort by",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc or desc",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "map_search",
+            "in": "query",
+            "description": "Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573)",
+            "required": false,
+            "type": "string"
+          }
         ],
         "responses": {
           "0": {
@@ -728,6 +763,13 @@
             "in": "formData",
             "description": "VLAN ID",
             "required": true,
+            "type": "string"
+          },
+          {
+            "name": "delete_vlan",
+            "in": "formData",
+            "description": "A Traffic Profile to delete",
+            "required": false,
             "type": "string"
           }
         ],

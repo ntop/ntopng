@@ -11,7 +11,11 @@ local rest_utils = require "rest_utils"
 
 --
 -- Get top hosts by ICMP traffic
--- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/interface/icmp_hosts.lua?ifid=1&version=4
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/interface/top/icmp_hosts.lua?ifid=0&version=<version>"
+--
+-- Params (GET query):
+--   ifid     number  An ntopng interface ID
+--   version  string  IP version: 4 or 6
 --
 
 local rc  = rest_utils.consts.success.ok

@@ -1,6 +1,11 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Get Redis calls per command
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/redis/redis_stats.lua"
+--
+-- Params (GET query): none
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

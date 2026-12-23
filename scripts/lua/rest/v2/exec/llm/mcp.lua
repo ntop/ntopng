@@ -5,6 +5,23 @@
 -- Transport : MCP 2025-03-26 Streamable HTTP
 -- Auth      : HTTP Basic Auth  "Authorization: Basic base64(user:pass)"
 --             HTTP Token Auth  "Authorization: Token <api-token>"
+--
+-- MCP server status
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/exec/llm/mcp.lua?payload=<payload>"
+--
+-- Params (GET query):
+--   payload  string  JSON object with the parameters, for x-www-form-urlencoded requests (its fields are copied into _GET/_POST)
+--
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"jsonrpc":"<jsonrpc>","method":"<method>"}' http://localhost:3000/lua/rest/v2/exec/llm/mcp.lua
+--
+-- Params (POST JSON body):
+--   ifid     integer            Interface of the tools (default 0)
+--   jsonrpc  string   required  2.0
+--   id       integer            Request id
+--   method   string   required  initialize, tools/list or tools/call
+--   params   object             Method parameters, e.g. {name, arguments} for tools/call
+--   payload  string             JSON object with the parameters, for x-www-form-urlencoded requests (its fields are copied into _GET/_POST)
+--
 
 --
 -- POST /lua/rest/v2/exec/llm/mcp.lua          (JSON-RPC 2.0 body)
@@ -15,10 +32,10 @@
 -- If set too late, http_lint decodes _POST["payload"] into a table and
 -- json.decode(payload) receives a table instead of a string.
 ignore_post_payload_parse = true  -- luacheck: ignore
-pragma_once_http_lint      = true  -- luacheck: ignore
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST (the payload as JSON, kept as a string)
 
 
 local json        = require("dkjson")

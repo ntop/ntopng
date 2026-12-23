@@ -10,9 +10,11 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 --
 -- Delete a notification recipient (not the builtin one). With delete_endpoint=true its
 -- connection is deleted too when no other recipient uses it.
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"csrf":"...",
---   "recipient_id":"3","delete_endpoint":"true"}'
---   "http://localhost:3000/lua/rest/v2/delete/notification/recipient.lua"
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"recipient_id":1}' http://localhost:3000/lua/rest/v2/delete/notification/recipient.lua
+--
+-- Params (POST JSON body):
+--   recipient_id     integer  required  Recipient id
+--   delete_endpoint  boolean            true: also delete its connection when no other recipient uses it
 --
 
 -- http_lint (validates the params, loads ntop_utils: isAdministrator, isEmptyString). No lua_utils:

@@ -13,6 +13,13 @@ local recording_utils = require "recording_utils"
 -- Schedule pcap extraction
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1", "epoch_begin": 1709888000, "epoch_end": 1709888100, "bpf_filter": ""}' http://localhost:3000/lua/rest/v2/create/pcap/extraction/task.lua
 --
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   epoch_begin  integer  required  Start time (epoch)
+--   epoch_end    integer  required  End time (epoch)
+--   bpf_filter   string             BPF filter
+--   url          string             An URL
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

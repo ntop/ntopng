@@ -13,6 +13,9 @@ local delete_data_utils = require "delete_data_utils"
 -- next restart, as the data is in use (Developer > Manage Data).
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid":"1"}' http://localhost:3000/lua/rest/v2/delete/interface/data.lua
 --
+-- Params (POST JSON body):
+--   ifid  integer  required  Interface
+--
 
 if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)

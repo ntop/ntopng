@@ -14,6 +14,12 @@ local presets_utils = require "presets_utils"
 -- Return all nDPI protocols with their device policies for a given device type.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/device/protocol_policies.lua?device_type=0
 --
+-- Params (GET query):
+--   device_type    integer  Device type id (default 0)
+--   policy_filter  string   Only the protocols with this action
+--   l7proto        string   Protocol filter
+--   category       string   Category filter
+--
 
 local rc  = rest_utils.consts.success.ok
 local res = {}

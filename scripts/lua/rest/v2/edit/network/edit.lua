@@ -1,6 +1,14 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Set the alias or the site of a local network
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"network":0}' http://localhost:3000/lua/rest/v2/edit/network/edit.lua
+--
+-- Params (POST JSON body):
+--   network      integer  required  Local network id (network_id of get/network/networks.lua)
+--   custom_name  string             Alias (optional)
+--   site_id      string             Id of the site of the network (optional)
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/pro/modules/?.lua;" .. package.path

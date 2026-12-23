@@ -1,6 +1,11 @@
 --
 -- (C) 2024 - ntop.org
 --
+-- Get the main preferences
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/get_preferences.lua"
+--
+-- Params (GET query): none
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

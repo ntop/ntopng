@@ -12,6 +12,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- categories and applications it can be added to (applications only with a protos file).
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/category/host_rule_context.lua?ifid=0&host=www.example.com"
 --
+-- Params (GET query):
+--   ifid  number  required  An ntopng interface ID
+--   host  string  required  an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
+--
 
 require "http_lint"
 local rest_utils = require "rest_utils"

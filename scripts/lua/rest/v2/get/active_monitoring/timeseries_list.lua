@@ -25,7 +25,9 @@ if not isAllowedSystemInterface() then
 end
 --
 -- List of active monitoring hosts (replaces get_active_monitoring_hosts.lua)
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{ }' http://localhost:3000/lua/rest/v2/get/am_host/list.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/active_monitoring/timeseries_list.lua"
+--
+-- Params (GET query): none
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

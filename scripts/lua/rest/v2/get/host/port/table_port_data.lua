@@ -2,6 +2,16 @@
 -- (C) 2013-26 - ntop.org
 --
 -- @internal: used only by the ntopng GUI, not part of the REST API documentation
+--
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/port/table_port_data.lua?host=192.168.1.10"
+--
+-- Params (GET query):
+--   ifid      number            An ntopng interface ID
+--   host      string  required  an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
+--   vlan      number            A VLAN id
+--   protocol  string            An nDPI application protocol ID or name
+--   mode      string            Remote or Local users
+--
 
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
@@ -16,7 +26,7 @@ local ifid        = _GET["ifid"] or interface.getId()
 local host_ip     = _GET["host"]
 local host_vlan   = _GET["vlan"] or 0
 local requested_proto = _GET["protocol"]
-local mode        = _GET["mode"]
+local mode        = _GET["mode"] -- local or remote
 
 interface.select(tostring(ifid))
 

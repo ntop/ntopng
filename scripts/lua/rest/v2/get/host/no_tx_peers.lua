@@ -10,7 +10,10 @@ local rest_utils = require "rest_utils"
 
 --
 -- Read information about RX-only hosts (i.e. hosts that have received traffic but not tranmitted anything)
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "0"}' http://localhost:3000/lua/rest/v2/get/host/no_tx_peers
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/no_tx_peers.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

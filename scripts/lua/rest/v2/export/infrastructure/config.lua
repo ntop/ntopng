@@ -1,6 +1,12 @@
 --
 -- (C) 2020 - ntop.org
 --
+-- Export the Infrastructure configurations as a JSON file
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/export/infrastructure/config.lua?download=true"
+--
+-- Params (GET query):
+--   download  boolean  Download as file (no REST envelope)
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/pro/scripts/lua/enterprise/modules/?.lua;" .. package.path

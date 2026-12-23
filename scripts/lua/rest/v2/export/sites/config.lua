@@ -16,6 +16,9 @@ local import_export_rest_utils = require "import_export_rest_utils"
 -- Export Sites configuration
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/export/sites/config.lua?download=1"
 --
+-- Params (GET query):
+--   download  string  Any value: answer with the JSON file as attachment
+--
 
 local download = _GET["download"]
 

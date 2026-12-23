@@ -17,6 +17,8 @@ local auth = require "auth"
 -- Return all checks subdirs supported by ntopng for checks
 -- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/get/checks/subdirs.lua
 --
+-- Params (GET query): none
+--
 
 local rc = rest_utils.consts.success.ok
 

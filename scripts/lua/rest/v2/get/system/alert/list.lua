@@ -15,7 +15,19 @@ local auth = require "auth"
 
 --
 -- Read alerts data
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/system/alert/list.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/system/alert/list.lua?ifid=0&epoch_begin=1735689600&epoch_end=1735693200"
+--
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   start        integer            Starting record (e.g. start=100, it will start returning records from the 101st)
+--   length       integer            Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit)
+--   epoch_begin  integer  required  Start time (epoch)
+--   epoch_end    integer  required  End time (epoch)
+--   alert_id     integer            Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')
+--   severity     integer            Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to
+--   score        integer            Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to
+--   format       string             Format of the return data (json or txt)
+--   draw         number             DataTables request counter, sent back as it is in the answer
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

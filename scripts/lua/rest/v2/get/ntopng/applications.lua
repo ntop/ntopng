@@ -1,6 +1,14 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Read the nDPI applications with their category
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/applications.lua?ifid=0&category=cat_5&l7proto=<l7proto>"
+--
+-- Params (GET query):
+--   ifid      integer  Interface identifier
+--   category  string   Only the applications of this category: its id, also as cat_<id> (e.g. cat_5)
+--   l7proto   string   An nDPI application protocol ID, layer 7
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

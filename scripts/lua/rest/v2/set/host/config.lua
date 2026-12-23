@@ -1,6 +1,19 @@
 --
 -- (C) 2013-21 - ntop.org
 --
+-- Change the settings of a host
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"host":"192.168.1.10"}' http://localhost:3000/lua/rest/v2/set/host/config.lua
+--
+-- Params (POST JSON body):
+--   host               string   required  Host IP
+--   vlan               integer            VLAN id
+--   ifid               integer            Interface (default: the one of the session)
+--   custom_name        string             Alias
+--   custom_notes       string             Notes
+--   host_tags_bitmap   integer            Bitmap of the tags (get/tag/tags_list.lua ids)
+--   pool               integer            Host pool id
+--   drop_host_traffic  string             Drop the traffic of the host (inline interfaces)
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package.path

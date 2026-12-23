@@ -14,6 +14,8 @@ local auth       = require "auth"
 -- the REST API page (Developer > REST API) also the endpoints missing from the OpenAPI spec.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/rest_endpoints.lua
 --
+-- Params (GET query): none
+--
 
 if not auth.has_capability(auth.capabilities.developer) then
    rest_utils.answer(rest_utils.consts.err.not_granted)

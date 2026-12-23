@@ -1,6 +1,16 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Edit a custom protocol
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"protocol_alias":"<protocol_alias>"}' http://localhost:3000/lua/rest/v2/edit/application/application.lua
+--
+-- Params (POST JSON body):
+--   protocol_alias  string   required  Application Name
+--   category        integer            Category ID
+--   l7_proto_id     integer            Application ID (an existing application: its category is changed)
+--   custom_rules    string             List of custom rules separated by commas
+--   csrf            string             CSRF token (not needed with HTTP authentication)
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package.path

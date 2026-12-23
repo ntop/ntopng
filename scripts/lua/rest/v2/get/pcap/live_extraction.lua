@@ -13,6 +13,12 @@ local rest_utils = require("rest_utils")
 -- Run a traffic extraction
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1", "epoch_begin": 1589822000, "epoch_end": 15898221000, "bpf_filter": "" }' http://localhost:3000/lua/rest/v2/get/pcap/live_extraction.lua
 --
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   epoch_begin  integer  required  Start time (epoch)
+--   epoch_end    integer  required  End time (epoch)
+--   bpf_filter   string             BPF filter
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

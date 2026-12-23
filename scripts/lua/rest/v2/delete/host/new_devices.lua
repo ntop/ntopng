@@ -1,6 +1,11 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Delete all new devices
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/delete/host/new_devices.lua"
+--
+-- Params (GET query): none
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

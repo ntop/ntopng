@@ -1,6 +1,12 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Set Checks configuration
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"JSON":"<JSON>"}' http://localhost:3000/lua/rest/v2/set/checks/config.lua
+--
+-- Params (POST JSON body):
+--   JSON  string  required  Check configuration in JSON
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/import_export/?.lua;" .. package.path

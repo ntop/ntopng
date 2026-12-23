@@ -113,6 +113,16 @@ Example:
 
 **Produces:** `application/json`
 
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `start` | query | Starting record (e.g. start=100, it will start returning records from the 101st) | integer |
+| `length` | query | Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit) | integer |
+| `sort` | query | Column to sort by | string |
+| `order` | query | asc or desc | string |
+| `map_search` | query | Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573) | string |
+
 **Responses**
 
 `0` OK; `-3` NOT_GRANTED
@@ -131,6 +141,7 @@ Example:
 |---|---|---|---|
 | `interface` | formData | Physical interface (required) | string |
 | `vlan_id` | formData | VLAN ID (required) | string |
+| `delete_vlan` | formData | A Traffic Profile to delete | string |
 
 **Responses**
 

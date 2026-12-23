@@ -1,6 +1,12 @@
 --
 -- (C) 2013-21 - ntop.org
 --
+-- Download the ntopng log
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/system/logs.lua?days=1"
+--
+-- Params (GET query):
+--   days  integer  Days of log, default 1
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

@@ -15,9 +15,14 @@ local ts_all_asn = require "ts_all_asn"
 -- Search/paginate the ASNs with a traffic timeseries for the metrics select of the AS
 -- historical charts. The id is the metric query.
 --
--- Example:
---   curl -u admin:admin \
---     'http://localhost:3000/lua/rest/v2/get/timeseries/asn_options.lua?ifid=0&epoch_begin=1796377047&epoch_end=1796378847&map_search=goo&start=0&length=20'
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/timeseries/asn_options.lua?ifid=0&epoch_begin=1735689600"
+--
+-- Params (GET query):
+--   ifid         number  required  An ntopng interface ID
+--   epoch_begin  number  required  A timestamp value to indicate start time
+--   map_search   string            Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573)
+--   start        number            Starting record (e.g. start=100, it will start returning records from the 101st)
+--   length       number            Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit)
 --
 
 local ifid = tonumber(_GET["ifid"])

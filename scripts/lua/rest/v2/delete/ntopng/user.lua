@@ -15,6 +15,9 @@ local tracker = require("tracker")
 -- Remove a ntopng user
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"username": "mario"}' http://localhost:3000/lua/rest/v2/delete/ntopng/user.lua
 --
+-- Params (POST JSON body):
+--   username  string  required  Username
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

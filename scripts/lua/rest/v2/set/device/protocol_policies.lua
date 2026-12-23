@@ -1,6 +1,14 @@
 --
 -- (C) 2026 - ntop.org
 --
+-- Set the protocol policies of a device type
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"device_type":"<device_type>","policies":"<policies>"}' http://localhost:3000/lua/rest/v2/set/device/protocol_policies.lua
+--
+-- Params (POST JSON body):
+--   device_type  string  required  Device type id
+--   policies     array   required  [{proto_id, client_action, server_action}] (action ids of get/device/protocol_policies.lua)
+--   payload      string            JSON object with the parameters, for x-www-form-urlencoded requests (its fields are copied into _GET/_POST)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

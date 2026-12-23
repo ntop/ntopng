@@ -11,7 +11,12 @@ local ts_utils = require("ts_utils")
 
 --
 -- Read list of active hosts
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1", "host": "192.168.1.1", "vlan": "1"}' http://localhost:3000/lua/rest/v2/get/host/active.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/l4/data.lua?ifid=0&host=192.168.1.10"
+--
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--   host  string   required  Host address
+--   vlan  integer            VLAN ID
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

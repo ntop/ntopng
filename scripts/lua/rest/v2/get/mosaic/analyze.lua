@@ -7,6 +7,11 @@
 -- status is "not_configured", "not_public", "rate_limited", "unavailable" or the Mosaic one.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/mosaic/analyze.lua?mosaic_target=ntop.org&mosaic_ip=116.203.142.127&port=443"
 --
+-- Params (GET query):
+--   mosaic_target  string   required  A public domain or IP address
+--   mosaic_ip      string             IP address of a TLS server: with port, rsp.tls reports its post-quantum support, cipher and certificate. For a domain without it, the main address of the domain on port 443 is used
+--   port           integer            Port of the TLS server (with mosaic_ip)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

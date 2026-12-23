@@ -12,6 +12,12 @@ local json = require "dkjson"
 -- Run a live traffic capture
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1", "duration": 10, "bpf_filter": "" }' http://localhost:3000/lua/rest/v2/get/pcap/live_traffic.lua
 --
+-- Params (GET query):
+--   ifid        integer  required  Interface identifier
+--   bpf_filter  string             BPF filter
+--   host        string             an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
+--   duration    string             Capture duration in seconds (at most 600, default 60)
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

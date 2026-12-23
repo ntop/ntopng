@@ -2,6 +2,11 @@
 -- (C) 2014-26 - ntop.org
 --
 -- @internal: used only by the ntopng GUI, not part of the REST API documentation
+--
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/search_preferences.lua"
+--
+-- Params (GET query): none
+--
 
 -- Returns the Search Preferences with their current value, so the global search
 -- can show and toggle them in place

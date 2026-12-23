@@ -15,7 +15,9 @@ local auth = require "auth"
 
 --
 -- Reset Checks configuration
--- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/reset/scripts/config.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/reset/checks/config.lua"
+--
+-- Params (GET query): none
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

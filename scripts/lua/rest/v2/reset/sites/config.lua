@@ -16,6 +16,8 @@ local import_export_rest_utils = require "import_export_rest_utils"
 -- Reset Sites configuration
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/reset/sites/config.lua
 --
+-- Params (POST JSON body): none
+--
 --
 
 if not isAdministrator() then

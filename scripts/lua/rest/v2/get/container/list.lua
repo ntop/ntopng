@@ -3,6 +3,13 @@
 --
 -- Containers seen in the flows of the interface (?pod= only the containers of that pod), raw values
 --
+-- Get the containers
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/container/list.lua?ifid=0&pod=<pod>"
+--
+-- Params (GET query):
+--   ifid  integer  Interface identifier (default: the current interface)
+--   pod   string   Only the containers of this Kubernetes pod
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

@@ -1,6 +1,22 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the active MAC addresses of an interface
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/mac/macs_list.lua?ifid=0&start=0&length=10"
+--
+-- Params (GET query):
+--   ifid          integer  Interface identifier (default: the current interface)
+--   start         integer  Offset of the first MAC returned (default 0)
+--   length        integer  Number of MACs returned (default: all)
+--   sort          string   Sort column: mac, manufacturer, hosts, arp, seen_since, throughput, traffic (default mac)
+--   order         string   Sort order: asc or desc (default asc)
+--   map_search    string   Free-text search on the MAC address and manufacturer
+--   devices_mode  string   source_macs_only: only the MACs that sent traffic (inactive_macs_only is handled as source_macs_only)
+--   manufacturer  string   Manufacturer name (exact match)
+--   device_type   integer  Device type id
+--   location      string   nEdge only: lan, wan or unknown
+--   all           boolean  To remove limit on results
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

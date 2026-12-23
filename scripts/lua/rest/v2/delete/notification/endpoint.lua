@@ -10,8 +10,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 --
 -- Delete a notification connection (endpoint) and all the recipients using it.
 -- Builtin connections can not be deleted.
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"csrf":"...",
---   "endpoint_id":"2"}' "http://localhost:3000/lua/rest/v2/delete/notification/endpoint.lua"
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"endpoint_id":1}' http://localhost:3000/lua/rest/v2/delete/notification/endpoint.lua
+--
+-- Params (POST JSON body):
+--   endpoint_id  integer  required  Connection id
 --
 
 -- http_lint (validates the params, loads ntop_utils: isAdministrator, isEmptyString). No lua_utils:

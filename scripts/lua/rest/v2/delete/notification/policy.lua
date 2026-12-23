@@ -9,8 +9,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 
 --
 -- Delete a notification policy (its recipients are not deleted).
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"csrf":"...",
---   "policy_id":"0"}' "http://localhost:3000/lua/rest/v2/delete/notification/policy.lua"
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"policy_id":1}' http://localhost:3000/lua/rest/v2/delete/notification/policy.lua
+--
+-- Params (POST JSON body):
+--   policy_id  integer  required  Policy id
 --
 
 require "http_lint"

@@ -5,7 +5,9 @@
 
 --
 -- Read actually date format selected by the user on the user preferences
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/timseries/date_format.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/timeseries/preferences.lua"
+--
+-- Params (GET query): none
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

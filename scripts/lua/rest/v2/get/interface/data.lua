@@ -29,6 +29,11 @@ local ascan_status_utils = require "ascan_status_utils"
 -- Read information about an interface
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/interface/data.lua
 --
+-- Params (GET query):
+--   ifid      integer  required  Interface identifier
+--   iffilter  string             An interface ID or 'all'
+--   type      string             summary: only the brief interface counters
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

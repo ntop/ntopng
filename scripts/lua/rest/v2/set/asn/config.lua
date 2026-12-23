@@ -15,6 +15,15 @@ local as_utils = require "as_utils"
 -- Saves the posted ASN lists (keys of as_utils.asn_lists, comma separated ASNs).
 -- Example: curl -u admin:admin -d "cdn_asn=13335,20940" http://localhost:3000/lua/rest/v2/set/asn/config.lua
 --
+-- Params (POST JSON body):
+--   customer_asn      string  Comma separated ASNs
+--   sub_customer_asn  string  Comma separated ASNs
+--   remote_asn        string  Comma separated ASNs
+--   cdn_asn           string  Comma separated ASNs
+--   hosting_asn       string  Comma separated ASNs
+--   transit_asn       string  Comma separated ASNs
+--   isp_asn           string  Comma separated ASNs
+--
 
 if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)

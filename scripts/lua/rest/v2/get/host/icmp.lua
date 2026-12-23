@@ -9,6 +9,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- ICMP messages of an active host (host details > ICMP): per ICMP version, "<type>,<code>" -> packets sent/rcvd and the last peers.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/icmp.lua?ifid=0&host=192.168.1.1@0"
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--   host  string   required  Host address (IP or IP@VLAN if traffic is tagged)
+--
 
 require "http_lint"
 require "label_utils"

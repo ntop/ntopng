@@ -1,6 +1,12 @@
 --
 -- (C) 2026 - ntop.org
 --
+-- Reset the protocol policies of a device type
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"device_type":"<device_type>"}' http://localhost:3000/lua/rest/v2/set/device/reset_policies.lua
+--
+-- Params (POST JSON body):
+--   device_type  string  required  Device type id
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

@@ -11,7 +11,21 @@ local auth = require "auth"
 
 --
 -- Read alerts data
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/as/alert/list.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/as/alert/list.lua?ifid=0&epoch_begin=1735689600&epoch_end=1735693200"
+--
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   epoch_begin  integer  required  Start time (epoch)
+--   epoch_end    integer  required  End time (epoch)
+--   start        integer            Starting record
+--   length       integer            Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit)
+--   status       string             Alerts status: 'historical' (require attention, default), 'engaged' or 'any'
+--   alert_id     string             Alert type (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   severity     string             Severity (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   score        string             Score (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   asn          string             Autonomous System number (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   format       string             Format of the return data: 'json' (default) or 'txt' (CSV)
+--   draw         number             DataTables request counter, sent back as it is in the answer
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

@@ -1,6 +1,15 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Set the configuration of a check
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"check_subdir":"host","script_key":"<script_key>","JSON":"<JSON>"}' http://localhost:3000/lua/rest/v2/set/checks/check_config.lua
+--
+-- Params (POST JSON body):
+--   check_subdir  string  required  Family of the check (e.g. host, flow, interface)
+--   script_key    string  required  Key of the check
+--   JSON          string  required  Per-hook configuration in JSON: {"<hook>": {"enabled": true, "script_conf": {...}}}
+--   tag_ids       string            Comma-separated ids (0..63) of the tags added to the alerts of the check, empty for none. When missing, the current tags are kept
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

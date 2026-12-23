@@ -9,6 +9,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- HTTP counters of an active host (host details > HTTP): requests per method, responses per code and the virtual hosts it served.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/http.lua?ifid=0&host=192.168.1.1@0"
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--   host  string   required  Host address (IP or IP@VLAN if traffic is tagged)
+--
 
 require "http_lint"
 require "label_utils"

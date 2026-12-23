@@ -12,6 +12,8 @@ package.path = dirs.installdir .. "/scripts/lua/modules/notifications/?.lua;" ..
 -- params, policy types and filter options, shell scripts. Only raw values (i18n keys, no labels).
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/notification/page_context.lua"
 --
+-- Params (GET query): none
+--
 
 -- lua_utils (~14 ms) is loaded anyway: endpoints.get_types() loads the channel modules
 -- (notifications/endpoints/*.lua), which require it

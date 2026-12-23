@@ -5,8 +5,10 @@
 -- Given a schema name, returns what tags are required, what metrics it measures,
 -- and its timing parameters.  Designed to be called with minimal context.
 --
--- Example:
---   GET /lua/rest/v2/get/timeseries/schema_info.lua?schema=host:traffic
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/timeseries/schema_info.lua?schema=host:traffic"
+--
+-- Params (GET query):
+--   schema  string  required  Schema, e.g. host:traffic
 --
 -- Response:
 --   {
@@ -24,6 +26,7 @@
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST: this script does not load lua_utils
 
 local rest_utils = require("rest_utils")
 local ts_utils   = require("ts_utils")

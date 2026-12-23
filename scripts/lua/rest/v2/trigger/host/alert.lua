@@ -17,6 +17,14 @@ local alert_category_utils = require "alert_category_utils"
 -- Trigger a custom host alert
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": 0, "host": "192.168.2.134", "vlan": 0, "score": 100, "info": "Custom alert triggered through the REST API"}' http://localhost:3000/lua/rest/v2/trigger/host/alert.lua
 --
+-- Params (POST JSON body):
+--   ifid            integer  required  Interface identifier
+--   host            string   required  Host address
+--   vlan            integer            VLAN ID
+--   score           boolean            Set the alert score
+--   info            string   required  Set the alert description
+--   alert_category  string             An alert category enum
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

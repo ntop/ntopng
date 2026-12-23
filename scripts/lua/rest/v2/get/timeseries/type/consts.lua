@@ -1,6 +1,35 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get available timeseries
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/timeseries/type/consts.lua?ifid=0&query=<query>"
+--
+-- Params (GET query):
+--   ifid            integer  required  Interface identifier
+--   query           string   required  Tag used to retrieve the timeseries; currently available: iface, host, mac, subnet, asn, all_asn, country, os, vlan, host_pool, pod, container, ht, system, profile, redis, influxdb, am, snmp_interface, snmp_device, obs_point, sflowdev_port, flowdev, flowdev_port
+--   host            string             Host IP@VLAN, REQUIRED in case of timeseries regarding Host, SNMP or Flow devices
+--   asn             integer            ASN identifier, REQUIRED in case of timeseries regarding Autonomous Systems (query=asn). With query=all_asn: the traffic metric of this ASN, without it the one of the top AS by live traffic
+--   pool            integer            Host Pool identifier, REQUIRED in case of timeseries regarding Host Pools
+--   vlan            integer            VLAN identifier, REQUIRED in case of timeseries regarding VLANs
+--   mac             string             MAC address, REQUIRED in case of timeseries regarding MACs
+--   hash_table      string             Hash table name (e.g. FlowHash), with query=ht: only the timeseries of that hash table
+--   am_host         string             Active monitoring measured host (instead of host)
+--   subnet          string             Network in CIDR format
+--   device          string             Timeseries tag: IP of the SNMP device or of the flow exporter
+--   port            integer            An application port
+--   site            string             Site name
+--   blacklist_name  string             Name of the blacklist
+--   epoch_begin     integer            A timestamp value to indicate start time
+--   epoch_end       integer            A timestamp value to indicate end time
+--   if_index        integer            SNMP port index
+--   profile         string             Traffic Profile name
+--   cli_ip          string             An IPv4 or IPv6 address or an Hostname
+--   srv_ip          string             An IPv4 or IPv6 address or an Hostname
+--   cli_port        string             Client port
+--   srv_port        string             Server port
+--   protocol        string             An nDPI application protocol ID or name
+--   first_seen      integer            Only the services seen after this epoch
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

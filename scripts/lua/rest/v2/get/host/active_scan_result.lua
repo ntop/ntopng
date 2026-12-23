@@ -1,6 +1,15 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Result of a host scan
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/active_scan_result.lua?host=192.168.1.10&scan_type=<scan_type>"
+--
+-- Params (GET query):
+--   host                string   required  Host address
+--   scan_type           string   required  Scan type: tcp_portscan, udp_portscan, ipv4_netscan (the ids of get/host/active_scan_type_list.lua)
+--   epoch               integer            Time of the scan (with ClickHouse the result is read from the database)
+--   scan_return_result  boolean            true: JSON answer, false: file download
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/host/?.lua;" .. package.path

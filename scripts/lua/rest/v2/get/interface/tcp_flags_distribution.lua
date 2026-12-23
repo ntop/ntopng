@@ -13,7 +13,12 @@ local stats_utils = require("stats_utils")
 
 --
 -- Get interface TCP flags packet distribution
--- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v1/get/interface/tcp_flags_distribution.lua?ifid=1"
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/interface/tcp_flags_distribution.lua?ifid=0&host=192.168.1.10&vlan=0"
+--
+-- Params (GET query):
+--   ifid  integer  Interface identifier (default: the interface of the session)
+--   host  string   Host IP (optional): the counters of this host instead of the interface
+--   vlan  integer  VLAN of the host
 --
 
 local host_info = url2hostinfo(_GET)

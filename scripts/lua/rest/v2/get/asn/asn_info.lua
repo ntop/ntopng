@@ -11,7 +11,11 @@ local rest_utils = require "rest_utils"
 
 --
 -- Get info for a specific ASN
--- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/get/asn/asn_info.lua
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid":0}' http://localhost:3000/lua/rest/v2/get/asn/asn_info.lua
+--
+-- Params (POST JSON body):
+--   ifid  integer  required  Interface identifier
+--   asn   integer            Autonomous System ID
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

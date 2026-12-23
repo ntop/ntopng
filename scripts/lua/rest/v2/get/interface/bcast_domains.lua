@@ -15,6 +15,9 @@ local rest_utils = require("rest_utils")
 -- Read the broadcast domains discovered for an interface
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/interface/bcast_domains.lua
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

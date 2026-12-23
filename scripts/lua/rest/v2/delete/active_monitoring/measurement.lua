@@ -1,6 +1,13 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Delete an active monitoring measurement
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"am_host":"<am_host>","measurement":"icmp"}' http://localhost:3000/lua/rest/v2/delete/active_monitoring/measurement.lua
+--
+-- Params (POST JSON body):
+--   am_host      string  required  Monitored host
+--   measurement  string  required  Measurement type (e.g. icmp, http)
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

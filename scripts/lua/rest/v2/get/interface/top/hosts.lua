@@ -15,6 +15,10 @@ local graph_utils = require "graph_utils"
 -- Get interface top hosts
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/interface/top/hosts.lua
 --
+-- Params (GET query):
+--   ifid        number   An ntopng interface ID
+--   new_charts  boolean  Return the pie data in the format of the new charts (true/false)
+--
 
 local rc = rest_utils.consts.success.ok
 local res = {}

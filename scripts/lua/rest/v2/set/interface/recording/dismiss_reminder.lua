@@ -11,6 +11,9 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- (administrators, n2disk installed). Replaces the old traffic_recording_config.lua.
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "0"}' http://localhost:3000/lua/rest/v2/set/interface/recording/dismiss_reminder.lua
 --
+-- Params (POST JSON body):
+--   ifid  number  required  An ntopng interface ID
+--
 
 -- http_lint: validates the JSON body (CSRF included) into _POST
 require "http_lint"

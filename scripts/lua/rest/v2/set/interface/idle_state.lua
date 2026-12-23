@@ -11,6 +11,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- "0" paused).
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "0", "active": "false"}' http://localhost:3000/lua/rest/v2/set/interface/idle_state.lua
 --
+-- Params (POST JSON body):
+--   ifid    integer  required  Interface identifier
+--   active  boolean  required  true to resume, false to pause
+--
 
 -- http_lint: validates the JSON body (CSRF included) into _POST
 require "http_lint"

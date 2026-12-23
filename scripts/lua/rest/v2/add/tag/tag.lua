@@ -1,6 +1,14 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Add a tag
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"tag_name":"<tag_name>"}' http://localhost:3000/lua/rest/v2/add/tag/tag.lua
+--
+-- Params (POST JSON body):
+--   tag_name  string  required  Name
+--   color     string            Color, e.g. #0d6efd
+--   tag_ids   string            Comma separated ids not to reuse (tags chosen in a form and not saved yet)
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

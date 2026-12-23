@@ -9,6 +9,10 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- Delete a syslog producer of a syslog interface (administrators).
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "5", "syslog_producer_host": "192.168.1.1"}' http://localhost:3000/lua/rest/v2/delete/syslog/producer.lua
 --
+-- Params (POST JSON body):
+--   ifid                  integer  required  Interface identifier
+--   syslog_producer_host  string   required  IP address or host name of the producer
+--
 
 require "http_lint"
 require "ntop_utils"

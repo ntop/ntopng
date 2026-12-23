@@ -17,6 +17,9 @@ local nedge_import_export = ntop.isnEdge and ntop.isnEdge() and require "nedge_i
 -- Export all configurations
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/export/all/config.lua
 --
+-- Params (GET query):
+--   download  boolean  Download as file (no REST envelope)
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

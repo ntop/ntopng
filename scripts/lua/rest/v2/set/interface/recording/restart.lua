@@ -10,6 +10,9 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- n2disk installed, recording enabled and managed by ntopng, n2disk not running).
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "0"}' http://localhost:3000/lua/rest/v2/set/interface/recording/restart.lua
 --
+-- Params (POST JSON body):
+--   ifid  integer  required  Interface identifier
+--
 
 -- http_lint: validates the JSON body (CSRF included) into _POST
 require "http_lint"

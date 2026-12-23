@@ -14,6 +14,9 @@ local rest_utils = require("rest_utils")
 -- Read information about the nprobes connected to an interface
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/interface/nprobes/data.lua?ifid=1"
 --
+-- Params (GET query):
+--   ifid  integer  Interface identifier (default: the current interface)
+--
 
 local rc = rest_utils.consts.success.ok
 local res = {}

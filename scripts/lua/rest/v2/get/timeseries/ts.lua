@@ -1,6 +1,23 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get timeseries data
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/timeseries/ts.lua?ifid=0&epoch_begin=1735689600&epoch_end=1735693200"
+--
+-- Params (GET query):
+--   ifid            integer  required  Interface identifier
+--   epoch_begin     integer  required  Start time (epoch)
+--   epoch_end       integer  required  End time (epoch)
+--   limit           number             Maximum number of timeseries points
+--   initial_point   boolean            A boolean used to return the first point of the timeseries or not
+--   ts_compare      string             Choices available: '30m', '1h', '1d'. A string reporting the timeframe of the timeseries to be compared to (e.g. '30m', means to return other then the timeserie requested, the 30 minutes before)
+--   ts_query        string             Containing the parameters used to find the timeserie in the following format, parameter:value;parameter:value;... (e.g. 'ifid:1;host:192.168.1.1')
+--   tskey           string             Containing the timeseries key, whom the timeseries is referred to (e.g. if the timeserie is regarding the interface '7' or the host '192.168.1.1', then tskey is going to be '7' or '192.168.1.1')
+--   ts_schema       string             Contains the timeserie schema (e.g. 'iface:traffic')
+--   extended        boolean            Flag for extended report
+--   ts_aggregation  string             Timeseries aggregation: raw, 1h or 1d
+--   no_fill         boolean            Do not fill the missing points of the timeseries (true/false)
+--
 
 --
 -- Example of REST call

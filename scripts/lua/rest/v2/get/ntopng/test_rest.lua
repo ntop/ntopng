@@ -4,12 +4,16 @@
 -- @internal: used only by the ntopng GUI, not part of the REST API documentation
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST: this script does not load lua_utils
 
 local rest_utils = require("rest_utils")
 
 --
 -- Return limits for the current ntopng license
--- Example: curl -u admin:admin -H "Content-Type: application/json"  http://localhost:3000/lua/rest/v2/get/ntopng/limits.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/ntopng/test_rest.lua?enabled=true"
+--
+-- Params (GET query):
+--   enabled  boolean  true or false
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

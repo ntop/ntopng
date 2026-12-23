@@ -11,6 +11,12 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- category_id | application_id. rsp.restart_needed: true for an application.
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"host": "example.com", "category_id": 14}' http://localhost:3000/lua/rest/v2/add/category/host_rule.lua
 --
+-- Params (POST JSON body):
+--   host            string   required  Host name (no spaces)
+--   category_id     integer            nDPI category id
+--   application_id  integer            nDPI application id
+--   csrf            string             CSRF token (not needed with HTTP authentication)
+--
 
 require "http_lint"
 local rest_utils = require "rest_utils"

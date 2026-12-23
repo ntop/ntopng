@@ -1,6 +1,18 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Add a host to scan
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"host":"192.168.1.10","scan_type":"<scan_type>"}' http://localhost:3000/lua/rest/v2/add/host/to_scan.lua
+--
+-- Params (POST JSON body):
+--   host                       string   required  Host IP address (IPv4 or IPv6)
+--   scan_type                  string   required  Scan type: tcp_portscan, udp_portscan, ipv4_netscan (the ids of get/host/active_scan_type_list.lua)
+--   scan_ports                 string             Ports to scan, comma separated or ranges (e.g. 22,80,1000-2000); empty: all
+--   scan_frequency             string             Periodic scan (Enterprise L): disabled, 1day (every night), 1week (every week)
+--   vs_cidr                    integer            Network prefix length: 24-30, 32 or 128
+--   discovered_host_scan_type  string             ipv4_netscan: scan types to run on the discovered hosts, comma separated
+--   is_edit                    boolean            true: change an existing entry
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

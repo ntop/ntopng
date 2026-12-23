@@ -1,6 +1,13 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Get the hash tables statistics
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/internals/hash_tables.lua?ifid=0&hash_table=<hash_table>"
+--
+-- Params (GET query):
+--   ifid        integer  Interface (default: the system one, every interface)
+--   hash_table  string   Only this hash table
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

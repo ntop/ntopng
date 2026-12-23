@@ -1,6 +1,14 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Change the custom hosts for a specific category
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"category":"<category>","custom_hosts":"<custom_hosts>","category_alias":"<category_alias>"}' http://localhost:3000/lua/rest/v2/edit/category/category.lua
+--
+-- Params (POST JSON body):
+--   category        string  required  Category, formatted as cat_{id}, where ID is the ID of the category
+--   custom_hosts    string  required  List of Hosts, Networks, Domain Names, separated by comma
+--   category_alias  string  required  Alias of the Category
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

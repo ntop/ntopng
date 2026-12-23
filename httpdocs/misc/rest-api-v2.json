@@ -106,6 +106,13 @@
             "description": "Only this L4 protocol (id)",
             "required": false,
             "type": "integer"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Column to sort by",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -297,6 +304,20 @@
             "description": "Text searched in message, IP, hostname, application, facility, severity",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "syslog_facet_id",
+            "in": "query",
+            "description": "Syslog facet: severity, ip, hostname, app_name or facility",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "syslog_facet_search",
+            "in": "query",
+            "description": "Text to search in the facet values",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -431,6 +452,10 @@
                 "row_id": {
                   "type": "string",
                   "description": "Rule id"
+                },
+                "rule_id": {
+                  "type": "string",
+                  "description": "Id of the traffic rule"
                 }
               }
             }
@@ -3903,6 +3928,13 @@
             "description": "Interface id. Default: the current interface",
             "required": false,
             "type": "integer"
+          },
+          {
+            "name": "widget",
+            "in": "query",
+            "description": "JSON widget spec, embeds a raw sql_query",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -3984,6 +4016,13 @@
             "schema": {
               "type": "object"
             }
+          },
+          {
+            "name": "dashboard_id",
+            "in": "query",
+            "description": "Id (slug) of the dashboard, instead of the body field",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -4069,7 +4108,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -4077,7 +4116,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -5646,7 +5685,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -5654,7 +5693,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -6436,6 +6475,13 @@
             "description": "Interface",
             "required": false,
             "type": "integer"
+          },
+          {
+            "name": "clisrv",
+            "in": "query",
+            "description": "Client or Server filter",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -6523,6 +6569,62 @@
             "required": true,
             "type": "integer",
             "format": "int64"
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "description": "0: client, 1: server",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pqc_asset_state",
+            "in": "query",
+            "description": "Only the assets in this state",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "pqc_asset_process",
+            "in": "query",
+            "description": "Only the assets of this process",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pqc_asset_distribution",
+            "in": "query",
+            "description": "role, process or group (KPIs and pie charts), or filters (the filter options)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Column to sort by",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc or desc",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Starting record (e.g. start=100, it will start returning records from the 101st)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "description": "Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit)",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -6677,7 +6779,7 @@
         "description": "Administrators only. multipart/form-data upload of the pcap (from a web session also the csrf in the query string): it is read by a new interface or by the last pcap one. rsp: {new_ifid}.",
         "operationId": "analyze_pcap",
         "consumes": [
-          "application/json"
+          "multipart/form-data"
         ],
         "produces": [
           "application/json"
@@ -6685,17 +6787,24 @@
         "parameters": [
           {
             "name": "ifid",
-            "in": "query",
+            "in": "formData",
             "description": "Interface",
             "required": false,
             "type": "integer"
           },
           {
             "name": "create_new_interface",
-            "in": "query",
+            "in": "formData",
             "description": "true: always a new interface",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "uploaded_file",
+            "in": "formData",
+            "description": "pcap file to analyze",
+            "required": true,
+            "type": "file"
           }
         ],
         "responses": {
@@ -6764,7 +6873,15 @@
         "produces": [
           "application/json"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "download",
+            "in": "query",
+            "description": "Download as file (no REST envelope)",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
         "responses": {
           "0": {
             "description": "OK"
@@ -6807,7 +6924,7 @@
           {
             "name": "epoch_end",
             "in": "query",
-            "description": "Start time (epoch)",
+            "description": "End time (epoch)",
             "required": true,
             "type": "integer",
             "format": "int32"
@@ -6874,7 +6991,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -6882,10 +6999,17 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "overview: only the totals; any other value: the top lists too",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -7121,14 +7245,14 @@
           {
             "name": "cli_nw_latency",
             "in": "query",
-            "description": "Client network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_nw_latency",
             "in": "query",
-            "description": "Server network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -7149,7 +7273,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -7191,14 +7315,14 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -7254,35 +7378,35 @@
           {
             "name": "bytes",
             "in": "query",
-            "description": "Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "packets",
             "in": "query",
-            "description": "Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "host_pool_id",
             "in": "query",
-            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "cli_host_pool_id",
             "in": "query",
-            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_host_pool_id",
             "in": "query",
-            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -7499,6 +7623,20 @@
             "description": "Group by clause (default: no group)",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "A timestamp value to indicate start time",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "A timestamp value to indicate end time",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -7784,14 +7922,14 @@
           {
             "name": "cli_nw_latency",
             "in": "query",
-            "description": "Client network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_nw_latency",
             "in": "query",
-            "description": "Server network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -7812,7 +7950,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -7854,14 +7992,14 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -7917,35 +8055,35 @@
           {
             "name": "bytes",
             "in": "query",
-            "description": "Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "packets",
             "in": "query",
-            "description": "Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "host_pool_id",
             "in": "query",
-            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "cli_host_pool_id",
             "in": "query",
-            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_host_pool_id",
             "in": "query",
-            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -7983,6 +8121,13 @@
             "description": "Server user name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "telemetry",
+            "in": "query",
+            "description": "Include the flow telemetry data (true/false)",
+            "required": false,
+            "type": "boolean"
           }
         ],
         "responses": {
@@ -8235,6 +8380,20 @@
             "required": false,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "A timestamp value to indicate start time",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "A timestamp value to indicate end time",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -8461,14 +8620,14 @@
           {
             "name": "cli_nw_latency",
             "in": "query",
-            "description": "Client network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_nw_latency",
             "in": "query",
-            "description": "Server network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -8489,7 +8648,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -8531,14 +8690,14 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -8594,35 +8753,35 @@
           {
             "name": "bytes",
             "in": "query",
-            "description": "Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "packets",
             "in": "query",
-            "description": "Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "host_pool_id",
             "in": "query",
-            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "cli_host_pool_id",
             "in": "query",
-            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_host_pool_id",
             "in": "query",
-            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -8658,6 +8817,20 @@
             "name": "srv_user_name",
             "in": "query",
             "description": "Server user name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "any_interface",
+            "in": "query",
+            "description": "Search every interface",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "description": "Number of points or records requested",
             "required": false,
             "type": "string"
           }
@@ -8907,7 +9080,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -8915,7 +9088,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -8979,7 +9152,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -9035,14 +9208,14 @@
           {
             "name": "cli_host_pool_id",
             "in": "query",
-            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_host_pool_id",
             "in": "query",
-            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -9078,6 +9251,20 @@
             "name": "format",
             "in": "query",
             "description": "Format of the return data (json or txt)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "top_alerts, top_cli_hosts, top_srv_hosts, top_vlan, top_cli_network, top_srv_network, top_dga_domain, top_mitre_id, top_mitre_tactic, top_mitre_technique, top_mitre_subtechnique or overview",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "ajax_format",
+            "in": "query",
+            "description": "Answer format requested by the GUI table",
             "required": false,
             "type": "string"
           }
@@ -9359,6 +9546,13 @@
             "description": "Host IP address",
             "required": true,
             "type": "string"
+          },
+          {
+            "name": "score",
+            "in": "query",
+            "description": "Score",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -9431,7 +9625,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -9439,7 +9633,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -9447,7 +9641,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -9475,7 +9669,7 @@
           {
             "name": "host_pool_id",
             "in": "query",
-            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -9483,6 +9677,20 @@
             "name": "network",
             "in": "query",
             "description": "Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "top_alerts, top_mitre_id, top_mitre_tactic, top_mitre_technique, top_mitre_subtechnique, top_hosts or overview",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "ajax_format",
+            "in": "query",
+            "description": "Answer format requested by the GUI table",
             "required": false,
             "type": "string"
           }
@@ -9940,7 +10148,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -9948,7 +10156,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -9957,6 +10165,13 @@
             "name": "subtype",
             "in": "query",
             "description": "Alert subtype",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "overview: only the totals; any other value: the top lists too",
             "required": false,
             "type": "string"
           }
@@ -9994,6 +10209,13 @@
             "required": true,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "only_data",
+            "in": "query",
+            "description": "Used by top talkers, if true then only important data is returned",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -10814,7 +11036,7 @@
           {
             "name": "epoch_end",
             "in": "query",
-            "description": "Start time (epoch)",
+            "description": "End time (epoch)",
             "required": true,
             "type": "integer",
             "format": "int32"
@@ -10892,7 +11114,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -10900,10 +11122,17 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "overview: only the totals; any other value: the top lists too",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -11488,7 +11717,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -11496,7 +11725,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -11505,6 +11734,13 @@
             "name": "network_name",
             "in": "query",
             "description": "Network Name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "overview: only the totals; any other value: the top lists too",
             "required": false,
             "type": "string"
           }
@@ -12180,7 +12416,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -12188,7 +12424,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -12276,7 +12512,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -12284,7 +12520,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -12300,6 +12536,13 @@
             "name": "snmp_interface",
             "in": "query",
             "description": "SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "overview: only the totals; any other value: the top lists too",
             "required": false,
             "type": "string"
           }
@@ -12365,7 +12608,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -12373,7 +12616,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -12593,7 +12836,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -12601,10 +12844,17 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "overview: only the totals; any other value: the top lists too",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -12812,6 +13062,27 @@
             "description": "An array of timeseries to be returned, containing ts_query, ts_schema and tskey (e.g. [{ts_query: 'ifid:1,asn:199524', ts_schema: 'asn:traffic', tskey: '199524'}]; the explaination of these three parameters can be found into '/lua/rest/v2/get/timeseries/ts.lua' REST)",
             "required": true,
             "type": "array"
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "description": "IP version: 4 or 6",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "zoom",
+            "in": "query",
+            "description": "a graph zoom specifier",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "initial_point",
+            "in": "query",
+            "description": "A boolean used to return the first point of the timeseries or not",
+            "required": false,
+            "type": "boolean"
           }
         ],
         "responses": {
@@ -12875,7 +13146,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -12883,10 +13154,17 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "description": "overview: only the totals; any other value: the top lists too",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -13152,7 +13430,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13160,7 +13438,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13243,7 +13521,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13251,7 +13529,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13315,7 +13593,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -13371,14 +13649,14 @@
           {
             "name": "cli_host_pool_id",
             "in": "query",
-            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_host_pool_id",
             "in": "query",
-            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -13488,7 +13766,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13496,7 +13774,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13504,7 +13782,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -13532,7 +13810,7 @@
           {
             "name": "host_pool_id",
             "in": "query",
-            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -13621,7 +13899,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13629,7 +13907,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13719,7 +13997,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13727,7 +14005,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13810,7 +14088,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13818,7 +14096,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13908,7 +14186,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13916,7 +14194,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -13999,7 +14277,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -14007,7 +14285,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -14306,6 +14584,20 @@
             "description": "Allow Alerts page (1 to allow, 0 to deny)",
             "required": true,
             "type": "string"
+          },
+          {
+            "name": "host_pool_id",
+            "in": "formData",
+            "description": "Host pool id",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "allowed_host_pools",
+            "in": "formData",
+            "description": "Comma separated host pool ids the user can see (empty: all)",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -14512,7 +14804,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -14520,7 +14812,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -14587,7 +14879,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -14595,7 +14887,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -14788,7 +15080,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -14796,7 +15088,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -14860,7 +15152,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -14916,14 +15208,14 @@
           {
             "name": "cli_host_pool_id",
             "in": "query",
-            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_host_pool_id",
             "in": "query",
-            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -15017,7 +15309,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -15025,7 +15317,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -15033,7 +15325,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -15061,7 +15353,7 @@
           {
             "name": "host_pool_id",
             "in": "query",
-            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -15596,7 +15888,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -15604,7 +15896,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -15678,7 +15970,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -15686,7 +15978,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -15753,7 +16045,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -15761,7 +16053,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -15909,7 +16201,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -15917,7 +16209,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -16025,7 +16317,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -16033,7 +16325,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -16309,7 +16601,7 @@
                 },
                 "old_member": {
                   "type": "string",
-                  "description": "IP/prefix@VLAN (e.g. 192.168.1.10/32@0, 10.0.0.0/24@5) or MAC address"
+                  "description": "Member to replace: IP/prefix@VLAN (e.g. 192.168.1.10/32@0, 10.0.0.0/24@5) or MAC address"
                 },
                 "member": {
                   "type": "string",
@@ -16545,6 +16837,20 @@
             "description": "Allow Alerts page (1 to allow, 0 to deny)",
             "required": true,
             "type": "string"
+          },
+          {
+            "name": "host_pool_id",
+            "in": "formData",
+            "description": "Host pool id",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "allowed_host_pools",
+            "in": "formData",
+            "description": "Comma separated host pool ids the user can see (empty: all)",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -16753,7 +17059,15 @@
         "produces": [
           "application/json"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "download",
+            "in": "query",
+            "description": "Download as file (no REST envelope)",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
         "responses": {
           "0": {
             "description": "OK"
@@ -16978,7 +17292,7 @@
           {
             "name": "epoch_end",
             "in": "query",
-            "description": "Start time (epoch)",
+            "description": "End time (epoch)",
             "required": true,
             "type": "integer",
             "format": "int32"
@@ -17139,7 +17453,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -17147,7 +17461,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -17205,7 +17519,7 @@
           {
             "name": "epoch_end",
             "in": "query",
-            "description": "Start time (epoch)",
+            "description": "End time (epoch)",
             "required": true,
             "type": "integer",
             "format": "int32"
@@ -17288,7 +17602,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -17296,7 +17610,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -17370,7 +17684,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -17378,7 +17692,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -17763,6 +18077,13 @@
             "name": "map_search",
             "in": "query",
             "description": "Paging: text matched (case insensitive) on the ASN numbers and names",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "description": "HR chart group-by dimension (l7proto, l4proto, cli_asn, ...)",
             "required": false,
             "type": "string"
           }
@@ -18227,6 +18548,69 @@
             "required": false,
             "type": "integer",
             "format": "int64"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Starting record (e.g. start=100, it will start returning records from the 101st)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "description": "Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Column to sort by",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc or desc",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "map_search",
+            "in": "query",
+            "description": "Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortColumn",
+            "in": "query",
+            "description": "A sort column",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "description": "A sort order",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "currentPage",
+            "in": "query",
+            "description": "The currently displayed page number (used for pagination)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "description": "Number of results per page (used for pagination)",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -18540,7 +18924,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -18548,7 +18932,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -18612,7 +18996,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -18668,14 +19052,14 @@
           {
             "name": "cli_host_pool_id",
             "in": "query",
-            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_host_pool_id",
             "in": "query",
-            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -18720,6 +19104,13 @@
             "description": "Format of the return data (json or txt)",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "telemetry",
+            "in": "query",
+            "description": "Include the flow telemetry data (true/false)",
+            "required": false,
+            "type": "boolean"
           }
         ],
         "responses": {
@@ -18783,7 +19174,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -18791,7 +19182,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -18855,7 +19246,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -18911,14 +19302,14 @@
           {
             "name": "cli_host_pool_id",
             "in": "query",
-            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
           {
             "name": "srv_host_pool_id",
             "in": "query",
-            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -19154,6 +19545,55 @@
             "required": true,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "application",
+            "in": "query",
+            "description": "An nDPI application protocol name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "An nDPI protocol category name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "host",
+            "in": "query",
+            "description": "an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "talking_with",
+            "in": "query",
+            "description": "A filter for hosts in each of the two directions",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "client",
+            "in": "query",
+            "description": "Only the flows of this client host",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "server",
+            "in": "query",
+            "description": "Only the flows of this server host",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "flow_info",
+            "in": "query",
+            "description": "Flow info filter (e.g. a DNS query or a TLS server name)",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -19285,6 +19725,83 @@
             "name": "mode",
             "in": "query",
             "description": "Mode filter: all, local, remote, broadcast_domain, filtered, blacklisted, dhcp (optional)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "description": "IP version: 4 or 6",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "description": "An nDPI application protocol ID or name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "traffic_type",
+            "in": "query",
+            "description": "Traffic direction: one_way or bidirectional",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "asn",
+            "in": "query",
+            "description": "An ASN number",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "vlan",
+            "in": "query",
+            "description": "A VLAN id",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "network",
+            "in": "query",
+            "description": "A network ID/name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "network_cidr",
+            "in": "query",
+            "description": "An IPv4 or IPv6 subnet in CIDR format",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "pool",
+            "in": "query",
+            "description": "A pool ID",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "description": "Country code",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "os",
+            "in": "query",
+            "description": "An Operating System id",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "mac",
+            "in": "query",
+            "description": "a MAC address",
             "required": false,
             "type": "string"
           }
@@ -19465,6 +19982,27 @@
             "description": "Host tag id (optional)",
             "required": false,
             "type": "integer"
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "To remove limit on results",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "custom_column",
+            "in": "query",
+            "description": "Extra column of the hosts list (one of custom_column_utils.available_custom_columns)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "tracked",
+            "in": "query",
+            "description": "Host status filter (number, as used by the hosts list)",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -19542,7 +20080,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -19550,7 +20088,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -19558,7 +20096,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -19586,7 +20124,7 @@
           {
             "name": "host_pool_id",
             "in": "query",
-            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -19603,6 +20141,13 @@
             "description": "Format of the return data (json or txt)",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "telemetry",
+            "in": "query",
+            "description": "Include the flow telemetry data (true/false)",
+            "required": false,
+            "type": "boolean"
           }
         ],
         "responses": {
@@ -19666,7 +20211,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -19674,7 +20219,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -19682,7 +20227,7 @@
           {
             "name": "vlan_id",
             "in": "query",
-            "description": "VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -19710,7 +20255,7 @@
           {
             "name": "host_pool_id",
             "in": "query",
-            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "string"
           },
@@ -20632,7 +21177,7 @@
           {
             "name": "manufacturer",
             "in": "query",
-            "description": "Filter",
+            "description": "Only the assets of this manufacturer",
             "required": false,
             "type": "string"
           },
@@ -20646,14 +21191,14 @@
           {
             "name": "device_type",
             "in": "query",
-            "description": "Filter",
+            "description": "Only the assets of this device type",
             "required": false,
             "type": "integer"
           },
           {
             "name": "network",
             "in": "query",
-            "description": "Filter",
+            "description": "Only the assets of this local network",
             "required": false,
             "type": "integer"
           },
@@ -20674,14 +21219,14 @@
           {
             "name": "switch_ip",
             "in": "query",
-            "description": "Filter",
+            "description": "Only the assets seen on this switch (IP of the SNMP device)",
             "required": false,
             "type": "string"
           },
           {
             "name": "switch_port",
             "in": "query",
-            "description": "Filter",
+            "description": "Only the assets seen on this switch port (SNMP interface index)",
             "required": false,
             "type": "integer"
           },
@@ -20810,6 +21355,13 @@
             "description": "Adds the Site filter",
             "required": false,
             "type": "integer"
+          },
+          {
+            "name": "label",
+            "in": "query",
+            "description": "A device label",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -21243,6 +21795,20 @@
             "description": "Hosts discovered by the network scans",
             "required": false,
             "type": "boolean"
+          },
+          {
+            "name": "map_search",
+            "in": "query",
+            "description": "Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Column to sort by",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -21382,7 +21948,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -21390,7 +21956,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -21471,7 +22037,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -21479,7 +22045,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -21837,6 +22403,20 @@
             "required": true,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "iffilter",
+            "in": "query",
+            "description": "An interface ID or 'all'",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "description": "summary: only the brief interface counters",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -21955,6 +22535,13 @@
             "name": "collapse_stats",
             "in": "query",
             "description": "Collapse the returned stats into 'Other' stats if bytes/flows are too low (< 3%)",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "show_top",
+            "in": "query",
+            "description": "Used by rest/v2/get/interface/l7/stats.lua to know whether to display the top max_value statistics",
             "required": false,
             "type": "boolean"
           }
@@ -23040,6 +23627,13 @@
             "description": "nEdge only: lan, wan or unknown",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "description": "To remove limit on results",
+            "required": false,
+            "type": "boolean"
           }
         ],
         "responses": {
@@ -23117,7 +23711,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -23125,7 +23719,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -23199,7 +23793,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -23207,7 +23801,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -23291,7 +23885,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -23299,7 +23893,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -23380,7 +23974,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -23388,7 +23982,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -24616,6 +25210,13 @@
             "description": "Only the applications of this category: its id, also as cat_<id> (e.g. cat_5)",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "l7proto",
+            "in": "query",
+            "description": "An nDPI application protocol ID, layer 7",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -24949,6 +25550,13 @@
             "name": "bpf_filter",
             "in": "query",
             "description": "BPF filter",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "url",
+            "in": "query",
+            "description": "An URL",
             "required": false,
             "type": "string"
           }
@@ -25354,6 +25962,34 @@
             "required": true,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "currentPage",
+            "in": "query",
+            "description": "The currently displayed page number (used for pagination)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "perPage",
+            "in": "query",
+            "description": "Number of results per page (used for pagination)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "sortColumn",
+            "in": "query",
+            "description": "A sort column",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "description": "A sort order",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -25403,6 +26039,13 @@
             "required": false,
             "type": "integer",
             "format": "int32"
+          },
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "An ntopng interface ID",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -25558,7 +26201,21 @@
             "description": "{ ifid, capture_id } (capture_id: id returned by get/pcap/live_captures.lua)",
             "required": true,
             "schema": {
-              "type": "object"
+              "type": "object",
+              "required": [
+                "ifid",
+                "capture_id"
+              ],
+              "properties": {
+                "ifid": {
+                  "type": "integer",
+                  "description": "Interface of the capture"
+                },
+                "capture_id": {
+                  "type": "integer",
+                  "description": "Id returned by get/pcap/live_captures.lua"
+                }
+              }
             }
           }
         ],
@@ -25604,6 +26261,20 @@
             "name": "bpf_filter",
             "in": "query",
             "description": "BPF filter",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "host",
+            "in": "query",
+            "description": "an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "duration",
+            "in": "query",
+            "description": "Capture duration in seconds (at most 600, default 60)",
             "required": false,
             "type": "string"
           }
@@ -25718,7 +26389,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -25726,7 +26397,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -25800,7 +26471,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -25808,7 +26479,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -25878,7 +26549,15 @@
         "produces": [
           "application/json"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc or desc",
+            "required": false,
+            "type": "string"
+          }
+        ],
         "responses": {
           "0": {
             "description": "OK"
@@ -26218,6 +26897,13 @@
             "description": "Any value: answer with the text file",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "port",
+            "in": "query",
+            "description": "An application port",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -27161,6 +27847,27 @@
             "description": "Contains the timeserie schema (e.g. 'iface:traffic')",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "extended",
+            "in": "query",
+            "description": "Flag for extended report",
+            "required": false,
+            "type": "boolean"
+          },
+          {
+            "name": "ts_aggregation",
+            "in": "query",
+            "description": "Timeseries aggregation: raw, 1h or 1d",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "no_fill",
+            "in": "query",
+            "description": "Do not fill the missing points of the timeseries (true/false)",
+            "required": false,
+            "type": "boolean"
           }
         ],
         "responses": {
@@ -27255,6 +27962,26 @@
                       }
                     }
                   }
+                },
+                "count": {
+                  "type": "string",
+                  "description": "Number of points or records requested"
+                },
+                "ifid": {
+                  "type": "integer",
+                  "description": "An ntopng interface ID"
+                },
+                "any_interface": {
+                  "type": "boolean",
+                  "description": "Search every interface"
+                },
+                "zoom": {
+                  "type": "string",
+                  "description": "a graph zoom specifier"
+                },
+                "version": {
+                  "type": "string",
+                  "description": "IP version: 4 or 6"
                 }
               }
             }
@@ -27339,6 +28066,118 @@
             "description": "Hash table name (e.g. FlowHash), with query=ht: only the timeseries of that hash table",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "am_host",
+            "in": "query",
+            "description": "Active monitoring measured host (instead of host)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "subnet",
+            "in": "query",
+            "description": "Network in CIDR format",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "device",
+            "in": "query",
+            "description": "Timeseries tag: IP of the SNMP device or of the flow exporter",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "port",
+            "in": "query",
+            "description": "An application port",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "site",
+            "in": "query",
+            "description": "Site name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "blacklist_name",
+            "in": "query",
+            "description": "Name of the blacklist",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "A timestamp value to indicate start time",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "A timestamp value to indicate end time",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "if_index",
+            "in": "query",
+            "description": "SNMP port index",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "profile",
+            "in": "query",
+            "description": "Traffic Profile name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "cli_ip",
+            "in": "query",
+            "description": "An IPv4 or IPv6 address or an Hostname",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "srv_ip",
+            "in": "query",
+            "description": "An IPv4 or IPv6 address or an Hostname",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "cli_port",
+            "in": "query",
+            "description": "Client port",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "srv_port",
+            "in": "query",
+            "description": "Server port",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "description": "An nDPI application protocol ID or name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "first_seen",
+            "in": "query",
+            "description": "Only the services seen after this epoch",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -27419,7 +28258,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -27427,7 +28266,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -27501,7 +28340,7 @@
           {
             "name": "severity",
             "in": "query",
-            "description": "Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -27509,7 +28348,7 @@
           {
             "name": "score",
             "in": "query",
-            "description": "Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then",
+            "description": "Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to",
             "required": false,
             "type": "integer",
             "format": "int32"
@@ -29181,6 +30020,13 @@
             "description": "Set the alert description",
             "required": true,
             "type": "string"
+          },
+          {
+            "name": "alert_category",
+            "in": "formData",
+            "description": "An alert category enum",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -30075,6 +30921,27 @@
             "description": "Only the values of this device",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "An ntopng interface ID",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "protocol",
+            "in": "query",
+            "description": "An nDPI application protocol ID or name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "port",
+            "in": "query",
+            "description": "An application port",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -31651,6 +32518,13 @@
             "description": "Comment added to the timeline of the issue when resolved (at most 4096 characters)",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "exclusion",
+            "in": "formData",
+            "description": "Resolve an issue: disable its check, exclude its host from it, or add its servers to the Network Configuration",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -31831,6 +32705,20 @@
             "description": "VLAN id",
             "required": false,
             "type": "integer"
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "description": "IP version: 4 or 6",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "host",
+            "in": "query",
+            "description": "an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -32203,6 +33091,20 @@
             "description": "nDPI flow risk id",
             "required": false,
             "type": "integer"
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "An nDPI protocol category name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "description": "IP version: 4 or 6",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -32946,6 +33848,13 @@
             "description": "JSON array of the template variables",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "tag_ids",
+            "in": "formData",
+            "description": "comma-separated tag ids, empty for none",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {
@@ -33048,6 +33957,13 @@
             "name": "message_variables",
             "in": "formData",
             "description": "JSON array of the template variables (omitted: kept)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "tag_ids",
+            "in": "formData",
+            "description": "comma-separated tag ids, empty for none",
             "required": false,
             "type": "string"
           }
@@ -34216,6 +35132,13 @@
             "description": "Day (YYYY-MM-DD)",
             "required": true,
             "type": "string"
+          },
+          {
+            "name": "silent_days",
+            "in": "query",
+            "description": "traffic model overview: days without traffic of a missing server",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -34246,7 +35169,14 @@
         "parameters": [
           { "name": "server_type", "in": "query", "description": "Server type id (see server_types)", "required": true, "type": "integer" },
           { "name": "day", "in": "query", "description": "First day (YYYY-MM-DD)", "required": true, "type": "string" },
-          { "name": "day_to", "in": "query", "description": "Last day (YYYY-MM-DD), default is day", "required": false, "type": "string" }
+          { "name": "day_to", "in": "query", "description": "Last day (YYYY-MM-DD), default is day", "required": false, "type": "string" },
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "An ntopng interface ID",
+            "required": false,
+            "type": "integer"
+          }
         ],
         "responses": {
           "0": { "description": "OK" },

@@ -15,6 +15,8 @@ local rest_utils = require "rest_utils"
 -- Returns license information for the current ntopng instance.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/license.lua
 --
+-- Params (GET query): none
+--
 
 -- NOTE: isAdministratorOrPrintErr() would print an HTML error before the JSON answer
 if not isAdministrator() then

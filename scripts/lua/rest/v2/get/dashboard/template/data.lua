@@ -16,6 +16,9 @@ local dashboard_utils = require "dashboard_utils"
 -- Get list of components for a dashboard template
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/dashboard/template/data.lua?template=default"
 --
+-- Params (GET query):
+--   template  string  Currently selected template
+--
 
 local template_id = _GET["template"]
 

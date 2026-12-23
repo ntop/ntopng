@@ -1,6 +1,12 @@
 --
 -- (C) 2021 - ntop.org
 --
+-- Return list of networks
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/network/networks.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

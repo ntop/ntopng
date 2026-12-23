@@ -12,6 +12,10 @@ local rest_utils = require("rest_utils")
 -- Set host alias
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"device" : "FF:FF:FF:FF:FF:FF", "custom_name" : "Mario"}' http://localhost:3000/lua/rest/v2/set/device/alias.lua
 --
+-- Params (POST JSON body):
+--   device       string  required  Device MAC Address
+--   custom_name  string  required  Custom name
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

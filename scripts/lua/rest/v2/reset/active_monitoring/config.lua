@@ -16,6 +16,8 @@ local auth = require "auth"
 -- Reset Active Monitoring configuration
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/reset/active_monitoring/config.lua
 --
+-- Params (GET query): none
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

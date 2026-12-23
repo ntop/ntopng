@@ -12,7 +12,10 @@ local rest_utils = require("rest_utils")
 
 --
 -- Set host alias
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"host" : "192.168.1.1", "custom_notes" : "macbook in conference room"}' http://localhost:3000/lua/rest/v2/set/host/alias.lua
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"custom_notes":"<custom_notes>"}' http://localhost:3000/lua/rest/v2/set/host/notes.lua
+--
+-- Params (POST JSON body):
+--   custom_notes  string  required  Custom Host Note
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

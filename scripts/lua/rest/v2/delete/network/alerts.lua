@@ -14,7 +14,16 @@ local network_alert_store = require "network_alert_store".new()
 
 --
 -- Read alerts data
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/delete/network/alerts.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/delete/network/alerts.lua?ifid=0&epoch_begin=1735689600&epoch_end=1735693200&alert_id=1"
+--
+-- Params (GET query):
+--   ifid          integer  required  Interface identifier
+--   epoch_begin   integer  required  Start time (epoch)
+--   epoch_end     integer  required  End time (epoch)
+--   alert_id      integer  required  Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')
+--   severity      integer            Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to
+--   score         integer            Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to
+--   network_name  string             Network Name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

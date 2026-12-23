@@ -14,6 +14,8 @@ local alert_entities = require "alert_entities"
 -- Returns the list of alert type definitions (key, entity, string, name, attacker/victim flags, status key).
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/alert_definitions.lua
 --
+-- Params (GET query): none
+--
 
 -- Developer pages (Developer > Catalog): users with the developer capability
 if not auth.has_capability(auth.capabilities.developer) then

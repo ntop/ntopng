@@ -11,7 +11,10 @@ local country_codes = require "country_codes"
 
 --
 -- Get country name from id
--- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/get/country/country_name.lua
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"country_id":1}' http://localhost:3000/lua/rest/v2/get/country/country_name.lua
+--
+-- Params (POST JSON body):
+--   country_id  integer  required  Country Code
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

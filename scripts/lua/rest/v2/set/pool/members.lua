@@ -1,6 +1,13 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Bind members to host pools
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"associations":"MAC"}' http://localhost:3000/lua/rest/v2/set/pool/members.lua
+--
+-- Params (POST JSON body):
+--   associations  object   required  Member (MAC, or CIDR@VLAN) -> {group (pool name), connectivity (pass or reject), username, password, handle_with_radius, terminateCause}
+--   sync          boolean            Wait (up to 5 seconds) until the new pools are applied
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package.path

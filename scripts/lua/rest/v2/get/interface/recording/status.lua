@@ -13,6 +13,9 @@ package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 -- (status: OK, ERR_MISSING_TIMELINE, ERR_TIMELINE_PATH_NOT_EXISTING, ERR_UNABLE_TO_ACCESS_TIMELINE).
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/interface/recording/status.lua?ifid=0"
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--
 
 -- No lua_utils: http_lint validates _GET, recording_utils loads what it needs
 require "http_lint"

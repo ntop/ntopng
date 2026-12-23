@@ -14,6 +14,8 @@ local ts_info       = require "timeseries_info"
 -- Returns the community timeseries schema definitions.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/ntopng/timeseries.lua
 --
+-- Params (GET query): none
+--
 
 -- Developer pages (Developer > Catalog): users with the developer capability
 if not auth.has_capability(auth.capabilities.developer) then

@@ -15,6 +15,8 @@ local delete_data_utils = require "delete_data_utils"
 -- Manage Data page (Developer > Manage Data).
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/system/delete_data_status.lua
 --
+-- Params (GET query): none
+--
 
 if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)

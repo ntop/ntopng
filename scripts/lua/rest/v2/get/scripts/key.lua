@@ -16,6 +16,8 @@ local auth = require "auth"
 -- Return all checks scripts keys, used to identify a check in ntopng
 -- Example: curl -u admin:admin -H "Content-Type: application/json" http://localhost:3000/lua/rest/v2/get/scripts/key.lua
 --
+-- Params (GET query): none
+--
 
 local rc = rest_utils.consts.success.ok
 

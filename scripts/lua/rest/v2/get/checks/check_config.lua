@@ -1,6 +1,14 @@
 --
 -- (C) 2019-26 - ntop.org
 --
+-- Get the configuration of a check
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/checks/check_config.lua?check_subdir=host&script_key=<script_key>"
+--
+-- Params (GET query):
+--   check_subdir  string   required  Family of the check (e.g. host, flow, interface)
+--   script_key    string   required  Key of the check
+--   factory       boolean            true to return the factory defaults (no tags)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

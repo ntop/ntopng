@@ -1,6 +1,15 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the server ports of a host
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/open_ports.lua?host=192.168.1.10"
+--
+-- Params (GET query):
+--   host    string   required  Host IP
+--   vlan    integer            VLAN id
+--   ifid    integer            Interface
+--   clisrv  string             Client or Server filter
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

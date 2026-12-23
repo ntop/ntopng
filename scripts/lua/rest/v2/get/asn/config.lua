@@ -13,6 +13,8 @@ local as_utils = require "as_utils"
 -- list (as_utils.asn_lists)
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/asn/config.lua
 --
+-- Params (GET query): none
+--
 
 if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)

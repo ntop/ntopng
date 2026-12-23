@@ -13,7 +13,11 @@ local auth = require "auth"
 
 --
 -- Enable User Script
--- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/enable/check.lua
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"check_subdir":"<check_subdir>","script_key":"<script_key>"}' http://localhost:3000/lua/rest/v2/enable/check.lua
+--
+-- Params (POST JSON body):
+--   check_subdir  string  required  The check subdir
+--   script_key    string  required  The key of the script
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

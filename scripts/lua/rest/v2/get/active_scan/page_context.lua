@@ -13,6 +13,11 @@ package.path = dirs.installdir .. "/scripts/lua/modules/active_scan/?.lua;" .. p
 -- Only raw values: the titles are built by the page. Internal (page UI flow), not documented.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/active_scan/page_context.lua?ifid=0&host=192.168.1.1"
 --
+-- Params (GET query):
+--   ifid       number  required  An ntopng interface ID
+--   host       string            an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
+--   epoch_end  number            A timestamp value to indicate end time
+--
 
 -- http_lint (validates _GET) + the light modules of rest_utils, not the whole lua_utils
 require "http_lint"

@@ -1,6 +1,14 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the geolocated hosts of an interface
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/geo_map/hosts.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid            integer  required  Interface identifier
+--   hosts_category  integer            0 active hosts by traffic (default), 1 alerted hosts by score, 2 local hosts, 3 remote hosts
+--   host            string             When set, the hosts the given host is talking with (active flows) instead of the category
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 

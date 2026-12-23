@@ -2,6 +2,24 @@
 --
 -- (C) 2021 - ntop.org
 --
+-- Set the Network Configuration servers
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"dns_list":"<dns_list>","ntp_list":"<ntp_list>","dhcp_list":"<dhcp_list>"}' http://localhost:3000/lua/rest/v2/set/network/config.lua
+--
+-- Params (POST JSON body):
+--   dns_list                        string   DNS servers
+--   ntp_list                        string   NTP servers
+--   dhcp_list                       string   DHCP servers
+--   smtp_list                       string   SMTP servers
+--   ftp_list                        string   FTP servers
+--   windows_domain_controller_list  string   Windows Domain Controllers
+--   ssh_list                        string   SSH servers
+--   powershell_list                 string   PowerShell servers
+--   gateway_list                    string   Network gateways
+--   http_list                       string   HTTP(S) servers
+--   ot_list                         string   OT servers
+--   append_only                     boolean  Add the posted IPs to the saved lists (duplicates skipped) instead of replacing them
+--   remove_only                     boolean  Remove the posted IPs from the saved lists (matched without the VLAN)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

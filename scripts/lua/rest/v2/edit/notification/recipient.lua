@@ -11,9 +11,13 @@ package.path = dirs.installdir .. "/scripts/lua/modules/pools/?.lua;" .. package
 -- Edit a notification recipient (name, recipient params, recipient_policies: the notification
 -- policies delivering to it). The builtin alert DB recipient can be edited too (minimum
 -- severity only: its name is fixed).
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"csrf":"...",
---   "recipient_id":"1","recipient_name":"Ops","recipient_policies":"0"}'
---   "http://localhost:3000/lua/rest/v2/edit/notification/recipient.lua"
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"recipient_id":1,"recipient_name":"<recipient_name>"}' http://localhost:3000/lua/rest/v2/edit/notification/recipient.lua
+--
+-- Params (POST JSON body):
+--   recipient_id                integer  required  Recipient id
+--   recipient_name              string   required  Recipient name
+--   recipient_minimum_severity  integer            Builtin alert database recipient only: minimum severity id of the stored alerts (default: notice)
+--   recipient_policies          string             Comma separated ids of the notification policies delivering to the recipient, empty for none (not sent: unchanged; ignored for the builtin recipient)
 --
 
 -- lua_utils (~14 ms) is loaded anyway: endpoints.get_types() loads the channel modules

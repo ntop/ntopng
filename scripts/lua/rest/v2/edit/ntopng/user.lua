@@ -11,7 +11,22 @@ local rest_utils = require("rest_utils")
 
 --
 -- Edit a ntopng user
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"username": "mario", "full_name": "Mario Rossi", "user_role": "unprivileged", "allowed_interface": "", "allowed_networks": "0.0.0.0/0,::/0", "user_language": "en"}' http://localhost:3000/lua/rest/v2/edit/ntopng/user.lua
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"username":"mario","full_name":"<full_name>","password":"<password>","confirm_password":"<confirm_password>","user_role":"unprivileged","allowed_networks":"0.0.0.0/0,::/0","allowed_interface":"<allowed_interface>","user_language":"en","allow_pcap_download":1,"allow_historical_flows":1,"allow_alerts":1}' http://localhost:3000/lua/rest/v2/edit/ntopng/user.lua
+--
+-- Params (POST JSON body):
+--   username                string   required  Username
+--   full_name               string   required  Full name
+--   password                string   required  Password
+--   confirm_password        string   required  Confirmed password
+--   user_role               string   required  User role (unprivileged / administrator)
+--   allowed_networks        string   required  Allowed networks (e.g. 0.0.0.0/0,::/0)
+--   allowed_interface       string   required  Allowed interfaces (empty for all)
+--   user_language           string   required  Language (en, it, de, jp, pt, cz)
+--   allow_pcap_download     string   required  Allow PCAPs download (1 to allow)
+--   allow_historical_flows  string   required  Allow Historical Flows page (1 to allow, 0 to deny)
+--   allow_alerts            string   required  Allow Alerts page (1 to allow, 0 to deny)
+--   host_pool_id            integer            Host pool id
+--   allowed_host_pools      string             Comma separated host pool ids the user can see (empty: all)
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

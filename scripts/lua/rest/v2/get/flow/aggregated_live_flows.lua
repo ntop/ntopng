@@ -1,6 +1,31 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get the active flows grouped by a criteria
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/aggregated_live_flows.lua?ifid=0"
+--
+-- Params (GET query):
+--   ifid                  integer  required  Interface id
+--   aggregation_criteria  string             application_protocol (default), client, server, client_server, app_client_server_criteria, info, client_server_srv_port, client_server_srv_port_app_proto, src_as_dst_as, src_as_transit_as_dst_as, host
+--   start                 integer            Index of the first row (paging)
+--   length                integer            Number of rows (paging)
+--   sort                  string             Column to sort by (e.g. flows, tot_traffic, tot_score)
+--   order                 string             asc or desc
+--   map_search            string             Text to search
+--   host                  string             Only the flows of this host
+--   vlan_id               integer            VLAN id
+--   status                integer            Flow status / alert filter
+--   deviceIP              string             Flow exporter IP
+--   ifIdx                 integer            Exporter interface index
+--   srv_port              integer            Only the flows with this server port
+--   l4proto               integer            Only the flows with this L4 protocol ID (e.g. 6 = TCP)
+--   application           string             Only the flows with this nDPI protocol: 'master.app' IDs (e.g. 7.26) or a single ID
+--   inIfIdx               integer            Exporter input interface index
+--   outIfIdx              integer            Exporter output interface index
+--   host_locality         string             With aggregation_criteria=host: local or remote
+--   site_id               integer            With aggregation_criteria=host: site id
+--   draw                  number             DataTables request counter, sent back as it is in the answer
+--
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/pro/enterprise/modules/?.lua;" .. package.path

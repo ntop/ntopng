@@ -1,6 +1,17 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get L7 statistics for a host
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/l7/stats.lua?ifid=0&host=192.168.1.10"
+--
+-- Params (GET query):
+--   ifid            integer  required  Interface identifier
+--   host            string   required  Host address
+--   vlan            integer            VLAN ID
+--   breed           boolean            Show breed
+--   ndpi_category   boolean            Show nDPI category
+--   collapse_stats  boolean            Collapse the returned stats into 'Other' stats if bytes/flows are too low (< 3%)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

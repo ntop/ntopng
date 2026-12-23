@@ -15,6 +15,8 @@ local network_config_utils = require "network_config_utils"
 -- IP[@VLAN] list) and the i18n keys of its title and description.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/network/config.lua
 --
+-- Params (GET query): none
+--
 
 if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)

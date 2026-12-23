@@ -5,6 +5,7 @@
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/alert_store/?.lua;" .. package.path
+require "http_lint" -- validates _GET/_POST: this script does not load lua_utils
 
 local rest_utils = require("rest_utils")
 local auth = require "auth"
@@ -14,6 +15,9 @@ local flowfilter_utils = require "flowfilter_utils"
 --
 -- Get list of available filters
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/alert/filter/consts.lua?page=flow
+--
+-- Params (GET query):
+--   page  string  Alert Page (all, interface, flow, host, network, as, snmp_device, mac, user, am_host, system), default all
 --
 
 -- Same access as the alert lists

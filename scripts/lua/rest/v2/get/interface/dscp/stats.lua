@@ -14,6 +14,9 @@ local dscp_consts = require "dscp_consts"
 -- Read DSCP statistics on an interface
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/interface/dscp/stats.lua
 --
+-- Params (GET query):
+--   ifid  integer  required  Interface identifier
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

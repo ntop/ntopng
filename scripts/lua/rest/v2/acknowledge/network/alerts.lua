@@ -17,7 +17,18 @@ local network_alert_store = require "network_alert_store".new()
 
 --
 -- Read alerts data
--- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/acknowledge/network/alerts.lua
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/acknowledge/network/alerts.lua?ifid=0&label=<label>"
+--
+-- Params (GET query):
+--   ifid          integer  required  Interface identifier
+--   label         string   required  Describe why the alert was ackowledge, it can be an empty string
+--   alert_id      integer            Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')
+--   row_id        integer            Alert identifier of the exact alert
+--   epoch_begin   integer            Start time (epoch)
+--   epoch_end     integer            End time (epoch)
+--   severity      integer            Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to
+--   score         integer            Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to
+--   network_name  string             Network Name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq')
 --
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --

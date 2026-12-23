@@ -7,15 +7,20 @@
 -- No serial waterfall: each query is independently pcall'd so one bad schema
 -- does not kill the entire response.
 --
--- Example:
---   curl -u admin:admin -X POST \
---     -H "Content-Type: application/json" \
---     -d '{"epoch_begin":1780294885,"epoch_end":1780381285,
---           "queries":[
---             {"id":"q0","ts_schema":"iface:traffic","ts_query":"ifid:1"},
---             {"id":"q1","ts_schema":"host:traffic","ts_query":"ifid:1,host:192.168.1.1"}
---           ]}' \
---     http://localhost:3000/lua/rest/v2/get/timeseries/batch.lua
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"queries":"<queries>","payload":"<payload>","ifid":0}' http://localhost:3000/lua/rest/v2/get/timeseries/batch.lua
+--
+-- Params (POST JSON body):
+--   epoch_begin    integer            Start time (epoch), default: one hour ago
+--   epoch_end      integer            End time (epoch), default: now
+--   limit          integer            Maximum number of points per serie (default 180), can be overridden per query
+--   ts_compare     string             Timeframe to compare with (e.g. '1h', '1d'), can be overridden per query (compare)
+--   queries        array    required
+--   count          string             Number of points or records requested
+--   ifid           integer            An ntopng interface ID
+--   any_interface  boolean            Search every interface
+--   zoom           string             a graph zoom specifier
+--   version        string             IP version: 4 or 6
+--   payload        string   required  JSON object with the parameters, for x-www-form-urlencoded requests (its fields are copied into _GET/_POST)
 --
 
 local dirs = ntop.getDirs()

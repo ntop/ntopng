@@ -15,6 +15,10 @@ local delete_data_utils = require "delete_data_utils"
 --
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"clickhouse":"1","datadir":"1"}' http://localhost:3000/lua/rest/v2/delete/system/all_data.lua
 --
+-- Params (POST JSON body):
+--   clickhouse  boolean  Request the purge of the ClickHouse database
+--   datadir     boolean  Request the purge of the whole data directory (RRDs, etc.)
+--
 
 local rc = rest_utils.consts.success.ok
 local res = {}

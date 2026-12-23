@@ -12,7 +12,10 @@ local rest_utils = require "rest_utils"
 --
 -- Get packet size or IP version distribution for an interface
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/interface/pkt_distribution.lua?ifid=1&distr=size
--- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/interface/pkt_distribution.lua?ifid=1&distr=ipver
+--
+-- Params (GET query):
+--   ifid   integer  required  Interface identifier
+--   distr  string             size (default) or ipver
 --
 
 local rc = rest_utils.consts.success.ok

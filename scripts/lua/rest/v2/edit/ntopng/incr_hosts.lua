@@ -26,6 +26,8 @@ if not isAdministrator() then
 -- Increase the max number of hosts or flows of the configuration file
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{}' http://localhost:3000/lua/rest/v2/edit/ntopng/incr_hosts.lua
 --
+-- Params (POST JSON body): none
+--
 
 if table.len(_POST) > 0 then 
     configuration_utils.increase_num_host_num_flows(true, false)

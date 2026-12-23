@@ -1,6 +1,12 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Get system configurations automatic backups
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/system/configurations/list_available_backups.lua?order=<order>"
+--
+-- Params (GET query):
+--   order  string  asc or desc
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

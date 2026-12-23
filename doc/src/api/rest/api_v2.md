@@ -119,7 +119,7 @@ Example:
 
 **License:** Community
 
-**Consumes:** `application/json`
+**Consumes:** `multipart/form-data`
 
 **Produces:** `application/json`
 
@@ -127,8 +127,9 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `ifid` | query | Interface | integer |
-| `create_new_interface` | query | true: always a new interface | string |
+| `ifid` | formData | Interface | integer |
+| `create_new_interface` | formData | true: always a new interface | string |
+| `uploaded_file` | formData | pcap file to analyze (required) | file |
 
 **Responses**
 
@@ -312,6 +313,7 @@ Example:
 | `sort` | query | Paging: transit_asn, transit_as (name), dst_asn, dst_as (name), transit_share, transit_traffic (default) or traffic | string |
 | `order` | query | Paging: asc or desc (default) | string |
 | `map_search` | query | Paging: text matched (case insensitive) on the ASN numbers and names | string |
+| `group_by` | query | HR chart group-by dimension (l7proto, l4proto, cli_asn, ...) | string |
 
 **Responses**
 
@@ -441,6 +443,8 @@ Example:
 | Name | Position | Description | Type |
 |---|---|---|---|
 | `ifid` | query | Interface identifier (required) | integer |
+| `iffilter` | query | An interface ID or 'all' | string |
+| `type` | query | summary: only the brief interface counters | string |
 
 **Responses**
 
@@ -491,6 +495,7 @@ Example:
 | `all_values` | query | Return all the values available | boolean |
 | `max_values` | query | Get at most max_values, by default 5 | int16 |
 | `collapse_stats` | query | Collapse the returned stats into 'Other' stats if bytes/flows are too low (&lt; 3%) | boolean |
+| `show_top` | query | Used by rest/v2/get/interface/l7/stats.lua to know whether to display the top max_value statistics | boolean |
 
 **Responses**
 
@@ -1188,6 +1193,7 @@ Example:
 | `host` | query | Host IP (required) | string |
 | `vlan` | query | VLAN id | integer |
 | `ifid` | query | Interface | integer |
+| `clisrv` | query | Client or Server filter | string |
 
 **Responses**
 
@@ -1233,6 +1239,14 @@ Example:
 | `serial_key` | query | Asset key (key field of rest/v2/get/host/assets.lua) (required) | string |
 | `epoch_begin` | query | Start of the time range (epoch) (required) | integer |
 | `epoch_end` | query | End of the time range (epoch) (required) | integer |
+| `role` | query | 0: client, 1: server | string |
+| `pqc_asset_state` | query | Only the assets in this state | integer |
+| `pqc_asset_process` | query | Only the assets of this process | string |
+| `pqc_asset_distribution` | query | role, process or group (KPIs and pie charts), or filters (the filter options) | string |
+| `sort` | query | Column to sort by | string |
+| `order` | query | asc or desc | string |
+| `start` | query | Starting record (e.g. start=100, it will start returning records from the 101st) | integer |
+| `length` | query | Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit) | integer |
 
 **Responses**
 
@@ -1296,7 +1310,7 @@ Example:
 |---|---|---|---|
 | `ifid` | query | Interface identifier (required) | integer |
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
-| `epoch_end` | query | Start time (epoch) (required) | integer |
+| `epoch_end` | query | End time (epoch) (required) | integer |
 | `ts_query` | query | data used to get the timeseries; e.g. format: 'ifid:1,protocol:DNS' , where 'ifid:1' stands for interface ID 1 and 'protocol:DNS' stands for DNS protocol information (required) | string |
 | `detail_view` | query | Top information requested, currently available: top_protocols -> Top Application data, top_categories -> Top Categories data, top_senders -> Top Local Senders data, top_receivers -> Top Local Receivers data (required) | string |
 
@@ -1373,6 +1387,17 @@ Example:
 | `sortOrder` | query | Pagination: sorting order: 'asc' or 'desc' (optional) | string |
 | `all` | query | Get all hosts (optional) | boolean |
 | `mode` | query | Mode filter: all, local, remote, broadcast_domain, filtered, blacklisted, dhcp (optional) | string |
+| `version` | query | IP version: 4 or 6 | string |
+| `protocol` | query | An nDPI application protocol ID or name | string |
+| `traffic_type` | query | Traffic direction: one_way or bidirectional | string |
+| `asn` | query | An ASN number | string |
+| `vlan` | query | A VLAN id | integer |
+| `network` | query | A network ID/name | string |
+| `network_cidr` | query | An IPv4 or IPv6 subnet in CIDR format | string |
+| `pool` | query | A pool ID | integer |
+| `country` | query | Country code | string |
+| `os` | query | An Operating System id | integer |
+| `mac` | query | a MAC address | string |
 
 **Responses**
 
@@ -1415,6 +1440,9 @@ Example:
 | `deviceIP` | query | Flow exporter IP (optional) | string |
 | `location` | query | nEdge only: lan, wan or unknown (optional) | string |
 | `label` | query | Host tag id (optional) | integer |
+| `all` | query | To remove limit on results | boolean |
+| `custom_column` | query | Extra column of the hosts list (one of custom_column_utils.available_custom_columns) | string |
+| `tracked` | query | Host status filter (number, as used by the hosts list) | integer |
 
 **Responses**
 
@@ -1752,6 +1780,7 @@ Example:
 | `vlan` | formData | VLAN ID | integer |
 | `score` | formData | Set the alert score | boolean |
 | `info` | formData | Set the alert description (required) | string |
+| `alert_category` | formData | An alert category enum | string |
 
 **Responses**
 
@@ -1812,8 +1841,8 @@ Example:
 | `row_id` | query | Alert identifier of the exact alert | integer |
 | `epoch_begin` | query | Start time (epoch) | integer |
 | `epoch_end` | query | End time (epoch) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 
@@ -2042,8 +2071,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 
@@ -2093,7 +2122,7 @@ Example:
 |---|---|---|---|
 | `ifid` | query | Interface identifier (required) | integer |
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
-| `epoch_end` | query | Start time (epoch) (required) | integer |
+| `epoch_end` | query | End time (epoch) (required) | integer |
 
 **Responses**
 
@@ -2117,8 +2146,9 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `action` | query | overview: only the totals; any other value: the top lists too | string |
 
 **Responses**
 
@@ -2183,8 +2213,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_ip` | query | Client IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -2193,7 +2223,7 @@ Example:
 | `srv_name` | query | Server Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
 | `cli_port` | query | Client port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_port` | query | Server port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `l7proto` | query | Application protocol identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_country` | query | Client Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_country` | query | Server Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -2201,13 +2231,15 @@ Example:
 | `input_snmp` | query | Input SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `output_snmp` | query | Output SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `cli_network` | query | Client Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_network` | query | Server Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `l7_error_id` | query | Application layer error identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `traffic_direction` | query | Traffic direction identifier, currently available: 0 -> remote only, 1 -> local only, 2 -> remote to local, 3 -> local to remote (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `format` | query | Format of the return data (json or txt) | string |
+| `action` | query | top_alerts, top_cli_hosts, top_srv_hosts, top_vlan, top_cli_network, top_srv_network, top_dga_domain, top_mitre_id, top_mitre_tactic, top_mitre_technique, top_mitre_subtechnique or overview | string |
+| `ajax_format` | query | Answer format requested by the GUI table | string |
 
 **Responses**
 
@@ -2261,6 +2293,7 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `ip` | query | Host IP address (required) | string |
+| `score` | query | Score | string |
 
 **Responses**
 
@@ -2284,14 +2317,16 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `name` | query | Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `network` | query | Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
+| `action` | query | top_alerts, top_mitre_id, top_mitre_tactic, top_mitre_technique, top_mitre_subtechnique, top_hosts or overview | string |
+| `ajax_format` | query | Answer format requested by the GUI table | string |
 
 **Responses**
 
@@ -2315,9 +2350,10 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `subtype` | query | Alert subtype | string |
+| `action` | query | overview: only the totals; any other value: the top lists too | string |
 
 **Responses**
 
@@ -2341,8 +2377,9 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `action` | query | overview: only the totals; any other value: the top lists too | string |
 
 **Responses**
 
@@ -2366,9 +2403,10 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `network_name` | query | Network Name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
+| `action` | query | overview: only the totals; any other value: the top lists too | string |
 
 **Responses**
 
@@ -2442,8 +2480,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `format` | query | Format of the return data (json or txt) (required) | string |
@@ -2470,10 +2508,11 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
+| `action` | query | overview: only the totals; any other value: the top lists too | string |
 
 **Responses**
 
@@ -2497,8 +2536,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 
@@ -2524,8 +2563,9 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `action` | query | overview: only the totals; any other value: the top lists too | string |
 
 **Responses**
 
@@ -2549,8 +2589,9 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `action` | query | overview: only the totals; any other value: the top lists too | string |
 
 **Responses**
 
@@ -2576,8 +2617,8 @@ Example:
 | `row_id` | query | Alert identifier of the exact alert | integer |
 | `epoch_begin` | query | Start time (epoch) | integer |
 | `epoch_end` | query | End time (epoch) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -2603,8 +2644,8 @@ Example:
 | `row_id` | query | Alert identifier of the exact alert | integer |
 | `epoch_begin` | query | Start time (epoch) | integer |
 | `epoch_end` | query | End time (epoch) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_ip` | query | Client IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -2613,7 +2654,7 @@ Example:
 | `srv_name` | query | Server Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
 | `cli_port` | query | Client port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_port` | query | Server port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `l7proto` | query | Application protocol identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_country` | query | Client Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_country` | query | Server Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -2621,8 +2662,8 @@ Example:
 | `input_snmp` | query | Input SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `output_snmp` | query | Output SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `cli_network` | query | Client Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_network` | query | Server Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `l7_error_id` | query | Application layer error identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -2652,13 +2693,13 @@ Example:
 | `row_id` | query | Alert identifier of the exact alert | integer |
 | `epoch_begin` | query | Start time (epoch) | integer |
 | `epoch_end` | query | End time (epoch) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `name` | query | Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `network` | query | Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 
 **Responses**
@@ -2685,8 +2726,8 @@ Example:
 | `row_id` | query | Alert identifier of the exact alert | integer |
 | `epoch_begin` | query | Start time (epoch) | integer |
 | `epoch_end` | query | End time (epoch) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `subtype` | query | Alert subtype | string |
 
 **Responses**
@@ -2713,8 +2754,8 @@ Example:
 | `row_id` | query | Alert identifier of the exact alert | integer |
 | `epoch_begin` | query | Start time (epoch) | integer |
 | `epoch_end` | query | End time (epoch) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -2740,8 +2781,8 @@ Example:
 | `row_id` | query | Alert identifier of the exact alert | integer |
 | `epoch_begin` | query | Start time (epoch) | integer |
 | `epoch_end` | query | End time (epoch) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `network_name` | query | Network Name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 
 **Responses**
@@ -2768,8 +2809,8 @@ Example:
 | `row_id` | query | Alert identifier of the exact alert | integer |
 | `epoch_begin` | query | Start time (epoch) | integer |
 | `epoch_end` | query | End time (epoch) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -2795,8 +2836,8 @@ Example:
 | `row_id` | query | Alert identifier of the exact alert | integer |
 | `epoch_begin` | query | Start time (epoch) | integer |
 | `epoch_end` | query | End time (epoch) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -2820,8 +2861,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -2845,8 +2886,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -2870,8 +2911,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_ip` | query | Client IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -2880,7 +2921,7 @@ Example:
 | `srv_name` | query | Server Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
 | `cli_port` | query | Client port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_port` | query | Server port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `l7proto` | query | Application protocol identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_country` | query | Client Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_country` | query | Server Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -2888,8 +2929,8 @@ Example:
 | `input_snmp` | query | Input SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `output_snmp` | query | Output SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `cli_network` | query | Client Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_network` | query | Server Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `l7_error_id` | query | Application layer error identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -2917,13 +2958,13 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `name` | query | Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `network` | query | Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 
 **Responses**
@@ -2962,8 +3003,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `subtype` | query | Alert subtype | string |
 
 **Responses**
@@ -2988,8 +3029,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -3013,8 +3054,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `network_name` | query | Network Name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 
 **Responses**
@@ -3039,8 +3080,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -3064,8 +3105,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') (required) | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -3122,7 +3163,7 @@ Example:
 | `ifid` | query | Interface identifier (required) | integer |
 | `status` | query | Status filter (historical, historical-flows) (required) | string |
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
-| `epoch_end` | query | Start time (epoch) (required) | integer |
+| `epoch_end` | query | End time (epoch) (required) | integer |
 
 **Responses**
 
@@ -3185,8 +3226,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `format` | query | Format of the return data (json or txt) | string |
 
 **Responses**
@@ -3209,7 +3250,7 @@ Example:
 |---|---|---|---|
 | `ifid` | query | Interface identifier (required) | integer |
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
-| `epoch_end` | query | Start time (epoch) (required) | integer |
+| `epoch_end` | query | End time (epoch) (required) | integer |
 
 **Responses**
 
@@ -3235,8 +3276,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `format` | query | Format of the return data (json or txt) (required) | string |
 
 **Responses**
@@ -3261,8 +3302,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -3290,8 +3331,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_ip` | query | Client IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -3300,7 +3341,7 @@ Example:
 | `srv_name` | query | Server Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
 | `cli_port` | query | Client port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_port` | query | Server port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `l7proto` | query | Application protocol identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_country` | query | Client Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_country` | query | Server Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -3308,14 +3349,15 @@ Example:
 | `input_snmp` | query | Input SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `output_snmp` | query | Output SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `cli_network` | query | Client Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_network` | query | Server Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `l7_error_id` | query | Application layer error identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `custom_script` | query | Title of a custom flow script that triggered the alert, with operator: &lt;title>;eq, &lt;title>;neq, &lt;text>;in (title contains it), &lt;text>;nin. Matches any of the scripts of the custom alert, also when it is not the main alert of the flow | string |
 | `traffic_direction` | query | Traffic direction identifier, currently available: 0 -> remote only, 1 -> local only, 2 -> remote to local, 3 -> local to remote (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `format` | query | Format of the return data (json or txt) | string |
+| `telemetry` | query | Include the flow telemetry data (true/false) | boolean |
 
 **Responses**
 
@@ -3339,8 +3381,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_ip` | query | Client IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -3349,7 +3391,7 @@ Example:
 | `srv_name` | query | Server Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
 | `cli_port` | query | Client port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_port` | query | Server port (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `l7proto` | query | Application protocol identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_country` | query | Client Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_country` | query | Server Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -3357,8 +3399,8 @@ Example:
 | `input_snmp` | query | Input SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `output_snmp` | query | Output SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `cli_network` | query | Client Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_network` | query | Server Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `l7_error_id` | query | Application layer error identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -3415,6 +3457,13 @@ Example:
 | Name | Position | Description | Type |
 |---|---|---|---|
 | `ifid` | query | Interface identifier (required) | integer |
+| `application` | query | An nDPI application protocol name | string |
+| `category` | query | An nDPI protocol category name | string |
+| `host` | query | an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain | string |
+| `talking_with` | query | A filter for hosts in each of the two directions | string |
+| `client` | query | Only the flows of this client host | string |
+| `server` | query | Only the flows of this server host | string |
+| `flow_info` | query | Flow info filter (e.g. a DNS query or a TLS server name) | string |
 
 **Responses**
 
@@ -3442,15 +3491,16 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `name` | query | Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `network` | query | Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `format` | query | Format of the return data (json or txt) | string |
+| `telemetry` | query | Include the flow telemetry data (true/false) | boolean |
 
 **Responses**
 
@@ -3474,13 +3524,13 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `ip_version` | query | IP version (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `ip` | query | IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `name` | query | Hostname (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `network` | query | Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 
 **Responses**
@@ -3538,8 +3588,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `subtype` | query | Alert subtype (required) | string |
 | `format` | query | Format of the return data (json or txt) (required) | string |
 
@@ -3565,8 +3615,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `subtype` | query | Alert subtype | string |
 
 **Responses**
@@ -3595,8 +3645,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `format` | query | Format of the return data (json or txt) (required) | string |
 
 **Responses**
@@ -3621,8 +3671,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -3650,8 +3700,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `network_name` | query | Network Name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `format` | query | Format of the return data (json or txt) (required) | string |
 
@@ -3677,8 +3727,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `network_name` | query | Network Name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 
 **Responses**
@@ -3766,8 +3816,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `format` | query | Format of the return data (json or txt) | string |
 
 **Responses**
@@ -3792,8 +3842,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -3835,8 +3885,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 | `format` | query | Format of the return data (json or txt) | string |
 
 **Responses**
@@ -3861,8 +3911,8 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `alert_id` | query | Alert identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | integer |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | integer |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | integer |
 
 **Responses**
 
@@ -4333,6 +4383,7 @@ Example:
 |---|---|---|---|
 | `issue_id` | formData | Issue identifier (required) | integer |
 | `comment` | formData | Comment added to the timeline of the issue when resolved (at most 4096 characters) | string |
+| `exclusion` | formData | Resolve an issue: disable its check, exclude its host from it, or add its servers to the Network Configuration | string |
 
 **Responses**
 
@@ -4694,6 +4745,8 @@ Example:
 | `maxhits_clause` | query | Max hits (default: 10) | integer |
 | `order_by_clause` | query | Order by clause (default: no order) | string |
 | `group_by_clause` | query | Group by clause (default: no group) | string |
+| `epoch_begin` | query | A timestamp value to indicate start time | integer |
+| `epoch_end` | query | A timestamp value to indicate end time | integer |
 
 **Responses**
 
@@ -4722,6 +4775,8 @@ Example:
 | `topk_clause` | query | Top-K clause (default: SUM) | string |
 | `approx_search` | query | Approximate search (default: true) | string |
 | `maxhits_clause` | query | Max hits (default: 10) | integer |
+| `epoch_begin` | query | A timestamp value to indicate start time | integer |
+| `epoch_end` | query | A timestamp value to indicate end time | integer |
 
 **Responses**
 
@@ -4877,6 +4932,8 @@ Example:
 | `l4proto` | query | Layer 4 protocol number | integer |
 | `status` | query | Flow status / alert type | string |
 | `vlan` | query | VLAN id | integer |
+| `version` | query | IP version: 4 or 6 | string |
+| `host` | query | an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain | string |
 
 **Responses**
 
@@ -4965,6 +5022,8 @@ Example:
 | `outIfIdx` | query | Exporter output interface index | integer |
 | `interface_filter` | query | Sub-interface (view interfaces) | integer |
 | `flow_risk` | query | nDPI flow risk id | integer |
+| `category` | query | An nDPI protocol category name | string |
+| `version` | query | IP version: 4 or 6 | string |
 
 **Responses**
 
@@ -5107,18 +5166,18 @@ Example:
 | `srv_country` | query | Server Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_asn` | query | Client ASN identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_asn` | query | Server ASN identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `cli_nw_latency` | query | Client network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_nw_latency` | query | Server network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `cli_nw_latency` | query | Client network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_nw_latency` | query | Server network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `observation_point_id` | query | Observation point identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `probe_ip` | query | Probe IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `input_snmp` | query | Input SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `output_snmp` | query | Output SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `src2dst_tcp_flags` | query | Client to Server TCP Flags (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
 | `dst2src_tcp_flags` | query | Server to Client TCP Flags (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `mac` | query | MAC Address (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_mac` | query | Client MAC Address (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_mac` | query | Server MAC Address (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -5126,11 +5185,11 @@ Example:
 | `cli_network` | query | Client Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_network` | query | Server Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `info` | query | Info field (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `bytes` | query | Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `packets` | query | Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `bytes` | query | Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `packets` | query | Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `l7_error_id` | query | Application layer error identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_proc_name` | query | Client process name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_proc_name` | query | Server process name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -5186,6 +5245,7 @@ Example:
 | `epoch_begin` | query | Start time (epoch) (required) | integer |
 | `epoch_end` | query | End time (epoch) (required) | integer |
 | `bpf_filter` | query | BPF filter | string |
+| `url` | query | An URL | string |
 
 **Responses**
 
@@ -5277,6 +5337,10 @@ Example:
 | Name | Position | Description | Type |
 |---|---|---|---|
 | `ifid` | query | Interface identifier (required) | integer |
+| `currentPage` | query | The currently displayed page number (used for pagination) | integer |
+| `perPage` | query | Number of results per page (used for pagination) | integer |
+| `sortColumn` | query | A sort column | string |
+| `sortOrder` | query | A sort order | string |
 
 **Responses**
 
@@ -5298,6 +5362,7 @@ Example:
 |---|---|---|---|
 | `job_id` | query | Job ID (required) | integer |
 | `file_id` | query | File ID (default 1) | integer |
+| `ifid` | query | An ntopng interface ID | integer |
 
 **Responses**
 
@@ -5339,7 +5404,8 @@ Example:
 
 | Name | Position | Description | Type |
 |---|---|---|---|
-| `body` | body | { ifid, capture_id } (capture_id: id returned by get/pcap/live_captures.lua) (required) | object |
+| `ifid` | body | Interface of the capture (required) | integer |
+| `capture_id` | body | Id returned by get/pcap/live_captures.lua (required) | integer |
 
 **Responses**
 
@@ -5363,6 +5429,8 @@ Example:
 |---|---|---|---|
 | `ifid` | query | Interface identifier (required) | integer |
 | `bpf_filter` | query | BPF filter | string |
+| `host` | query | an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain | string |
+| `duration` | query | Capture duration in seconds (at most 600, default 60) | string |
 
 **Responses**
 
@@ -5397,6 +5465,8 @@ Example:
 | `allow_pcap_download` | formData | Allow PCAPs download (1 to allow) (required) | string |
 | `allow_historical_flows` | formData | Allow Historical Flows page (1 to allow, 0 to deny) (required) | string |
 | `allow_alerts` | formData | Allow Alerts page (1 to allow, 0 to deny) (required) | string |
+| `host_pool_id` | formData | Host pool id | integer |
+| `allowed_host_pools` | formData | Comma separated host pool ids the user can see (empty: all) | string |
 
 **Responses**
 
@@ -5468,6 +5538,8 @@ Example:
 | `allow_pcap_download` | formData | Allow PCAPs download (1 to allow) (required) | string |
 | `allow_historical_flows` | formData | Allow Historical Flows page (1 to allow, 0 to deny) (required) | string |
 | `allow_alerts` | formData | Allow Alerts page (1 to allow, 0 to deny) (required) | string |
+| `host_pool_id` | formData | Host pool id | integer |
+| `allowed_host_pools` | formData | Comma separated host pool ids the user can see (empty: all) | string |
 
 **Responses**
 
@@ -6195,6 +6267,12 @@ Example:
 
 **Produces:** `application/json`
 
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `order` | query | asc or desc | string |
+
 **Responses**
 
 `0` OK; `-6` INTERNAL_ERROR
@@ -6233,6 +6311,7 @@ Example:
 |---|---|---|---|
 | `epoch_end` | query | Report time: the ports as they were in that report | integer |
 | `protocol` | query | Only this L4 protocol (id) | integer |
+| `sort` | query | Column to sort by | string |
 
 **Responses**
 
@@ -6448,6 +6527,8 @@ Example:
 | `epoch_end` | query | Report time: the hosts as they were in that report | integer |
 | `was_down` | query | Only the hosts that were down and are now up | boolean |
 | `netscan_report` | query | Hosts discovered by the network scans | boolean |
+| `map_search` | query | Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573) | string |
+| `sort` | query | Column to sort by | string |
 
 **Responses**
 
@@ -6574,6 +6655,7 @@ Example:
 | `epoch_begin` | query | Begin of the time range (epoch, seconds). Default: epoch_end - 24 hours | integer |
 | `epoch_end` | query | End of the time range (epoch, seconds). Default: now | integer |
 | `ifid` | query | Interface id. Default: the current interface | integer |
+| `widget` | query | JSON widget spec, embeds a raw sql_query | string |
 
 **Responses**
 
@@ -6614,6 +6696,7 @@ Example:
 | Name | Position | Description | Type |
 |---|---|---|---|
 | `payload` | body | JSON body: { "dashboard_id": "network-overview" } (dashboard_id is also accepted as query parameter) (required) | object |
+| `dashboard_id` | query | Id (slug) of the dashboard, instead of the body field | string |
 
 **Responses**
 
@@ -6676,6 +6759,8 @@ Example:
 | `syslog_app_name` | query | Only this application | string |
 | `syslog_facility` | query | Only this facility | string |
 | `map_search` | query | Text searched in message, IP, hostname, application, facility, severity | string |
+| `syslog_facet_id` | query | Syslog facet: severity, ip, hostname, app_name or facility | string |
+| `syslog_facet_search` | query | Text to search in the facet values | string |
 
 **Responses**
 
@@ -7073,6 +7158,124 @@ Example:
 
 `0` OK. The outcome is in the 'result' field of the response: 'ok' on success, otherwise the error message; `-3` NOT_GRANTED (Enterprise M; writes: administrators only)
 
+### GET /lua/pro/rest/v2/get/wazuh/alert_notifications.lua
+
+**Get the Wazuh notifications by mail**
+
+**Description:** The pairs Wazuh agent IP, mail address: the mail receives the alerts of the machine matching a Wazuh alert rule, with at least the minimum level. Enterprise L, ClickHouse, Wazuh integration enabled, administrators only.
+
+**Produces:** `application/json`
+
+**Responses**
+
+`0` OK; `-3` NOT_GRANTED
+
+### POST /lua/pro/rest/v2/add/wazuh/alert_notification.lua
+
+**Add a Wazuh notification**
+
+**Description:** The recipient and the notification policy of the mail are created when missing. Enterprise L, ClickHouse, Wazuh integration enabled, administrators only.
+
+**Consumes:** `application/x-www-form-urlencoded`
+
+**Produces:** `application/json`
+
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `wazuh_notification_ip` | formData | IPv4 address of the Wazuh agent, * for any (required) | string |
+| `wazuh_notification_mail` | formData | Mail address (required) | string |
+| `policy_wazuh_min_level` | formData | Minimum Wazuh level (0-16) of a new mail: a mail already in the list keeps its level (required) | integer |
+| `endpoint_id` | formData | Existing email connection of the new mails. When missing, a new one is created with the params below | string |
+| `smtp_server` | formData | New connection: mail server | string |
+| `smtp_port` | formData | New connection: port of the mail server | string |
+| `email_sender` | formData | New connection: sender of the mails | string |
+| `smtp_username` | formData | New connection: user name | string |
+| `smtp_password` | formData | New connection: password | string |
+
+**Responses**
+
+`0` OK. rsp: num_added, other_connection and other_level (mails that keep their connection or level), unfiltered (mails already having *: their IPs are not added); `-2` INVALID_ARGUMENTS. The reason is in rsp.type; `-3` NOT_GRANTED
+
+### POST /lua/pro/rest/v2/edit/wazuh/alert_notification.lua
+
+**Edit a Wazuh notification**
+
+**Description:** Enterprise L, ClickHouse, Wazuh integration enabled, administrators only.
+
+**Consumes:** `application/x-www-form-urlencoded`
+
+**Produces:** `application/json`
+
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `wazuh_notification_policy_id` | formData | Id of the notification policy (policy_id of the list) (required) | integer |
+| `old_wazuh_notification_ip` | formData | Current IP of the notification (required) | string |
+| `wazuh_notification_ip` | formData | IPv4 address of the Wazuh agent, * for any (required) | string |
+| `wazuh_notification_mail` | formData | Mail address (required) | string |
+| `policy_wazuh_min_level` | formData | Minimum Wazuh level (0-16) of all the IPs of the mail (required) | integer |
+| `endpoint_id` | formData | Existing email connection of the new mails. When missing, a new one is created with the params below | string |
+| `smtp_server` | formData | New connection: mail server | string |
+| `smtp_port` | formData | New connection: port of the mail server | string |
+| `email_sender` | formData | New connection: sender of the mails | string |
+| `smtp_username` | formData | New connection: user name | string |
+| `smtp_password` | formData | New connection: password | string |
+
+**Responses**
+
+`0` OK. rsp: num_added, other_connection and other_level (mails that keep their connection or level), unfiltered (mails already having *: their IPs are not added); `-2` INVALID_ARGUMENTS. The reason is in rsp.type; `-3` NOT_GRANTED
+
+### POST /lua/pro/rest/v2/delete/wazuh/alert_notification.lua
+
+**Delete a Wazuh notification**
+
+**Description:** The notification policy is deleted with its last IP, the recipient is kept. Enterprise L, ClickHouse, Wazuh integration enabled, administrators only.
+
+**Consumes:** `application/x-www-form-urlencoded`
+
+**Produces:** `application/json`
+
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `wazuh_notification_policy_id` | formData | Id of the notification policy (policy_id of the list) (required) | integer |
+| `wazuh_notification_ip` | formData | IPv4 address of the Wazuh agent, * for any (required) | string |
+
+**Responses**
+
+`0` OK; `-2` INVALID_ARGUMENTS. The reason is in rsp.type; `-3` NOT_GRANTED
+
+### POST /lua/pro/rest/v2/import/wazuh/alert_notifications.lua
+
+**Import the Wazuh notifications**
+
+**Description:** Adds the entries of a CSV to the current ones. With an invalid line nothing is imported. Enterprise L, ClickHouse, Wazuh integration enabled, administrators only.
+
+**Consumes:** `application/x-www-form-urlencoded`
+
+**Produces:** `application/json`
+
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `wazuh_notifications_csv` | formData | CSV content, one ip,mail per line (* as IP: any) (required) | string |
+| `policy_wazuh_min_level` | formData | Minimum Wazuh level (0-16) of the new mails: a mail already in the list keeps its level (required) | integer |
+| `endpoint_id` | formData | Existing email connection of the new mails. When missing, a new one is created with the params below | string |
+| `smtp_server` | formData | New connection: mail server | string |
+| `smtp_port` | formData | New connection: port of the mail server | string |
+| `email_sender` | formData | New connection: sender of the mails | string |
+| `smtp_username` | formData | New connection: user name | string |
+| `smtp_password` | formData | New connection: password | string |
+
+**Responses**
+
+`0` OK. rsp: num_added, other_connection and other_level (mails that keep their connection or level), unfiltered (mails already having *: their IPs are not added); `-2` INVALID_ARGUMENTS. The reason is in rsp.type; invalid_csv: the invalid lines are in rsp.errors (line, message); `-3` NOT_GRANTED
+
 <a id="nAnalyst"></a>
 
 ## nAnalyst
@@ -7279,6 +7482,7 @@ Example:
 | `explanation` | formData | How the query works | string |
 | `message_template` | formData | Alert message template | string |
 | `message_variables` | formData | JSON array of the template variables | string |
+| `tag_ids` | formData | comma-separated tag ids, empty for none | string |
 
 **Responses**
 
@@ -7310,6 +7514,7 @@ Example:
 | `explanation` | formData | How the query works | string |
 | `message_template` | formData | Alert message template | string |
 | `message_variables` | formData | JSON array of the template variables (omitted: kept) | string |
+| `tag_ids` | formData | comma-separated tag ids, empty for none | string |
 
 **Responses**
 
@@ -7866,6 +8071,7 @@ Example:
 | `ifid` | query | Interface id (required) | integer |
 | `day_old` | query | Day to compare with (YYYY-MM-DD) (required) | string |
 | `day_new` | query | Day (YYYY-MM-DD) (required) | string |
+| `silent_days` | query | traffic model overview: days without traffic of a missing server | integer |
 
 **Responses**
 
@@ -7890,6 +8096,7 @@ Example:
 | `server_type` | query | Server type id (see server_types) (required) | integer |
 | `day` | query | First day (YYYY-MM-DD) (required) | string |
 | `day_to` | query | Last day (YYYY-MM-DD), default is day | string |
+| `ifid` | query | An ntopng interface ID | integer |
 
 **Responses**
 
@@ -8059,6 +8266,7 @@ Example:
 |---|---|---|---|
 | `ifid` | body | Interface (required) | integer |
 | `row_id` | body | Rule id (required) | string |
+| `rule_id` | body | Id of the traffic rule | string |
 
 **Responses**
 
@@ -8412,6 +8620,8 @@ Example:
 | `policy_host_pools` | formData | Comma-separated host pool ids (empty: all) | string |
 | `policy_am_hosts` | formData | Comma-separated active monitoring host keys (empty: all) | string |
 | `policy_labels` | formData | Comma-separated tag ids, at least one on the alert (empty: all) | string |
+| `policy_wazuh_agents` | formData | Wazuh alerts only: comma-separated names or IP addresses of the Wazuh agents (empty: all) | string |
+| `policy_wazuh_min_level` | formData | Wazuh alerts only: minimum Wazuh level, 0-16 (default: 0, all) | integer |
 | `policy_recipients` | formData | Comma-separated recipient ids (builtin recipient excluded) | string |
 
 **Responses**
@@ -8441,6 +8651,8 @@ Example:
 | `policy_host_pools` | formData | Comma-separated host pool ids (empty: all) | string |
 | `policy_am_hosts` | formData | Comma-separated active monitoring host keys (empty: all) | string |
 | `policy_labels` | formData | Comma-separated tag ids, at least one on the alert (empty: all) | string |
+| `policy_wazuh_agents` | formData | Wazuh alerts only: comma-separated names or IP addresses of the Wazuh agents (empty: all) | string |
+| `policy_wazuh_min_level` | formData | Wazuh alerts only: minimum Wazuh level, 0-16 (default: 0, all) | integer |
 | `policy_recipients` | formData | Comma-separated recipient ids (builtin recipient excluded) | string |
 
 **Responses**
@@ -9418,6 +9630,9 @@ Example:
 | Name | Position | Description | Type |
 |---|---|---|---|
 | `host` | query | Only the values of this device | string |
+| `ifid` | query | An ntopng interface ID | integer |
+| `protocol` | query | An nDPI application protocol ID or name | string |
+| `port` | query | An application port | integer |
 
 **Responses**
 
@@ -9652,6 +9867,12 @@ Example:
 
 **Produces:** `application/json`
 
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `download` | query | Download as file (no REST envelope) | boolean |
+
 **Responses**
 
 `0` OK; `-3` NOT_GRANTED
@@ -9862,7 +10083,7 @@ Example:
 | Name | Position | Description | Type |
 |---|---|---|---|
 | `pool` | body | Pool id (required) | integer |
-| `old_member` | body | IP/prefix@VLAN (e.g. 192.168.1.10/32@0, 10.0.0.0/24@5) or MAC address (required) | string |
+| `old_member` | body | Member to replace: IP/prefix@VLAN (e.g. 192.168.1.10/32@0, 10.0.0.0/24@5) or MAC address (required) | string |
 | `member` | body | IP/prefix@VLAN (e.g. 192.168.1.10/32@0, 10.0.0.0/24@5) or MAC address (required) | string |
 
 **Responses**
@@ -10078,18 +10299,18 @@ Example:
 | `srv_country` | query | Server Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_asn` | query | Client ASN identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_asn` | query | Server ASN identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `cli_nw_latency` | query | Client network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_nw_latency` | query | Server network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `cli_nw_latency` | query | Client network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_nw_latency` | query | Server network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `observation_point_id` | query | Observation point identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `probe_ip` | query | Probe IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `input_snmp` | query | Input SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `output_snmp` | query | Output SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `src2dst_tcp_flags` | query | Client to Server TCP Flags (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
 | `dst2src_tcp_flags` | query | Server to Client TCP Flags (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `mac` | query | MAC Address (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_mac` | query | Client MAC Address (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_mac` | query | Server MAC Address (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -10097,16 +10318,17 @@ Example:
 | `cli_network` | query | Client Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_network` | query | Server Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `info` | query | Info field (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `bytes` | query | Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `packets` | query | Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `bytes` | query | Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `packets` | query | Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `l7_error_id` | query | Application layer error identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_proc_name` | query | Client process name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_proc_name` | query | Server process name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_user_name` | query | Client user name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_user_name` | query | Server user name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
+| `telemetry` | query | Include the flow telemetry data (true/false) | boolean |
 
 **Responses**
 
@@ -10286,18 +10508,18 @@ Example:
 | `srv_country` | query | Server Country ID, e.g. IT (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_asn` | query | Client ASN identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_asn` | query | Server ASN identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `cli_nw_latency` | query | Client network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_nw_latency` | query | Server network latency  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `cli_nw_latency` | query | Client network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_nw_latency` | query | Server network latency  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `observation_point_id` | query | Observation point identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `probe_ip` | query | Probe IP (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
-| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `vlan_id` | query | VLAN ID  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `snmp_interface` | query | SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `input_snmp` | query | Input SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `output_snmp` | query | Output SNMP interface identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `src2dst_tcp_flags` | query | Client to Server TCP Flags (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
 | `dst2src_tcp_flags` | query | Server to Client TCP Flags (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `score` | query | Score (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `severity` | query | Severity identifier (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `score` | query | Score (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `mac` | query | MAC Address (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_mac` | query | Client MAC Address (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_mac` | query | Server MAC Address (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
@@ -10305,16 +10527,18 @@ Example:
 | `cli_network` | query | Client Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_network` | query | Server Network identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `info` | query | Info field (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'in' -> contains, 'nin' -> not contains) | string |
-| `bytes` | query | Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `packets` | query | Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
-| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> lesser then, 'lte' -> lesser or equal then, 'gt' -> greater then, 'gte' -> greater or equal then | string |
+| `bytes` | query | Total Bytes  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `packets` | query | Total Packets  (format: 'id;eq', where 'id' is the amount of traffic and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `host_pool_id` | query | Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `cli_host_pool_id` | query | Client Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
+| `srv_host_pool_id` | query | Server Host Pool identifier  (format: 'id;eq', where 'id' is the value and 'eq' stands for 'equal', currently available: 'eq' -> equal, 'neq' -> not equal, 'lt' -> less than, 'lte' -> less than or equal to, 'gt' -> greater than, 'gte' -> greater than or equal to | string |
 | `l7_error_id` | query | Application layer error identifier (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_proc_name` | query | Client process name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_proc_name` | query | Server process name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `cli_user_name` | query | Client user name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
 | `srv_user_name` | query | Server user name (format: 'id;eq', where 'id' is the id and 'eq' stands for 'equal', currently available: 'eq', 'neq') | string |
+| `any_interface` | query | Search every interface | boolean |
+| `count` | query | Number of points or records requested | string |
 
 **Responses**
 
@@ -10381,6 +10605,9 @@ Example:
 | `limit` | query | Maximum number of timeseries points | number |
 | `ts_compare` | query | Choices available: '30m', '1h', '1d'. A string reporting the timeframe of the timeseries to be compared to (e.g. '30m', means to return other then the timeserie requested, the 30 minutes before) | string |
 | `ts_requests` | query | An array of timeseries to be returned, containing ts_query, ts_schema and tskey (e.g. [{ts_query: 'ifid:1,asn:199524', ts_schema: 'asn:traffic', tskey: '199524'}]; the explaination of these three parameters can be found into '/lua/rest/v2/get/timeseries/ts.lua' REST) (required) | array |
+| `version` | query | IP version: 4 or 6 | string |
+| `zoom` | query | a graph zoom specifier | string |
+| `initial_point` | query | A boolean used to return the first point of the timeseries or not | boolean |
 
 **Responses**
 
@@ -10409,6 +10636,9 @@ Example:
 | `ts_query` | query | Containing the parameters used to find the timeserie in the following format, parameter:value;parameter:value;... (e.g. 'ifid:1;host:192.168.1.1') | string |
 | `tskey` | query | Containing the timeseries key, whom the timeseries is referred to (e.g. if the timeserie is regarding the interface '7' or the host '192.168.1.1', then tskey is going to be '7' or '192.168.1.1') | string |
 | `ts_schema` | query | Contains the timeserie schema (e.g. 'iface:traffic') | string |
+| `extended` | query | Flag for extended report | boolean |
+| `ts_aggregation` | query | Timeseries aggregation: raw, 1h or 1d | string |
+| `no_fill` | query | Do not fill the missing points of the timeseries (true/false) | boolean |
 
 **Responses**
 
@@ -10435,6 +10665,11 @@ Example:
 | `limit` | body | Maximum number of points per serie (default 180), can be overridden per query | integer |
 | `ts_compare` | body | Timeframe to compare with (e.g. '1h', '1d'), can be overridden per query (compare) | string |
 | `queries` | body | (required) | array |
+| `count` | body | Number of points or records requested | string |
+| `ifid` | body | An ntopng interface ID | integer |
+| `any_interface` | body | Search every interface | boolean |
+| `zoom` | body | a graph zoom specifier | string |
+| `version` | body | IP version: 4 or 6 | string |
 
 **Responses**
 
@@ -10462,6 +10697,22 @@ Example:
 | `vlan` | query | VLAN identifier, REQUIRED in case of timeseries regarding VLANs | integer |
 | `mac` | query | MAC address, REQUIRED in case of timeseries regarding MACs | string |
 | `hash_table` | query | Hash table name (e.g. FlowHash), with query=ht: only the timeseries of that hash table | string |
+| `am_host` | query | Active monitoring measured host (instead of host) | string |
+| `subnet` | query | Network in CIDR format | string |
+| `device` | query | Timeseries tag: IP of the SNMP device or of the flow exporter | string |
+| `port` | query | An application port | integer |
+| `site` | query | Site name | string |
+| `blacklist_name` | query | Name of the blacklist | string |
+| `epoch_begin` | query | A timestamp value to indicate start time | integer |
+| `epoch_end` | query | A timestamp value to indicate end time | integer |
+| `if_index` | query | SNMP port index | integer |
+| `profile` | query | Traffic Profile name | string |
+| `cli_ip` | query | An IPv4 or IPv6 address or an Hostname | string |
+| `srv_ip` | query | An IPv4 or IPv6 address or an Hostname | string |
+| `cli_port` | query | Client port | string |
+| `srv_port` | query | Server port | string |
+| `protocol` | query | An nDPI application protocol ID or name | string |
+| `first_seen` | query | Only the services seen after this epoch | integer |
 
 **Responses**
 
@@ -10930,6 +11181,7 @@ Example:
 | Name | Position | Description | Type |
 |---|---|---|---|
 | `ifid` | query | Interface identifier (required) | integer |
+| `only_data` | query | Used by top talkers, if true then only important data is returned | string |
 
 **Responses**
 
@@ -11036,6 +11288,7 @@ Example:
 | `server` | query | Server | string |
 | `acl_port` | query | Port, port range or * | string |
 | `download` | query | Any value: answer with the text file | string |
+| `port` | query | An application port | integer |
 
 **Responses**
 
@@ -11887,6 +12140,12 @@ Example:
 
 **Produces:** `application/json`
 
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `download` | query | Download as file (no REST envelope) | boolean |
+
 **Responses**
 
 `0` OK; `-3` NOT_GRANTED
@@ -12264,14 +12523,14 @@ Example:
 | `length` | query | Number of records | integer |
 | `sort` | query | Column (ip_address, name, mac_address, vlan, network, device_type, manufacturer, first_seen, last_seen, os (the OS tag), model, status, switch_ip, switch_port) | string |
 | `order` | query | asc or desc | string |
-| `manufacturer` | query | Filter | string |
+| `manufacturer` | query | Only the assets of this manufacturer | string |
 | `vlan` | query | Filter: one of the VLANs of the asset | integer |
-| `device_type` | query | Filter | integer |
-| `network` | query | Filter | integer |
+| `device_type` | query | Only the assets of this device type | integer |
+| `network` | query | Only the assets of this local network | integer |
 | `status` | query | 0 online, 1 offline | string |
 | `os_type` | query | Filter on the OS learnt by the host (not the OS tag: see label) | string |
-| `switch_ip` | query | Filter | string |
-| `switch_port` | query | Filter | integer |
+| `switch_ip` | query | Only the assets seen on this switch (IP of the SNMP device) | string |
+| `switch_port` | query | Only the assets seen on this switch port (SNMP interface index) | integer |
 | `label` | query | Tag id | integer |
 | `map_search` | query | Text searched in IP, name, MAC and usernames | string |
 | `wazuh_available` | query | 0 with Wazuh info, 1 without | integer |
@@ -12324,6 +12583,7 @@ Example:
 |---|---|---|---|
 | `ifid` | query | Interface identifier (default: the current interface) | integer |
 | `site_id` | query | Adds the Site filter | integer |
+| `label` | query | A device label | string |
 
 **Responses**
 
@@ -12725,6 +12985,7 @@ Example:
 |---|---|---|---|
 | `ifid` | query | Interface identifier | integer |
 | `category` | query | Only the applications of this category: its id, also as cat_&lt;id> (e.g. cat_5) | string |
+| `l7proto` | query | An nDPI application protocol ID, layer 7 | string |
 
 **Responses**
 
@@ -12843,6 +13104,15 @@ Example:
 | `ifid` | query | Interface identifier (required) | integer |
 | `epoch_begin` | query | Start of the time range (Unix epoch, with epoch_end, needs ClickHouse) | integer |
 | `epoch_end` | query | End of the time range (Unix epoch) | integer |
+| `start` | query | Starting record (e.g. start=100, it will start returning records from the 101st) | integer |
+| `length` | query | Maximum number of records to get: 1000 if not set, at most 10000 (a larger value returns 10000). recordsTotal is the number of records matching the filters: read the others with start and length, or download all of them with format=txt (CSV, ClickHouse only, no limit) | integer |
+| `sort` | query | Column to sort by | string |
+| `order` | query | asc or desc | string |
+| `map_search` | query | Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573) | string |
+| `sortColumn` | query | A sort column | string |
+| `sortOrder` | query | A sort order | string |
+| `currentPage` | query | The currently displayed page number (used for pagination) | integer |
+| `perPage` | query | Number of results per page (used for pagination) | integer |
 
 **Responses**
 
@@ -13099,6 +13369,7 @@ Example:
 | `manufacturer` | query | Manufacturer name (exact match) | string |
 | `device_type` | query | Device type id | integer |
 | `location` | query | nEdge only: lan, wan or unknown | string |
+| `all` | query | To remove limit on results | boolean |
 
 **Responses**
 

@@ -1,6 +1,14 @@
 --
 -- (C) 2013-21 - ntop.org
 --
+-- Analyze a pcap file
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"uploaded_file":"<uploaded_file>"}' http://localhost:3000/lua/rest/v2/add/ntopng/analyze_pcap.lua
+--
+-- Params (POST JSON body):
+--   ifid                  integer            Interface
+--   create_new_interface  string             true: always a new interface
+--   uploaded_file         file     required  pcap file to analyze
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

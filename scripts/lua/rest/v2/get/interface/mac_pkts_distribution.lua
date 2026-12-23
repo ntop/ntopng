@@ -2,6 +2,13 @@
 -- (C) 2013-26 - ntop.org
 --
 -- @internal: used only by the ntopng GUI, not part of the REST API documentation
+--
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/interface/mac_pkts_distribution.lua?mac=AA:BB:CC:DD:EE:FF&distr=<distr>"
+--
+-- Params (GET query):
+--   mac    list    a MAC address
+--   distr  string  A type for host_sflow_distro
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

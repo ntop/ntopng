@@ -13,6 +13,11 @@ local recording_utils = require "recording_utils"
 -- Download data produced by an extraction by job ID
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/pcap/extraction/data.lua?job_id=1&file_id=1
 --
+-- Params (GET query):
+--   job_id   integer  required  Job ID
+--   file_id  integer            File ID (default 1)
+--   ifid     integer            An ntopng interface ID
+--
 
 local ifid = _GET["ifid"]
 local job_id = _GET["job_id"]

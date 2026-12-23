@@ -16,6 +16,17 @@ local flow_alert_store = require "flow_alert_store".new()
 -- server side of each alerted flow.
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/get/flow/alert/geomap.lua?ifid=0&epoch_begin=..&epoch_end=..
 --
+-- Params (GET query):
+--   ifid         integer  required  Interface identifier
+--   epoch_begin  integer  required  Start time (epoch)
+--   epoch_end    integer  required  End time (epoch)
+--   status       string             Alerts status: 'historical' (require attention, default), 'engaged' or 'any'
+--   alert_id     string             Alert type (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   severity     string             Severity (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   score        string             Score (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   cli_ip       string             Client IP (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--   srv_ip       string             Server IP (format: 'value;op', op: 'eq', 'neq', 'lt', 'lte', 'gt', 'gte')
+--
 
 local ifid = _GET["ifid"]
 

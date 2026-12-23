@@ -1,6 +1,17 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- Scan now
+-- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"scan_single_host":true}' http://localhost:3000/lua/rest/v2/exec/host/schedule_active_scan.lua
+--
+-- Params (POST JSON body):
+--   scan_single_host  boolean  required  true: one host, false: every host
+--   host              string             Host IP address (scan_single_host=true)
+--   scan_type         string             Scan type: tcp_portscan, udp_portscan, ipv4_netscan (the ids of get/host/active_scan_type_list.lua) (scan_single_host=true)
+--   scan_ports        string             Ports to scan
+--   scan_id           string             Id of the list entry
+--   vs_cidr           integer            Network prefix length
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

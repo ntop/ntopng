@@ -13,6 +13,10 @@ local rest_utils = require "rest_utils"
 -- Set the alias of a VLAN; an empty alias removes it. Administrators only
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"vlan": "10", "alias": "Office"}' http://localhost:3000/lua/rest/v2/set/vlan/alias.lua
 --
+-- Params (POST JSON body):
+--   vlan   integer  required  VLAN id (1-4095)
+--   alias  string             New alias (empty: remove it)
+--
 
 if not isAdministrator() then
    rest_utils.answer(rest_utils.consts.err.not_granted)

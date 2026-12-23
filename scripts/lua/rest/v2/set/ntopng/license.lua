@@ -18,6 +18,9 @@ local rest_utils = require "rest_utils"
 --   -d '{"ntopng_license": "<key>"}' \
 --   http://localhost:3000/lua/rest/v2/set/ntopng/license.lua
 --
+-- Params (POST JSON body):
+--   ntopng_license  string  required  The license key
+--
 
 -- NOTE: isAdministratorOrPrintErr() would print an HTML error before the JSON answer
 if not isAdministrator() then

@@ -1,6 +1,17 @@
 --
 -- (C) 2013-26 - ntop.org
 --
+-- List the hosts to scan
+-- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/to_scan_list.lua?port=1&epoch_end=1735693200&was_down=true"
+--
+-- Params (GET query):
+--   port            integer  Only the hosts with this port open
+--   epoch_end       integer  Report time: the hosts as they were in that report
+--   was_down        boolean  Only the hosts that were down and are now up
+--   netscan_report  boolean  Hosts discovered by the network scans
+--   map_search      string   Text searched in the entity (e.g. part of an IP), or an issue ID (e.g. 1573 or #1573)
+--   sort            string   Column to sort by
+--
 dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path
 package.path = dirs.installdir .. "/scripts/lua/modules/active_scan/?.lua;" .. package.path

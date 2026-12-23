@@ -14,6 +14,11 @@ local rest_utils = require("rest_utils")
 -- Return graph (sankey) data for active flows
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "1"}' http://localhost:3000/lua/rest/v2/get/flow/graph.lua
 --
+-- Params (GET query):
+--   ifid            number  An ntopng interface ID
+--   host            string  an IPv4 (optional @vlan), IPv6 (optional @vlan), or MAC address or Domain
+--   sankey_version  number  Sankey layout version requested by the chart
+--
 
 local flows_filter = getFlowsFilter()
 local rc = rest_utils.consts.success.ok

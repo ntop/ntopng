@@ -16,6 +16,9 @@ local import_export_rest_utils = require "import_export_rest_utils"
 -- Export Notification Endpoints and Recipients configuration
 -- Example: curl -u admin:admin http://localhost:3000/lua/rest/v2/export/notifications/config.lua
 --
+-- Params (GET query):
+--   download  boolean  Download as file (no REST envelope)
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 

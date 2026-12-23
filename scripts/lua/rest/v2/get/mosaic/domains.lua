@@ -5,6 +5,9 @@
 -- MAX_DOMAINS): the domains Mosaic does not know yet or that are not public are left out.
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/mosaic/domains.lua?mosaic_domains=ntop.org,google.com"
 --
+-- Params (GET query):
+--   mosaic_domains  string  required  Comma separated list of domains (at most 50)
+--
 
 local dirs = ntop.getDirs()
 package.path = dirs.installdir .. "/scripts/lua/modules/?.lua;" .. package.path

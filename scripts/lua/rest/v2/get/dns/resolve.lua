@@ -12,6 +12,9 @@ local rest_utils = require("rest_utils")
 -- Resolve a name
 -- Example: curl -u admin:admin -H "Content-Type: application/json" -d '{"hostname" : "www.google.com"}' http://localhost:3000/lua/rest/v2/get/dns/resolve.lua
 --
+-- Params (GET query):
+--   hostname  string  required  The host name to be resolved
+--
 -- NOTE: in case of invalid login, no error is returned but redirected to login
 --
 
