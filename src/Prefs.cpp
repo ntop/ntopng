@@ -3587,7 +3587,7 @@ void Prefs::setIEC104AllowedTypeIDs(const char* type_ids) {
 
     p = strtok_r(buf, ",", &tmp);
     while (p != NULL) {
-      int type_id = atoi(p);
+      u_int type_id = atoi(p); /* Unsigned: negative values are ignored as those >= 128 */
 
       // ntop->getTrace()->traceEvent(TRACE_WARNING, "-> %d", type_id);
 
