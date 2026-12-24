@@ -835,7 +835,10 @@ local function format_notification(notification, options)
       handled = true
 
    elseif (notification.notification_type == "wazuh_alerts") then
-      -- if message is already plain text, nothing to do
+      -- The digests are plain text, with strings of the monitored hosts: escape them, keeping their lines
+      if notification.plain_text and (not options or not options.nohtml) then
+         message = "<pre>" .. safeHtml(message):gsub("\n", "<br>") .. "</pre>"
+      end
       handled = true
 
    elseif (notification.notification_type == "investigations") then
