@@ -108,7 +108,6 @@ if h then
    res.has_http = http ~= nil and ((http["sender"]["query"]["total"] > 0) or (http["receiver"]["response"]["total"] > 0)
       or table.len(http["virtual_hosts"] or {}) > 0)
    res.active_http_hosts = h["active_http_hosts"]
-   res.has_listening_ports = table.len(h.listening_ports or {}) > 0
 
    if is_enterprise_m then
       package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path

@@ -2701,6 +2701,16 @@ local known_parameters = {
    ["wazuh_url"] = validateUnquoted,
    ["wazuh_password"] = {passwordCleanup, validatePassword},
    ["wazuh_username"] = validateUnquoted,
+   ["wazuh_indexer_url"] = validateUnquoted,
+   ["wazuh_indexer_password"] = {passwordCleanup, validatePassword},
+   ["wazuh_indexer_username"] = validateUnquoted,
+   ["package_name"] = validateUnquoted, -- a software package (e.g. the vulnerable packages of a host)
+   ["security_source"] = validateSingleWord, -- an external security source of security_sources.lua (e.g. wazuh)
+   ["port_source"] = validateSingleWord, -- a source of the listening ports of a host (ntopng, nprobe_agent, wazuh...)
+   ["traffic_seen"] = validateNumber, -- 1: ports with flows in the last 24 hours, 0: without
+   ["listen_scope"] = validateSingleWord, -- listening addresses of a port: all, local (loopback only), specific
+   ["process_name"] = validateUnquoted, -- the name of a process
+   ["vulnerable"] = validateNumber, -- 1: only the ports served by a package with open vulnerabilities, 0: the others
    ["wazuh_available"] = validateNumber,
    ["toggle_wazuh_automerge"] = validateBool,
 
@@ -3371,7 +3381,7 @@ local known_parameters = {
    ["members_filter"] = validateMembersFilter, -- host_pools.lua
    ["devices_mode"] = validateDevicesMode, -- macs_stats.lua
    ["flow_mode"] = validateFlowMode, -- if_stats.lua
-   ["by"] = validateChoiceInline({"application", "category"}), -- if_stats.lua?page=ndpi grouping (page-interface-applications.vue)
+   ["by"] = validateChoiceInline({"application", "category", "packets", "sites"}), -- if_stats.lua?page=traffic view (page-interface-traffic.vue)
    ["delete_all_policies"] = validateEmpty, -- traffic policies
    ["safe_search"] = validateBool, -- users
    ["block_blacklisted"] = validateBool, -- users

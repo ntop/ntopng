@@ -40,6 +40,20 @@
 			"class": ["text-nowrap", "text-end"]
 		},
 		{
+			"title_i18n": "security_sources.col.critical_cves",
+			"data_field": "critical_cves",
+			"sortable": false,
+			"min-width": "110px",
+			"class": ["text-nowrap", "text-end"]
+		},
+		{
+			"title_i18n": "security_sources.col.high_cves",
+			"data_field": "high_cves",
+			"sortable": false,
+			"min-width": "110px",
+			"class": ["text-nowrap", "text-end"]
+		},
+		{
 			"title_i18n": "wazuh_alert_config.alerts",
 			"data_field": "alerts",
 			"sortable": true,

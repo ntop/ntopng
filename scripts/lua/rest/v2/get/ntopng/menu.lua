@@ -132,9 +132,13 @@ end
 -- Assets page: journal of the assets enabled (license, assets inventory and preference)
 local is_assets_journal_enabled = false
 
+-- Asset details: Vulnerabilities tab (an external security source gives them, see security_sources.lua)
+local has_vulnerability_sources = false
+
 if ntop.isEnterpriseL and ntop.isEnterpriseL() then
    package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
    is_assets_journal_enabled = require("assets_journal").isEnabled()
+   has_vulnerability_sources = require("security_sources").hasVulnerabilitySources()
 end
 
 local dynamic_urls = {
@@ -625,6 +629,7 @@ rest_utils.answer(rest_utils.consts.success.ok, {
       and not isEmptyString(ntop.getCache("ntopng.prefs.wazuh.wazuh_password"))) or false,
    -- Assets page: Journal tab (see assets_journal.isEnabled)
    is_assets_journal_enabled = is_assets_journal_enabled,
+   has_vulnerability_sources = has_vulnerability_sources,
    -- page-active-monitoring.vue, page-infrastructure-monitoring.vue
    is_am_active = (prefs.active_monitoring == true),
    are_alerts_enabled = areAlertsEnabled(),

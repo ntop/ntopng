@@ -3,9 +3,9 @@ title: "Asset Details: Device Inventory Record, Tags, Ports and Change Journal"
 description: "Everything the asset inventory knows about one device: addresses, OS, tags, open server ports, SNMP switch port, Wazuh data and its change journal."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "journal|Journal", "pqc|PQC Status"]
+tabs: ["overview|Overview", "journal|Journal", "pqc|PQC Status", "vulnerabilities|Vulnerabilities"]
 filter_syntax: value
-filters: ["status|Status|", "site_id|Site|", "label|Tag|", "wazuh_available|Wazuh|"]
+filters: ["status|Status|", "site_id|Site|", "label|Tag|", "wazuh_available|Wazuh|", "host|Host|"]
 ---
 
 # Asset Details {#asset-details}
@@ -88,6 +88,7 @@ A card with one row per piece of information. A row is shown only when the asset
 | **Usernames** | Users seen on the device, with the protocol. |
 | **TCP Fingerprints** | Fingerprints of its TCP stack, used to guess the OS. |
 | **TCP Server Ports**, **UDP Server Ports** | Ports where the device acts as server, with the service name; the stream icon (ClickHouse) opens the flows of that port. |
+| **Endpoint Security** | With the [Wazuh integration](/third_party_integrations/wazuh.md#security-events-of-hosts): its vulnerable services reached from outside, the security events of the address in the last 24 hours and its open [vulnerabilities](/third_party_integrations/wazuh.md#vulnerabilities), by severity, as on the [host page](/ui_guide/details/host_details.md#tab-overview). |
 
 A second card, **Wazuh**, appears when the asset was merged with Wazuh data (**Merge Assets from Wazuh** in the Assets Inventory): agent status and version, last keep-alive, OS, CPU, memory and open ports, and a **Network Interfaces** table with state and traffic.
 
@@ -146,6 +147,32 @@ Each row is a group of similar flows:
 ![State filter](../../img/ui_guide/ui-asset_details-pqc-state.png "Filtering by Post-Quantum State")
 
 Above each table, **State** and **Process** filters narrow the rows (the charts follow). A non-PQ row tells what to do: not encrypted, enable TLS, SSH or IPsec; client or server to fix, upgrade the software or library of the asset (for example OpenSSL 3.5 or OpenSSH 9.0 or newer) and enable a hybrid group; or nothing to fix on this asset when the other end does not support post-quantum.
+
+## Vulnerabilities Tab {#tab-vulnerabilities}
+
+Since 7.1. The open vulnerabilities (CVEs) that the security sources found on this device, grouped by software
+package. Today the source is Wazuh: the tab needs Enterprise L, ClickHouse and the Wazuh indexer set in
+**Settings › Preferences › External Integrations** (see [Vulnerabilities](/third_party_integrations/wazuh.md#vulnerabilities)).
+Otherwise the tab is disabled, with a tooltip that says why. ntopng copies the vulnerabilities once an hour.
+
+| Column | Meaning |
+|---|---|
+| **Package**, **Version** | The installed software package with vulnerabilities, and its version. |
+| **Source** | The tool that reported them (Wazuh). |
+| **Critical**, **High**, **Medium**, **Low**, **Unknown** | How many vulnerabilities of each severity; Unknown when the source gives no score. |
+| **Total**, **Max Score** | All the vulnerabilities of the package, and the highest CVSS score (0-10) among them. |
+
+The packages with the most critical vulnerabilities come first; click a column title to sort by it, and use **Search** to
+find a package or a CVE. The arrow at the left of a package opens its vulnerabilities, the highest score first:
+**Vulnerability** (the CVE, which opens its page on cve.org in a new tab), **Severity**, **Score**, **Fixed In** (the
+first version of the package without it, when known), **Published** and **Detected** (when Wazuh found it on this
+device).
+
+The same list for all the machines, with a filter by machine, is the
+[Vulnerabilities tab](/ui_guide/alerts/wazuh_alerts.md#tab-vulnerabilities) of Wazuh Alerts.
+
+Tip: often the most vulnerable package is an old Linux kernel left installed next to the one in use: removing it
+clears thousands of CVEs at once.
 
 ## Related Pages {#related-pages}
 

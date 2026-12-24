@@ -118,6 +118,43 @@ In order to deliver notifications to remote users, you need to configure a Recip
 
 To send the alerts of each machine to a different mail address, use instead the [Notifications tab](/ui_guide/alerts/wazuh_alerts.md#tab-notifications) of the Wazuh Alerts page, where the list can also be imported from a CSV file.
 
+## Security Events of Hosts {#security-events-of-hosts}
+
+The Wazuh data is also shown where you look at a single machine: the **Endpoint Security** row of the
+[host page](/ui_guide/details/host_details.md#tab-overview) and of the [asset page](/ui_guide/details/asset_details.md#tab-overview).
+It counts the alerts of the last 24 hours that involve the address:
+
+- **Agent**: alerts raised by the Wazuh agent installed on that machine.
+- **As source**: alerts where the address is the source, e.g. a remote address that tried to log in on one of your
+  machines. This works also for hosts without an agent.
+
+Alerts are grouped by severity: **Critical** (levels 15-16), **High** (12-14), **Medium** (8-11) and **Low** (0-7). The
+number opens the [Wazuh Alerts](/ui_guide/alerts/wazuh_alerts.md) list with the same filter. The row is shown to users
+who can see alerts and historical flows; alerts outside their allowed networks are not counted. Only IPv4 addresses are
+matched, as Wazuh reports them.
+
+### Vulnerabilities {#vulnerabilities}
+
+When the **Wazuh Indexer URL**, username and password are set in **Settings › Preferences › External Integrations**,
+the same row also shows the open vulnerabilities (CVEs) that Wazuh found on the machine: how many, in how many
+software packages, by severity (**Unknown** when Wazuh gives no score), and the most critical package. The number opens the
+[Vulnerabilities tab](/ui_guide/alerts/wazuh_alerts.md#tab-vulnerabilities) of Wazuh Alerts on that machine, with every
+package and CVE; the Agents tab shows the critical and high ones of each agent.
+
+ntopng copies the vulnerabilities from the Wazuh indexer once an hour, so a CVE fixed on the machine disappears within an
+hour of the next Wazuh scan. The indexer must accept connections from ntopng: by default it listens only on the Wazuh
+server itself (`network.host` in `/etc/wazuh-indexer/opensearch.yml`). Its username is usually the one of the Wazuh web
+interface. With the self-signed certificate of a default Wazuh install, start ntopng with `--insecure`.
+
+### Listening Services {#listening-services}
+
+With the indexer set, ntopng also copies every hour the ports each agent listens on, with the process and the address
+(all addresses, or only the machine itself). They are shown, together with what ntopng sees in the traffic, in the
+[Listening Ports](/ui_guide/details/host_details.md#tab-listening-ports) tab of the host: there each port also shows the
+vulnerable package serving it, with the clients from outside of the last 24 hours. While outside clients keep using one
+of them, the
+[Vulnerable Service Reached from Outside](/checks_guide/host.md#vulnerable-service) alert is raised on the host.
+
 ## Wazuh Assets Collection {#wazuh-assets-collection}
 
 Wazuh deploys agents on monitored endpoints that continuously report status, operating system details, connectivity information, and security events to a central Wazuh Manager. By connecting ntopng to the Wazuh Manager REST API, the asset inventory can be automatically enriched with this agent-level data.

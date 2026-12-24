@@ -4,7 +4,7 @@
 -- @internal: used only by the ntopng GUI, not part of the REST API documentation
 -- GET /lua/rest/v2/get/ntopng/test_wazuh_connectivity.lua
 --
--- Tests Wazuh credentials by hitting /security/user/authenticate?raw=true.
+-- Tests Wazuh credentials by hitting /security/user/authenticate?raw=true (API) or / (indexer).
 -- Query params:
 --   url      - Wazuh base URL (required)
 --   username - Wazuh username (required)
@@ -16,6 +16,7 @@
 --   url       string  An URL
 --   username  string  A ntopng user name, new or existing
 --   password  string  User password
+--   llm_key   string  entry key name for provider detection (test_llm_connectivity)
 --
 
 local dirs = ntop.getDirs()
@@ -42,8 +43,12 @@ end
 
 url = url:gsub("/$", "")
 
-local auth_url = url .. "/security/user/authenticate?raw=true"
-local rc = ntop.httpGet(auth_url, username, password, 8 --[[timeout]], true --[[return_content]])
+-- The indexer (llm_key: the preference being tested) answers its root with the cluster info, the API gives a token
+local test_url = url .. "/security/user/authenticate?raw=true"
+if _GET["llm_key"] == "wazuh_indexer_url" then
+   test_url = url .. "/"
+end
+local rc = ntop.httpGet(test_url, username, password, 8 --[[timeout]], true --[[return_content]])
 
 if rc == nil or (type(rc) == "table" and (rc.RESPONSE_CODE == nil or rc.RESPONSE_CODE == 0)) then
    rest_utils.answer(rest_utils.consts.err.bad_content, { message = i18n("prefs.wazuh_unreachable") })

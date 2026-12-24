@@ -196,7 +196,11 @@ if h["mac"] and ntop.isEnterpriseM and ntop.isEnterpriseM() then
    ext.has_snmp_location = require("snmp_location").host_has_snmp_location(h["mac"]) or false
 end
 
-ext.wazuh = (ntop.isEnterpriseL and ntop.isEnterpriseL()) and hasClickHouseSupport() and isWazuhEnabled() and is_localhost or false
+-- External security sources (e.g. Wazuh) that can report events of the host, local or remote
+if ntop.isPro() then
+   package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
+   ext.has_security_sources = require("security_sources").hasEnabled()
+end
 
 -- Further names of the host, the same name from more sources collapsed in one row
 local names = {}

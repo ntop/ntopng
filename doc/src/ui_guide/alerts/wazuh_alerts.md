@@ -3,7 +3,9 @@ title: "Wazuh Alerts: Correlate SIEM/XDR Endpoint Alerts with Network Traffic"
 description: "Collect Wazuh SIEM/XDR endpoint alerts in ntopng, see at a glance how many are critical and which agents raised them, explore them next to network flows, and choose which ones are notified with rules and exceptions."
 outline: [2, 3]
 tab_param: tab
-tabs: ["overview|Overview", "alerts|Alerts", "agents|Agents", "rules|Rules", "exceptions|Rules Exceptions", "notifications|Notifications"]
+tabs: ["overview|Overview", "alerts|Alerts", "agents|Agents", "vulnerabilities|Vulnerabilities", "rules|Rules", "exceptions|Rules Exceptions", "notifications|Notifications"]
+filter_syntax: value
+filters: ["host|Host|"]
 ---
 
 # Wazuh Alerts {#wazuh-alerts}
@@ -81,9 +83,37 @@ This action only reads data and is available to every user.
 
 The Wazuh agents that raised alerts in the selected time range, the ones with the most critical alerts first. Use it to see which machines need attention.
 
-Columns: **Agent Name**, **Agent IP** (the last one seen, blank when the agent has none, e.g. the Wazuh manager), **Critical** and **High** (number of alerts of these severities), **Alerts** (all the alerts of the agent), **Max Level** (the highest level it reached, with its name) and **Last Alert**. Every column can be sorted and the search box finds an agent by name or IP.
+Columns: **Agent Name**, **Agent IP** (the last one seen, blank when the agent has none, e.g. the Wazuh manager), **Critical** and **High** (number of alerts of these severities), **Critical CVEs** and **High CVEs** (open vulnerabilities found by Wazuh on the machine, only when the Wazuh indexer is set, see [Vulnerabilities](#tab-vulnerabilities)), **Alerts** (all the alerts of the agent), **Max Level** (the highest level it reached, with its name) and **Last Alert**. Every column except the CVE ones can be sorted and the search box finds an agent by name or IP.
 
-A click on a number opens the **Alerts** tab with the alerts of that agent: all of them (**Alerts**), or the critical ones (**Critical**). The **High** number is a link only when the agent has no critical alerts, because the Alerts tab filters by minimum level and would list the critical ones too.
+A click on a number opens the **Alerts** tab with the alerts of that agent: all of them (**Alerts**), or the critical ones (**Critical**). The **High** number is a link only when the agent has no critical alerts, because the Alerts tab filters by minimum level and would list the critical ones too. A CVE number opens the
+[Vulnerabilities](#tab-vulnerabilities) tab with the vulnerabilities of that machine.
+
+## Vulnerabilities Tab {#tab-vulnerabilities}
+
+The open vulnerabilities (CVEs) that Wazuh found on the agents, grouped by software package, the packages with the most
+critical vulnerabilities first. Use it to decide what to update first: a package installed on many machines, or with
+critical vulnerabilities, is a good start. ntopng reads them from the Wazuh indexer once an hour, so it needs the
+**Wazuh Indexer URL**, username and password in **Settings › Preferences › External Integrations**; otherwise the tab is
+disabled, with a tooltip that says why (see [Vulnerabilities](/third_party_integrations/wazuh.md#vulnerabilities)).
+
+| Column | Meaning |
+|---|---|
+| **Package**, **Versions** | The software package and the versions installed on the machines. |
+| **Hosts** | How many machines have it with vulnerabilities. |
+| **Critical**, **High**, **Medium**, **Low**, **Unknown** | How many distinct vulnerabilities of each severity; Unknown when Wazuh gives no score. |
+| **Total**, **Max Score** | All its distinct vulnerabilities, and the highest CVSS score (0-10) among them. |
+
+The **Host** filter shows one machine only: it lists the machines with vulnerabilities, the most critical first. The
+Vulnerabilities line of the [host details](/ui_guide/details/host_details.md#tab-overview) and the CVE numbers of the
+[Agents](#tab-agents) tab open this tab with the machine already chosen. **Search** finds a package or a CVE.
+
+The arrow at the left of a package opens its vulnerabilities, the highest score first: **Vulnerability** (the CVE, which
+opens its page on cve.org in a new tab), **Severity**, **Score**, **Hosts**, **Fixed In** (the first version of the
+package without it, when known), **Published** and **Detected** (when Wazuh first found it).
+
+Tip: often the most vulnerable package is an old Linux kernel left installed next to the one in use: removing it clears
+thousands of CVEs at once. The same list for one machine is also in the
+[Vulnerabilities tab](/ui_guide/details/asset_details.md#tab-vulnerabilities) of its asset.
 
 ## Rules Tab {#tab-rules}
 

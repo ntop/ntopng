@@ -132,7 +132,7 @@ The guided tours of the GUI, each with its status (Completed / dismissed, or pen
 
 ![External Integrations](../../img/ui_guide/ui-preferences-connectors.png "External Integrations section")
 
-Pro license. **ntop Mosaic**: base URL and API key, with a **Test** button next to the URL that checks the connection. **Wazuh**: **Enable Wazuh** shows the URL, user name, password and **Auto-merge Wazuh Assets** (see [Wazuh Alerts](/ui_guide/alerts/wazuh_alerts.md)).
+Pro license. **ntop Mosaic**: base URL and API key, with a **Test** button next to the URL that checks the connection. **Wazuh**: **Enable Wazuh** shows the URL, user name and password of the Wazuh API, the same three fields for the Wazuh indexer (where Wazuh keeps the vulnerabilities of the agents; usually port 9200, the user of the Wazuh web interface), each URL with a **Test** button, and **Auto-merge Wazuh Assets** (see [Wazuh Alerts](/ui_guide/alerts/wazuh_alerts.md)).
 
 ### Flows Dump {#section-flows-dump}
 

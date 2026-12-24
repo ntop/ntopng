@@ -2362,7 +2362,8 @@ function M.get_sections(flags)
             type = "toggle",
             redis_key = "ntopng.prefs.wazuh_enabled",
             default = "0",
-            to_switch = { "wazuh_url", "wazuh_username", "wazuh_password", "toggle_wazuh_automerge" },
+            to_switch = { "wazuh_url", "wazuh_username", "wazuh_password", "wazuh_indexer_url", "wazuh_indexer_username",
+                "wazuh_indexer_password", "toggle_wazuh_automerge" },
             section = i18n("prefs.wazuh"),
             locked = locks(lock_enterprise_m, lock_clickhouse)
         }, {
@@ -2403,6 +2404,53 @@ function M.get_sections(flags)
             type = "input",
             input_type = "password",
             redis_key = "ntopng.prefs.wazuh.wazuh_password",
+            default = "",
+            password = true,
+            attrs = {
+                spellcheck = "false",
+                maxlength = "255"
+            },
+            section = i18n("prefs.wazuh"),
+            locked = locks(lock_enterprise_m, lock_clickhouse)
+        }, {
+            -- The Wazuh indexer: the state of the agents (e.g. their vulnerabilities) is only there
+            key = "wazuh_indexer_url",
+            title = i18n("prefs.wazuh_indexer_url_title"),
+            description = i18n("prefs.wazuh_indexer_url_description"),
+            type = "input",
+            input_type = "text",
+            redis_key = "ntopng.prefs.wazuh.wazuh_indexer_url",
+            default = "",
+            test_endpoint = "/lua/rest/v2/get/ntopng/test_wazuh_connectivity.lua",
+            test_params = { username = "wazuh_indexer_username", password = "wazuh_indexer_password" },
+            attrs = {
+                spellcheck = "false",
+                maxlength = "255",
+                pattern = "https?://.+"
+            },
+            section = i18n("prefs.wazuh"),
+            locked = locks(lock_enterprise_m, lock_clickhouse)
+        }, {
+            key = "wazuh_indexer_username",
+            title = i18n("prefs.wazuh_indexer_username_title"),
+            description = i18n("prefs.wazuh_indexer_username_description"),
+            type = "input",
+            input_type = "text",
+            redis_key = "ntopng.prefs.wazuh.wazuh_indexer_username",
+            default = "",
+            attrs = {
+                spellcheck = "false",
+                maxlength = "128"
+            },
+            section = i18n("prefs.wazuh"),
+            locked = locks(lock_enterprise_m, lock_clickhouse)
+        }, {
+            key = "wazuh_indexer_password",
+            title = i18n("prefs.wazuh_indexer_password_title"),
+            description = i18n("prefs.wazuh_indexer_password_description"),
+            type = "input",
+            input_type = "password",
+            redis_key = "ntopng.prefs.wazuh.wazuh_indexer_password",
             default = "",
             password = true,
             attrs = {

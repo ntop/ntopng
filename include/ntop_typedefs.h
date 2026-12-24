@@ -598,7 +598,7 @@ typedef enum {
   host_alert_icmp_flood = 18,
   host_alert_notused_3 = 19,
   host_alert_notused_4 = 20,
-  host_alert_notused_5 = 21,
+  host_alert_vulnerable_service = 21, /* Triggered from Lua (check vulnerable_service.lua), was notused_5 */
   host_alert_dns_flood = 22,
   host_alert_snmp_flood = 23,
   host_alert_custom_lua_script = 24,

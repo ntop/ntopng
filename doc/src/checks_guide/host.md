@@ -360,6 +360,30 @@ Detects a local host that probably connects through a VPN tunnel, i.e. whose tra
 
 **Configure:** No parameters in the dialog (empty item list).
 
+### Vulnerable Service Reached from Outside {#vulnerable-service}
+
+| Category | Default | License | Interfaces |
+|---|---|---|---|
+| Cybersecurity | Enabled | Enterprise L | Any interface; needs Historical Flows (ClickHouse) and the Wazuh indexer |
+
+Warns when somebody outside your networks is using a service that runs vulnerable software: the first thing an attacker
+looks for, and the first thing to update or close.
+
+**Triggered when:**
+- Runs every 5 minutes. It does nothing without ClickHouse or without a source of vulnerabilities (today Wazuh, with the
+  [Wazuh indexer](/third_party_integrations/wazuh.md#vulnerabilities) set in the preferences).
+- A host has a software package with critical or high open vulnerabilities (CVEs) serving one of its ports, and that port
+  answered clients from outside your networks in the last 10 minutes. The package serving the port is the one an agent
+  reports for it, otherwise the one of the process listening on it, otherwise the usual software of the port (e.g.
+  OpenSSH on 22), as shown in the [Listening Ports](/ui_guide/details/host_details.md#tab-listening-ports) tab.
+- One alert for each service (host, protocol and port): Critical when the package has critical vulnerabilities, Error
+  with high ones. It stays engaged while the outside clients keep using the service and ends by itself when they stop.
+- The alert says the package and version, the port, the number of critical and high vulnerabilities and of outside
+  clients, with a link to the Listening Ports tab of the host. The Endpoint Security row of the host Overview lists the
+  same services first. Vulnerability scanners can report false positives: check the package before acting.
+
+**Configure:** No parameters: only the enable switch.
+
 ### Wazuh Info Changed {#wazuh-info-changed}
 
 | Category | Default | License | Interfaces |

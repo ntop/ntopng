@@ -1,0 +1,76 @@
+{
+	"id": "host_package_vulnerabilities",
+	"data_url": "lua/pro/rest/v2/get/host/vulnerabilities.lua",
+	"use_current_page": false,
+	"enable_search": false,
+	"paging": true,
+	"display_empty_rows": false,
+	"empty_message_i18n": "table_empty.host_package_vulnerabilities",
+	"default_sort": {
+		"column_id": "score",
+		"sort": 2
+	},
+	"columns": [
+		{
+			"id": "vuln_id",
+			"data_field": "vuln_id",
+			"sortable": true,
+			"min-width": "160px",
+			"class": [
+				"text-nowrap"
+			],
+			"title_i18n": "security_sources.col.vulnerability"
+		},
+		{
+			"id": "severity",
+			"data_field": "severity",
+			"sortable": false,
+			"min-width": "90px",
+			"class": [
+				"text-nowrap"
+			],
+			"title_i18n": "security_sources.col.severity"
+		},
+		{
+			"id": "score",
+			"data_field": "score",
+			"sortable": true,
+			"min-width": "80px",
+			"class": [
+				"text-end",
+				"text-nowrap"
+			],
+			"title_i18n": "security_sources.col.score"
+		},
+		{
+			"id": "fixed_version",
+			"data_field": "fixed_version",
+			"sortable": true,
+			"min-width": "180px",
+			"class": [
+				"text-nowrap"
+			],
+			"title_i18n": "security_sources.col.fixed_version"
+		},
+		{
+			"id": "published_at",
+			"data_field": "published_at",
+			"sortable": true,
+			"min-width": "120px",
+			"class": [
+				"text-nowrap"
+			],
+			"title_i18n": "security_sources.col.published"
+		},
+		{
+			"id": "detected_at",
+			"data_field": "detected_at",
+			"sortable": true,
+			"min-width": "160px",
+			"class": [
+				"text-nowrap"
+			],
+			"title_i18n": "security_sources.col.detected"
+		}
+	]
+}

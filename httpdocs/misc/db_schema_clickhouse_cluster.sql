@@ -1690,6 +1690,42 @@ CREATE TABLE IF NOT EXISTS `issue_events` ON CLUSTER '$CLUSTER' (
 ALTER TABLE `issue_events` ON CLUSTER '$CLUSTER' MODIFY COMMENT 'Append-only audit log of the issues: status changes and user actions (acknowledge, assign, comment, suppress). Used to build the issue timeline.';
 @
 
+CREATE TABLE IF NOT EXISTS `host_vulnerabilities` ON CLUSTER '$CLUSTER' (
+`source` LowCardinality(String) COMMENT 'External security source that reported the vulnerability (e.g. wazuh, see security_sources.lua)',
+`synced_at` DateTime COMMENT 'Time of the copy of the source state this row belongs to: the pages read the last complete copy',
+`ip` String COMMENT 'IP address of the host',
+`agent_id` String COMMENT 'Identifier of the host in the source (e.g. the Wazuh agent ID)',
+`host_name` String COMMENT 'Name of the host in the source (e.g. the Wazuh agent name)',
+`vuln_id` String COMMENT 'Vulnerability identifier (e.g. CVE-2026-1234)',
+`severity` LowCardinality(String) COMMENT 'Severity band: critical, high, medium, low or unknown',
+`score` Float32 COMMENT 'CVSS base score (0 when unknown)',
+`package_name` String COMMENT 'Vulnerable package',
+`package_version` String COMMENT 'Installed version of the package',
+`fixed_version` String COMMENT 'First version of the package without the vulnerability (empty when unknown)',
+`detected_at` DateTime COMMENT 'When the source detected the vulnerability on the host',
+`published_at` DateTime COMMENT 'When the vulnerability was published'
+) ENGINE = ReplicatedMergeTree('/clickhouse/{cluster}/tables/{database}/{table}', '{replica}') PARTITION BY toYYYYMMDD(synced_at) ORDER BY (source, synced_at, ip, package_name, vuln_id) TTL synced_at + INTERVAL 7 DAY;
+@
+ALTER TABLE `host_vulnerabilities` ON CLUSTER '$CLUSTER' MODIFY COMMENT 'Open vulnerabilities of the hosts reported by the external security sources (e.g. Wazuh), one row per host, vulnerability and package. Each sync writes a full copy of the source state with the same synced_at; the copies expire after 7 days.';
+@
+
+CREATE TABLE IF NOT EXISTS `host_services` ON CLUSTER '$CLUSTER' (
+`source` LowCardinality(String) COMMENT 'External security source that reported the service (e.g. wazuh, see security_sources.lua)',
+`synced_at` DateTime COMMENT 'Time of the copy of the source state this row belongs to: the pages read the last complete copy',
+`ip` String COMMENT 'IP address of the host',
+`agent_id` String COMMENT 'Identifier of the host in the source (e.g. the Wazuh agent ID)',
+`host_name` String COMMENT 'Name of the host in the source (e.g. the Wazuh agent name)',
+`l4proto` LowCardinality(String) COMMENT 'tcp or udp',
+`port` UInt16 COMMENT 'Port the service listens on',
+`ip_version` UInt8 COMMENT '4 or 6',
+`bind_address` String COMMENT 'Address the service listens on (0.0.0.0 or :: for all the addresses, 127.0.0.1 or ::1 for the host only)',
+`process` String COMMENT 'Process listening on the port',
+`pid` UInt32 COMMENT 'Process identifier (0 when unknown)'
+) ENGINE = ReplicatedMergeTree('/clickhouse/{cluster}/tables/{database}/{table}', '{replica}') PARTITION BY toYYYYMMDD(synced_at) ORDER BY (source, synced_at, ip, l4proto, port) TTL synced_at + INTERVAL 7 DAY;
+@
+ALTER TABLE `host_services` ON CLUSTER '$CLUSTER' MODIFY COMMENT 'Listening services of the hosts reported by the external security sources (e.g. Wazuh), one row per host, port, address and process. Each sync writes a full copy of the source state with the same synced_at; the copies expire after 7 days.';
+@
+
 /* VIEWS */
 
 DROP VIEW IF EXISTS `active_monitoring_alerts_view` ON CLUSTER '$CLUSTER';

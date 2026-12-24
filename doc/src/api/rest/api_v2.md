@@ -1075,11 +1075,65 @@ Example:
 
 `0` OK; `-3` NOT_GRANTED (Enterprise M and administrators only); `-4` INVALID_HOST
 
+### GET /lua/pro/rest/v2/get/host/vulnerabilities.lua
+
+**Get the open vulnerabilities of the hosts**
+
+**Description:** Open vulnerabilities reported by the external security sources (today Wazuh: the Wazuh indexer, when its URL is set in the preferences), from the last complete hourly copy of each source, of one host or of all the hosts in the allowed networks of the user. Without package_name: a page of the vulnerable packages, by default the most critical first. With package_name and security_source: a page of the vulnerabilities of that package, by default the highest score first. The counts are distinct vulnerabilities (the same CVE can be in more packages, e.g. two installed kernels). Needs an enabled source that reports vulnerabilities: for Wazuh Enterprise L, the Wazuh integration with the indexer URL, ClickHouse and the alerts and historical flows capabilities.
+
+**License:** Enterprise L
+
+**Data:** historical
+
+**Produces:** `application/json`
+
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `host` | query | Host IP (IP@VLAN accepted: the VLAN is ignored); empty: all the hosts | string |
+| `package_name` | query | Package whose vulnerabilities are listed (with security_source) | string |
+| `security_source` | query | Only the vulnerabilities of this source (e.g. wazuh); required with package_name | string |
+| `start` | query | Row offset | integer |
+| `length` | query | Page size (default 10, max 500) | integer |
+| `sort` | query | Column to sort by. Packages: critical (default), high, medium, low, unknown, total, hosts, max_score, package_name. Vulnerabilities: score (default), vuln_id, fixed_version, published_at, detected_at, hosts | string |
+| `order` | query | asc or desc (default desc) | string |
+| `map_search` | query | Text searched in the package names and vulnerability ids | string |
+
+**Responses**
+
+`0` OK. Packages: rsp: [{ id (source|package), source, label_i18n, package_name, package_version (the installed versions, comma separated), hosts, total, critical, high, medium, low, unknown, max_score }]. Vulnerabilities: rsp: [{ vuln_id, severity (critical, high, medium, low, unknown), score, fixed_version, published_at, detected_at (epochs, the first one), hosts }]. recordsTotal/recordsFiltered: number of rows; `-3` NOT_GRANTED (no security source that reports vulnerabilities is enabled for the user); `-5` INVALID_ARGUMENTS (host not an IP, package_name without security_source)
+
+### GET /lua/pro/rest/v2/get/host/security_summary.lua
+
+**Get what the security sources report about a host**
+
+**Description:** What the external security sources (today Wazuh) report about a host. events: its events in a time range (Wazuh: the alerts stored in ClickHouse, IPv4 only), for each role of the host: the agent that raised them, or their source, with the counts by severity band (critical, high, medium, low: for Wazuh the rule levels 15-16, 12-14, 8-11, 0-7), the last high or critical event and the link to the events list of the source; events outside the allowed networks of the user are not counted. vulnerabilities: its open vulnerabilities from the last complete hourly copy of each source (Wazuh: the Wazuh indexer, when its URL is set in the preferences), by severity band (plus unknown) and by package, the most critical package first; empty when the host is outside the allowed networks of the user. Needs an enabled source: for Wazuh Enterprise L, the Wazuh integration, ClickHouse and the alerts and historical flows capabilities.
+
+**License:** Enterprise L
+
+**Data:** historical
+
+**Produces:** `application/json`
+
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `ifid` | query | Interface of the host: with it, the answer also has its vulnerable services reached from outside now | integer |
+| `host` | query | Host IP (IP@VLAN accepted: the VLAN is ignored) (required) | string |
+| `epoch_begin` | query | Start of the time range (epoch) (required) | integer |
+| `epoch_end` | query | End of the time range (epoch), after epoch_begin (required) | integer |
+
+**Responses**
+
+`0` OK. rsp: { events: [{ id (source, e.g. wazuh), label_i18n, events: [{ role (agent or source), agent_name (role agent), total, critical, high, medium, low, latest: { epoch, band, description } (last high or critical event, missing when none), link: { page, params } (the events list of the source, filtered) }] }], vulnerabilities: [{ id, label_i18n, synced_at (epoch of the copy), total, critical, high, medium, low, unknown (distinct vulnerabilities), link: { page, params } (the vulnerabilities list of the source, filtered on the host), packages: [{ name, version, total, critical, high, medium, low, unknown }] }], exposed (with ifid): [{ ip, l4proto, port, package, version, critical, high, clients, match }] (its vulnerable services reached from outside in the last 10 minutes, found by the Vulnerable Service Reached from Outside check) }; `-3` NOT_GRANTED (no security source enabled for the user); `-5` INVALID_ARGUMENTS (host missing or invalid, time range missing or empty)
+
 ### GET /lua/pro/rest/v2/get/host/asset_details.lua
 
 **Get the details of an asset**
 
-**Description:** Details of an asset of the inventory as raw values: ifid, key, ip, vlan (the VLAN seen last), vlans [{ id, name, online }] (the VLANs where the IP of a host asset has been seen: the VLAN is not part of its identity), mac, name, title, device_type (id), manufacturer, model, os_id/os_name, first_seen/last_seen (epochs), online (the host of any of its VLANs is), dhcp, snmp_name, network { id, name }, tags [{ id, name, color, description, reserved, protocols, risks, ttl }] (the definition of the tags, see rest/v2/get/tag/tags_list.lua), names [{ source, name }], usernames [{ name, protocol }], tcp_fingerprints [&lt;TCP fingerprint>] (the ones of all its hosts), switch { ip, name, port, port_name, trunk, num_ports }, server_ports { tcp, udp: [{ port, name }] }, wazuh (agent: status, version, os, cpu, ram, open_ports, ifaces). Enterprise M; assets of hosts outside the allowed networks are not shown. Needs the historical flows capability (non-admin users).
+**Description:** Details of an asset of the inventory as raw values: ifid, key, ip, vlan (the VLAN seen last), vlans [{ id, name, online }] (the VLANs where the IP of a host asset has been seen: the VLAN is not part of its identity), mac, name, title, device_type (id), manufacturer, model, os_id/os_name, first_seen/last_seen (epochs), online (the host of any of its VLANs is), dhcp, snmp_name, network { id, name }, tags [{ id, name, color, description, reserved, protocols, risks, ttl }] (the definition of the tags, see rest/v2/get/tag/tags_list.lua), names [{ source, name }], usernames [{ name, protocol }], tcp_fingerprints [&lt;TCP fingerprint>] (the ones of all its hosts), switch { ip, name, port, port_name, trunk, num_ports }, server_ports { tcp, udp: [{ port, name }] }, wazuh (agent: status, version, os, cpu, ram, open_ports, ifaces), has_security_sources (an external security source such as Wazuh can report events of the asset IP, see get/host/security_summary.lua). Enterprise M; assets of hosts outside the allowed networks are not shown. Needs the historical flows capability (non-admin users).
 
 **License:** Enterprise M
 
@@ -1590,11 +1644,40 @@ Example:
 
 `0` OK; `-1` NOT_FOUND; `-2` INVALID_INTERFACE; `-5` INVALID_ARGUMENTS
 
+### GET /lua/rest/v2/get/host/listening_ports.lua
+
+**Get the listening ports of a host**
+
+**Description:** The ports an active host accepts connections on, from every source that knows them, merged by protocol and port: ntopng (the server ports the host answered on, and with ClickHouse and the historical flows capability the clients, clients from outside, flows, bytes and last flow of the last 24 hours), the nProbe agent on the host (process and package) and, with Enterprise L, the external security sources (Wazuh: process and listening address from the hourly copy of the Wazuh indexer, and the vulnerable package serving the port). The answer is kept 30 seconds for each host and permission level. The filters (all optional, as listed by the GUI) select the ports.
+
+**License:** Community
+
+**Data:** live, historical
+
+**Produces:** `application/json`
+
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `ifid` | query | Interface identifier (required) | integer |
+| `host` | query | Host address (IP or IP@VLAN) (required) | string |
+| `port_source` | query | Only the ports known by this source: ntopng, nprobe_agent or an external source (e.g. wazuh) | string |
+| `traffic_seen` | query | 1: only the ports with flows in the last 24 hours, 0: the ones without | integer |
+| `listen_scope` | query | Only the ports listening on: all (every address), local (the loopback only), specific (other addresses) | string |
+| `application` | query | Only the ports of this application (nDPI name) | string |
+| `process_name` | query | Only the ports of this process | string |
+| `vulnerable` | query | 1: only the ports served by a package with open vulnerabilities, 0: the others | integer |
+
+**Responses**
+
+`0` OK. rsp: [{ l4proto (tcp, udp), port, sources: [{ id, label_i18n, tooltip_i18n, synced_at (external sources: time of their copy) }], application, processes: [...], package, bind_addresses: [...], listen_scope (all, local, specific), ip_versions: ["4", "6"], clients, remote_clients, flows, bytes, last_seen (epoch; last 24 hours), vulnerability: { source, package, version, critical, high, total, probable (found from the process or the port, not reported by an agent), link: { page, params } } }]; `-5` INVALID_ARGUMENTS (ifid or host missing); `-2` INVALID_INTERFACE (interface not allowed to the user); `-1` NOT_FOUND (host not active on the interface)
+
 ### GET /lua/rest/v2/get/host/overview.lua
 
 **Get the overview of a host**
 
-**Description:** An active host as raw values (host): identity and flags (MAC, router, VLAN, OS, ASN, network, country, local/private/multicast/broadcast/blacklisted...), first/last seen, bytes and packets sent/rcvd, local/non-local bytes, score as client/server with its network/security breakdown, active/total/alerted/unreachable flows, blacklisted and unidirectional TCP flows, peers, unresponsive peers, contacted servers, TCP retransmissions/out of order/lost/keep-alive, alerts, names, OS learning, flow exporter. ext: pool, symbolic MAC and device type, local network alias and site, host tags (name, or name_i18n for the built-in ones), asset key, ICMP active monitoring state, notes, page flags. counters=true: only host.
+**Description:** An active host as raw values (host): identity and flags (MAC, router, VLAN, OS, ASN, network, country, local/private/multicast/broadcast/blacklisted...), first/last seen, bytes and packets sent/rcvd, local/non-local bytes, score as client/server with its network/security breakdown, active/total/alerted/unreachable flows, blacklisted and unidirectional TCP flows, peers, unresponsive peers, contacted servers, TCP retransmissions/out of order/lost/keep-alive, alerts, names, OS learning, flow exporter. ext: pool, symbolic MAC and device type, local network alias and site, host tags (name, or name_i18n for the built-in ones), asset key, ICMP active monitoring state, notes, has_security_sources (an external security source such as Wazuh can report events of the host, see get/host/security_summary.lua), page flags. counters=true: only host.
 
 **License:** Community
 
@@ -6887,7 +6970,7 @@ Example:
 | `agent_name` | query | Only the alerts of this agent (exact name) | string |
 | `rule_description` | query | Only the alerts with this rule description (exact text) | string |
 | `src_ip` | query | Only the alerts with this source IPv4 address | string |
-| `mitre_tactic` | query | Only the alerts with this MITRE ATT&CK tactic (e.g. Persistence) | string |
+| `rule_mitre_tactic` | query | Only the alerts with this MITRE ATT&CK tactic (e.g. Persistence) | string |
 
 **Responses**
 
@@ -6912,7 +6995,7 @@ Example:
 
 **Responses**
 
-`0` OK. rsp: { counts: { total, critical, high, medium, low, agents, critical_agents }, trend: { step (seconds), points: [{ time, critical, high, medium, low }] }, rankings: { rule_description, src_ip, mitre_tactic: [{ value, count }] } }; `-3` NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability); `-5` INVALID_ARGUMENTS (time range missing or empty)
+`0` OK. rsp: { counts: { total, critical, high, medium, low, agents, critical_agents }, trend: { step (seconds), points: [{ time, critical, high, medium, low }] }, rankings: { rule_description, src_ip, rule_mitre_tactic: [{ value, count }] } }; `-3` NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability); `-5` INVALID_ARGUMENTS (time range missing or empty)
 
 ### GET /lua/pro/rest/v2/get/wazuh/agents.lua
 
@@ -6938,7 +7021,7 @@ Example:
 
 **Responses**
 
-`0` OK. rsp: [{ agent_name, ip, alerts, critical, high, max_level, last_alert }]; recordsTotal/recordsFiltered: number of agents; `-3` NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability); `-5` INVALID_ARGUMENTS (time range missing or empty)
+`0` OK. rsp: [{ agent_name, ip, alerts, critical, high, max_level, last_alert, critical_cves, high_cves (open vulnerabilities of the agent, with the Wazuh indexer set), cves_ip (the IP of the agent in the vulnerabilities) }]; recordsTotal/recordsFiltered: number of agents; `-3` NOT_GRANTED (no Enterprise L license, Wazuh integration disabled, or no alerts/historical flows capability); `-5` INVALID_ARGUMENTS (time range missing or empty)
 
 ### GET /lua/pro/rest/v2/get/wazuh/alert.lua
 
@@ -8299,6 +8382,8 @@ Example:
 | `threshold` | formData | Threshold (>= 0): bytes (volume), bits per second (throughput), percent or plain value (required) | number |
 | `threshold_sign` | formData | 1: alert when above the threshold, -1: when below (required) | integer |
 | `frequency` | formData | How often the rule is checked (the period just ended is measured) (required) | string |
+| `active_from` | formData | Hour of the day (0-23, ntopng server time) from which the rule is checked; with active_to, only for the 5min and hour frequencies. Empty: checked at every hour | integer |
+| `active_to` | formData | Hour of the day (0-23) at which the rule stops being checked, excluded; lower than active_from for a range past midnight (22 to 6). Out of the range the rule is not measured and its alert is closed | integer |
 | `severity_id` | formData | Severity of the alerts raised by the rule (the ones selectable in the Behavioural Checks): 2 = Info, 3 = Notice, 4 = Warning, 5 = Error, 6 = Critical, 8 = Emergency | integer |
 | `tag_ids` | formData | Comma separated ids of the tags added to the alerts of the rule (in addition to the ones of the Traffic Rules check), empty for none | string |
 | `row_id` | formData | Id of the rule to edit (empty: a new rule is added) | string |

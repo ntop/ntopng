@@ -3,7 +3,7 @@ title: "Host Details: Traffic, Applications, Flows and Risk of One Host"
 description: "Everything ntopng knows about one host: traffic, packets, ports, DPI applications, DNS/HTTP/TLS protocols, flows, charts and settings for network monitoring."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "traffic|Traffic", "packets|Packets", "ports|Ports", "ICMP|ICMP", "ndpi|Apps", "categories|Categories", "dns|DNS", "tls|TLS", "ssh|SSH", "http|HTTP", "sites|Sites", "snmp|SNMP", "listening_ports|Listening Ports", "flows|Flows", "historical|Charts", "traffic_report|Report", "config|Settings"]
+tabs: ["overview|Overview", "traffic|L4 Protocols", "packets|Packets", "ICMP|ICMP", "ndpi|Applications", "categories|Categories", "dns|DNS", "tls|TLS", "ssh|SSH", "http|HTTP", "sites|Sites", "snmp|SNMP", "listening_ports|Listening Ports", "flows|Flows", "historical|Charts", "traffic_report|Report", "config|Settings"]
 ---
 
 # Host Details {#host-details}
@@ -33,28 +33,30 @@ A tab or button that cannot be used is shown greyed out, and hovering it tells w
 ::: info Tabs that appear only under conditions
 | Tab / view | Shown when |
 |---|---|
-| **Packets**, **Ports** | Hidden for broadcast and multicast hosts (Packets). Greyed out when there is no packet data. |
-| **Listening Ports** | Greyed out unless an nProbe agent reports the ports the host listens on. |
-| **Sites** | Not for broadcast and multicast addresses; needs Pro and ClickHouse (historical flows). |
+| **Traffic**: **Packets** | Hidden for broadcast and multicast hosts. Greyed out when there is no packet data. |
+| **Traffic**: **Sites** | Not for broadcast and multicast addresses; needs Pro and ClickHouse (historical flows). |
 | **Protocols**: **DNS**, **HTTP** | Local hosts only. |
 | **Protocols**: **ICMP**, **TLS**, **SSH** | Greyed out until ICMP traffic, TLS (JA4) or SSH (HASSH) fingerprints are seen. |
 | **SNMP** | Needs Enterprise M and the host seen on a monitored SNMP device. |
 | **Charts** | Local hosts only, and host timeseries enabled in the preferences. |
 | **Report** | Local hosts only; needs Enterprise M and the RRD timeseries driver. |
 | **Settings** | Administrators only. |
-| nEdge | Packets, Protocols (all views) and Listening Ports are not shown. |
+| nEdge | The Packets view and the Protocols tab are not shown. |
 :::
 
 ## What You Can Do With It {#what-you-can-do}
 
 - **Check why a host is risky**: open **Overview** and read the **Score** row, then **Open Alerts Explorer**.
-- **See who it talks to and how**: **Host Flows** lists its live connections; **Apps** shows the applications it uses.
+- **See who it talks to and how**: **Host Flows** lists its live connections; **Traffic** shows the applications, protocols and sites it uses.
+- **Find the services it exposes**: **Listening Ports** lists the ports it accepts connections on, who uses them and
+  whether the software behind them has known vulnerabilities.
 - **Follow it over time**: the **Charts** tab.
 - **Name and classify it**: alias, notes, tags and pool in **Settings**.
 
 ## Overview Tab {#tab-overview}
 
 A table with the identity and the live counters of the host. Rows that do not apply to the host are not shown.
+
 
 | Row | Meaning |
 |---|---|
@@ -63,6 +65,7 @@ A table with the identity and the live counters of the host. Rows that do not ap
 | **Tags**, **OS** | Tags (automatic and user-defined) and the operating system guessed from traffic. |
 | **Name** | Name from DNS, DHCP or traffic, with badges: **L** local, **R** remote, device type, **P** host pool. |
 | **Host Pool** (right column) | The pool the host belongs to (see **Settings**). |
+| **Endpoint Security** | First, with a warning icon, the vulnerable services of the host that clients from outside used in the last 10 minutes, e.g. *openssh-server on TCP/22 (12 outside clients)*, linked to [Listening Ports](#tab-listening-ports) (see the [Vulnerable Service Reached from Outside](/checks_guide/host.md#vulnerable-service) check). Then, with the [Wazuh integration](/third_party_integrations/wazuh.md#security-events-of-hosts) (Enterprise L, ClickHouse): the security events reported for the host in the last 24 hours, as the machine where an agent raised them or as their source (e.g. an address that tried to log in). The number opens the events list; badges count them by severity (Critical, High, Medium, Low), and the last high or critical one is shown below. With the Wazuh indexer set, also the open [vulnerabilities](/third_party_integrations/wazuh.md#vulnerabilities) of the host by severity, with its most critical package; the number opens the [Vulnerabilities tab](/ui_guide/alerts/wazuh_alerts.md#tab-vulnerabilities) of Wazuh Alerts on this host. |
 | **Active Monitoring** | Link to start an ICMP monitor for the host. |
 | **Active Alerted Flows** | Flows of the host that currently have an alert. |
 | **First / Last Seen** | When the host appeared and was last active. |
@@ -82,39 +85,59 @@ message says so and the values stop.
 
 - **Drop All Host Traffic** / **Drop Only Active Host Flows** (next to the IP address): block the
   host or only its current flows, on inline interfaces. **Allow All Host Traffic** removes the block.
-- **Wazuh Alerts** (local hosts, with the [Wazuh integration](/third_party_integrations/wazuh.md)): opens
-  the Wazuh alerts of the host for the last day.
 - For public addresses, links to external reputation sites open the address there.
+
+## Listening Ports Tab {#tab-listening-ports}
+
+The ports this host accepts connections on (its services), in one list that puts together everything ntopng knows about
+them. Use it to answer "which services does this host offer, are they used, by whom, and are they vulnerable?". Clients,
+flows and traffic are of the last 24 hours.
+
+**Sources.** Each port shows a badge for every source that knows it, so you can see where the information comes from:
+
+- **ntopng**: the port was seen in the traffic, the host answered on it. Clients, flows and traffic need flows stored in
+  ClickHouse.
+- **nProbe Agent**: the nProbe agent installed on the host reports the port, with its process and package.
+- **Wazuh**: the Wazuh agent on the host reports the port, with its process and the address it listens on (with the
+  [Wazuh indexer](/third_party_integrations/wazuh.md#vulnerabilities) set). Its data is copied once an hour: the badge
+  tooltip says when.
+
+A port seen only by an agent and never in the traffic is a service nobody used in the last 24 hours; a port seen in the
+traffic but not by the agent can be a service the agent does not know about.
+
+| Column | Meaning |
+|---|---|
+| **Port** | Opens the live flows of the host on that port. A pulsing green dot means flows in the last 5 minutes; the history icon opens its historical flows of the last 24 hours. |
+| **Protocol** | TCP or UDP, and IPv4/IPv6 when an agent reports it. |
+| **Address** | Where the service listens: **All addresses** (reachable from the network), **This host only** (the loopback address: not reachable from the network) or the specific addresses. |
+| **Application** | The protocol ntopng recognized in the traffic (e.g. SSH, HTTP). |
+| **Process**, **Package** | The program listening on the port, and its software package (nProbe agent). |
+| **Vulnerabilities** | The package serving the port that has open vulnerabilities (CVEs), with the number of Critical and High ones; it opens them in [Wazuh Alerts › Vulnerabilities](/ui_guide/alerts/wazuh_alerts.md#tab-vulnerabilities). **probable** after the name means that no agent reported which package serves the port: it was found from the name of the process listening on it, or from the usual software of the port (e.g. OpenSSH on 22). The tooltip says which. |
+| **Sources** | See above. |
+| **Last Flow** | When the last flow on the port was seen, or *No flows in the last 24 hours*. |
+| **Clients**, **Remote Clients** | How many different clients used the port, and how many of them have an address outside your local networks (the ones configured in ntopng). |
+| **Flows**, **Traffic** | Flows and bytes on the port. |
+
+A service with vulnerabilities and **Remote Clients** is the first one to update or close: an attacker on the Internet can
+try its known vulnerabilities. You do not need to open
+this tab to know it: while outside clients are using such a service, ntopng raises the
+[Vulnerable Service Reached from Outside](/checks_guide/host.md#vulnerable-service) alert (Alerts Explorer,
+notifications) and the **Endpoint Security** row of the host Overview lists it first. Keep in mind that vulnerability
+scanners can report false positives, and that a *probable* package may not be the one serving the port.
+
+**Filters**: **Sources**, **Traffic** (with or without flows in the last 24 hours) and **Address** are always shown;
+**Application**, **Process** and **Vulnerabilities** are under **More Filters**. The list is computed at most every 30
+seconds for each host, so the page stays light also when the host is under attack.
+
+<a id="view-ports"></a><a id="view-listening-ports"></a>
 
 ## Traffic Tab {#tab-traffic}
 
-![Traffic](../../img/ui_guide/ui-host_details-traffic.png "Traffic tab, Traffic view")
+![Traffic](../../img/ui_guide/ui-host_details-ndpi.png "Traffic tab, Applications view")
 
-Four views, chosen with the buttons under the tabs.
+How the traffic of the host splits, since it was first seen. Five views, chosen with the buttons under the tabs, in the same order as the [Traffic tab of the interface](../if_stats/interface.md#tab-traffic).
 
-### Traffic {#view-traffic}
-Layer-4 protocols (TCP, UDP, ICMP...) since the host was first seen: pie charts of protocols, contacted hosts and sent/received bytes, then a table with bytes sent, received and total for each protocol.
-
-### Packets {#view-packets}
-
-![Packets](../../img/ui_guide/ui-host_details-packets.png "Packets view")
-
-Distributions of packet sizes sent and received, TCP flags (a lot of SYN without SYN/ACK may mean scanning) and ARP requests/replies.
-
-### Ports {#view-ports}
-
-![Ports](../../img/ui_guide/ui-host_details-ports.png "Ports view")
-
-**Active Server Ports** (where the host acts as a server), the server ports it contacted as a client (UDP and TCP), and charts of client and server ports.
-
-### Listening Ports {#view-listening-ports}
-Ports the host listens on, with the process and package, reported by an nProbe agent running on the host. Greyed out without agent data.
-
-## Apps Tab {#tab-apps}
-
-![Apps](../../img/ui_guide/ui-host_details-ndpi.png "Apps tab, Apps view")
-
-### Apps {#view-apps}
+### Applications {#view-apps}
 Applications recognized by deep packet inspection (DPI) with **Top 10 Applications** and **Top Breeds** (how safe the application is) charts, and a table with duration, sent, received, total and percentage. The magnifier of a row opens the host flows filtered by that application.
 
 ### Categories {#view-categories}
@@ -122,6 +145,18 @@ Applications recognized by deep packet inspection (DPI) with **Top 10 Applicatio
 ![Categories](../../img/ui_guide/ui-host_details-categories.png "Categories view")
 
 The same data grouped by category (e.g. Web, Cloud, Social).
+
+### L4 Protocols {#view-traffic}
+
+![L4 Protocols](../../img/ui_guide/ui-host_details-traffic.png "L4 Protocols view")
+
+Layer-4 protocols (TCP, UDP, ICMP...): pie charts of protocols, contacted hosts and sent/received bytes, then a table with bytes sent, received and total for each protocol.
+
+### Packets {#view-packets}
+
+![Packets](../../img/ui_guide/ui-host_details-packets.png "Packets view")
+
+Distributions of packet sizes sent and received, TCP flags (a lot of SYN without SYN/ACK may mean scanning) and ARP requests/replies.
 
 ### Sites {#view-sites}
 

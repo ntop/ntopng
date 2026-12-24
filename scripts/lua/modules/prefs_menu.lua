@@ -120,6 +120,18 @@ local menu_subpages = {{
 	    title = i18n("prefs.wazuh_password_title"),
 	    description = i18n("prefs.wazuh_password_description")
 	 },
+	 wazuh_indexer_url = {
+	    title = i18n("prefs.wazuh_indexer_url_title"),
+	    description = i18n("prefs.wazuh_indexer_url_description")
+	 },
+	 wazuh_indexer_username = {
+	    title = i18n("prefs.wazuh_indexer_username_title"),
+	    description = i18n("prefs.wazuh_indexer_username_description")
+	 },
+	 wazuh_indexer_password = {
+	    title = i18n("prefs.wazuh_indexer_password_title"),
+	    description = i18n("prefs.wazuh_indexer_password_description")
+	 },
     toggle_wazuh_automerge = {
             title = i18n("prefs.toggle_wazuh_automerge_title"),
             description = i18n("prefs.toggle_wazuh_automerge_description")

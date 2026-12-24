@@ -1,52 +1,151 @@
 {
 	"id": "host_listening_ports",
-	"data_url": "lua/rest/v2/get/host/processes/listening_ports.lua",
+	"data_url": "lua/rest/v2/get/host/listening_ports.lua",
 	"use_current_page": false,
 	"enable_search": true,
 	"paging": false,
 	"display_empty_rows": false,
-	"empty_message_i18n": "host_details_views.no_listening_ports",
+	"empty_message_i18n": "listening_ports_page.empty",
 	"default_sort": {
 		"column_id": "port",
 		"sort": 1
 	},
 	"columns": [
 		{
-			"id": "tcp_udp",
-			"title_i18n": "tcp_udp",
-			"data_field": "tcp_udp",
+			"id": "port",
+			"title_i18n": "listening_ports_page.col.port",
+			"data_field": "port",
 			"sortable": true,
+			"min-width": "110px",
 			"class": [
 				"text-nowrap"
 			]
 		},
 		{
-			"id": "port",
-			"title_i18n": "port",
-			"data_field": "port",
+			"id": "l4proto",
+			"title_i18n": "listening_ports_page.col.protocol",
+			"data_field": "l4proto",
 			"sortable": true,
+			"min-width": "130px",
 			"class": [
-				"text-nowrap",
-				"text-end"
+				"text-nowrap"
 			]
 		},
 		{
-			"id": "process",
-			"title_i18n": "process",
-			"data_field": "process",
+			"id": "bind_addresses",
+			"title_i18n": "listening_ports_page.col.address",
+			"data_field": "bind_addresses",
 			"sortable": true,
+			"min-width": "170px",
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "application",
+			"title_i18n": "listening_ports_page.col.application",
+			"data_field": "application",
+			"sortable": true,
+			"min-width": "120px",
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "processes",
+			"title_i18n": "listening_ports_page.col.process",
+			"data_field": "processes",
+			"sortable": true,
+			"min-width": "170px",
 			"class": [
 				"text-nowrap"
 			]
 		},
 		{
 			"id": "package",
-			"title_i18n": "package",
+			"title_i18n": "listening_ports_page.col.package",
 			"data_field": "package",
 			"sortable": true,
+			"min-width": "140px",
 			"class": [
 				"text-nowrap"
 			]
+		},
+		{
+			"id": "vulnerability",
+			"title_i18n": "listening_ports_page.col.vulnerabilities",
+			"data_field": "vulnerability",
+			"sortable": true,
+			"min-width": "280px",
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "sources",
+			"title_i18n": "listening_ports_page.col.sources",
+			"data_field": "sources",
+			"sortable": false,
+			"min-width": "150px",
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "last_seen",
+			"title_i18n": "listening_ports_page.col.last_seen",
+			"data_field": "last_seen",
+			"sortable": true,
+			"min-width": "170px",
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "clients",
+			"title_i18n": "listening_ports_page.col.clients",
+			"data_field": "clients",
+			"sortable": true,
+			"min-width": "90px",
+			"class": [
+				"text-nowrap",
+				"text-end"
+			]
+		},
+		{
+			"id": "remote_clients",
+			"title_i18n": "listening_ports_page.col.remote_clients",
+			"data_field": "remote_clients",
+			"sortable": true,
+			"min-width": "140px",
+			"class": [
+				"text-nowrap",
+				"text-end"
+			],
+			"title_tooltip_i18n": "listening_ports_page.col.remote_clients_tooltip"
+		},
+		{
+			"id": "flows",
+			"title_i18n": "listening_ports_page.col.flows",
+			"data_field": "flows",
+			"sortable": true,
+			"min-width": "90px",
+			"class": [
+				"text-nowrap",
+				"text-end"
+			]
+		},
+		{
+			"id": "bytes",
+			"title_i18n": "listening_ports_page.col.traffic",
+			"data_field": "bytes",
+			"sortable": true,
+			"min-width": "100px",
+			"class": [
+				"text-nowrap",
+				"text-end"
+			]
 		}
-	]
+	],
+	"filters_url": "lua/rest/v2/get/host/listening_ports_filters.lua"
 }

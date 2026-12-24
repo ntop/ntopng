@@ -44,6 +44,21 @@ end
 
 -- ##############################################
 
+-- Alerts triggered from Lua (alerts_api, e.g. syslog, vulnerable_service.lua) have the host only in the entity: the
+-- engaged ones come from C++ with an empty IP
+local function fill_host_from_entity(alert)
+    if isEmptyString(alert.ip) and not isEmptyString(alert.entity_val) then
+        local host_info = hostkey2hostinfo(alert.entity_val)
+        alert.ip = host_info.host
+        -- The entity can come from received data (e.g. the host of a syslog event): %u below raises
+        -- an error with a VLAN such as 1.5
+        alert.vlan_id = math.tointeger(host_info.vlan) or 0
+        if alert.vlan_id < 0 or alert.vlan_id > 4095 then
+            alert.vlan_id = 0
+        end
+    end
+end
+
 local function check_alert_params(alert)
     local is_alert_okay = true
     if isEmptyString(alert.alert_id) then
@@ -108,16 +123,7 @@ function host_alert_store:_build_insert_query(alert, write_table, alert_status, 
     local is_server = ternary(alert.is_server, 1, 0)
     local ip_version = alert.ip_version
 
-    if not alert.ip then -- Compatibility with Lua alerts
-        local host_info = hostkey2hostinfo(alert.entity_val)
-        alert.ip = host_info.host
-        -- The entity can come from received data (e.g. the host of a syslog event): %u below raises
-        -- an error with a VLAN such as 1.5
-        alert.vlan_id = math.tointeger(host_info.vlan) or 0
-        if alert.vlan_id < 0 or alert.vlan_id > 4095 then
-            alert.vlan_id = 0
-        end
-    end
+    fill_host_from_entity(alert)
 
     if not ip_version then
         if isIPv4(alert.ip) then
@@ -407,6 +413,8 @@ end
 -- @brief Convert an alert coming from the DB (value) to a record returned by the REST API
 function host_alert_store:format_record(value, no_html)
     local href_icon = "<i class='fas fa-laptop'></i>"
+
+    fill_host_from_entity(value)
     local record = self:format_json_record_common(value, alert_entities.host.entity_id, no_html)
 
     local alert_info = alert_utils.getAlertInfo(value)
