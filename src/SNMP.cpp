@@ -446,7 +446,13 @@ bool SNMP::send_snmpv1v2c_request(char* agent_host, char* community,
       size_t name_length = MAX_OID_LEN;
       oid name[MAX_OID_LEN];
 
-      if (snmp_parse_oid(_oid[i], name, &name_length) != NULL)
+      /*
+        Use read_objid() and not snmp_parse_oid(): when the OID is not valid,
+        the latter uses it as a regular expression on the MIB names, and with
+        some patterns (e.g. "++++++++++++++++++++++") regcomp() allocates GBs
+        of memory
+      */
+      if (read_objid(_oid[i], name, &name_length))
         snmp_add_null_var(pdu, name, name_length), oid_added = true;
       else
         ntop->getTrace()->traceEvent(TRACE_WARNING, "Unable to parse OID %s",
@@ -458,7 +464,7 @@ bool SNMP::send_snmpv1v2c_request(char* agent_host, char* community,
   if (!oid_added) {
     ntop->getTrace()->traceEvent(TRACE_WARNING, "SNMP send: no OID specified");
     snmp_free_pdu(pdu);
-    snmp_perror("snmp_parse_oid");
+    snmp_perror("read_objid");
     return (false);
   } else {
     /* Send the request */
@@ -727,7 +733,7 @@ bool SNMP::send_snmp_request(char* agent_host, u_int version, char* community,
       size_t name_length = MAX_OID_LEN;
       oid name[MAX_OID_LEN];
 
-      if (snmp_parse_oid(_oid[i], name, &name_length) != NULL) {
+      if (read_objid(_oid[i], name, &name_length)) {
         if ((values != NULL) && (values[i] != NULL))
           snmp_add_var(pdu, name, name_length, value_types[i], values[i]);
         else
@@ -836,7 +842,7 @@ bool SNMP::send_snmp_set_request(char* agent_host, char* community,
       size_t name_length = MAX_OID_LEN;
       oid name[MAX_OID_LEN];
 
-      if (snmp_parse_oid(_oid[i], name, &name_length) != NULL)
+      if (read_objid(_oid[i], name, &name_length))
         snmp_add_var(pdu, name, name_length, value_types[i], values[i]);
       else
         ntop->getTrace()->traceEvent(TRACE_WARNING, "Unable to parse OID %s",
