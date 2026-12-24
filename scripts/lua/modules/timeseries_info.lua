@@ -231,7 +231,7 @@ function timeseries_info.get_traffic_rules_schema(rule_type)
 
         if has_top_protocols then
             local application_list = interface.getnDPIProtocols()
-            for application, _ in pairsByKeys(application_list or {}, asc) do
+            for application, _ in pairsByKeys(application_list or {}, asc_insensitive) do
                 metric_list[#metric_list + 1] = {
                     label = application,
                     group = i18n('applications_long'),
@@ -246,7 +246,7 @@ function timeseries_info.get_traffic_rules_schema(rule_type)
 
         if has_top_categories then
             local category_list = interface.getnDPICategories()
-            for category, _ in pairsByKeys(category_list or {}, asc) do
+            for category, _ in pairsByKeys(category_list or {}, asc_insensitive) do
                 metric_list[#metric_list + 1] = {
                     label = category,
                     group = i18n('categories'),
@@ -279,7 +279,7 @@ function timeseries_info.get_traffic_rules_schema(rule_type)
         if has_top_protocols then
             local id = 'top:asn:ndpi'
             local application_list = interface.getnDPIProtocols()
-            for application, _ in pairsByKeys(application_list or {}, asc) do
+            for application, _ in pairsByKeys(application_list or {}, asc_insensitive) do
                 metric_list[#metric_list + 1] = {
                     label = application,
                     group = i18n('applications_long'),
@@ -345,7 +345,7 @@ function timeseries_info.get_traffic_rules_schema(rule_type)
         if has_top_protocols then
             local id = getIfacenDPITsName()
             local application_list = interface.getnDPIProtocols()
-            for application, _ in pairsByKeys(application_list or {}, asc) do
+            for application, _ in pairsByKeys(application_list or {}, asc_insensitive) do
                 metric_list[#metric_list + 1] = {
                     label = application,
                     group = i18n('applications_long'),
@@ -359,7 +359,7 @@ function timeseries_info.get_traffic_rules_schema(rule_type)
 
         if has_top_categories then
             local category_list = interface.getnDPICategories()
-            for category, _ in pairsByKeys(category_list or {}, asc) do
+            for category, _ in pairsByKeys(category_list or {}, asc_insensitive) do
                 metric_list[#metric_list + 1] = {
                     label = category,
                     group = i18n('categories'),

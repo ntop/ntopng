@@ -92,10 +92,10 @@
 		},
 		{
 			"id": "frequency",
-			"title_i18n": "traffic_rules.checked",
+			"title_i18n": "traffic_rules.active_hours_column",
 			"data_field": "frequency",
 			"sortable": true,
-			"min-width": "120px",
+			"min-width": "140px",
 			"class": [
 				"text-nowrap"
 			]

@@ -599,6 +599,24 @@
             ]
           },
           {
+            "name": "active_from",
+            "in": "formData",
+            "description": "Hour of the day (0-23, ntopng server time) from which the rule is checked; with active_to, only for the 5min and hour frequencies. Empty: checked at every hour",
+            "required": false,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          {
+            "name": "active_to",
+            "in": "formData",
+            "description": "Hour of the day (0-23) at which the rule stops being checked, excluded; lower than active_from for a range past midnight (22 to 6). Out of the range the rule is not measured and its alert is closed",
+            "required": false,
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          },
+          {
             "name": "severity_id",
             "in": "formData",
             "description": "Severity of the alerts raised by the rule (the ones selectable in the Behavioural Checks): 2 = Info, 3 = Notice, 4 = Warning, 5 = Error, 6 = Critical, 8 = Emergency",

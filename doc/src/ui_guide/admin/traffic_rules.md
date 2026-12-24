@@ -48,8 +48,8 @@ Severity
 Tags
 : The tags added to the alerts of the rule.
 
-Checked
-: How often the rule is checked: 5 minutes, hour, day or month.
+Active Hours
+: When the rule can raise its alert: "Always", or the hours it is limited to (e.g. "22:00 to 06:00"). Below, how often it is checked: every 5 minutes, hour, day or month.
 
 Last Value
 : The last value measured. A red warning icon means it is over the limit, a green check that it is within. It shows "Not checked yet" for a new rule and "One value per host or port" for rules on all local hosts or all ports of an exporter.
@@ -73,13 +73,14 @@ How rules raise alerts:
 - Catch a chatty or compromised host: add a Host rule on total traffic above e.g. 10 GB, checked every day.
 - Watch every local host at once: tick **All Local Hosts**.
 - Detect a link that went quiet: choose **Below** with a low limit.
+- Spot traffic out of working hours: add a Host or Host pool rule on traffic sent (Traffic TX), checked every hour, and tick **Only at some hours of the day** from 22:00 to 06:00. A second rule on the same target with other hours can have a different limit.
 - Find a rule: type part of its name in **Search**, or sort by a column title.
 
 ## Actions {#actions}
 
 ### Add Rule {#add-rule}
 
-The **Add rule** button opens the **New traffic rule** dialog, in three questions.
+The **Add rule** button opens the **New traffic rule** dialog, in three steps shown at its top: **Target** (what to monitor), **Measure** (what to measure) and **Alert** (when to be alerted). **Next** checks the fields of the step and moves on, **Back** returns to the previous one; a step already passed can also be reopened by clicking it.
 
 ![New traffic rule](../../img/ui_guide/ui-traffic_rules-add-rule.png "The New traffic rule dialog")
 
@@ -92,6 +93,7 @@ The **Add rule** button opens the **New traffic rule** dialog, in three question
 | Alert When the Value Is | **Above** or **Below** the limit | Above |
 | Limit | A number and its unit (Kbps, Mbps, Gbps, KB, MB, GB or %) | 500 Mbps |
 | Check Every | 5 minutes, Hour, Day or Month | Hour |
+| Only at Some Hours of the Day | For rules checked every 5 minutes or every hour: the rule is checked only from **From** to **To** (hours of the ntopng server, To excluded; a range past midnight such as 22:00 to 06:00 is allowed). Out of these hours the rule is not measured and its alert, if any, is closed. With Day or Month the option is disabled, as the period spans all the hours | 22:00 to 06:00 |
 | Severity | Severity of the alerts raised (default Error) | Error |
 | Tags | [Tags](/ui_guide/admin/tags.md) added to the alerts of the rule (in addition to the ones of the Traffic Rules check) and to the issues they open or update. A new tag can be created from the list | NOC |
 
@@ -103,11 +105,11 @@ Choosing **Host** replaces the target list with the **All Local Hosts** option a
 
 ![Host rule](../../img/ui_guide/ui-traffic_rules-add-rule-host.png "A Host rule")
 
-Once the required fields are filled, a **Summary** at the bottom of the dialog repeats the rule in one sentence, e.g. "Alert when Traffic (RX + TX) of 192.168.1.10 goes above 500 Mbps, checked every hour". A missing or invalid field is reported under it when you click **Add rule**.
+Once the required fields are filled, a **Summary** at the bottom of the dialog repeats the rule in one sentence, e.g. "Alert when Traffic (RX + TX) of 192.168.1.10 goes above 500 Mbps, checked every hour". A missing or invalid field is reported under it when you click **Next** or **Add rule**.
 
 ![Filled rule](../../img/ui_guide/ui-traffic_rules-add-rule-filled.png "A rule filled with an example, with its summary")
 
-Click **Add rule** to save: the dialog closes, the toast "Traffic rule saved" appears and the rule is in the table, checked at the end of each period. A rule identical to an existing one (same target, measure, period and condition) is refused. **Cancel** closes the dialog without saving.
+Click **Add rule** to save: the dialog closes, the toast "Traffic rule saved" appears and the rule is in the table, checked at the end of each period. A rule identical to an existing one (same target, measure, period, condition and active hours) is refused. **Cancel** closes the dialog without saving.
 
 ### Add Preset {#add-preset}
 
@@ -131,7 +133,7 @@ It names the alert (e.g. "Interface Rule Threshold Crossed") with the severity a
 
 ### Edit {#edit}
 
-The pencil button of a row opens the same dialog, titled **Edit traffic rule**, with the fields of the rule. Change what you need and click **Save**. The table is refreshed and the toast "Traffic rule saved" appears. This action needs at least one rule, so it is not shown in the screenshots above.
+The pencil button of a row opens the same dialog, titled **Edit traffic rule**, with the fields of the rule. It opens on the **Alert** step (limit, hours, severity and tags, the fields changed most often); click **Target** or **Measure** at the top to change the other ones. **Save** works from any step. The table is refreshed and the toast "Traffic rule saved" appears. This action needs at least one rule, so it is not shown in the screenshots above.
 
 ### Delete {#delete}
 

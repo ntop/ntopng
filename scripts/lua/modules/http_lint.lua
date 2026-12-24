@@ -2612,6 +2612,8 @@ local known_parameters = {
    ["showGraph"] = validateBool,
    ["range"] = validateUnquoted,
    ["threshold_sign"] = validateNumber,
+   ["active_from"] = validateEmptyOr(validateNumber), -- Traffic rules: first hour (0-23) the rule is checked in, empty for always
+   ["active_to"] = validateEmptyOr(validateNumber), -- Traffic rules: hour (0-23) the rule stops being checked at
    -- Traffic Rules > Add Preset (rest/v2/add/interface/traffic_rules/preset.lua): empty skips the rule
    ["with_suggestions"] = validateBool,
    ["preset_interface_flows"] = validateEmptyOr(validateNumber),
