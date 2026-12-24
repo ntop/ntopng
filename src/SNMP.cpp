@@ -95,7 +95,12 @@ void SNMP::configure_timeout(void* _snmpSession) {
   SNMPSession* snmpSession = (SNMPSession*)_snmpSession;
 
   /* Avoid long delays on disconnected devices */
+#ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION
+  /* The SNMPv3 engine ID probe is synchronous and the fuzzer never answers it */
+  snmpSession->session.timeout = 1000; /* usec (1ms) */
+#else
   snmpSession->session.timeout = 1000000; /* usec (1s) */
+#endif
   snmpSession->session.retries = 1;       /* num retries (2 total) */
 }
 

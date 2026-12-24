@@ -29,6 +29,11 @@
 
 AfterShutdownAction afterShutdownAction = after_shutdown_nop;
 NetworkInterface *iface;
+/* Creating it takes ~100 ms (nDPI initialization): it is shared by many inputs, but not by
+   all of them, to not accumulate too much state (OOM) */
+#define MAX_INPUTS_PER_INTERFACE 10000
+static ZMQParserInterface *zmq_iface;
+static u_int num_inputs;
 
 constexpr const char *PROG_NAME = "ntopng";
 static ndpi_protocol ndpiUnknownProtocol;
@@ -36,6 +41,7 @@ static ndpi_protocol ndpiUnknownProtocol;
 bool trace_new_delete = false;
 
 static void cleanup() {
+  if (zmq_iface) delete zmq_iface;
   if (iface) delete iface;
   if (ntop) delete ntop;
 }
@@ -131,6 +137,8 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv) {
   iface = new NetworkInterface("custom");
   iface->allocateStructures();
 
+  zmq_iface = new ZMQParserInterface("custom");
+
   return 0;
 }
 
@@ -180,8 +188,6 @@ static void fuzz_match_fields(ZMQParserInterface *zmq_iface, const char *json) {
 }
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t *buf, size_t len) {
-  ZMQParserInterface *zmq_iface;
-
   if (len < 2) return 0;
 
   // First byte selects the parser entry; the rest is the JSON payload
@@ -193,7 +199,11 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *buf, size_t len) {
   memcpy(json, buf + 1, payload_len);
   json[payload_len] = '\0';
 
-  zmq_iface = new ZMQParserInterface("custom");
+  if (++num_inputs > MAX_INPUTS_PER_INTERFACE) {
+    delete zmq_iface;
+    zmq_iface = new ZMQParserInterface("custom");
+    num_inputs = 1;
+  }
 
   switch (selector % 8) {
     case 0:
@@ -224,7 +234,6 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *buf, size_t len) {
   }
 
   free(json);
-  if (zmq_iface) delete zmq_iface;
 
   return 0;
 }
