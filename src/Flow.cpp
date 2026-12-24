@@ -1325,9 +1325,9 @@ void Flow::processExtraDissectedInformation() {
     /* See getUnidirectionalTrafficInfo() */
     if (unidirectional_info) {
       for (u_int i = 0; i < f->core.num_risk_infos; i++) {
-        if (f->core.risk_infos[i].id == NDPI_UNIDIRECTIONAL_TRAFFIC) {
-          ndpi_free(f->core.risk_infos[i].info);
-          f->core.risk_infos[i].info = ndpi_strdup(unidirectional_info);
+        if (f->core.risk_messages[i].id == NDPI_UNIDIRECTIONAL_TRAFFIC) {
+          ndpi_free(f->core.risk_messages[i].message);
+          f->core.risk_messages[i].message = ndpi_strdup(unidirectional_info);
         }
       }
     }
