@@ -24,12 +24,9 @@
 /* **************************************************** */
 
 QueuedThreadData::QueuedThreadData(ThreadedActivity* _j, char* _path,
-                                   NetworkInterface* _iface, time_t _deadline,
-                                   PeriodicActivities* _pa,
-                                   bool _hourly_daily_activity) {
+                                   NetworkInterface* _iface, time_t _deadline) {
   j = _j, script_path = strdup(_path), iface = _iface;
-  deadline = _deadline, pa = _pa,
-  hourly_daily_activity = _hourly_daily_activity;
+  deadline = _deadline;
 
   /* Keep the interface alive while the job is queued (see Ntop::purgeRetiredInterfaces) */
   if (iface) iface->incUsers();
@@ -52,9 +49,8 @@ void QueuedThreadData::run() {
 
 #ifdef TASK_DEBUG
   ntop->getTrace()->traceEvent(
-      TRACE_NORMAL, "(**) Started task [%s][%s][%s][label=%s]", script_path,
-      iface->get_name(), hourly_daily_activity ? "hour/daily" : "sec/min",
-      label);
+      TRACE_NORMAL, "(**) Started task [%s][%s][label=%s]", script_path,
+      iface->get_name(), label);
 #endif
 
   if (iface->get_id() == -1)
@@ -64,15 +60,13 @@ void QueuedThreadData::run() {
 
   ntop->registerThread(name, pthread_self());
 
-  pa->incRunningTasks(hourly_daily_activity);
   j->set_state_running(iface, script_path);
   j->runScript(time(NULL), script_path, iface, deadline);
   j->set_state_sleeping(iface, script_path);
-  pa->decRunningTasks(hourly_daily_activity);
 
 #ifdef TASK_DEBUG
   ntop->getTrace()->traceEvent(
-      TRACE_NORMAL, "(**) Completed task [%s][%s][%s]", script_path,
-      iface->get_name(), hourly_daily_activity ? "hour/daily" : "sec/min");
+      TRACE_NORMAL, "(**) Completed task [%s][%s]", script_path,
+      iface->get_name());
 #endif
 }

@@ -26,15 +26,14 @@
 
 class PeriodicActivities {
  private:
-  ThreadedActivity* sec_min_activities[CONST_MAX_NUM_THREADED_ACTIVITIES];
-  ThreadedActivity* hour_day_activities[CONST_MAX_NUM_THREADED_ACTIVITIES];
+  ThreadedActivity* periodic_activities[CONST_MAX_NUM_THREADED_ACTIVITIES];
   ThreadedActivity* oneshot_activities[CONST_MAX_NUM_THREADED_ACTIVITIES];
-  u_int16_t num_sec_min_activities, num_hour_day_activities, num_oneshot_activities;
-  ThreadPool* th_pool;
+  u_int16_t num_periodic_activities, num_oneshot_activities;
+  /* Periodic scripts, priority ones (see
+   * CONST_MAX_NUM_PRIORITY_ACTIVITY_THREADS) */
+  ThreadPool *th_pool, *priority_pool;
   pthread_t pthreadLoop;
   bool thread_running; /* pthreadLoop started: set and read by the creator only */
-  std::atomic<u_int16_t> num_running_sec_min_activities,
-      num_running_hour_day_activities;
 
   u_int8_t getNumThreadsPerPool(const char* path,
                                 std::vector<char*>* iface_scripts_list,
@@ -51,20 +50,6 @@ class PeriodicActivities {
   /* Waits for run() to return (on shutdown): the activities can be deleted */
   inline void joinLoop() {
     if (thread_running) pthread_join(pthreadLoop, NULL), thread_running = false;
-  }
-
-  inline void incRunningTasks(bool hourly_daily_activity) {
-    if (hourly_daily_activity)
-      num_running_hour_day_activities++;
-    else
-      num_running_sec_min_activities++;
-  }
-
-  inline void decRunningTasks(bool hourly_daily_activity) {
-    if (hourly_daily_activity)
-      num_running_hour_day_activities--;
-    else
-      num_running_sec_min_activities--;
   }
 };
 

@@ -380,8 +380,7 @@ LuaEngine* ThreadedActivity::loadVM(char* script_name, NetworkInterface* iface,
 
 /* ******************************************* */
 
-bool ThreadedActivity::schedule(PeriodicActivities* pa, u_int32_t now,
-                                bool hourly_daily_activity) {
+bool ThreadedActivity::schedule(u_int32_t now) {
   bool scheduled = false;
 
   if (force_run || (now >= next_schedule)) {
@@ -395,8 +394,7 @@ bool ThreadedActivity::schedule(PeriodicActivities* pa, u_int32_t now,
     updateNextSchedule(now);
 
     if (!skipExecution(activityPath())) {
-      schedulePeriodicActivity(getPool(), now, next_deadline, pa,
-                               hourly_daily_activity);
+      schedulePeriodicActivity(getPool(), now, next_deadline);
       scheduled = true;
     }
 
@@ -462,9 +460,7 @@ bool ThreadedActivity::isValidScript(char* dir, char* path) {
  * ThreadedActivity::runScript. */
 void ThreadedActivity::schedulePeriodicActivity(ThreadPool* pool,
                                                 time_t scheduled_time,
-                                                time_t deadline,
-                                                PeriodicActivities* pa,
-                                                bool hourly_daily_activity) {
+                                                time_t deadline) {
   /* Schedule per system / interface */
   char dir_path[MAX_PATH];
   struct stat buf;
@@ -524,8 +520,7 @@ void ThreadedActivity::schedulePeriodicActivity(ThreadPool* pool,
 #endif
 
             if (pool->queueJob(this, script_path, ntop->getSystemInterface(),
-                               scheduled_time, deadline, pa,
-                               hourly_daily_activity)) {
+                               scheduled_time, deadline)) {
 #ifdef THREAD_DEBUG
               ntop->getTrace()->traceEvent(TRACE_NORMAL, "Queued system job %s",
                                            script_path);
@@ -578,7 +573,7 @@ void ThreadedActivity::schedulePeriodicActivity(ThreadPool* pool,
                          ent->d_name);
 
                 if (pool->queueJob(this, script_path, iface, scheduled_time,
-                                   deadline, pa, hourly_daily_activity)) {
+                                   deadline)) {
 #ifdef THREAD_DEBUG
                   ntop->getTrace()->traceEvent(TRACE_NORMAL,
                                                "Queued interface job %s [%s]",

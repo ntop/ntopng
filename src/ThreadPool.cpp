@@ -39,7 +39,8 @@ static void* doRun(void* ptr) {
 
 /* **************************************************** */
 
-ThreadPool::ThreadPool(char* comma_separated_affinity_mask) {
+ThreadPool::ThreadPool(u_int16_t _max_threads, bool _thread_per_job,
+                       char* comma_separated_affinity_mask) {
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
   m = new (std::nothrow) Mutex();
@@ -56,7 +57,8 @@ ThreadPool::ThreadPool(char* comma_separated_affinity_mask) {
                            &affinity_mask);
 #endif
 
-  num_threads = 0;
+  num_threads = 0, max_threads = _max_threads;
+  thread_per_job = _thread_per_job, num_idle_threads = 0;
 }
 
 /* **************************************************** */
@@ -90,7 +92,7 @@ ThreadPool::~ThreadPool() {
 bool ThreadPool::spawn() {
   pthread_t new_thread;
 
-  if (num_threads < CONST_MAX_NUM_THREADED_ACTIVITIES) {
+  if (num_threads < max_threads) {
     int rc;
 
     if ((rc = pthread_create(&new_thread, NULL, doRun, (void*)this)) == 0) {
@@ -185,15 +187,14 @@ bool ThreadPool::isQueueable(ThreadedActivityState cur_state) {
 
 bool ThreadPool::queueJob(ThreadedActivity* ta, char* script_path,
                           NetworkInterface* iface, time_t scheduled_time,
-                          time_t deadline, PeriodicActivities* pa,
-                          bool hourly_daily_activity) {
+                          time_t deadline) {
   QueuedThreadData* q;
   ThreadedActivityStats* stats;
   ThreadedActivityState ta_state;
 
   if (isTerminating()) return (false);
 
-  if (num_threads == 0) {
+  if ((num_threads == 0) && !thread_per_job /* Spawns as the jobs come */) {
     /* Spawn an initial set of threads - do not do this in the constructor
      * as it is too early (creates issues on freebsd when running as service) */
     for (u_int i = 0; i < 5 /* Min number of threads */; i++) spawn();
@@ -232,7 +233,7 @@ bool ThreadPool::queueJob(ThreadedActivity* ta, char* script_path,
       ntop->getTrace()->traceEvent(
           TRACE_WARNING,
           "Waiting in queue for too long [len: %u/%u][num_interfaces: %u]",
-          threadsState.size(), CONST_MAX_NUM_THREADED_ACTIVITIES,
+          threadsState.size(), max_threads,
           ntop->get_num_interfaces() + 1);
 #endif
       stats->setNotExecutedActivity(true);
@@ -250,8 +251,7 @@ bool ThreadPool::queueJob(ThreadedActivity* ta, char* script_path,
       script_path, now, deadline, deadline - now);
 #endif
 
-  q = new (std::nothrow) QueuedThreadData(ta, script_path, iface, deadline, pa,
-                                          hourly_daily_activity);
+  q = new (std::nothrow) QueuedThreadData(ta, script_path, iface, deadline);
 
   if (!q) {
     ntop->getTrace()->traceEvent(TRACE_WARNING, "Unable to create job");
@@ -261,8 +261,11 @@ bool ThreadPool::queueJob(ThreadedActivity* ta, char* script_path,
   /* Before reading threads.size(): the workers pop under m */
   m->lock(__FILE__, __LINE__);
 
-  /* With limited resorces we do not spawn new threads */
-  if (!ntop->getPrefs()->limitResourcesUsage()) {
+  if (thread_per_job) {
+    /* The queued jobs take the idle threads first: none is left for this one */
+    if (threads.size() >= num_idle_threads) spawn();
+  } else if (!ntop->getPrefs()->limitResourcesUsage()) {
+    /* With limited resorces we do not spawn new threads */
     if ((int)threads.size() > (num_threads - 3)) {
 #ifdef THREAD_DEBUG
       ntop->getTrace()->traceEvent(TRACE_NORMAL, "Job queue: %u",
@@ -292,7 +295,11 @@ QueuedThreadData* ThreadPool::dequeueJob(bool waitIfEmpty) {
   m->lock(__FILE__, __LINE__);
   if (waitIfEmpty) {
     /* On Windows too: cond_wait is backed by native condition variables */
-    while (threads.empty() && (!isTerminating())) m->cond_wait(&condvar);
+    while (threads.empty() && (!isTerminating())) {
+      num_idle_threads++;
+      m->cond_wait(&condvar);
+      num_idle_threads--;
+    }
   }
 
   if (threads.empty() || isTerminating()) {

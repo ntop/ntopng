@@ -31,12 +31,9 @@ class QueuedThreadData {
   NetworkInterface* iface;
   bool adaptive_pool_size;
   time_t deadline;
-  PeriodicActivities* pa;
-  bool hourly_daily_activity;
 
   QueuedThreadData(ThreadedActivity* _j, char* _path, NetworkInterface* _iface,
-                   time_t _deadline, PeriodicActivities* _pa,
-                   bool _hourly_daily_activity);
+                   time_t _deadline);
 
   ~QueuedThreadData();
 

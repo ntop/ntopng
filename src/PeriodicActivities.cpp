@@ -30,6 +30,11 @@ typedef struct _activity_descr {
   bool exclude_pcap_dump_interfaces;
 } activity_descr;
 
+/* Each periodic folder has also a <folder>-delayed one (periodicity of at
+ * least a minute), started a few seconds later, and a <folder>-priority one,
+ * whose scripts do not wait for the others: each job gets a thread of its
+ * own, but only up to CONST_MAX_NUM_PRIORITY_ACTIVITY_THREADS, then it waits
+ * in queue like the others */
 static activity_descr ad[] = {
     // Script                  Periodicity (s) Max (s) Align  !View  !PCAP
     {SECOND_SCRIPT_DIR, 1, 65, false, false, true},
@@ -49,9 +54,11 @@ PeriodicActivities::PeriodicActivities() {
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
 
-  num_sec_min_activities = 0, num_hour_day_activities = 0, num_oneshot_activities = 0;
+  num_periodic_activities = 0, num_oneshot_activities = 0;
 
   th_pool = new ThreadPool();
+  priority_pool = new ThreadPool(CONST_MAX_NUM_PRIORITY_ACTIVITY_THREADS,
+                                 true /* One thread per job */);
   thread_running = false;
 }
 
@@ -62,15 +69,12 @@ PeriodicActivities::~PeriodicActivities() {
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[delete] %s", __FILE__);
 
   delete th_pool;
+  delete priority_pool;
 
   /* Now it's safe to delete the activities as no other thread is executing
    * their code. */
-  for (u_int16_t i = 0; i < num_sec_min_activities; i++)
-    delete sec_min_activities[i]; /* This line calls
-                                     ThreadedActivity::~ThreadedActivity() */
-
-  for (u_int16_t i = 0; i < num_hour_day_activities; i++)
-    delete hour_day_activities[i]; /* This line calls
+  for (u_int16_t i = 0; i < num_periodic_activities; i++)
+    delete periodic_activities[i]; /* This line calls
                                       ThreadedActivity::~ThreadedActivity() */
 
   for (u_int16_t i = 0; i < num_oneshot_activities; i++)
@@ -81,14 +85,21 @@ PeriodicActivities::~PeriodicActivities() {
 /* ******************************************* */
 
 void PeriodicActivities::lua(NetworkInterface* iface, lua_State* vm) {
-  for (u_int16_t i = 0; i < num_sec_min_activities; i++)
-    sec_min_activities[i]->lua(iface, vm);
-
-  for (u_int16_t i = 0; i < num_hour_day_activities; i++)
-    hour_day_activities[i]->lua(iface, vm);
+  for (u_int16_t i = 0; i < num_periodic_activities; i++)
+    periodic_activities[i]->lua(iface, vm);
 
   for (u_int16_t i = 0; i < num_oneshot_activities; i++)
     oneshot_activities[i]->lua(iface, vm);
+}
+
+/* **************************************************** */
+
+static ThreadedActivity* newActivity(const activity_descr* d, const char* path,
+                                     bool delayed, ThreadPool* pool) {
+  return (new (std::nothrow) ThreadedActivity(
+      path, delayed, d->periodicity, d->max_duration_secs,
+      d->align_to_localtime, d->exclude_viewed_interfaces,
+      d->exclude_pcap_dump_interfaces, pool));
 }
 
 /* **************************************************** */
@@ -107,18 +118,14 @@ static void* startActivity(void* ptr) {
 void PeriodicActivities::run() {
   /* One shot activities aer started once */
   for (u_int16_t i = 0; i < num_oneshot_activities; i++)
-    oneshot_activities[i]->schedule(this, (u_int32_t)time(NULL), false);
+    oneshot_activities[i]->schedule((u_int32_t)time(NULL));
     
   while (!(ntop->getGlobals()->isShutdownRequested() ||
            ntop->getGlobals()->isShutdown())) {
     u_int32_t now = (u_int32_t)time(NULL);
 
-    for (u_int16_t i = 0; i < num_sec_min_activities; i++)
-      sec_min_activities[i]->schedule(this, now, false);
-
-    /* At most only one concurrent activity */
-    for (u_int16_t i = 0; i < num_hour_day_activities; i++)
-      hour_day_activities[i]->schedule(this, now, true);
+    for (u_int16_t i = 0; i < num_periodic_activities; i++)
+      periodic_activities[i]->schedule(now);
 
     sleep(1);
   }
@@ -162,48 +169,34 @@ void PeriodicActivities::startPeriodicActivitiesLoop() {
   }
 
   for (u_int i = 0; ad[i].path != NULL; i++) {
-    ThreadedActivity* ta;
+    ThreadedActivity* ta = newActivity(&ad[i], ad[i].path, false, th_pool);
+    char script_dir[64];
 
-    ta = new (std::nothrow) ThreadedActivity(
-					     ad[i].path, false, /* Exact */
-					     ad[i].periodicity, ad[i].max_duration_secs, ad[i].align_to_localtime,
-					     ad[i].exclude_viewed_interfaces, ad[i].exclude_pcap_dump_interfaces,
-					     th_pool);
-    
-    if (ta) {
-      if (ad[i].periodicity == 0)
-	oneshot_activities[num_oneshot_activities++] = ta;
-      else if ((strncmp(ad[i].path, "hour", 4) == 0) ||
-	       (strncmp(ad[i].path, "daily", 5) == 0))
-        hour_day_activities[num_hour_day_activities++] = ta;
-      else
-        sec_min_activities[num_sec_min_activities++] = ta;
+    if (ad[i].periodicity == 0) {
+      if (ta) oneshot_activities[num_oneshot_activities++] = ta;
+      continue;
     }
 
-    if (ad[i].periodicity >= 60 /* no delay for sub-minute scripts */) {
-      char script_dir[64];
+    if (ta) periodic_activities[num_periodic_activities++] = ta;
 
+    if (ad[i].periodicity >= 60 /* no delay for sub-minute scripts */) {
       snprintf(script_dir, sizeof(script_dir), "%s%s", ad[i].path,
                DELAYED_TRAILER);
 
-      ta = new (std::nothrow) ThreadedActivity(
-          script_dir, true, /* Delayed */
-          ad[i].periodicity, ad[i].max_duration_secs, ad[i].align_to_localtime,
-          ad[i].exclude_viewed_interfaces, ad[i].exclude_pcap_dump_interfaces,
-          th_pool);
-      if (ta) {
-        if ((strncmp(ad[i].path, "hour", 4) == 0) ||
-            (strncmp(ad[i].path, "daily", 5) == 0))
-          hour_day_activities[num_hour_day_activities++] = ta;
-        else
-          sec_min_activities[num_sec_min_activities++] = ta;
-      }
+      if ((ta = newActivity(&ad[i], script_dir, true /* Delayed */, th_pool)))
+        periodic_activities[num_periodic_activities++] = ta;
     }
+
+    snprintf(script_dir, sizeof(script_dir), "%s%s", ad[i].path,
+             PRIORITY_TRAILER);
+
+    if ((ta = newActivity(&ad[i], script_dir, false, priority_pool)))
+      periodic_activities[num_periodic_activities++] = ta;
   }
 
   ntop->getTrace()->traceEvent(TRACE_INFO,
-                               "Found [%u sec/min][%u hour/day] activity dirs",
-                               num_sec_min_activities, num_hour_day_activities);
+                               "Found [%u periodic][%u oneshot] activity dirs",
+                               num_periodic_activities, num_oneshot_activities);
 
   if (pthread_create(&pthreadLoop, NULL, startActivity, (void*)this) == 0) {
     thread_running = true;

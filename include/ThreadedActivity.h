@@ -41,8 +41,7 @@ class ThreadedActivity {
   void updateNextSchedule(u_int32_t now);
   void setDeadlineApproachingSecs();
   void schedulePeriodicActivity(ThreadPool* pool, time_t scheduled_time,
-                                time_t deadline, PeriodicActivities* pa,
-                                bool hourly_daily_activity);
+                                time_t deadline);
   ThreadedActivityState getThreadedActivityState(NetworkInterface* iface,
                                                  char* script_name);
   void updateThreadedActivityStatsBegin(NetworkInterface* iface,
@@ -89,8 +88,7 @@ class ThreadedActivity {
                                                   bool allocate_if_missing);
 
   void lua(NetworkInterface* iface, lua_State* vm);
-  bool schedule(PeriodicActivities* pa, u_int32_t now,
-                bool hourly_daily_activity);
+  bool schedule(u_int32_t now);
   inline void force() { force_run = true; /* Force activity schedule */ }
 };
 

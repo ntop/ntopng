@@ -1699,6 +1699,11 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 #define MAX_VIEW_INTERFACE_QUEUE_LEN 131072
 
 #define CONST_MAX_NUM_THREADED_ACTIVITIES 64
+/* Threads of the pool of the <periodicity>-priority scripts: each job gets a
+ * thread of its own, but only up to this limit (an interface script takes one
+ * per interface). Past the limit the jobs wait in queue like the others, so
+ * keep the priority folders for the few scripts that cannot wait */
+#define CONST_MAX_NUM_PRIORITY_ACTIVITY_THREADS 16
 
 #define DONT_NOT_EXPIRE_BEFORE_SEC 15     /* sec */
 #define MAX_NDPI_IDLE_TIME_BEFORE_GUESS 5 /* sec */
@@ -1757,6 +1762,7 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 #define CLICKHOUSE_DISCARD_TRAILER DISCARD_TRAILER
 
 #define DELAYED_TRAILER "-delayed"
+#define PRIORITY_TRAILER "-priority"
 
 #define DEFAULT_CLICKHOUSE_CLUSTER "ntop_cluster"
 

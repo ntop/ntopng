@@ -26,7 +26,10 @@
 
 class ThreadPool {
  private:
-  u_int16_t num_threads;
+  u_int16_t num_threads, max_threads;
+  /* Each job gets a thread of its own, if none is idle (up to max_threads) */
+  bool thread_per_job;
+  u_int16_t num_idle_threads; /* Threads waiting for a job: protected by m */
   RelaxedValue<bool> terminating; /* Written under m, polled without it */
   pthread_cond_t condvar;
   Mutex* m;
@@ -44,7 +47,9 @@ class ThreadPool {
   bool isQueueable(ThreadedActivityState cur_state);
 
  public:
-  ThreadPool(char* comma_separated_affinity_mask = NULL);
+  ThreadPool(u_int16_t _max_threads = CONST_MAX_NUM_THREADED_ACTIVITIES,
+             bool _thread_per_job = false,
+             char* comma_separated_affinity_mask = NULL);
   virtual ~ThreadPool();
 
   void shutdown();
@@ -52,8 +57,7 @@ class ThreadPool {
 
   void run();
   bool queueJob(ThreadedActivity* ta, char* path, NetworkInterface* iface,
-                time_t scheduled_time, time_t deadline, PeriodicActivities* pa,
-                bool hourly_daily_activity);
+                time_t scheduled_time, time_t deadline);
 };
 
 #endif /* _THREAD_POOL_H_ */
