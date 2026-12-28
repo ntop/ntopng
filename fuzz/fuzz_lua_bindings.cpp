@@ -346,6 +346,10 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   /* ntop.startPollingBGPPrefixChanges() starts a thread that polls a ZMQ endpoint and survives the input */
   if (strcmp(reg[func_idx].name, "startPollingBGPPrefixChanges") == 0) return 0;
 
+  /* ntop.registerRuntimeInterface() needs the flow and host checks, loaded only by Ntop::start(), and
+   * starts a thread and registers an interface that survive the input */
+  if (strcmp(reg[func_idx].name, "registerRuntimeInterface") == 0) return 0;
+
   /* ntop.allocMem() leaks the memory by design (it is a test function) */
   if (strcmp(reg[func_idx].name, "allocMem") == 0) return 0;
 
