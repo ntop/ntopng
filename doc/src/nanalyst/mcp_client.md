@@ -36,9 +36,9 @@ Not supported: servers that run as a local process (stdio transport) and servers
 
 ## Adding a server {#adding-a-server}
 
-Open **Settings -> Preferences -> LLM Providers** and scroll to the **MCP Servers** section. Registered servers are listed as cards, one per server.
+Open **Settings -> Preferences -> MCP Servers**. Registered servers are listed as cards, one per server.
 
-![MCP Servers section of the LLM Providers preferences](../img/nAnalyst_mcp_servers_list.png "A registered MCP server with its status, authentication, timeout and tool list")
+![MCP Servers preferences](../img/nAnalyst_mcp_servers_list.png "A registered MCP server with its status, authentication, timeout and tool list")
 
 Click **+ Add MCP Server** and fill in the fields:
 

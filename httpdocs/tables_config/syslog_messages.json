@@ -1,6 +1,7 @@
 {
 	"id": "syslog_messages",
 	"data_url": "lua/pro/rest/v2/get/syslog/messages.lua",
+	"filters_url": "lua/pro/rest/v2/get/syslog/filters.lua",
 	"use_current_page": false,
 	"enable_search": false,
 	"paging": true,
@@ -45,10 +46,31 @@
 			"class": ["text-nowrap"]
 		},
 		{
-			"title_i18n": "syslog_events.source_ip",
-			"data_field": "ip",
+			"title_i18n": "syslog_events.context",
+			"data_field": "context",
 			"sortable": true,
-			"min-width": "130px",
+			"min-width": "110px",
+			"class": ["text-nowrap"]
+		},
+		{
+			"title_i18n": "syslog_events.device",
+			"data_field": "device",
+			"sortable": true,
+			"min-width": "150px",
+			"class": ["text-nowrap"]
+		},
+		{
+			"title_i18n": "syslog_events.type",
+			"data_field": "subtype",
+			"sortable": true,
+			"min-width": "140px",
+			"class": ["text-nowrap"]
+		},
+		{
+			"title_i18n": "syslog_events.action",
+			"data_field": "action",
+			"sortable": true,
+			"min-width": "110px",
 			"class": ["text-nowrap"]
 		},
 		{

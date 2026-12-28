@@ -39,11 +39,18 @@ The messages stored in the selected time range.
 - **Message statistics** (top right): opens the interface charts of messages received and stored.
   It is greyed out until a syslog interface with statistics exists.
 - **Time range** (default **Last 2 Hours**), with the **Apply** and refresh buttons.
-- **Search box**: looks into every field (message, IP, host, application, facility, severity).
-- **Filters** (left): the values found in the range with their message count, grouped by
-  **Severity**, **Source IP**, **Hostname**, **Application** and **Facility**.
-- **Table**: **Time**, **Severity** (colored badge, red for the most serious), **Source IP**,
-  **Hostname**, **Facility**, **Application** and **Message**. With no message in the range it
+- **Search box**: looks into every field (message, every IP of the event, device, context, action,
+  application, severity).
+- **Filters** (above the table, as in the assets page): the values found in the range with their
+  message count. **Severity**, **Context (VDOM)**, **Device**, **Subtype** and **Action** are always
+  visible, the others (**Category**, **Level**, **Sender IP**, **Hostname**, **Application**,
+  **Facility**) are under **More Filters**.
+- **Table**: **Time** (when the message was received), **Severity** (colored badge, red for the most
+  serious), **Context (VDOM)**, **Device**, **Type** (category and subtype), **Action** (green when the
+  traffic is allowed, red when it is blocked), **Hostname** (followed by the IP of the sender in
+  brackets when it is a name, only the IP when the sender has no name), **Facility**,
+  **Application** and **Message**. The first four of these columns are filled for the events parsed by
+  the collector (today Fortinet), and empty for the other messages. With no message in the range it
   says "No syslog message in the selected time range".
 
 ### Time Range {#time-range}
@@ -56,16 +63,20 @@ period, then click **Apply**. Filters and table follow the range.
 ### Search {#search}
 
 Type text in the search box: the table is filtered half a second after you stop typing, or at
-once with Enter. The filters on the left are not narrowed by the search.
+once with Enter. The filters are not narrowed by the search.
 
 ![Search](../../img/ui_guide/ui-syslog_config-search.png "Searching all the fields")
 
 ### Filters {#filters}
 
-Click a value in the left card to keep only its messages (click it again to remove it). Each
-group can be collapsed with its arrow. Active filters appear as removable buttons above the
-card, with **Clear filters** to remove them all. The Source IP filter is also set when you come
-here from the exporters pages.
+Pick a value in a filter to keep only its messages, or click a Context, Device, Type, Action,
+Hostname, Facility or Application value in the table. Active filters appear as removable
+buttons next to the filters button, with **Clear filters** to remove them all. The Sender IP filter is
+also set when you come here from the exporters pages.
+
+The **Involved IP** filter shows the events that have an address in any field (source, destination,
+user, relay), not only the sender of the message: it is set with the filter button next to an IP in
+the message details.
 
 ### Table Options {#table-options}
 
@@ -78,8 +89,26 @@ their title.
 ### Message Details {#message-details}
 
 The **Info** button in the **Actions** column of a row (shown when there are messages) opens
-**Syslog Message Details**: time, severity, source IP, hostname, facility, application and the
-full message. A message in JSON format is pretty-printed; the others are shown as plain text.
+**Syslog Message Details**, laid out as the Wazuh alert details:
+
+- When it was received and, for a parsed event, when it happened on the device, severity, action, type,
+  level, event ID and the message. A message in JSON format is pretty-printed; the others are shown as plain text.
+- **Source / Destination**: the two addresses with their ports. The address and the port open the
+  historical flows 30 minutes around the event, the copy button copies the address, and the filter
+  button shows the events with that IP (the **Involved IP** filter).
+- User, object, status, context, device, hostname, facility and application.
+- Every other field of the event, one row each, named as the log format of its producer (e.g.
+  **Application Risk**).
+
+Hover a field name to see what it is about: every field of the card has a description, and the
+producers with a parser (today Fortinet) describe every key of their log. The external link icon
+next to the type, the event ID, the facility and the application opens a Google search of that
+value in a new tab, to find out what an unknown value means. Nothing is sent to Google until you
+click it.
+
+The **Explain with AI** tab opens the nAnalyst chat with the event already loaded. It explains what
+the event means and then looks, with the IPs of the event, for the related syslog events, flows and
+Wazuh alerts around the same time. It needs the nAnalyst license and a configured AI provider.
 
 ## Ingestion Rules Tab {#tab-rules}
 

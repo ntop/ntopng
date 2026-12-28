@@ -144,7 +144,7 @@ Pro license. **ntop Mosaic**: base URL and API key, with a **Test** button next 
 
 ![LLM Providers](../../img/ui_guide/ui-preferences-llm-providers.png "LLM Providers section")
 
-Pro license. The AI models used by nAnalyst. One group per provider (**Local LLM**, **Qwen (Alibaba)**, **Anthropic**, **OpenAI**) with API URL (and a **Test** button), API token (hidden), model name and request timeout. Below them: **Default Provider** (the provider used when a new nAnalyst chat starts), **Custom LLM Providers** and **MCP Servers**.
+Pro license. The AI models used by nAnalyst. One group per provider (**Local LLM**, **Qwen (Alibaba)**, **Anthropic**, **OpenAI**) with API URL (and a **Test** button), API token (hidden), model name and request timeout. Below them: **Default Provider** (the provider used when a new nAnalyst chat starts), and **Custom LLM Providers**. The external MCP servers have their own section, [MCP Servers](#section-mcp-servers).
 
 #### Add Provider {#add-custom-provider}
 
@@ -161,6 +161,10 @@ Pro license. The AI models used by nAnalyst. One group per provider (**Local LLM
 | **Request Timeout (seconds)** | How long to wait for an answer (default 120) | `120` |
 
 **Save changes** in the form saves the provider at once (it does not wait for the page **Save Changes**) and adds it to the list; **Discard** closes the form. Each saved provider has its own **Save changes** and a **Delete** button.
+
+### MCP Servers {#section-mcp-servers}
+
+Pro license. The external MCP servers that give nAnalyst extra tools (before, they were at the end of LLM Providers).
 
 #### Add MCP Server {#add-mcp-server}
 

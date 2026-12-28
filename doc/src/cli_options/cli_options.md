@@ -329,11 +329,11 @@ ntopng -i eth0,eth1
 
 `[--local-networks|-m] <local nets>`
 
-> > Ntopng characterizes networks in two categories, namely local and remote. Consequently, also hosts are characterized in either local or remote hosts. Every host that belongs to a local network is local. Similarly, every host that belongs to a remote network is remote.
+> > Ntopng characterizes networks in two categories, namely local and remote. Networks are designated as local by the addresses listed in this parameter. Consequently, hosts are also characterized as either local or remote: only hosts that belong to a local network are treated as local, and every other host is remote. Local hosts are monitored and analysed more closely than remote hosts.
 > >
-> > A great deal of information can be stored for local hosts, including their Layer-7 application protocols. However, additional information comes at the cost of extra memory and space used. Therefore, although a user would virtually want to mark all possible networks as local, in practice he/she will have to find a good tradeoff.
+> > It is usual to include major and critical servers as local hosts, as a great deal of information is captured and stored for them, including their Layer-7 application protocols. However, the additional information comes at the cost of extra memory and storage space. Therefore, although a user would virtually want to mark all possible networks as local, in practice the outcome is a compromise.
 > >
-> > Local networks can be specified as a comma separated list of IPv4 (IPv6) addresses and subnet masks or ASN (Authonomous Systems Number). For example to mark three networks as local ntopng can be executed as follows:
+> > Local networks can be specified as a comma separated list of IPv4 (IPv6) addresses and subnet masks or ASN (Autonomous System Number). For example to mark three networks as local ntopng can be executed as follows:
 > >
 > > ```bash
 > > ntopng --local-networks="192.168.2.0/24,10.0.0.0/8,8.8.8.0/24,asn1234"
