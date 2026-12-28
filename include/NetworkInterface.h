@@ -827,7 +827,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                      const struct bpf_timeval* when, const u_int64_t time,
                      struct ndpi_ethhdr* eth, u_int16_t vlan_id,
                      struct ndpi_iphdr* iph, struct ndpi_ipv6hdr* ip6,
-                     u_int16_t ip_offset, u_int16_t encapsulation_overhead,
+                     u_int32_t ip_offset, u_int32_t encapsulation_overhead,
                      u_int32_t len_on_wire, const struct pcap_pkthdr* h,
                      const u_char* packet, u_int16_t* ndpiProtocol,
                      Host** srcHost, Host** dstHost, Flow** flow,
