@@ -3153,13 +3153,21 @@ function M.get_sections(flags)
             full_width = true,
             section = i18n("prefs.llm_custom"),
             locked = lock_nanalyst
-        }, {
+        }}
+    }
+
+    -- External MCP servers of nAnalyst (Pro + nAnalyst)
+    sections[#sections + 1] = {
+        id = "llm_mcp_servers",
+        label = i18n("prefs.llm_mcp_servers_title"),
+        pro_only = true,
+        locked = lock_nanalyst,
+        entries = {{
             key = "llm_mcp_servers",
             title = i18n("prefs.llm_mcp_servers_title"),
             description = i18n("prefs.llm_mcp_servers_description"),
             type = "llm_mcp_servers",
             full_width = true,
-            section = i18n("prefs.llm_mcp"),
             locked = lock_nanalyst
         }}
     }
