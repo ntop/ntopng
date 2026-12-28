@@ -6769,9 +6769,19 @@ bool Ntop::createRuntimeInterface(char* name, char* source, int* iface_id) {
   }
 
   if (strncmp(source, "pcap:", 5) == 0) {
+    struct stat buf;
+
     source = &source[5];
 
     ntop->fixPath(source);
+
+    /* Only an existing file: any other name (e.g. "eth0", "," or "stdin") would
+     * be handled by PcapInterface as a device or as the standard input */
+    if ((stat(source, &buf) != 0) || (!S_ISREG(buf.st_mode))) {
+      getTrace()->traceEvent(TRACE_WARNING, "Unable to find pcap file '%s'",
+                             source);
+      return false;
+    }
 
     try {
       errno = 0;
