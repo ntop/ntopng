@@ -80,7 +80,8 @@ if(vlanId == nil) then vlanId = 0 end
 sendHTTPContentTypeHeader('text/html')
 
 
-page_utils.print_header_and_set_active_menu_entry(page_utils.menu_entries.devices)
+page_utils.print_header_and_set_active_menu_entry(ntop.isnEdge() and page_utils.menu_entries.nedge_devices
+	or page_utils.menu_entries.devices)
 
 dofile(dirs.installdir .. "/scripts/lua/inc/menu.lua")
 
