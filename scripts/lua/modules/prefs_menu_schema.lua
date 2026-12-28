@@ -3232,7 +3232,7 @@ function M.get_sections(flags)
     
     local max_num_pollers = 0
 
-    if is_enterprise_m then
+    if is_enterprise_m or have_nedge then
         local snmp_config = require("snmp_config")
         if snmp_config then
             max_num_pollers = snmp_config.max_num_configured_devices()
@@ -3241,7 +3241,7 @@ function M.get_sections(flags)
     
     local snmp_devices_all_mibs_max_num = 0
 
-    if is_enterprise_m then
+    if is_enterprise_m or have_nedge then
         local snmp_config = require("snmp_config")
         if snmp_config then
             snmp_devices_all_mibs_max_num = snmp_config.max_num_configured_devices()
@@ -3301,7 +3301,8 @@ function M.get_sections(flags)
                 min = "8",
                 max = string.format("%s", max_num_pollers)
             },
-            hidden = (not (is_enterprise_m or have_nedge))
+            -- 0 without an SNMP license (e.g. nEdge non Enterprise)
+            hidden = (max_num_pollers == 0)
         }, {
             key = "snmp_devices_all_mibs_max_num",
             title = i18n("prefs.snmp_devices_all_mibs_max_num_title"),
@@ -3314,7 +3315,7 @@ function M.get_sections(flags)
                 min = "1",
                 max = string.format("%s", snmp_devices_all_mibs_max_num)
             },
-            hidden = (not (is_enterprise_m or have_nedge))
+            hidden = (snmp_devices_all_mibs_max_num == 0)
         }, {
             key = "default_snmp_proto_version",
             title = i18n("prefs.default_snmp_proto_version_title"),
