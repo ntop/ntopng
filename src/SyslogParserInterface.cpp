@@ -236,9 +236,9 @@ u_int8_t SyslogParserInterface::parseLog(char* log_line, char* client_ip) {
       num_malformed++;
       goto exit;
     }
-  } else if (strncmp(log_line, "date=", 5) == 0) {
-    /* Parse custom Fortinet format */
-    producer_name = "fortinet"; /* fortinet detected */
+  } else if (strncmp(log_line, "date=", 5) == 0 || strncmp(log_line, "logver=", 7) == 0) {
+    /* Parse custom Fortinet format (FortiGate starts with date=, FortiMail with logver=) */
+    producer_name = SYSLOG_PRODUCER_FORTINET;
     content = log_line;
   } else {
     /*

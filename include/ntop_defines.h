@@ -1378,6 +1378,13 @@ typedef enum {
   "ntopng.prefs.checks.configset_v1" /* Sync with checks.lua CONFIGSET_KEY  */
 #define SYSLOG_SCRIPT_PATH "callbacks/system/syslog.lua"
 #define SYSLOG_SCRIPT_CALLBACK_EVENT "handleEvent"
+#define SYSLOG_PRODUCER_FORTINET "fortinet"
+#define SYSLOG_FORTINET_MODEL_PREFIX_LEN 8 /* First characters of the serial number: the device model */
+#define SYSLOG_FORTINET_NOT_AVAILABLE "N/A" /* Value of a key without data */
+/* Unit of an event time, from its magnitude: epoch in nsec (FortiGate), usec, msec (FortiMail) or sec */
+#define SYSLOG_EVENT_TIME_MIN_NSEC 100000000000000000LL
+#define SYSLOG_EVENT_TIME_MIN_USEC 100000000000000LL
+#define SYSLOG_EVENT_TIME_MIN_MSEC 100000000000LL
 
 /* GRE (Generic Route Encapsulation) */
 #ifndef IPPROTO_GRE
