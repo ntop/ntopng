@@ -448,6 +448,7 @@ using namespace std;
 #include <iomanip> /* std::setfill */
 using namespace clickhouse;
 #include "FlowsTable.h"
+#include "SyslogEvent.h"
 #include "ClickHouseDB.h"
 #endif
 #ifdef NTOPNG_PRO
