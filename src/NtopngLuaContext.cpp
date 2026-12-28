@@ -24,9 +24,7 @@
 /* ******************************* */
 
 NtopngLuaContext::NtopngLuaContext() {
-  allowed_ifname = user = group = csrf = sqlite_hosts_filter =
-      sqlite_flows_filter = NULL;
-  sqlite_filters_loaded = false;
+  allowed_ifname = user = group = csrf = NULL;
   zmq_context = zmq_subscriber = NULL;
   can_https_be_insecure = ntop->getPrefs()->do_insecure_tls();
   conn = NULL;
@@ -77,8 +75,6 @@ NtopngLuaContext::~NtopngLuaContext() {
     ((Host*)live_capture.matching_host)->decUses();
 
   if (addr_tree != NULL) delete addr_tree;
-  if (sqlite_hosts_filter) free(sqlite_hosts_filter);
-  if (sqlite_flows_filter) free(sqlite_flows_filter);
 
 #if defined(NTOPNG_PRO)
   if (bin) delete bin;
