@@ -2174,7 +2174,7 @@ CREATE TABLE IF NOT EXISTS ai_investigation_runs (
     tool_calls        UInt16,
     prompt_tokens     UInt32,
     completion_tokens UInt32,
-    chat_id           String,
+    steps_json        String,
     delivery          LowCardinality(String),
     delivery_error    String
 ) ENGINE = MergeTree()
@@ -2182,10 +2182,15 @@ CREATE TABLE IF NOT EXISTS ai_investigation_runs (
   ORDER BY (name, started_at)
   TTL started_at + INTERVAL 180 DAY;
 @
+ALTER TABLE `ai_investigation_runs` ADD COLUMN IF NOT EXISTS `steps_json` String AFTER `completion_tokens`;
+@
+ALTER TABLE `ai_investigation_runs` DROP COLUMN IF EXISTS `chat_id`;
+@
 ALTER TABLE `ai_investigation_runs` MODIFY COMMENT 'History of the runs of the nAnalyst investigations (scheduled or started by hand)';
 @
 ALTER TABLE `ai_investigation_runs`
-  MODIFY COLUMN `run_id` COMMENT 'Unique id (UUID) of the run, also the id of its chat',
+  MODIFY COLUMN `run_id` COMMENT 'Unique id (UUID) of the run',
+  MODIFY COLUMN `steps_json` COMMENT 'The tool calls of the run, in order, as JSON',
   MODIFY COLUMN `name` COMMENT 'Name of the investigation',
   MODIFY COLUMN `triggered_by` COMMENT 'schedule = started by the periodic script | manual = started from the page',
   MODIFY COLUMN `status` COMMENT 'ok = the agent answered | error = the run failed (see error)',
