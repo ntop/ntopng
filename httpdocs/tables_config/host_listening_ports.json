@@ -122,7 +122,7 @@
 				"text-nowrap",
 				"text-end"
 			],
-			"title_tooltip_i18n": "listening_ports_page.col.remote_clients_tooltip"
+			"description_i18n": "listening_ports_page.col.remote_clients_tooltip"
 		},
 		{
 			"id": "flows",

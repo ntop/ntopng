@@ -54,6 +54,7 @@
 		},
 		{
 			"title_i18n": "first_seen",
+			"description_i18n": "db_search.flowfilters_descr.first_seen",
 			"data_field": "first_seen",
 			"sortable": true,
 			"min-width" : "100px",
@@ -64,6 +65,7 @@
 		},
 		{
 			"title_i18n": "last_seen",
+			"description_i18n": "db_search.flowfilters_descr.last_seen",
 			"data_field": "last_seen",
 			"sortable": true,
 			"min-width" : "100px",
@@ -74,6 +76,7 @@
 		},
 		{
 			"title_i18n": "duration",
+			"description_i18n": "db_search.flowfilters_descr.duration",
 			"data_field": "duration",
 			"sortable": true,
 			"min-width" : "100px",
@@ -84,6 +87,7 @@
 		},
 		{
 			"title_i18n": "protocol",
+			"description_i18n": "db_search.flowfilters_descr.protocol",
 			"data_field": "protocol",
 			"sortable": true,
 			"min-width" : "160px",
@@ -93,6 +97,7 @@
 		},
 		{
 			"title_i18n": "score",
+			"description_i18n": "db_search.flowfilters_descr.score",
 			"data_field": "score",
 			"sortable": true,
 			"min-width" : "70px",
@@ -103,6 +108,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.qoe",
+			"description_i18n": "db_search.flowfilters_descr.qoe_score",
 			"data_field": "qoe",
 			"sortable": true,
 			"min-width" : "70px",
@@ -113,6 +119,7 @@
 		},
 		{
 			"title_i18n": "flow",
+			"description_i18n": "db_search.flowfilters_descr.flow",
 			"data_field": "flow",
 			"sortable": false,
 			"min-width" : "200px",
@@ -123,6 +130,7 @@
 		},
 		{
 			"title_i18n": "db_search.cli_asn",
+			"description_i18n": "db_search.flowfilters_descr.cli_asn",
 			"data_field": "cli_asn",
 			"sortable": true,
 			"min-width" : "95px",
@@ -132,6 +140,7 @@
 		},
         {
 			"title_i18n": "db_search.srv_asn",
+			"description_i18n": "db_search.flowfilters_descr.srv_asn",
 			"data_field": "srv_asn",
 			"sortable": true,
 			"min-width" : "95px",
@@ -141,6 +150,7 @@
 		},
 		{
 			"title_i18n": "db_search.transit_asn",
+			"description_i18n": "db_search.flowfilters_descr.peer_asn",
 			"data_field": "peer_asn",
 			"sortable": true,
 			"min-width" : "102px",
@@ -150,6 +160,7 @@
 		},
 		{
 			"title_i18n": "db_search.cli_asn",
+			"description_i18n": "db_search.flowfilters_descr.cli_asn",
 			"data_field": "cli_asn_asnmode_disabled",
 			"sortable": true,
 			"min-width" : "95px",
@@ -159,6 +170,7 @@
 		},
         {
 			"title_i18n": "db_search.srv_asn",
+			"description_i18n": "db_search.flowfilters_descr.srv_asn",
 			"data_field": "srv_asn_asnmode_disabled",
 			"sortable": true,
 			"min-width" : "95px",
@@ -168,6 +180,7 @@
 		},
 		{
 			"title_i18n": "flows_page.actual_throughput",
+			"description_i18n": "db_search.flowfilters_descr.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"min-width" : "125px",
@@ -178,6 +191,7 @@
 		},
 		{
 			"title_i18n": "flows_page.total_bytes",
+			"description_i18n": "db_search.flowfilters_descr.bytes",
 			"data_field": "bytes",
 			"sortable": true,
 			"min-width" : "100px",
@@ -188,6 +202,7 @@
 		},
 		{
 			"title_i18n": "info",
+			"description_i18n": "db_search.flowfilters_descr.info",
 			"data_field": "info",
 			"sortable": false,
 			"min-width" : "100px",
@@ -197,6 +212,7 @@
 		},
 		{
 			"title_i18n": "flow_alerts_filter",
+			"description_i18n": "db_search.flowfilters_descr.flow_risk",
 			"data_field": "risk",
 			"sortable": false,
 			"min-width" : "140px",
@@ -207,6 +223,7 @@
 		{
 			"id": "seen_on_interface",
 			"title_i18n": "if_stats_config.target_exporter_device_ifid",
+			"description_i18n": "db_search.flowfilters_descr.seen_on_interface",
 			"data_field": "seen_on_interface",
 			"sortable": false,
 			"class": [
@@ -215,6 +232,7 @@
 		},
 		{
 			"title_i18n": "flow_exporter",
+			"description_i18n": "db_search.flowfilters_descr.exporter_ip",
 			"data_field": "flow_exporter",
 			"sortable": true,
 			"min-width" : "150px",
@@ -224,6 +242,7 @@
 		},
 		{
 			"title_i18n": "flows_page.inIfIdx",
+			"description_i18n": "db_search.flowfilters_descr.input_snmp",
 			"data_field": "in_index",
 			"sortable": true,
 			"min-width" : "100px",
@@ -233,6 +252,7 @@
 		},
 		{
 			"title_i18n": "flows_page.outIfIdx",
+			"description_i18n": "db_search.flowfilters_descr.output_snmp",
 			"data_field": "out_index",
 			"sortable": true,
 			"min-width" : "100px",
