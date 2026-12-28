@@ -103,7 +103,7 @@
 		},
 		{
             "id": "breakdown",
-            "title_i18n": "breakdown",
+            "title_i18n": "if_stats_overview.traffic_breakdown",
             "data_field": "breakdown",
 			"sortable": false,
 			"class": [
