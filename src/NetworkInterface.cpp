@@ -1801,12 +1801,13 @@ bool NetworkInterface::processPacket(
     int32_t if_index, u_int32_t bridge_iface_idx, int datalink_type,
     bool* ingressPacket, const struct bpf_timeval* when,
     const u_int64_t packet_time, struct ndpi_ethhdr* eth, u_int16_t vlan_id,
-    struct ndpi_iphdr* iph, struct ndpi_ipv6hdr* ip6, u_int16_t ip_offset,
-    u_int16_t encapsulation_overhead, u_int32_t len_on_wire,
+    struct ndpi_iphdr* iph, struct ndpi_ipv6hdr* ip6, u_int32_t ip_offset,
+    u_int32_t encapsulation_overhead, u_int32_t len_on_wire,
     const struct pcap_pkthdr* h, const u_char* packet, u_int16_t* ndpiProtocol,
     Host** srcHost, Host** dstHost, Flow** hostFlow, bool* new_flow,
     u_int8_t* sender_mac) {
-  u_int16_t trusted_ip_len = max_val(0, (int)h->caplen - ip_offset);
+  u_int16_t trusted_ip_len =
+      (h->caplen > ip_offset) ? (h->caplen - ip_offset) : 0;
   u_int16_t trusted_payload_len = 0;
   u_int32_t private_flow_id = 0;
   bool src2dst_direction;
@@ -2126,7 +2127,8 @@ bool NetworkInterface::processPacket(
               if (len == 0) {
                 break;
               } else if (kind == 3 /* Window Scale */) {
-                if (len == 3) tcp_window_scale = options[i + 2];
+                if ((len == 3) && ((i + 2) < options_len))
+                  tcp_window_scale = options[i + 2];
                 break;
               } else if ((i + len) < options_len) {
                 i += len;
@@ -2962,8 +2964,10 @@ bool NetworkInterface::dissectPacket(
     Host** dstHost, Flow** flow) {
   struct ndpi_ethhdr *ethernet = NULL, dummy_ethernet;
   u_int64_t time;
-  u_int16_t eth_type, ip_offset = 0, vlan_id = 0, eth_offset = 0,
-                      encapsulation_overhead = 0;
+  u_int16_t eth_type, vlan_id = 0;
+  /* 32 bit as h->caplen: 16-bit offsets wrap with packets of (almost) 64 KB, and
+     the same headers would be dissected forever */
+  u_int32_t ip_offset = 0, eth_offset = 0, encapsulation_overhead = 0;
   u_int32_t null_type;
   int frame_datalink_type;
   bool pass_verdict = true, new_flow = false;
@@ -3139,12 +3143,17 @@ datalink_check:
     ip_offset = eth_offset;
 #endif /* DLT_RAW */
   } else if (frame_datalink_type == DLT_ENC) {
-    if (packet[0] == 2 /* IPv4 */) {
-      eth_type = ETHERTYPE_IP;
-      ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
-      ip_offset = 12;
-    }
     /* TODO support IPv6 encapsulation one day */
+    if ((h->caplen < 12 /* DLT_ENC header */) || (packet[0] != 2 /* IPv4 */)) {
+      incStats(ingressPacket, h->ts.tv_sec, 0, NDPI_PROTOCOL_UNKNOWN,
+               NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, len_on_wire, 1,
+               NULL /* srcMac */, NULL /* dstMac */);
+      goto dissect_packet_end;
+    }
+
+    eth_type = ETHERTYPE_IP;
+    ethernet = (struct ndpi_ethhdr*)&dummy_ethernet;
+    ip_offset = 12;
   } else if (frame_datalink_type == DLT_IPV4) {
     eth_type = ETHERTYPE_IP;
     if (sender_mac) memcpy(&dummy_ethernet.h_source, sender_mac, 6);
@@ -3715,7 +3724,15 @@ decode_packet_eth:
             }
 
             l4_proto = options[0];
-            ipv6_shift = 8 * (options[1] + 1);
+            ipv6_shift += 8 * (options[1] + 1);
+
+            if ((ip_offset + ipv6_shift) > h->caplen) {
+              incStats(ingressPacket, h->ts.tv_sec, ETHERTYPE_IPV6,
+                       NDPI_PROTOCOL_UNKNOWN,
+                       NDPI_PROTOCOL_CATEGORY_UNSPECIFIED, 0, len_on_wire, 1,
+                       NULL /* srcMac */, NULL /* dstMac */);
+              goto dissect_packet_end;
+            }
           }
 
           if (ntop->getGlobals()->decode_tunnels() &&
