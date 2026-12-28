@@ -37,7 +37,7 @@ GeoIP database). The **Flows** tab lists the flows and refreshes every 10 second
 | **Protocol** | Transport and application found by deep packet inspection (DPI), e.g. `TCP:TLS`, with icons for the application category and for encryption. **DPI** means a sure match, **Guess** a likely one, **Unknown** none. |
 | **Score** | Risk level ntopng gives to the flow: empty means no problem, higher means more suspicious. |
 | **QoE** | Quality of experience of the connection, drawn as signal bars. |
-| **Flow** | Client and server with ports, plus badges: **L** local host, **R** remote host, country flags, and a swap icon when ntopng had to invert client and server. Click a value to filter by it; the laptop icon opens the host. |
+| **Flow** | Client and server with ports, plus badges: **L** local host, **R** remote host, country flags, a shield when an endpoint security agent such as Wazuh is installed on the host, and a swap icon when ntopng had to invert client and server. Click a value to filter by it; the laptop icon opens the host. |
 | **Actual Thpt** | Speed of the flow now, with an arrow for the main direction. |
 | **Total Bytes** | Traffic of the flow so far. |
 | **Info** | Extra detail seen in the traffic: web address and request, DNS query, TLS certificate name... A **Periodic** badge links to the periodic activity map. |

@@ -34,7 +34,7 @@ The **Live Hosts** table has these columns:
 | Column | Meaning |
 |---|---|
 | **Actions** | The magnifier opens the host details; the arrow opens a menu with more actions. |
-| **IP Address** | The host (with its VLAN when it has one), followed by the magnifier link to its details and badges: operating system, device type, country flag, **L** local host (in your networks), **R** remote host, **M** multicast, blacklisted, DHCP, crawler/bot/scanner, hidden from top talkers, blackhole. Click the OS, country, **L**/**R**/**M** or blacklisted badge to filter the table by it. |
+| **IP Address** | The host (with its VLAN when it has one), followed by the magnifier link to its details and badges: operating system, device type, country flag, **L** local host (in your networks), **R** remote host, **M** multicast, blacklisted, DHCP, crawler/bot/scanner, hidden from top talkers, blackhole, and a shield when an endpoint security agent such as Wazuh is installed on the host (grey when the agent is not connected; needs Enterprise L and the [Wazuh integration](/third_party_integrations/wazuh.md)). Click the OS, country, **L**/**R**/**M** or blacklisted badge to filter the table by it. |
 | **Name** | Name from DNS, DHCP, NetBIOS or traffic; an alias set by you is shown first, with the discovered name in square brackets. |
 | **VLAN** | VLAN of the host. Only shown when the interface sees VLAN traffic. Click it to filter by that VLAN. |
 | **Flows** | Active flows (connections) of the host. |

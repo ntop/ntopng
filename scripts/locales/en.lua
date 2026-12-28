@@ -11894,6 +11894,8 @@ local lang = {
     ["type"] = "Type",
   },
   ["security_sources"] = {
+    ["agent_active"] = "%{source} agent installed and connected (ID %{agent_id})",
+    ["agent_inactive"] = "%{source} agent installed, not connected (ID %{agent_id})",
     ["as_agent"] = "Agent %{name}",
     ["as_source"] = "As source",
     ["band"] = {

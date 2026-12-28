@@ -159,6 +159,13 @@ local hosts_stats = hosts_retrv_function(false, mapping_column_lua_c[sort_column
     filtered_hosts, blacklisted_hosts, anomalous, dhcp_hosts, cidr, device_ip, true --[[ Array format ]], false, mac_location, map_search,
     label_filter, ifIdx)
 
+-- The hosts with an agent of an external security source (e.g. Wazuh), copied every 5 minutes: one read per request
+local security_agents = {}
+if ntop.isEnterpriseL() then
+    package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
+    security_agents = require("security_sources").getAgentsByIp()
+end
+
 for key, value in pairs(hosts_stats["hosts"]) do
     local record = {}
     local host_ip = value.ip
@@ -198,6 +205,7 @@ for key, value in pairs(hosts_stats["hosts"]) do
     if value["is_blacklisted"] then
         column_ip.is_blacklisted = value["is_blacklisted"]
     end
+    column_ip.security_agent = security_agents[host_ip]
     if value["crawlerBotScannerHost"] then
         column_ip.crawler_bot_scanner_host = value["crawlerBotScannerHost"]
     end

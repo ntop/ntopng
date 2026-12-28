@@ -155,6 +155,14 @@ vulnerable package serving it, with the clients from outside of the last 24 hour
 of them, the
 [Vulnerable Service Reached from Outside](/checks_guide/host.md#vulnerable-service) alert is raised on the host.
 
+### Hosts with an Agent {#hosts-with-an-agent}
+
+Every 5 minutes ntopng reads the list of agents from the Wazuh API. In the
+[Hosts](/ui_guide/if_stats/hosts.md) and [Live Flows](/ui_guide/flows/active_flows.md) lists, a host with an agent shows
+a shield icon next to its address: grey when the agent is not connected to the manager. Point at it to see the agent ID.
+Hosts without an agent show no icon. If the Wazuh API cannot be reached, the icons stay for up to 15 minutes, then
+disappear until the API answers again.
+
 ## Wazuh Assets Collection {#wazuh-assets-collection}
 
 Wazuh deploys agents on monitored endpoints that continuously report status, operating system details, connectivity information, and security events to a central Wazuh Manager. By connecting ntopng to the Wazuh Manager REST API, the asset inventory can be automatically enriched with this agent-level data.

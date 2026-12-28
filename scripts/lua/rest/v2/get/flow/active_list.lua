@@ -197,6 +197,13 @@ if not flows_stats then
    return
 end
 
+-- The hosts with an agent of an external security source (e.g. Wazuh), copied every 5 minutes: one read per request
+local security_agents = {}
+if ntop.isEnterpriseL() then
+   package.path = dirs.installdir .. "/pro/scripts/lua/modules/?.lua;" .. package.path
+   security_agents = require("security_sources").getAgentsByIp()
+end
+
 for _, value in ipairs(flows_stats.flows) do
    local record = {}
 
@@ -265,6 +272,7 @@ for _, value in ipairs(flows_stats.flows) do
    }
    client = format_utils.formatMainAddressCategoryNoHTML(info_cli, client)
    client.allowed_host = value["cli.allowed_host"] and not interface.isViewed()
+   client.security_agent = security_agents[cli_ip]
    if client.allowed_host then
       if value["cli.port"] > 0 or value["proto.l4"] == "TCP" or value["proto.l4"] == "UDP" then
          client.service_port = ntop.getservbyport(value["cli.port"], string.lower(value["proto.l4"]))
@@ -298,6 +306,7 @@ for _, value in ipairs(flows_stats.flows) do
    }
    server = format_utils.formatMainAddressCategoryNoHTML(info_srv, server)
    server.allowed_host = value["srv.allowed_host"] and not interface.isViewed()
+   server.security_agent = security_agents[srv_ip]
    if server.allowed_host then
       if value["cli.port"] > 0 or value["proto.l4"] == "TCP" or value["proto.l4"] == "UDP" then
          server.service_port = ntop.getservbyport(value["srv.port"], string.lower(value["proto.l4"]))
