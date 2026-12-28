@@ -83,8 +83,7 @@ static const char *table_names[5] = {
 static void cleanup() {
   if (vm) lua_close(vm);
   if (ctx) delete ctx;
-  if (iface) delete iface;
-  if (ntop) delete ntop;
+  if (ntop) delete ntop; /* It deletes also the registered interface */
 }
 
 /*
@@ -206,6 +205,9 @@ extern "C" int LLVMFuzzerInitialize(int *argc, char ***argv) {
 
   iface = new NetworkInterface("custom");
   iface->allocateStructures();
+
+  /* As ntopng does: some bindings use the first registered interface */
+  ntop->registerInterface(iface);
 
   /* A raw Lua state; the context the bindings read back through
    * getUserdata() (the global "userdata" light userdata) is set for each
