@@ -2350,6 +2350,7 @@ local lang = {
     ["too_many_ips_loaded"] = "IP addresses limit reached (%{limit} addresses)",
     ["update_frequency"] = "Update Frequency",
     ["update_now"] = "Update Now",
+    ["web_page_returned"] = "The server returned a web page instead of the list",
   },
   ["check_exclusion"] = {
     ["add_exclusion"] = "Add Check Exclusion",
