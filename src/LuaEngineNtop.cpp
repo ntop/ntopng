@@ -2046,7 +2046,7 @@ static int ntop_tzset(lua_State* vm) {
 
 /* ****************************************** */
 
-/* @brief Rounds a Unix epoch down to the nearest multiple of secs.  Lua: ntop.roundTime(epoch, secs[, tz]) → integer */
+/* @brief Returns the first multiple of secs (UTC or local time) later than a Unix epoch.  Lua: ntop.roundTime(epoch, secs, align_to_localtime) → integer */
 static int ntop_round_time(lua_State* vm) {
   time_t now;
   u_int32_t rounder;
@@ -2060,6 +2060,8 @@ static int ntop_round_time(lua_State* vm) {
   if (ntop_lua_check(vm, __FUNCTION__, 2, LUA_TNUMBER) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   rounder = lua_tonumber(vm, 2);
+  if (rounder == 0) /* Avoid a division by zero */
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   if (ntop_lua_check(vm, __FUNCTION__, 3, LUA_TBOOLEAN) != CONST_LUA_OK)
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
   align_to_localtime = lua_toboolean(vm, 3);
