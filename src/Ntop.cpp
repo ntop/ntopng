@@ -5717,7 +5717,10 @@ void Ntop::refreshAllowedProtocolPresets(DeviceType device_type, bool client,
     u_int key_proto = lua_tointeger(L, -2);
     int t = lua_type(L, -1);
 
-    if ((int)key_proto < 0) continue;
+    if ((int)key_proto < 0) {
+      lua_pop(L, 1); /* Keep the key for lua_next() */
+      continue;
+    }
 
     switch (t) {
       case LUA_TNUMBER: {
