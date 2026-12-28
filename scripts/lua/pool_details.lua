@@ -54,7 +54,7 @@ end
 sendHTTPContentTypeHeader('text/html')
 
 page_utils.print_header_and_set_active_menu_entry(
-    page_utils.menu_entries.host_pools)
+    have_nedge and page_utils.menu_entries.nedge_users_view or page_utils.menu_entries.host_pools)
 
 dofile(dirs.installdir .. "/scripts/lua/inc/menu.lua")
 
@@ -62,6 +62,14 @@ if (pool_id == nil) then
     print(
         "<div class=\"alert alert alert-danger\"><i class='fas fa-exclamation-triangle fa-lg fa-ntopng-warning'></i> " ..
             i18n("pool_details.pool_parameter_missing_message") .. "</div>")
+    dofile(dirs.installdir .. "/scripts/lua/inc/footer.lua")
+    return
+end
+
+if (pool_name == nil) then
+    print(
+        "<div class=\"alert alert alert-danger\"><i class='fas fa-exclamation-triangle fa-lg fa-ntopng-warning'></i> " ..
+            i18n("pool_details.pool_not_found_message") .. "</div>")
     dofile(dirs.installdir .. "/scripts/lua/inc/footer.lua")
     return
 end

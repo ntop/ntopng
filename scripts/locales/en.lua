@@ -10597,6 +10597,7 @@ local lang = {
     ["host_pool"] = "Host Pool",
     ["host_pool_timeseries_enable_message"] = "Host Pool timeseries can be enabled from the <A HREF=\"%{url}\">%{icon_flask} Preferences</A>. Few minutes are necessary to see the first data points.",
     ["no_available_data_for_host_pool_message"] = "No available data for Host Pool '%{pool_name}'.",
+    ["pool_not_found_message"] = "The requested host pool or user does not exist.",
     ["pool_parameter_missing_message"] = "Parameter is missing (internal error ?)",
   },
   ["pool_stats"] = {
