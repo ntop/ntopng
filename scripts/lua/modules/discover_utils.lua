@@ -2,6 +2,7 @@
 -- (C) 2017-26 - ntop.org
 --
 local json = require "dkjson"
+require "lua_utils"
 require "gui_utils"
 require "locales_utils"
 require "xmlSimple"
