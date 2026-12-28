@@ -1949,19 +1949,22 @@ static u_int64_t getData64(SFSample *sample) {
   return (tmpHi << 32) + tmpLo;
 }
 
+/* Number of bytes of the datagram still to be read */
+static u_int32_t remainingBytes(SFSample *sample) {
+  return ((u_char *)sample->datap < sample->endp)
+    ? (u_int32_t)(sample->endp - (u_char *)sample->datap) : 0;
+}
+
 /* Function modified by Luca */
 static void skipBytes(SFSample *sample, u_int32_t skip) {
-  u_int64_t aligned, remaining;
+  u_int64_t aligned;
 
   /* Luca: align to 4 bytes */
   aligned = ((u_int64_t)skip + 3) & ~(u_int64_t)3; /* Align */
 
   /* ntop->getTrace()->traceEvent(TRACE_WARNING, "===>> skipBytes(%d)", skip); */
 
-  remaining = ((u_char *)sample->datap < sample->endp)
-    ? (u_int64_t)(sample->endp - (u_char *)sample->datap) : 0;
-
-  if(aligned > remaining) {
+  if(aligned > remainingBytes(sample)) {
     sample->datap = sample->endp;
     SFABORT(sample, SF_ABORT_EOS);
   } else
@@ -2007,8 +2010,7 @@ static float sf_log_nextFloat(SFSample *sample, const char *fieldName) {
 }
 
 static u_int32_t getBytes(SFSample *sample, u_char *buf, u_int32_t len) {
-  u_int32_t remaining = ((u_char *)sample->datap < sample->endp)
-                          ? (u_int32_t)(sample->endp - (u_char *)sample->datap) : 0;
+  u_int32_t remaining = remainingBytes(sample);
   if(len > remaining) len = remaining;
   memcpy(buf, sample->datap, len);
   return len;
@@ -2169,6 +2171,13 @@ static void readExtendedGateway_v2(SFSample *sample)
   sample->dst_as = 0;
 
   sample->dst_as_path_len = getData32(sample);
+  /* SFABORT is a no-op, so the length must be validated before using it */
+  if((u_int64_t)sample->dst_as_path_len * 4 > remainingBytes(sample)) {
+    sf_log("dst_as_path truncated/invalid len=%u\n", sample->dst_as_path_len);
+    sample->dst_as_path_len = 0;
+    return;
+  }
+
   /* just point at the dst_as_path array */
   if(sample->dst_as_path_len > 0) {
     sample->dst_as_path = (u_int32_t*)sample->datap;
@@ -2257,6 +2266,13 @@ static void readExtendedGateway(SFSample *sample)
   sf_log("dst_peer_as %u\n", sample->dst_peer_as);
 
   sample->communities_len = getData32(sample);
+  /* SFABORT is a no-op, so the length must be validated before using it */
+  if((u_int64_t)sample->communities_len * 4 > remainingBytes(sample)) {
+    sf_log("communities truncated/invalid len=%u\n", sample->communities_len);
+    sample->communities_len = 0;
+    return;
+  }
+
   /* just point at the communities array */
   if(sample->communities_len > 0) sample->communities = (u_int32_t*)sample->datap;
   /* and skip over it in the input */
@@ -2343,9 +2359,7 @@ static void mplsLabelStack(SFSample *sample, const char *fieldName)
      trusted to stop us reading past the sample buffer: validate depth
      against what's actually left before pointing into it. */
   if(lstk.depth > 0) {
-    u_int64_t remaining = ((u_char *)sample->datap < sample->endp) ?
-      (u_int64_t)(sample->endp - (u_char *)sample->datap) : 0;
-    if((u_int64_t)lstk.depth * 4 > remaining) {
+    if((u_int64_t)lstk.depth * 4 > remainingBytes(sample)) {
       sf_log("%s truncated/invalid depth=%u\n", fieldName, lstk.depth);
       return;
     }
@@ -2488,9 +2502,7 @@ static void readExtendedVlanTunnel(SFSample *sample)
      trusted to stop us reading past the sample buffer: validate depth
      against what's actually left before pointing into it. */
   if(lstk.depth > 0) {
-    u_int64_t remaining = ((u_char *)sample->datap < sample->endp) ?
-      (u_int64_t)(sample->endp - (u_char *)sample->datap) : 0;
-    if((u_int64_t)lstk.depth * 4 > remaining) {
+    if((u_int64_t)lstk.depth * 4 > remainingBytes(sample)) {
       sf_log("vlan_tunnel truncated/invalid depth=%u\n", lstk.depth);
       return;
     }
@@ -2538,13 +2550,13 @@ static void readExtendedWifiPayload(SFSample *sample)
 static void readExtendedWifiRx(SFSample *sample)
 {
   u_int32_t i;
-  u_char *bssid;
+  u_char bssid[6] = { 0 };
   char ssid[SFL_MAX_SSID_LEN+1];
   if(getString(sample, ssid, SFL_MAX_SSID_LEN) > 0) {
     sf_log("rx_SSID %s\n", ssid);
   }
 
-  bssid = (u_char *)sample->datap;
+  getBytes(sample, bssid, sizeof(bssid));
   sf_log("rx_BSSID ");
   for(i = 0; i < 6; i++) sf_log("%02x", bssid[i]);
   sf_log("\n");
@@ -2566,13 +2578,13 @@ static void readExtendedWifiRx(SFSample *sample)
 static void readExtendedWifiTx(SFSample *sample)
 {
   u_int32_t i;
-  u_char *bssid;
+  u_char bssid[6] = { 0 };
   char ssid[SFL_MAX_SSID_LEN+1];
   if(getString(sample, ssid, SFL_MAX_SSID_LEN) > 0) {
     sf_log("tx_SSID %s\n", ssid);
   }
 
-  bssid = (u_char *)sample->datap;
+  getBytes(sample, bssid, sizeof(bssid));
   sf_log("tx_BSSID ");
   for(i = 0; i < 6; i++) sf_log("%02x", bssid[i]);
   sf_log("\n");
@@ -3423,13 +3435,13 @@ static void readCounters_radio(SFSample *sample)
 static void readCounters_host_hid(SFSample *sample)
 {
   u_int32_t i;
-  u_char *uuid;
+  u_char uuid[16] = { 0 };
   char hostname[SFL_MAX_HOSTNAME_LEN+1];
   char os_release[SFL_MAX_OSRELEASE_LEN+1];
   if(getString(sample, hostname, SFL_MAX_HOSTNAME_LEN) > 0) {
     sf_log("hostname %s\n", hostname);
   }
-  uuid = (u_char *)sample->datap;
+  getBytes(sample, uuid, sizeof(uuid));
   sf_log("UUID ");
   for(i = 0; i < 16; i++) sf_log("%02x", uuid[i]);
   sf_log("\n");
@@ -3448,7 +3460,6 @@ static void readCounters_host_hid(SFSample *sample)
 
 static void readCounters_adaptors(SFSample *sample)
 {
-  u_char *mac;
   u_int32_t i, j, ifindex, num_macs, num_adaptors = getData32(sample);
   for(i = 0; i < num_adaptors && (u_char *)sample->datap < sample->endp; i++) {
     ifindex = getData32(sample);
@@ -3456,7 +3467,9 @@ static void readCounters_adaptors(SFSample *sample)
     num_macs = getData32(sample);
     sf_log("adaptor_%u_MACs %u\n", i, num_macs);
     for(j = 0; j < num_macs && (u_char *)sample->datap < sample->endp; j++) {
-      mac = (u_char *)sample->datap;
+      u_char mac[6] = { 0 };
+
+      getBytes(sample, mac, sizeof(mac));
       sf_log("adaptor_%u_MAC_%u %02x%02x%02x%02x%02x%02x\n",
 	     i, j,
 	     mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
@@ -4016,7 +4029,11 @@ void dissectSflow(sFlowPktInterface *iface,
 		  u_char *buffer, uint buffer_len,
 		  struct sockaddr_in *fromHost) {
   SFSample sample;
-  
+
+  /* Version, agent address type and agent IPv4 address, read below */
+  if(buffer_len < 12)
+    return;
+
   memset(&sample, 0, sizeof(sample));
   sample.rawSample = buffer;
   sample.rawSampleLen = buffer_len;
