@@ -399,9 +399,19 @@ local function checkListsUpdate(timeout)
             local started_at = os.time()
             local res = ntop.httpFetch(list.url, temp_fname, LIST_DOWNLOAD_TIMEOUT, LIST_DOWNLOAD_TIMEOUT)
 
+            -- Some servers answer 200 with a web page (e.g. login, terms and conditions) instead of the list
+            local is_web_page = false
+            local temp_file = io.open(temp_fname, "r")
+
+            if temp_file then
+                local file_begin = (temp_file:read(512) or ""):lower()
+                is_web_page = (file_begin:find("<!doctype html", 1, true) or file_begin:find("<html", 1, true)) ~= nil
+                temp_file:close()
+            end
+
             -- NOTE: RESPONSE_CODE is set as soon as the response header is received, IS_PARTIAL
             -- tells that the transfer failed later on (connection closed, timeout, write error)
-            if (res and (res["RESPONSE_CODE"] == 200) and (not res["IS_PARTIAL"])) then
+            if (res and (res["RESPONSE_CODE"] == 200) and (not res["IS_PARTIAL"]) and (not is_web_page)) then
                 -- download was successful, replace the original file
                 os.rename(temp_fname, list_file)
                 list.status.last_error = false
@@ -429,6 +439,8 @@ local function checkListsUpdate(timeout)
                         last_error = i18n("category_lists.connection_time_out", {
                             duration = (os.time() - started_at)
                         })
+                    elseif is_web_page then
+                        last_error = i18n("category_lists.web_page_returned")
                     else
                         last_error = i18n("category_lists.server_returned_error")
                     end
