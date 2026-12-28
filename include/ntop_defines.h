@@ -1430,6 +1430,10 @@ typedef enum {
 #ifdef HAVE_LDAP
 #define MAX_LDAP_LEN \
   256 /* Keep it in sync with lua preferences file prefs.lua */
+/* Connect timeout per server: then the next one in the list is tried */
+#define LDAP_NETWORK_TIMEOUT_SEC 5
+/* Max wait for the answer of a server that accepted the connection */
+#define LDAP_RESPONSE_TIMEOUT_SEC 30
 #endif
 #define PREF_NTOP_RADIUS_AUTH NTOPNG_PREFS_PREFIX ".radius.auth_enabled"
 #define PREF_RADIUS_AUTH_SERVER \

@@ -207,7 +207,12 @@ Here is an overview of the different parameters:
 > - LDAP Accounts Type: can be used to choose for the POSIX based accounts or the
 >   sAMAccount accounts.
 > - LDAP Server Address: the address of the LDAP server. Ports 389 and 636 are the
->   default ports for ldap and ldaps, respectively.
+>   default ports for ldap and ldaps, respectively. For failover, list more
+>   servers separated by a comma, for example `ldap://dc1:389,ldap://dc2:389`:
+>   ntopng always tries the first one and moves to the next only when a server
+>   cannot be reached within 5 seconds. A server that accepts the connection
+>   but does not answer within 30 seconds makes the login fail, without trying
+>   the next server.
 > - LDAP Anonymous Binding: based on the LDAP server configuration, performing
 >   an LDAP binding request (needed to communicate with the LDAP server) may or
 >   may not require authentication. If anonymous binding is disabled, then explicit
@@ -260,7 +265,8 @@ One common error logged by ntopng is:
 LDAP bind error: Can't contact LDAP server
 ```
 
-This may be related to TLS certificate verification when using LDAPS (ldaps://),
+It means that no server of the LDAP Server Address list could be reached within
+5 seconds. It may also be related to TLS certificate verification when using LDAPS (ldaps://),
 and you may need to create or modify /etc/ldap/ldap.conf to fix this.
 This configuration file lets you define trusted certificate authorities and other
 TLS/SSL settings for OpenLDAP clients.
@@ -274,6 +280,15 @@ TLS_REQCERT demand
 Where TLS_CACERT is the path to the CA certificate file that signed your LDAP server's cert.
 This means you need to obtain the CA certificate that signed your LDAP server's certificate
 (or the server cert if it's self-signed) and place it somewhere like /etc/ssl/certs/my_ldap_ca.pem
+
+Another error is:
+
+```text
+Bind error: Timed out
+```
+
+The LDAP server accepted the connection but did not answer within 30 seconds:
+check that the server is not overloaded or stuck.
 
 ### OpenLDAP as Active Directory proxy {#openldap-as-active-directory-proxy}
 
@@ -312,7 +327,12 @@ The *memberUid* (ntopngUser in this case) is the username to use for the ntopng 
 These are the required options to setup the connection with a RADIUS authenticator:
 
 - RADIUS Server Address: the address (IP/hostname) and port of a radius server.
-  The default RADIUS port is 1812.
+  The default RADIUS port is 1812. For failover, list more servers separated by
+  a comma, for example `10.0.0.1:1812,10.0.0.2:1812`: ntopng always tries the
+  first one and moves to the next only when a server does not answer (after 4
+  attempts of 5 seconds each). Up to 8 servers are used, and all of them use
+  the same RADIUS secret. The RADIUS accounting server accepts a list in the
+  same way.
 - RADIUS Secret: the secret to authenticate with the server.
 - RADIUS Admin Group: the name of the admin group to be returned by radius as
   the value of the [Filter-Id] attribute to be used to identify admin users. All

@@ -252,7 +252,7 @@ Pro license. SNMP polling and traps: device timeseries, **SNMP Polling**, number
 
 ![User Authentication](../../img/ui_guide/ui-preferences-auth.png "User Authentication section")
 
-**Authenticated Session Duration** (how long a login lasts; applies to new sessions only) and **Authenticated Session Termination at Midnight**. Then one group per login method, each with its switch: **OpenID Connect (SSO)** (issuer, client ID and secret, redirect, scopes, group claims and user attributes), **HTTPS Client Authentication** (X.509 certificate, restart), **LDAP**, **RADIUS**, **HTTP** and **Local Authentication**. The fields of a method appear when its switch is on. See [Manage Users](/ui_guide/admin/manage_users.md).
+**Authenticated Session Duration** (how long a login lasts; applies to new sessions only) and **Authenticated Session Termination at Midnight**. Then one group per login method, each with its switch: **OpenID Connect (SSO)** (issuer, client ID and secret, redirect, scopes, group claims and user attributes), **HTTPS Client Authentication** (X.509 certificate, restart), **LDAP**, **RADIUS**, **HTTP** and **Local Authentication**. The fields of a method appear when its switch is on. The LDAP and RADIUS server fields accept a comma-separated list of servers, tried in order for failover: see [LDAP Authentication](/authentication.md#ldap-authentication) and [RADIUS Authentication](/authentication.md#radius-authentication). See [Manage Users](/ui_guide/admin/manage_users.md).
 
 ::: warning
 Do not turn off Local Authentication unless another method already works: you could be locked out.

@@ -96,9 +96,36 @@ Radius::~Radius() {
 
 /* *************************************** */
 
-bool Radius::buildConfiguration(rc_handle** rh) {
-  char server[MAX_RADIUS_LEN];
+#ifndef RC_SERVER_MAX
+#define RC_SERVER_MAX SERVER_MAX /* radcli < 1.3 */
+#endif
 
+/* radcli accepts a comma-separated list of servers, tried in order when one
+ * times out, but reads the secret from each entry: append it to all of them */
+static std::string serversWithSecret(const char* servers, const char* secret) {
+  std::string list(servers), out;
+  char *save, *entry = strtok_r(&list[0], ", \t", &save);
+  u_int num_servers = 0;
+
+  for (; entry; entry = strtok_r(NULL, ", \t", &save)) {
+    /* radcli 1.2.x overflows its server table with RC_SERVER_MAX + 1 entries */
+    if (num_servers++ == RC_SERVER_MAX) {
+      ntop->getTrace()->traceEvent(
+          TRACE_WARNING, "Radius: only the first %u servers are used: \"%s\"",
+          RC_SERVER_MAX, servers);
+      break;
+    }
+
+    if (!out.empty()) out += ",";
+    out.append(entry).append(":").append(secret);
+  }
+
+  return out;
+}
+
+/* *************************************** */
+
+bool Radius::buildConfiguration(rc_handle** rh) {
   if (!radiusAuthServer || !radiusAcctServer || !radiusSecret ||
       !radiusUnprivCapabilitiesGroup || !radiusAdminGroup) {
     /* No info currently saved, try to load from redis */
@@ -161,19 +188,21 @@ bool Radius::buildConfiguration(rc_handle** rh) {
     return false;
   }
 
-  snprintf(server, sizeof(server), "%s:%s", radiusAcctServer, radiusSecret);
-  if (rc_add_config(*rh, "acctserver", server, "config", 0) != 0) {
+  if (rc_add_config(*rh, "acctserver",
+                    serversWithSecret(radiusAcctServer, radiusSecret).c_str(),
+                    "config", 0) != 0) {
     ntop->getTrace()->traceEvent(
         TRACE_ERROR, "Radius: Unable to set acctserver config: \"%s\"",
         radiusAcctServer);
     return false;
   }
 
-  snprintf(server, sizeof(server), "%s:%s", radiusAuthServer, radiusSecret);
-  if (rc_add_config(*rh, "authserver", server, "config", 0) != 0) {
+  if (rc_add_config(*rh, "authserver",
+                    serversWithSecret(radiusAuthServer, radiusSecret).c_str(),
+                    "config", 0) != 0) {
     ntop->getTrace()->traceEvent(
         TRACE_ERROR, "Radius: Unable to set authserver config: \"%s\"",
-        authServer);
+        radiusAuthServer);
     return false;
   }
 
