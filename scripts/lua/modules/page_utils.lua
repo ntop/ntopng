@@ -484,8 +484,8 @@ page_utils.menu_entries = {
         section = "health"
     },
     clickhouse_status = {
-        key = "clickhouse",
-        i18n_title = "ClickHouse",
+        key = "clickhouse_status",
+        i18n_title = "prefs.clickhouse",
         section = "health"
     },
 
