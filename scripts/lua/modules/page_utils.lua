@@ -916,7 +916,7 @@ page_utils.menu_entries = {
     },
     nedge_geo_map = {
         key = "nedge_geo_map",
-        i18n_title = "geo_map",
+        i18n_title = "geo_map.geo_map",
         section = "views"
     },
     nedge_interfaces = {
