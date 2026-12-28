@@ -132,7 +132,7 @@
           "Syslog Rules"
         ],
         "summary": "Get the syslog messages",
-        "description": "Syslog messages collected in ClickHouse, paginated: [{ ts, ip, hostname, facility, severity, app_name, message }], recordsTotal. Enterprise XL, administrators only",
+        "description": "Syslog messages collected in ClickHouse, paginated: [{ ts, event_ts, ip, hostname, facility, severity, app_name, message, context, device, device_id, category, subtype, level, event_id, action, user, object, status, src_ip, dst_ip, srcport, dstport, attrs }], recordsTotal. The columns of the parsed events are empty for the producers with no parser. Enterprise XL, administrators only",
         "operationId": "get_syslog_messages",
         "produces": [
           "application/json"
@@ -188,6 +188,55 @@
             "type": "string"
           },
           {
+            "name": "syslog_involved_ip",
+            "in": "query",
+            "description": "Only the events with this IP in any field (source, destination, user, relay...)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "syslog_context",
+            "in": "query",
+            "description": "Only this context (e.g. the Fortinet VDOM)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "syslog_device",
+            "in": "query",
+            "description": "Only this device",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "syslog_category",
+            "in": "query",
+            "description": "Only this event category (e.g. the Fortinet type)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "syslog_subtype",
+            "in": "query",
+            "description": "Only this event subtype",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "syslog_action",
+            "in": "query",
+            "description": "Only this action",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "syslog_level",
+            "in": "query",
+            "description": "Only this level",
+            "required": false,
+            "type": "string"
+          },
+          {
             "name": "map_search",
             "in": "query",
             "description": "Text searched in message, IP, hostname, application, facility, severity",
@@ -211,7 +260,7 @@
           {
             "name": "sort",
             "in": "query",
-            "description": "ts, ip, hostname, facility, severity, app_name, message",
+            "description": "ts, ip, hostname, facility, severity, app_name, message, context, device, subtype, action",
             "required": false,
             "type": "string"
           },
@@ -219,103 +268,6 @@
             "name": "order",
             "in": "query",
             "description": "asc or desc",
-            "required": false,
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "0": {
-            "description": "OK"
-          },
-          "-3": {
-            "description": "NOT_GRANTED"
-          },
-          "-5": {
-            "description": "INVALID_ARGUMENTS"
-          }
-        }
-      }
-    },
-    "/lua/pro/rest/v2/get/syslog/facets.lua": {
-      "get": {
-        "x-license": "Enterprise XL",
-        "tags": [
-          "Syslog Rules"
-        ],
-        "summary": "Get the syslog facets",
-        "description": "Most frequent values (max 15) of every facet with their message count: [{ id: severity|ip|hostname|app_name|facility, items: [{ value, count }] }]. The filter of a facet is not applied to the facet itself. Enterprise XL, administrators only",
-        "operationId": "get_syslog_facets",
-        "produces": [
-          "application/json"
-        ],
-        "parameters": [
-          {
-            "name": "epoch_begin",
-            "in": "query",
-            "description": "Begin of the time range (epoch)",
-            "required": false,
-            "type": "integer"
-          },
-          {
-            "name": "epoch_end",
-            "in": "query",
-            "description": "End of the time range (epoch)",
-            "required": false,
-            "type": "integer"
-          },
-          {
-            "name": "syslog_ip",
-            "in": "query",
-            "description": "Only the messages sent by this IP",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "syslog_severity",
-            "in": "query",
-            "description": "Only this severity (0-7)",
-            "required": false,
-            "type": "integer"
-          },
-          {
-            "name": "syslog_hostname",
-            "in": "query",
-            "description": "Only this hostname",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "syslog_app_name",
-            "in": "query",
-            "description": "Only this application",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "syslog_facility",
-            "in": "query",
-            "description": "Only this facility",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "map_search",
-            "in": "query",
-            "description": "Text searched in message, IP, hostname, application, facility, severity",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "syslog_facet_id",
-            "in": "query",
-            "description": "Syslog facet: severity, ip, hostname, app_name or facility",
-            "required": false,
-            "type": "string"
-          },
-          {
-            "name": "syslog_facet_search",
-            "in": "query",
-            "description": "Text to search in the facet values",
             "required": false,
             "type": "string"
           }

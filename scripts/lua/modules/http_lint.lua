@@ -2734,12 +2734,17 @@ local known_parameters = {
 
    -- Syslog events
    ["syslog_ip"] = validateEmptyOr(validateIpAddress),
+   ["syslog_involved_ip"] = validateEmptyOr(validateIpAddress), -- Any IP of the event (source, destination, user, relay...)
    ["syslog_severity"] = validateEmptyOr(validateChoiceInline({"0", "1", "2", "3", "4", "5", "6", "7"})),
    ["syslog_hostname"] = validateMessage,
    ["syslog_app_name"] = validateMessage,
    ["syslog_facility"] = validateMessage,
-   ["syslog_facet_id"] = validateChoiceInline({"severity", "ip", "hostname", "app_name", "facility"}), -- Syslog facet: severity, ip, hostname, app_name or facility
-   ["syslog_facet_search"] = validateMessage, -- Text to search in the facet values
+   ["syslog_context"] = validateMessage, -- e.g. the Fortinet VDOM
+   ["syslog_device"] = validateMessage,
+   ["syslog_category"] = validateMessage,
+   ["syslog_subtype"] = validateMessage,
+   ["syslog_action"] = validateMessage,
+   ["syslog_level"] = validateMessage,
 
    -- WAZUH Alert Rules / Alert Exceptions (private config)
    ["wazuh_rule_id"] = validateSingleWord,

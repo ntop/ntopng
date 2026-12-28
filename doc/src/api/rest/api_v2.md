@@ -6794,7 +6794,7 @@ Example:
 
 **Get the syslog messages**
 
-**Description:** Syslog messages collected in ClickHouse, paginated: [{ ts, ip, hostname, facility, severity, app_name, message }], recordsTotal. Enterprise XL, administrators only
+**Description:** Syslog messages collected in ClickHouse, paginated: [{ ts, event_ts, ip, hostname, facility, severity, app_name, message, context, device, device_id, category, subtype, level, event_id, action, user, object, status, src_ip, dst_ip, srcport, dstport, attrs }], recordsTotal. The columns of the parsed events are empty for the producers with no parser. Enterprise XL, administrators only
 
 **License:** Enterprise XL
 
@@ -6811,40 +6811,18 @@ Example:
 | `syslog_hostname` | query | Only this hostname | string |
 | `syslog_app_name` | query | Only this application | string |
 | `syslog_facility` | query | Only this facility | string |
+| `syslog_involved_ip` | query | Only the events with this IP in any field (source, destination, user, relay...) | string |
+| `syslog_context` | query | Only this context (e.g. the Fortinet VDOM) | string |
+| `syslog_device` | query | Only this device | string |
+| `syslog_category` | query | Only this event category (e.g. the Fortinet type) | string |
+| `syslog_subtype` | query | Only this event subtype | string |
+| `syslog_action` | query | Only this action | string |
+| `syslog_level` | query | Only this level | string |
 | `map_search` | query | Text searched in message, IP, hostname, application, facility, severity | string |
 | `start` | query | First record | integer |
 | `length` | query | Number of records (max 500) | integer |
-| `sort` | query | ts, ip, hostname, facility, severity, app_name, message | string |
+| `sort` | query | ts, ip, hostname, facility, severity, app_name, message, context, device, subtype, action | string |
 | `order` | query | asc or desc | string |
-
-**Responses**
-
-`0` OK; `-3` NOT_GRANTED; `-5` INVALID_ARGUMENTS
-
-### GET /lua/pro/rest/v2/get/syslog/facets.lua
-
-**Get the syslog facets**
-
-**Description:** Most frequent values (max 15) of every facet with their message count: [{ id: severity|ip|hostname|app_name|facility, items: [{ value, count }] }]. The filter of a facet is not applied to the facet itself. Enterprise XL, administrators only
-
-**License:** Enterprise XL
-
-**Produces:** `application/json`
-
-**Parameters**
-
-| Name | Position | Description | Type |
-|---|---|---|---|
-| `epoch_begin` | query | Begin of the time range (epoch) | integer |
-| `epoch_end` | query | End of the time range (epoch) | integer |
-| `syslog_ip` | query | Only the messages sent by this IP | string |
-| `syslog_severity` | query | Only this severity (0-7) | integer |
-| `syslog_hostname` | query | Only this hostname | string |
-| `syslog_app_name` | query | Only this application | string |
-| `syslog_facility` | query | Only this facility | string |
-| `map_search` | query | Text searched in message, IP, hostname, application, facility, severity | string |
-| `syslog_facet_id` | query | Syslog facet: severity, ip, hostname, app_name or facility | string |
-| `syslog_facet_search` | query | Text to search in the facet values | string |
 
 **Responses**
 
