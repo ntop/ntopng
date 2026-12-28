@@ -1099,6 +1099,7 @@ Example:
 | `sort` | query | Column to sort by. Packages: critical (default), high, medium, low, unknown, total, hosts, max_score, package_name. Vulnerabilities: score (default), vuln_id, fixed_version, published_at, detected_at, hosts | string |
 | `order` | query | asc or desc (default desc) | string |
 | `map_search` | query | Text searched in the package names and vulnerability ids | string |
+| `network` | query | Only the hosts in this local network (network id) | integer |
 
 **Responses**
 
@@ -6971,6 +6972,7 @@ Example:
 | `rule_description` | query | Only the alerts with this rule description (exact text) | string |
 | `src_ip` | query | Only the alerts with this source IPv4 address | string |
 | `rule_mitre_tactic` | query | Only the alerts with this MITRE ATT&CK tactic (e.g. Persistence) | string |
+| `network` | query | Only the alerts with the agent, source or destination IP in this local network (network id, IPv4 networks only) | integer |
 
 **Responses**
 
@@ -7018,6 +7020,7 @@ Example:
 | `sort` | query | Column to sort by: agent_name, ip, alerts, critical, high, max_level, last_alert (default critical) | string |
 | `order` | query | asc or desc (default desc) | string |
 | `map_search` | query | Text searched in the agent name and IP | string |
+| `network` | query | Only the agents with the IP in this local network (network id, IPv4 networks only) | integer |
 
 **Responses**
 

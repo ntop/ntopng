@@ -1317,6 +1317,13 @@
             "description": "Only the alerts with this MITRE ATT&CK tactic (e.g. Persistence)",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "network",
+            "in": "query",
+            "description": "Only the alerts with the agent, source or destination IP in this local network (network id, IPv4 networks only)",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -1431,6 +1438,13 @@
             "description": "Text searched in the agent name and IP",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "network",
+            "in": "query",
+            "description": "Only the agents with the IP in this local network (network id, IPv4 networks only)",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {
@@ -6299,6 +6313,13 @@
             "description": "Text searched in the package names and vulnerability ids",
             "required": false,
             "type": "string"
+          },
+          {
+            "name": "network",
+            "in": "query",
+            "description": "Only the hosts in this local network (network id)",
+            "required": false,
+            "type": "integer"
           }
         ],
         "responses": {

@@ -63,10 +63,10 @@ The dashboard of the Wazuh alerts in the selected time range, the most important
 
 The Wazuh alerts received from the Wazuh manager and stored in ClickHouse. Use the time range selector above the table (presets from 30 minutes to a year) and the filters:
 
-- **Min Level** and **Agent Name**, always shown.
+- **Min Level**, **Networks** and **Agent Name**, always shown.
 - **Description**, **Source IP** and **MITRE Tactic**, under **More Filters**.
 
-**Min Level** lists **All Levels** and every Wazuh level from 0 to 16 with its name (e.g. "12 - High Importance Event"). The other filters list the values of the alerts in the selected time range (the 200 most frequent), with the number of alerts of each one; type in the filter to search a value. A filter shows only the alerts with exactly that value. **Clear filters** removes them all. The links of the Overview and of the Agents tab open this tab with the filters already set.
+**Min Level** lists **All Levels** and every Wazuh level from 0 to 16 with its name (e.g. "12 - High Importance Event"). The other filters list the values of the alerts in the selected time range (the 200 most frequent), with the number of alerts of each one; type in the filter to search a value. A filter shows only the alerts with exactly that value. **Networks** lists the local networks configured in ntopng (the IPv4 ones, shown when there are at least two): it keeps the alerts with the agent, the source or the destination address in that network, as in the [Live Flows](/ui_guide/flows/active_flows.md). **Clear filters** removes them all. The links of the Overview and of the Agents tab open this tab with the filters already set.
 
 Columns: **Rule ID**, **Timestamp**, **Level**, **Description**, **Agent Name**, **Agent IP**, **Source IP**, **Source Port**, **Destination IP**, **Destination Port**, **Username**, **Domain** and **Command**. Empty values are shown blank. The page can be opened with a search already applied (e.g. from a host page).
 
@@ -83,7 +83,7 @@ This action only reads data and is available to every user.
 
 The Wazuh agents that raised alerts in the selected time range, the ones with the most critical alerts first. Use it to see which machines need attention.
 
-Columns: **Agent Name**, **Agent IP** (the last one seen, blank when the agent has none, e.g. the Wazuh manager), **Critical** and **High** (number of alerts of these severities), **Critical CVEs** and **High CVEs** (open vulnerabilities found by Wazuh on the machine, only when the Wazuh indexer is set, see [Vulnerabilities](#tab-vulnerabilities)), **Alerts** (all the alerts of the agent), **Max Level** (the highest level it reached, with its name) and **Last Alert**. Every column except the CVE ones can be sorted and the search box finds an agent by name or IP.
+Columns: **Agent Name**, **Agent IP** (the last one seen, blank when the agent has none, e.g. the Wazuh manager), **Critical** and **High** (number of alerts of these severities), **Critical CVEs** and **High CVEs** (open vulnerabilities found by Wazuh on the machine, only when the Wazuh indexer is set, see [Vulnerabilities](#tab-vulnerabilities)), **Alerts** (all the alerts of the agent), **Max Level** (the highest level it reached, with its name) and **Last Alert**. Every column except the CVE ones can be sorted and the search box finds an agent by name or IP. The **Networks** filter keeps the agents with the IP in one of your local networks (IPv4 only, shown when there are at least two).
 
 A click on a number opens the **Alerts** tab with the alerts of that agent: all of them (**Alerts**), or the critical ones (**Critical**). The **High** number is a link only when the agent has no critical alerts, because the Alerts tab filters by minimum level and would list the critical ones too. A CVE number opens the
 [Vulnerabilities](#tab-vulnerabilities) tab with the vulnerabilities of that machine.
@@ -103,7 +103,7 @@ disabled, with a tooltip that says why (see [Vulnerabilities](/third_party_integ
 | **Critical**, **High**, **Medium**, **Low**, **Unknown** | How many distinct vulnerabilities of each severity; Unknown when Wazuh gives no score. |
 | **Total**, **Max Score** | All its distinct vulnerabilities, and the highest CVSS score (0-10) among them. |
 
-The **Host** filter shows one machine only: it lists the machines with vulnerabilities, the most critical first. The
+The **Host** filter shows one machine only: it lists the machines with vulnerabilities, the most critical first. The **Networks** filter keeps the machines of one local network. The
 Vulnerabilities line of the [host details](/ui_guide/details/host_details.md#tab-overview) and the CVE numbers of the
 [Agents](#tab-agents) tab open this tab with the machine already chosen. **Search** finds a package or a CVE.
 

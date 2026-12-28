@@ -1,6 +1,7 @@
 {
 	"id": "wazuh_agents",
 	"data_url": "lua/pro/rest/v2/get/wazuh/agents.lua",
+	"filters_url": "lua/pro/rest/v2/get/wazuh/agents_filters.lua",
 	"use_current_page": false,
 	"enable_search": true,
 	"paging": true,
