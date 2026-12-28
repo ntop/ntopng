@@ -901,7 +901,7 @@ page_utils.menu_entries = {
     },
     nedge_vlans = {
         key = "nedge_vlans",
-        i18n_title = "vlan_stats.vlan_list",
+        i18n_title = "vlan_stats.vlans",
         section = "views"
     },
     nedge_networks = {

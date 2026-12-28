@@ -238,6 +238,7 @@ return function(f)
             i18n = "vlan_stats.vlans",
             icon = "fas fa-tags",
             url = "/lua/vlan_stats.lua",
+            hard_hidden = f.is_nedge, -- nEdge: nedge_vlans in Views
             hidden = f.no_vlans or f.is_viewed_interface,
             reason = {
                 f.no_vlans and reason("feature", "menu.reason.no_vlans", "menu.suggestion.no_vlans") or nil,
@@ -254,7 +255,7 @@ return function(f)
             i18n = "geo_map.geo_map",
             icon = "fas fa-globe",
             url = "/lua/hosts_geomap.lua",
-            hard_hidden = f.is_system_interface or f.is_viewed,
+            hard_hidden = f.is_system_interface or f.is_viewed or f.is_nedge, -- nEdge: nedge_geo_map in Views
             hidden = f.infrastructure_view or f.is_loopback_interface or f.no_geoip,
             reason = {
                 f.infrastructure_view and reason("iface", "menu.reason.infrastructure_view", "menu.suggestion.infrastructure_view") or nil,
