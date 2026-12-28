@@ -39,8 +39,10 @@ NetworkStats::NetworkStats(NetworkInterface* iface, u_int32_t _network_id)
   round_trip_time = 0;
 
 #ifdef NTOPNG_PRO
+  network_matrix_size = (u_int32_t)(ntop->getMaxLocalNetworksID() + 1);
   network_matrix =
-      (InOutTraffic*)calloc((u_int32_t)(ntop->getMaxLocalNetworksID() + 1), sizeof(InOutTraffic));
+      (InOutTraffic*)calloc(network_matrix_size, sizeof(InOutTraffic));
+  if (network_matrix == NULL) network_matrix_size = 0;
   nextMinPeriodicUpdate = 0;
 #endif
 
@@ -140,7 +142,7 @@ void NetworkStats::lua(lua_State* vm, bool diff, bool fullStats) {
   if (fullStats) {
     lua_newtable(vm);
 
-    for (u_int32_t i = 0; i < (u_int32_t)(ntop->getMaxLocalNetworksID() + 1); i++) {
+    for (u_int32_t i = 0; i < network_matrix_size; i++) {
       /* Safety check in case a local network is NULL */
       if (!ntop->getLocalNetworkName(i)) continue;
 
@@ -256,7 +258,7 @@ void NetworkStats::updateStats(const struct timeval* tv) {
 void NetworkStats::incTrafficBetweenNets(u_int32_t net_id, u_int32_t bytes_sent,
                                          u_int32_t bytes_rcvd) {
 #ifdef NTOPNG_PRO
-  if (net_id < (u_int32_t)(ntop->getMaxLocalNetworksID() + 1) && net_id != (u_int32_t)-1) {
+  if (net_id < network_matrix_size) {
     network_matrix[net_id].bytes_sent += bytes_sent;
     network_matrix[net_id].bytes_rcvd += bytes_rcvd;
   }
@@ -267,7 +269,7 @@ void NetworkStats::incTrafficBetweenNets(u_int32_t net_id, u_int32_t bytes_sent,
 
 void NetworkStats::resetTrafficBetweenNets() {
 #ifdef NTOPNG_PRO
-  for (u_int32_t i = 0; i < (u_int32_t)(ntop->getMaxLocalNetworksID() + 1); i++) {
+  for (u_int32_t i = 0; i < network_matrix_size; i++) {
     network_matrix[i].bytes_sent = 0;
     network_matrix[i].bytes_rcvd = 0;
   }

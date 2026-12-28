@@ -46,6 +46,7 @@ class NetworkStats : public InterfaceMemberAlertableEntity,
 #if defined(NTOPNG_PRO)
   QoEStats qoe_stats;
   InOutTraffic* network_matrix;
+  u_int32_t network_matrix_size; /* networks added later (ntop.addLocalNetwork()) are not in the matrix */
   time_t nextMinPeriodicUpdate;
 #endif
 
