@@ -91,6 +91,14 @@ fi
 
 # git submodule update --init --recursive
 
+# The indexes of the user guide that nAnalyst searches (httpdocs/ai_knowledge)
+LUA=$(command -v lua5.4 || command -v lua)
+if test -n "$LUA"; then
+  $LUA tools/build_ai_docs_index.lua
+else
+  echo "lua is missing: the nAnalyst indexes of the user guide are not generated"
+fi
+
 echo "Wait please..."
 autoreconf -if
 echo ""
