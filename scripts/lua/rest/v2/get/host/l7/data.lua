@@ -5,10 +5,11 @@
 -- Example: curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/host/l7/data.lua?host=192.168.1.10"
 --
 -- Params (GET query):
---   ifid  integer            Interface identifier
---   host  string   required  Host address
---   vlan  integer            VLAN ID
---   view  string             applications, or categories (any other value)
+--   ifid      integer            Interface identifier
+--   host      string   required  Host address
+--   vlan      integer            VLAN ID
+--   view      string             applications, or categories (any other value)
+--   category  string             Applications view: only the applications whose default nDPI category has this name (e.g. Web)
 --
 
 dirs = ntop.getDirs()
@@ -38,6 +39,7 @@ if not isEmptyString(vlan) then
 end
 
 local view = _GET["view"]
+local category_filter = _GET["category"]
 local host = interface.getHostInfo(host_ip, vlan) or {}
 local total_bytes = 0
 local rsp = {}
@@ -51,21 +53,29 @@ if view == 'applications' and host then
     total_bytes = total_bytes + (v["bytes.rcvd"] or 0) + (v["bytes.sent"] or 0)
   end
 
-  -- Now format the values
+  -- Now format the values (the percentage stays of the whole host traffic, also with a category filter)
   for k, v in pairs(host_applications) do
     local tot_l7_bytes = (v["bytes.sent"] or 0) + (v["bytes.rcvd"] or 0)
+    local proto_id = interface.getnDPIProtoId(k)
+    -- The default category of the application (the host counts its categories per flow, custom ones included)
+    local category = ntop.getnDPIProtoCategory(proto_id) or {}
 
-    rsp[#rsp + 1] = {
-      application = {
-        id = interface.getnDPIProtoId(k), 
-        label = k,
-      },
-      duration    = (v["duration"] or 0),
-      bytes_sent  = (v["bytes.sent"] or 0),
-      bytes_rcvd  = (v["bytes.rcvd"] or 0),
-      tot_bytes   = tot_l7_bytes,
-      percentage  = (tot_l7_bytes * 100) / total_bytes,
-    }
+    if isEmptyString(category_filter) or category.name == category_filter then
+      rsp[#rsp + 1] = {
+        application = {
+          id = proto_id,
+          label = k,
+        },
+        -- The name, as the category pie chart (cat_data.lua) shows it
+        category    = category.name,
+        breed       = v["breed"],
+        duration    = (v["duration"] or 0),
+        bytes_sent  = (v["bytes.sent"] or 0),
+        bytes_rcvd  = (v["bytes.rcvd"] or 0),
+        tot_bytes   = tot_l7_bytes,
+        percentage  = (tot_l7_bytes * 100) / total_bytes,
+      }
+    end
   end
 elseif host then
 -- Categories

@@ -1,6 +1,7 @@
 {
 	"id": "host_l7_applications",
 	"data_url": "lua/rest/v2/get/host/l7/data.lua",
+	"filters_url": "lua/rest/v2/get/host/l7/filters.lua",
 	"use_current_page": false,
 	"enable_search": true,
 	"paging": false,
@@ -26,9 +27,21 @@
 			"button_def_array": [
 				{
 					"id": "historical_flows",
-					"icon": "fas fa-search-plus",
+					"icon": "fas fa-stream",
 					"title_i18n": "db_explorer.historical_data",
 					"event_id": "click_button_historical_flows"
+				},
+				{
+					"id": "live_flows",
+					"icon": "fas fa-stream",
+					"title_i18n": "flows_page.live_flows",
+					"event_id": "click_button_live_flows"
+				},
+				{
+					"id": "timeseries",
+					"icon": "fas fa-chart-area",
+					"title_i18n": "prefs.timeseries",
+					"event_id": "click_button_timeseries"
 				}
 			]
 		},
@@ -36,6 +49,24 @@
 			"id": "application",
 			"title_i18n": "host_details.application",
 			"data_field": "application",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "category",
+			"title_i18n": "category",
+			"data_field": "category",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "breed",
+			"title_i18n": "traffic_views.breed",
+			"data_field": "breed",
 			"sortable": true,
 			"class": [
 				"text-nowrap"

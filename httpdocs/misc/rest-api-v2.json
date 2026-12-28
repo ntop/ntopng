@@ -21238,7 +21238,7 @@
           "Host"
         ],
         "summary": "Get the nDPI applications or categories of a host",
-        "description": "Given an host, return its nDPI applications (bytes sent, received, duration, share) or its nDPI categories (with their applications)",
+        "description": "Given an host, return its nDPI applications (default category, breed, bytes sent, received, duration, share) or its nDPI categories (with their applications)",
         "operationId": "get_host_l7_data",
         "produces": [
           "application/json"
@@ -21277,6 +21277,13 @@
               "applications",
               "categories"
             ]
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "description": "Applications view: only the applications whose default nDPI category has this name (e.g. Web)",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {

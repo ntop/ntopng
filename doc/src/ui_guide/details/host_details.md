@@ -3,7 +3,9 @@ title: "Host Details: Traffic, Applications, Flows and Risk of One Host"
 description: "Everything ntopng knows about one host: traffic, packets, ports, DPI applications, DNS/HTTP/TLS protocols, flows, charts and settings for network monitoring."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "traffic|L4 Protocols", "packets|Packets", "ICMP|ICMP", "ndpi|Applications", "categories|Categories", "dns|DNS", "tls|TLS", "ssh|SSH", "http|HTTP", "sites|Sites", "snmp|SNMP", "listening_ports|Listening Ports", "flows|Flows", "historical|Charts", "traffic_report|Report", "config|Settings"]
+tabs: ["ICMP|ICMP", "dns|DNS", "http|HTTP", "tls|TLS", "ssh|SSH", "overview|Overview", "ndpi|Summary", "protocols|Application Details", "sites|Sites", "packets|Packet Distribution", "snmp|SNMP", "listening_ports|Listening Ports", "flows|Flows", "historical|Charts", "traffic_report|Report", "config|Settings"]
+filter_syntax: value
+filters: ["category|Category|"]
 ---
 
 # Host Details {#host-details}
@@ -33,15 +35,15 @@ A tab or button that cannot be used is shown greyed out, and hovering it tells w
 ::: info Tabs that appear only under conditions
 | Tab / view | Shown when |
 |---|---|
-| **Traffic**: **Packets** | Hidden for broadcast and multicast hosts. Greyed out when there is no packet data. |
-| **Traffic**: **Sites** | Not for broadcast and multicast addresses; needs Pro and ClickHouse (historical flows). |
-| **Protocols**: **DNS**, **HTTP** | Local hosts only. |
-| **Protocols**: **ICMP**, **TLS**, **SSH** | Greyed out until ICMP traffic, TLS (JA4) or SSH (HASSH) fingerprints are seen. |
+| **Traffic** > **Packet Distribution** | Hidden for broadcast and multicast hosts. Greyed out when there is no packet data. |
+| **Traffic** > **Sites** | Not for broadcast and multicast addresses; needs Pro and ClickHouse (historical flows). |
+| **Traffic** > **Application Details**: **DNS**, **HTTP** | Local hosts only. |
+| **Traffic** > **Application Details**: **ICMP**, **TLS**, **SSH** | Greyed out until ICMP traffic, TLS (JA4) or SSH (HASSH) fingerprints are seen. |
 | **SNMP** | Needs Enterprise M and the host seen on a monitored SNMP device. |
 | **Charts** | Local hosts only, and host timeseries enabled in the preferences. |
 | **Report** | Local hosts only; needs Enterprise M and the RRD timeseries driver. |
 | **Settings** | Administrators only. |
-| nEdge | The Packets view and the Protocols tab are not shown. |
+| nEdge | Packet Distribution and Application Details are not shown. |
 :::
 
 ## What You Can Do With It {#what-you-can-do}
@@ -133,57 +135,55 @@ seconds for each host, so the page stays light also when the host is under attac
 
 ## Traffic Tab {#tab-traffic}
 
-![Traffic](../../img/ui_guide/ui-host_details-ndpi.png "Traffic tab, Applications view")
+![Traffic](../../img/ui_guide/ui-host_details-ndpi.png "Traffic tab")
 
-How the traffic of the host splits, since it was first seen. Five views, chosen with the buttons under the tabs, in the same order as the [Traffic tab of the interface](../if_stats/interface.md#tab-traffic).
+What the traffic of the host is made of. Four views, chosen with the buttons under the tabs: **Summary**, **Application Details**, **Packet Distribution** and **Sites**.
 
-### Applications {#view-apps}
-Applications recognized by deep packet inspection (DPI) with **Top 10 Applications** and **Top Breeds** (how safe the application is) charts, and a table with duration, sent, received, total and percentage. The magnifier of a row opens the host flows filtered by that application.
+### Summary {#view-summary}
+The traffic of the host since it was first seen, as four bar charts (the biggest first, with bytes and share):
 
-### Categories {#view-categories}
+- **Top Applications**: the applications recognized by deep packet inspection (DPI) that moved the most traffic.
+- **Top Categories**: the same traffic grouped by category (e.g. Web, Network, RemoteAccess). Click a category to see only its applications in the table below.
+- **L4 Protocols**: how the traffic splits by layer-4 protocol (TCP, UDP, ICMP...).
+- **Breed**: how safe the applications are (Safe, Acceptable, Dangerous...).
 
-![Categories](../../img/ui_guide/ui-host_details-categories.png "Categories view")
+### Applications Table {#view-apps}
+One row per application: its **Category**, its **Breed**, how long it was used, the bytes sent and received and its share of the host traffic.
 
-The same data grouped by category (e.g. Web, Cloud, Social).
+The **Category** filter above the table shows only the applications of one category (it lists the categories of this host, with the number of applications of each one); clicking a category in the table or in **Top Categories** sets the same filter, and **Clear filters** removes it. The table shows the usual category of each application, while **Top Categories** counts the category of each connection: when a category has been changed for some sites (e.g. a custom category), the two can differ a little.
 
-### L4 Protocols {#view-traffic}
-
-![L4 Protocols](../../img/ui_guide/ui-host_details-traffic.png "L4 Protocols view")
-
-Layer-4 protocols (TCP, UDP, ICMP...): pie charts of protocols, contacted hosts and sent/received bytes, then a table with bytes sent, received and total for each protocol.
-
-### Packets {#view-packets}
-
-![Packets](../../img/ui_guide/ui-host_details-packets.png "Packets view")
-
-Distributions of packet sizes sent and received, TCP flags (a lot of SYN without SYN/ACK may mean scanning) and ARP requests/replies.
+The **Actions** of a row open the connections of the host with that application: **Historical Flows** (past connections, needs ClickHouse), **Live Flows** (the active ones, in the **Flows** tab) and **Timeseries** (its chart; only local hosts with the application timeseries enabled in Preferences > Timeseries).
 
 ### Sites {#view-sites}
 
 ![Sites](../../img/ui_guide/ui-host_details-sites.png "Sites view")
 
-Web sites visited by the host as client in the time range chosen with the date picker, with number of contacts (flows), traffic and percentage. The sites are the domains of the HTTP, TLS, QUIC and DNS flows read from the historical flows, at most 20; a flow is counted once it is written to ClickHouse.
-Needs Pro and ClickHouse, for local and remote hosts; greyed out without ClickHouse.
+The web sites visited by the host as client in the time range chosen with the date picker, with number of contacts (flows), traffic and percentage. The sites are the domains of the HTTP, TLS, QUIC and DNS flows read from the historical flows; a flow is counted once it is written to ClickHouse.
+Needs Pro and ClickHouse, for local and remote hosts.
 
-## Protocols Tab {#tab-protocols}
+### Packet Distribution {#view-packets}
+How the packets sent and received by the host split by size, by TCP flags (a lot of SYN without SYN/ACK may mean scanning) and the ARP packets of its MAC, with the number and the share of each part.
 
-### ICMP {#view-icmp}
-ICMP messages sent and received with the last peers. Greyed out without ICMP traffic.
+### Application Details {#tab-protocols}
+The detail of one protocol of the host, chosen with a second row of buttons: **ICMP**, **DNS**, **HTTP** (with the number of active HTTP hosts), **TLS** and **SSH**. A protocol with nothing to show is greyed out; hover it to read why.
 
-### DNS {#view-dns}
+#### ICMP {#view-icmp}
+Greyed out without ICMP traffic. On top, the key figures: the ICMP **Packets Sent** and **Packets Received**, the number of **Message Types** and the packets of the **Error Messages** (destination unreachable, time exceeded, redirect...: orange when there are some, as they may mean an unreachable service or a scan). The table lists one message per ICMP version, type and code, with the packets sent and received, their share and the last peer of each direction (the laptop icon opens its page). **Live Flows** in the **Actions** of a row opens the active flows of the host with that message, in the **Flows** tab. The auto refresh switch above the table updates it every 5 seconds.
+
+#### DNS {#view-dns}
 
 ![DNS](../../img/ui_guide/ui-host_details-dns.png "DNS view")
 
-Queries, positive replies and error replies sent and received by a local host. Ideally every query gets one reply: a much lower reply count points to unresponsive or misconfigured DNS servers.
+Local hosts only. On top, the key figures: **Queries Sent** (and received), **Replies Received** and **Replies Sent** (with how many are errors: orange when there are some) and **Request vs Reply Ratio** (orange when it is low). Then a table with the **Queries**, **Positive Replies** and **Error Replies** the host sent and received (the arrows show whether a counter grew since the last refresh), the share of positive and error replies of each direction and the **Request vs Reply Ratio** (queries sent per reply received). Ideally every query gets one reply: a much lower ratio is marked with a warning icon and points to unresponsive or misconfigured DNS servers. Above the table, **Query Types** shows the types of the queries sent and received (A, AAAA, PTR...), with their number and share; the table ends with the DoH/DoT servers the host used.
 
-### HTTP {#view-http}
+#### HTTP {#view-http}
 
 ![HTTP](../../img/ui_guide/ui-host_details-http.png "HTTP view")
 
-Requests by method (GET, POST...) and responses by code class (2xx success, 4xx client error, 5xx server error), with charts. The button shows the number of active HTTP hosts. Local hosts only.
+Local hosts only. The HTTP traffic of the host as client (requests sent, responses received) and as server (requests received, responses sent). On top, the key figures: **Requests Sent** (and received), **Responses Received** and **Responses Sent** with their errors (4xx client error, 5xx server error: orange when there are some) and the **Distribution** of the methods and response codes, with the number and share of each part. Then the **Requests** by method (GET, POST...) and the **Responses** by code class (1xx informational, 2xx success, 3xx redirection, 4xx, 5xx), each with a column for sent and one for received (the arrows show whether a counter grew since the last refresh; **Method** and **Response code** open their reference page). **Virtual Hosts** lists the web sites the host serves, with their traffic and requests: the name opens the site, **Historical Flows** in the **Actions** opens the past flows of the last hour with that site (needs Enterprise M and ClickHouse).
 
-### TLS and SSH {#view-tls-ssh}
-JA4 (TLS) and HASSH (SSH) fingerprints of the clients seen on the host, with the application and the number of contacts. Fingerprints identify the software of a client even when the traffic is encrypted.
+#### TLS and SSH {#view-tls-ssh}
+JA4 (TLS) and HASSH (SSH) fingerprints of the clients seen on the host, with the application and the number of contacts. Fingerprints identify the software of a client even when the traffic is encrypted. On top, the key figures: the number of **Fingerprints**, the **Malicious** ones (red when there are some), the **Contacts** and the **Applications**; then **Contacts by Application** (only when the application names are known: they need an eBPF feed via ZMQ) and the table.
 
 ## Host Flows Tab {#tab-flows}
 

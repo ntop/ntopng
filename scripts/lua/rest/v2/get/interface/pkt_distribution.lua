@@ -41,18 +41,7 @@ local ifstats = interface.getStats()
 if (distr_type == nil) or (distr_type == "size") then
    local what = ifstats["pktSizeDistribution"]["size"]
 
-   local pkt_distribution = {
-      ['upTo64']   = '<= 64',
-      ['upTo128']  = '64 <= 128',
-      ['upTo256']  = '128 <= 256',
-      ['upTo512']  = '256 <= 512',
-      ['upTo1024'] = '512 <= 1024',
-      ['upTo1518'] = '1024 <= 1518',
-      ['upTo2500'] = '1518 <= 2500',
-      ['upTo6500'] = '2500 <= 6500',
-      ['upTo9000'] = '6500 <= 9000',
-      ['above9000']= '> 9000'
-   }
+   local pkt_distribution = require("stats_utils").PKT_SIZE_LABELS
 
    local tot = 0
    for _, value in pairs(what) do

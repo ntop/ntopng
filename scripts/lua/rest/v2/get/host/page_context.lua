@@ -76,16 +76,15 @@ if h then
    res.charts_available = areHostTimeseriesEnabled() and is_localhost and not h["is_multicast"] or false
    res.traffic_report = hasTrafficReport()
 
-   -- Applications view: the application/category charts need their timeseries
+   -- Traffic view: the application charts need their timeseries
    if res.charts_available then
       local ts_utils = require "ts_utils_core"
-      -- The host:ndpi / host:ndpi_categories schemas (listSeries needs them defined)
+      -- The host:ndpi schema (listSeries needs it defined)
       package.path = dirs.installdir .. "/scripts/lua/modules/timeseries/schemas/?.lua;" .. package.path
       require "ts_5min"
       local tags = { host = host_ip, ifid = interface.getId() }
       local now = os.time()
       res.ts_l7_enabled = areHostL7TimeseriesEnabled(interface.getId()) and not table.empty(ts_utils.listSeries("host:ndpi", tags, now) or {})
-      res.ts_cat_enabled = areHostCategoriesTimeseriesEnabled(interface.getId()) and not table.empty(ts_utils.listSeries("host:ndpi_categories", tags, now) or {})
    end
 
    -- Packets view: the size/TCP flags distributions of the host or the ARP counters of its MAC

@@ -11149,7 +11149,7 @@ Example:
 
 **Get the nDPI applications or categories of a host**
 
-**Description:** Given an host, return its nDPI applications (bytes sent, received, duration, share) or its nDPI categories (with their applications)
+**Description:** Given an host, return its nDPI applications (default category, breed, bytes sent, received, duration, share) or its nDPI categories (with their applications)
 
 **License:** Community
 
@@ -11165,6 +11165,7 @@ Example:
 | `host` | query | Host address (required) | string |
 | `vlan` | query | VLAN ID | integer |
 | `view` | query | applications, or categories (any other value) | string |
+| `category` | query | Applications view: only the applications whose default nDPI category has this name (e.g. Web) | string |
 
 **Responses**
 

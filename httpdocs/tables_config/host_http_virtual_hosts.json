@@ -1,13 +1,14 @@
 {
-	"id": "host_l7_categories",
-	"data_url": "lua/rest/v2/get/host/l7/data.lua",
+	"id": "host_http_virtual_hosts",
+	"data_url": "lua/rest/v2/get/host/http_virtual_hosts.lua",
 	"use_current_page": false,
 	"enable_search": true,
 	"paging": false,
+	"show_autorefresh": 5,
 	"display_empty_rows": false,
-	"empty_message_i18n": "host_details_views.no_categories",
+	"empty_message_i18n": "host_details_views.no_virtual_hosts",
 	"default_sort": {
-		"column_id": "percentage",
+		"column_id": "total_bytes",
 		"sort": 2
 	},
 	"columns": [
@@ -26,44 +27,25 @@
 			"button_def_array": [
 				{
 					"id": "historical_flows",
-					"icon": "fas fa-search-plus",
+					"icon": "fas fa-stream",
 					"title_i18n": "db_explorer.historical_data",
 					"event_id": "click_button_historical_flows"
 				}
 			]
 		},
 		{
-			"id": "category",
-			"title_i18n": "host_details.category",
-			"data_field": "category",
+			"id": "name",
+			"title_i18n": "name",
+			"data_field": "name",
 			"sortable": true,
 			"class": [
 				"text-nowrap"
 			]
 		},
 		{
-			"id": "applications",
-			"title_i18n": "host_details.applications",
-			"data_field": "applications",
-			"sortable": false,
-			"class": [
-				"text-nowrap"
-			]
-		},
-		{
-			"id": "duration",
-			"title_i18n": "host_details.duration",
-			"data_field": "duration",
-			"sortable": true,
-			"class": [
-				"text-nowrap",
-				"text-end"
-			]
-		},
-		{
-			"id": "tot_bytes",
-			"title_i18n": "host_details.tot_bytes",
-			"data_field": "tot_bytes",
+			"id": "bytes_sent",
+			"title_i18n": "http_page.traffic_sent",
+			"data_field": "bytes_sent",
 			"sortable": true,
 			"class": [
 				"text-nowrap",
@@ -72,14 +54,37 @@
 			"render_type": "bytes"
 		},
 		{
-			"id": "percentage",
-			"title_i18n": "host_details.tot_percentage",
-			"data_field": "percentage",
+			"id": "bytes_rcvd",
+			"title_i18n": "http_page.traffic_received",
+			"data_field": "bytes_rcvd",
 			"sortable": true,
 			"class": [
 				"text-nowrap",
-				"text-center"
-			]
+				"text-end"
+			],
+			"render_type": "bytes"
+		},
+		{
+			"id": "total_bytes",
+			"title_i18n": "total",
+			"data_field": "total_bytes",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-end"
+			],
+			"render_type": "bytes"
+		},
+		{
+			"id": "requests",
+			"title_i18n": "http_page.requests_served",
+			"data_field": "requests",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-end"
+			],
+			"render_type": "full_number"
 		}
 	]
 }

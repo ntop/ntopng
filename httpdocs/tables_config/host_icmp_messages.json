@@ -1,0 +1,132 @@
+{
+	"id": "host_icmp_messages",
+	"data_url": "lua/rest/v2/get/host/icmp_messages.lua",
+	"use_current_page": false,
+	"enable_search": true,
+	"paging": false,
+	"show_autorefresh": 5,
+	"display_empty_rows": false,
+	"empty_message_i18n": "host_details_views.no_icmp",
+	"default_sort": {
+		"column_id": "total",
+		"sort": 2
+	},
+	"columns": [
+		{
+			"id": "actions",
+			"title_i18n": "actions",
+			"sortable": false,
+			"sticky": true,
+			"class": [
+				"text-nowrap",
+				"text-center"
+			],
+			"min-width": "90px",
+			"max-width": "90px",
+			"render_v_node_type": "split_button",
+			"button_def_array": [
+				{
+					"id": "live_flows",
+					"icon": "fas fa-stream",
+					"title_i18n": "flows_page.live_flows",
+					"event_id": "click_button_live_flows"
+				}
+			]
+		},
+		{
+			"id": "message",
+			"title_i18n": "icmp_page.icmp_message",
+			"data_field": "message",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "version",
+			"title_i18n": "icmp_page.icmp_version",
+			"data_field": "version",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "type",
+			"title_i18n": "icmp_page.icmp_type",
+			"data_field": "type",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-end"
+			]
+		},
+		{
+			"id": "code_label",
+			"title_i18n": "icmp_page.icmp_code",
+			"data_field": "code_label",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "sent",
+			"title_i18n": "host_details.sent",
+			"data_field": "sent",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-end"
+			]
+		},
+		{
+			"id": "rcvd",
+			"title_i18n": "host_details.rcvd",
+			"data_field": "rcvd",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-end"
+			]
+		},
+		{
+			"id": "breakdown",
+			"title_i18n": "host_details.breakdown",
+			"data_field": "breakdown",
+			"sortable": false,
+			"class": [
+				"text-nowrap",
+				"text-center"
+			]
+		},
+		{
+			"id": "total",
+			"title_i18n": "total",
+			"data_field": "total",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-end"
+			]
+		},
+		{
+			"id": "last_sent_peer",
+			"title_i18n": "icmp_page.last_sent_peer",
+			"data_field": "last_sent_peer",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "last_rcvd_peer",
+			"title_i18n": "icmp_page.last_rcvd_peer",
+			"data_field": "last_rcvd_peer",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			]
+		}
+	]
+}

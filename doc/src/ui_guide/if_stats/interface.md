@@ -3,7 +3,7 @@ title: "Interface: Network Interface Traffic, Packets, Applications and Settings
 description: "Monitor one network interface: throughput, drops, DPI applications, visited sites, packet statistics, charts, reports, disaggregation and settings."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "networks|Networks", "protocols|Protocols", "ndpi|Applications", "sites|Sites", "historical|Historical Data", "trafficprofiles|Traffic Profiles", "traffic_recording|Recording", "traffic_report|Report", "disaggregation|Disaggregation", "config|Settings"]
+tabs: ["overview|Overview", "networks|Networks", "traffic|Traffic", "historical|Historical Data", "trafficprofiles|Traffic Profiles", "traffic_recording|Recording", "traffic_report|Report", "disaggregation|Disaggregation", "config|Settings"]
 ---
 
 # Interface {#interface}
@@ -28,9 +28,7 @@ The top bar shows the interface name and the tabs. Which tabs appear depends on 
 |---|---|---|
 | [Overview](#tab-overview) | State, key figures, throughput, packet capture | Always |
 | [Networks](#tab-networks) | Interface addresses and broadcast domains | Packet capture interface |
-| [Protocols](#tab-protocols) | TCP analysis, packet distributions, ICMP | Packets received |
-| [Applications](#tab-applications) | Traffic by application or category | Always |
-| [Sites](#tab-sites) | Most visited web sites | Pro license, ClickHouse |
+| [Traffic](#tab-traffic) | Traffic by application, category, packets (TCP analysis, distributions, ICMP) and visited sites | Always (Packets: packets received; Sites: Pro license, ClickHouse) |
 | [Historical Data](#tab-historical) | Charts over time | Timeseries enabled |
 | [Traffic Profiles](#tab-traffic-profiles) | Traffic of each profile | Pro license, a profile defined |
 | [Recording](#tab-recording) | Packet recording with n2disk | Administrator, n2disk |
@@ -41,8 +39,8 @@ The top bar shows the interface name and the tabs. Which tabs appear depends on 
 ## What You Can Do With It {#what-you-can-do}
 
 - **Check the link**: compare the throughput with the interface speed and watch **Dropped Packets** on the Overview. Drops mean ntopng cannot keep up with the capture.
-- **Find network problems**: on **Protocols**, many TCP retransmissions or lost packets point to congestion or a faulty link.
-- **See what the traffic is made of**: **Applications** groups it by application (found by deep packet inspection, DPI) or by category.
+- **Find network problems**: on **Traffic** > **Packets**, many TCP retransmissions or lost packets point to congestion or a faulty link.
+- **See what the traffic is made of**: **Traffic** groups it by application (found by deep packet inspection, DPI) or by category.
 - **Go back in time**: **Historical Data** charts the interface over any period.
 - **Capture packets now**: **Live capture** in the **⋮** menu downloads a pcap of the next seconds.
 
@@ -87,7 +85,7 @@ The default tab. From top to bottom:
 
 - **Header**: name, **Active** or **Paused** status, ID, capture library (e.g. PF_RING), speed and MAC address, with the **Pause** button and the **⋮** menu.
 - **Problems**: a list shown only when something is wrong (dropped packets, flows dropped by a probe, flow export drops, lost alerts, a recording gap, netfilter queue nearly full). Each line may link to the chart of the problem.
-- **Throughput**, **Traffic**, **Hosts** and **Active flows** tiles. Click a tile to open the interface charts, the Applications tab, the hosts list or the live flows.
+- **Throughput**, **Traffic**, **Hosts** and **Active flows** tiles. Click a tile to open the interface charts, the Traffic tab, the hosts list or the live flows.
 - **Throughput, last 2.5 minutes**: sent and received traffic, with a **Charts** link to the historical chart.
 - **Packet capture**: capture family, MTU, speed and dropped packets. For interfaces fed by a flow collector (ZMQ) it becomes **Flow collection**: probes, collected and discarded flows, messages received and dropped.
 - Panels shown only when they apply: traffic split (sent/received, local/remote), top local and remote hosts, top applications, syslog statistics, netfilter statistics, database statistics.
@@ -109,25 +107,17 @@ The default tab. From top to bottom:
 
 Asks for confirmation, then forgets the broadcast domains seen so far: they are learned again from the ARP traffic. Only for packet capture interfaces.
 
-## Protocols Tab {#tab-protocols}
+## Traffic Tab {#tab-traffic}
 
-![Protocols](../../img/ui_guide/ui-interface-protocols.png "Protocols tab")
+How the traffic of the interface splits. Four views, chosen with the buttons under the tabs. A view that cannot be used is greyed out; hover it to read why. In ASN mode only **Sites** is shown.
 
-- **TCP Packets Analysis**: **Retransmissions**, **Out of Order** and **Lost** packets, with their share of all packets.
-- **Packet distributions**: bars for packet size, IP version, TCP flags, precedence (DSCP) classes and ARP requests/replies.
-- **ICMP**: the **ICMP Stats** table (message, type, code, packets) and the **Top ICMP Hosts** table. The **ICMP Version** menu chooses ICMPv4 or ICMPv6.
+### Applications {#tab-applications}
 
-![ICMP version](../../img/ui_guide/ui-interface-protocols-icmp-version.png "ICMP Version menu")
+![Applications](../../img/ui_guide/ui-interface-ndpi.png "Applications view")
 
-Each table has the usual controls: rows per page, column chooser and refresh.
+Two groups of charts: **Since Startup** (top applications and breed, i.e. how safe the protocol is) and **Live Flows** (top applications and TCP flags of the flows now active). The table lists, for each application, the packets, bytes sent and received and the share of traffic.
 
-## Applications Tab {#tab-applications}
-
-![Applications](../../img/ui_guide/ui-interface-ndpi.png "Applications tab")
-
-**Group by** switches between **Application** and **Category**. Two groups of charts: **Since Startup** (top applications and breed, i.e. how safe the protocol is) and **Live Flows** (top applications and TCP flags of the flows now active). The table lists, for each application, the packets, bytes sent and received and the share of traffic.
-
-### Row Actions {#applications-row-actions}
+#### Row Actions {#applications-row-actions}
 
 ![Row actions](../../img/ui_guide/ui-interface-ndpi-actions.png "Application row Actions menu")
 
@@ -137,20 +127,32 @@ Each table has the usual controls: rows per page, column chooser and refresh.
 | **Live Flows** | Opens the active flows of the application |
 | **Timeseries** | Opens the chart of the application (when timeseries are enabled) |
 
-### Category View {#applications-category}
+### Categories {#applications-category}
 
 ![Category](../../img/ui_guide/ui-interface-ndpi-category.png "Applications grouped by category")
 
 The table shows the categories (Web, RemoteAccess, Network...), the applications each contains and their traffic. Its row menu opens the flows of the category.
 
-## Sites Tab {#tab-sites}
+### Packets {#tab-protocols}
 
-![Sites](../../img/ui_guide/ui-interface-sites.png "Sites tab")
+![Packets](../../img/ui_guide/ui-interface-protocols.png "Packets view")
+
+- **TCP Packets Analysis**: **Retransmissions**, **Out of Order** and **Lost** packets, with their share of all packets.
+- **Packet distributions**: bars for packet size, IP version, TCP flags, precedence (DSCP) classes and ARP requests/replies.
+- **ICMP**: the **ICMP Stats** table (message, type, code, packets) and the **Top ICMP Hosts** table. The **ICMP Version** menu chooses ICMPv4 or ICMPv6.
+
+![ICMP version](../../img/ui_guide/ui-interface-protocols-icmp-version.png "ICMP Version menu")
+
+Each table has the usual controls: rows per page, column chooser and refresh.
+
+### Sites {#tab-sites}
+
+![Sites](../../img/ui_guide/ui-interface-sites.png "Sites view")
 
 **Top Visited Sites**: the web sites most contacted by the local hosts in the time range chosen with the date picker, from their HTTP, TLS, QUIC and DNS flows, with the number of contacts (flows) and the share of each. The sites are read from the historical flows: a flow is counted once it is written to ClickHouse.
 
 ::: info
-Needs a Pro license and ClickHouse: the tab is greyed out without ClickHouse.
+Needs a Pro license and ClickHouse: the view is greyed out without ClickHouse.
 :::
 
 ## Historical Data Tab {#tab-historical}
