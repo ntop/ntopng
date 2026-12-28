@@ -221,7 +221,10 @@ function maintenance_check() {
 }
 
 function service_enabled_check() {
-	SERVICE_ENABLED=$(/bin/systemctl is-enabled ${PRODUCT} 2>/dev/null)
+	# nedge.service is an alias of ntopng.service: is-enabled reports "alias"
+	# for it, check the unit it points to instead
+	SERVICE_UNIT=$(/bin/systemctl show -p Id --value ${PRODUCT} 2>/dev/null)
+	SERVICE_ENABLED=$(/bin/systemctl is-enabled ${SERVICE_UNIT:-${PRODUCT}} 2>/dev/null)
 	if [ ! "${SERVICE_ENABLED}" == "enabled" ]; then
 		set_failure "service-not-enabled" 1
 		exit 0

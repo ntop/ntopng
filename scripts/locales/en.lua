@@ -14333,6 +14333,12 @@ local lang = {
     ["available"] = "New",
     ["check"] = "Check for updates",
     ["checking"] = "Checking for updates..",
+    ["failure"] = {
+      ["expired_maintenance"] = "Maintenance expired",
+      ["no_license"] = "Invalid or expired license",
+      ["service_not_enabled"] = "Service not enabled at boot",
+      ["update_failure"] = "Unable to check for updates",
+    },
     ["install"] = "Install update",
     ["install_confirm"] = "Do you want to update and restart ntopng now?",
     ["install_now_banner"] = "Install now",
