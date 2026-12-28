@@ -2768,7 +2768,7 @@ function M.get_sections(flags)
         label = i18n("prefs.reports"),
         advanced = false,
         pro_only = true,
-        hidden = false,
+        hidden = (not is_enterprise_l),
         entries = {{
             key = "toggle_enable_automatic_reports",
             title = i18n("prefs.toggle_enable_automatic_reports_title"),
