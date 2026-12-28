@@ -33,6 +33,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.time",
+			"description_i18n": "syslog_events.received_description",
 			"data_field": "ts",
 			"sortable": true,
 			"min-width": "150px",
@@ -40,6 +41,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.severity",
+			"description_i18n": "syslog_events.severity_description",
 			"data_field": "severity",
 			"sortable": true,
 			"min-width": "110px",
@@ -47,6 +49,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.context",
+			"description_i18n": "syslog_events.context_description",
 			"data_field": "context",
 			"sortable": true,
 			"min-width": "110px",
@@ -54,6 +57,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.device",
+			"description_i18n": "syslog_events.device_description",
 			"data_field": "device",
 			"sortable": true,
 			"min-width": "150px",
@@ -61,6 +65,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.type",
+			"description_i18n": "syslog_events.type_description",
 			"data_field": "subtype",
 			"sortable": true,
 			"min-width": "140px",
@@ -68,6 +73,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.action",
+			"description_i18n": "syslog_events.action_description",
 			"data_field": "action",
 			"sortable": true,
 			"min-width": "110px",
@@ -75,6 +81,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.hostname",
+			"description_i18n": "syslog_events.hostname_description",
 			"data_field": "hostname",
 			"sortable": true,
 			"min-width": "120px",
@@ -82,6 +89,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.facility",
+			"description_i18n": "syslog_events.facility_description",
 			"data_field": "facility",
 			"sortable": true,
 			"min-width": "90px",
@@ -89,6 +97,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.app_name",
+			"description_i18n": "syslog_events.app_name_description",
 			"data_field": "app_name",
 			"sortable": true,
 			"min-width": "100px",
@@ -96,6 +105,7 @@
 		},
 		{
 			"title_i18n": "syslog_events.message",
+			"description_i18n": "syslog_events.message_description",
 			"data_field": "message",
 			"sortable": true,
 			"min-width": "400px",
