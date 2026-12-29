@@ -74,7 +74,7 @@ Columns: **Rule ID**, **Timestamp**, **Level**, **Description**, **Agent Name**,
 
 Open the menu next to the **Info** button of a row and choose **Find Similar**: the table shows only the alerts of the selected time range that look like that one, the most similar first. Use it to see if the same thing happened before, or on other machines, even when names, addresses or times in the log are different.
 
-The **Similarity** column says how much the description and the log (its first 1024 characters) are alike: 100% means identical, alerts below 50% are not listed. The alert you started from is in the list too, when it is in the time range. The other filters still apply. Remove **Similar To** from the filters above the table to go back to all the alerts.
+The **Similarity** column says how much the description and the log (its first 1024 characters) are alike: 100% means identical, alerts below 50% are not listed. Times and numbers of the log that change at every event, such as ports and process IDs, are ignored; IP addresses are compared. The alert you started from is in the list too, when it is in the time range. The other filters still apply. Remove **Similar To** from the filters above the table to go back to all the alerts.
 
 ### Alert Details {#alert-details}
 
