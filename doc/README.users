@@ -8,7 +8,8 @@ user.username.password=5f4dcc3b5aa765d61d8327deb882cf99
 user.username.full_name=New user
 user.username.group=administrator
 
-The md5 sum of the password has to be provided.
+The md5 sum of the password has to be provided. When the user logs in, ntopng
+replaces it with a salted hash (PBKDF2).
 In the same way it is possible to overwrite the default "admin" password.
 
 

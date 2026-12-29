@@ -1821,7 +1821,7 @@ bool Ntop::checkUserInterfaces(const char* user) const {
 
 bool Ntop::getUserPasswordHashLocal(const char* user, char* password_hash,
                                     u_int password_hash_len) const {
-  char key[CONST_MAX_LEN_REDIS_KEY], val[64];
+  char key[CONST_MAX_LEN_REDIS_KEY], val[NTOP_PASSWORD_HASH_LEN];
 
   snprintf(key, sizeof(key), CONST_STR_USER_PASSWORD, user);
 
@@ -1831,6 +1831,75 @@ bool Ntop::getUserPasswordHashLocal(const char* user, char* password_hash,
 
   snprintf(password_hash, password_hash_len, "%s", val);
   return (true);
+}
+
+/* ******************************************* */
+
+/* Up to version 7.0 the passwords were stored as MD5 (32 hex digits) */
+static bool isMD5PasswordHash(const char* password_hash) {
+  return (password_hash[0] != '$');
+}
+
+/* ******************************************* */
+
+bool Ntop::checkPasswordHashLocal(const char* user, const char* password,
+                                  const char* password_hash) const {
+  if (isMD5PasswordHash(password_hash)) {
+    char md5[33];
+
+    mg_md5(md5, password, (char*)NULL);
+
+    return (strcmp(md5, password_hash) == 0);
+  }
+
+  return (PasswordHash::verifyUser(user, password, password_hash));
+}
+
+/* ******************************************* */
+
+/* To be called after a failed login. The check of a wrong password takes a
+   while: take the same time if the user does not exist (or still has an MD5),
+   as otherwise the time of the answer tells which users exist */
+void Ntop::delayFailedLocalAuth(const char* user, const char* password) const {
+  char password_hash[NTOP_PASSWORD_HASH_LEN];
+
+  if (isLocalAuthEnabled() &&
+      (!getUserPasswordHashLocal(user, password_hash, sizeof(password_hash)) ||
+       isMD5PasswordHash(password_hash)))
+    PasswordHash::create(password, password_hash, sizeof(password_hash));
+}
+
+/* ******************************************* */
+
+/* To be called after a login, as only then the password is known */
+void Ntop::upgradePasswordHashLocal(const char* user, const char* password) {
+  char key[CONST_MAX_LEN_REDIS_KEY];
+  char old_hash[NTOP_PASSWORD_HASH_LEN], cur_hash[NTOP_PASSWORD_HASH_LEN];
+  char new_hash[NTOP_PASSWORD_HASH_LEN];
+
+  if (!getUserPasswordHashLocal(user, old_hash, sizeof(old_hash)) ||
+      !PasswordHash::isOutdated(old_hash))
+    return;
+
+  /* The default password has to be changed anyway, and Redis::setDefaults()
+     recognizes it by its MD5 */
+  if (!strcmp(user, "admin") && !strcmp(password, "admin")) return;
+
+  /* False with the temporary password of admin (TEMP_ADMIN_PASSWORD) */
+  if (!checkPasswordHashLocal(user, password, old_hash)) return;
+
+  if (!PasswordHash::create(password, new_hash, sizeof(new_hash))) return;
+
+  snprintf(key, sizeof(key), CONST_STR_USER_PASSWORD, user);
+
+  users_m.lock(__FILE__, __LINE__);
+
+  /* In the meantime the user may have been deleted or its password changed */
+  if (getUserPasswordHashLocal(user, cur_hash, sizeof(cur_hash)) &&
+      !strcmp(cur_hash, old_hash))
+    ntop->getRedis()->set(key, new_hash, 0);
+
+  users_m.unlock(__FILE__, __LINE__);
 }
 
 /* ******************************************* */
@@ -1865,7 +1934,7 @@ bool Ntop::isLocalAuthEnabled() const {
 
 bool Ntop::checkLocalAuth(const char* user, const char* password,
                           char* group) const {
-  char val[64], password_hash[33];
+  char val[NTOP_PASSWORD_HASH_LEN];
 
   if (!isLocalAuthEnabled()) return (false);
 
@@ -1877,15 +1946,9 @@ bool Ntop::checkLocalAuth(const char* user, const char* password,
       (val[0] != '\0') && (!strcmp(val, password)))
     goto valid_local_user;
 
-  if (!getUserPasswordHashLocal(user, val, sizeof(val))) {
+  if (!getUserPasswordHashLocal(user, val, sizeof(val)) ||
+      !checkPasswordHashLocal(user, password, val))
     return (false);
-  } else {
-    mg_md5(password_hash, password, (char *) NULL);
-
-    if (strcmp(password_hash, val) != 0) {
-      return (false);
-    }
-  }
 
 valid_local_user:
   getUserGroupLocal(user, group);
@@ -2217,12 +2280,17 @@ bool Ntop::checkUserPassword(const char* user, const char* password,
       *redirect_to_change_pwd = true;
     }
 
+    ntop->upgradePasswordHashLocal(user, password);
+
     /* mark the user as local */
     *localuser = true;
     return (true);
   }
 
-  if (!external_auth) return (false);
+  if (!external_auth) {
+    delayFailedLocalAuth(user, password);
+    return (false);
+  }
 
   /* Now let's check the user by using LDAP (if available) */
   if (checkLDAPAuth(user, password, group)) {
@@ -2234,6 +2302,8 @@ bool Ntop::checkUserPassword(const char* user, const char* password,
   if (checkRadiusAuth(user, password, group)) {
     return (true);
   }
+
+  delayFailedLocalAuth(user, password);
 
   return (false);
 }
@@ -2361,7 +2431,7 @@ bool Ntop::resetUserPassword(char* username, char* old_password,
                              char* new_password,
                              const char* keep_session_id) {
   char key[CONST_MAX_LEN_REDIS_KEY];
-  char password_hash[33];
+  char password_hash[NTOP_PASSWORD_HASH_LEN];
   char group[NTOP_GROUP_MAXLEN];
 
   if ((old_password != NULL) && (old_password[0] != '\0')) {
@@ -2375,7 +2445,8 @@ bool Ntop::resetUserPassword(char* username, char* old_password,
   }
 
   snprintf(key, sizeof(key), CONST_STR_USER_PASSWORD, username);
-  mg_md5(password_hash, new_password, (char *) NULL);
+  if (!PasswordHash::create(new_password, password_hash, sizeof(password_hash)))
+    return (false);
 
   users_m.lock(__FILE__, __LINE__);
 
@@ -2859,7 +2930,7 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
                    bool allow_pcap_download, bool allow_historical_flows,
                    bool allow_alerts, char* allowed_host_pools) {
   char key[CONST_MAX_LEN_REDIS_KEY];
-  char password_hash[33];
+  char password_hash[NTOP_PASSWORD_HASH_LEN];
   char new_user_id_buf[8];
   u_int8_t new_user_id = 0;
 
@@ -2870,6 +2941,9 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
 
   /* Reserved username (see checkUserPassword) */
   if (!strcmp(username, NTOP_NOLOGIN_USER)) return (false);
+
+  if (!PasswordHash::create(password, password_hash, sizeof(password_hash)))
+    return (false);
 
   users_m.lock(__FILE__, __LINE__);
 
@@ -2945,7 +3019,6 @@ bool Ntop::addUser(char* username, char* full_name, char* password,
   ntop->getRedis()->set(key, (char*)host_role, 0);
 
   snprintf(key, sizeof(key), CONST_STR_USER_PASSWORD, username);
-  mg_md5(password_hash, password, (char *) NULL);
   ntop->getRedis()->set(key, password_hash, 0);
 
   users_m.unlock(__FILE__, __LINE__);

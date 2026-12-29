@@ -85,6 +85,10 @@ redis-cli del ntopng.user.admin.password
 
 After restarting ntopng, you can login with the default ntopng credentials (admin, admin).
 
+This is also needed if you go back to ntopng 7.0 or older. Newer versions store the passwords
+with a salted and slow hash (PBKDF2) instead of MD5, and older versions cannot check it. The MD5
+of an existing user is replaced when this user logs in.
+
 ::: warning
 Some browser plugins that perform JavaScript blocking may interfere with the login.
 Sometimes adding an exception for ntopng is not enough. Try to disable them before
