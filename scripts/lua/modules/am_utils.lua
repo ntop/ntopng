@@ -963,6 +963,21 @@ end
 
 -- ##############################################
 
+-- @brief Write an unknown value for a speedtest metric that was not measured
+-- RRD drops a point written more than 2 steps after the previous one: without this,
+-- the first good upload/latency after some failed tests is lost
+local function appendUnknownSpeedtestMetric(schema_name, host, metric, when)
+    if ts_utils.getDriverName() == "rrd" then
+        ts_utils.append(schema_name, {
+            ifid = getSystemInterfaceId(),
+            host = host.host,
+            [metric] = "U"
+        }, when)
+    end
+end
+
+-- ##############################################
+
 function am_utils.run_am_check(when, all_hosts, granularity)
     local hosts_am = {}
     local resolved_unreachable_hosts = {}
@@ -1069,6 +1084,8 @@ function am_utils.run_am_check(when, all_hosts, granularity)
                 end
 
                 ts_utils.append(_am_schema, ts_data, when)
+            elseif host.measurement == "speedtest" then
+                appendUnknownSpeedtestMetric("am_host:upload_" .. str_granularity, host, "speed", when)
             end
 
             if info.latency ~= nil then
@@ -1132,6 +1149,11 @@ function am_utils.run_am_check(when, all_hosts, granularity)
                     metric = host.measurement,
                     value = 0
                 }, when)
+
+                if host.measurement == "speedtest" then
+                    appendUnknownSpeedtestMetric("am_host:upload_" .. str_granularity, host, "speed", when)
+                    appendUnknownSpeedtestMetric("am_host:latency_" .. str_granularity, host, "latency", when)
+                end
             end
         end
     end

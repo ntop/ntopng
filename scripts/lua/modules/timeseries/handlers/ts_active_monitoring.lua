@@ -125,6 +125,7 @@ local function addTopTimeseries(tags, tsOptions)
                     }
                 }
                 timeseries[#timeseries]['measure_unit'] = 'bps'
+                timeseries[#timeseries]['scale'] = i18n('active_monitoring_stats.upload_speed')
             elseif ts_information.schema == 'am_host:latency' then
                 -- Speedtest specialcase
                 am_schema_info = {

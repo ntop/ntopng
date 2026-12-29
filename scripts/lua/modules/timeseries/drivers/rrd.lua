@@ -304,6 +304,10 @@ end
 -- Converts a number (either decimal or integer) to a string
 -- in a format which is friendly for the subsequent call to rrd_update
 local function number_to_rrd_string(what, schema)
+   if what == "U" then
+      return what -- RRD unknown value (see am_utils.lua)
+   end
+
    local schema_name = schema and schema.name or 'unknown'
    local err_msg = ''
    what = tonumber(what)
