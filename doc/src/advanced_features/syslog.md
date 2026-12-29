@@ -12,7 +12,7 @@ lastUpdated: 2026-10-29T21:13:34+01:00
 ntopng can collect logs from external sources including IDS systems, Firewalls or
 hosts running a standard syslog server.
 
-Log collection from IDS systems like [Suricata](https://suricata-ids.org) can be
+Log collection from IDS systems like [Suricata](https://suricata.io) can be
 used to enrich ntopng with additional security-oriented information including *flow*
 metadata (extracted files is an example) and *alerts* detected by means of
 signature-based threat-detection algorithms. For further information about this use
@@ -62,14 +62,14 @@ Note:
 ## Logs Demultiplexing {#logs-demultiplexing}
 
 ntopng does its best to automatically detect the producer of each log message, and
-base on that parse the content and ingest all the contained information. However,
-in some cases, this is not explicitly specified in the message and an hint is required
+based on that parse the content and ingest all the contained information. However,
+in some cases, this is not explicitly specified in the message and a hint is required
 in order to figure out who is the producer of the log message and parse it correctly,
 especially when the same syslog stream contains log messages from multiple producers.
 This is usually not required with logs produced by IDS systems like Suricata for instance,
 however it is mandatory with some Firewalls supporting *Identity Management* like
-Fortinet and SonicWALL. For this reason, a *Syslog Log Producers* tab is available in the
-syslog interface in the web GUI, where it is possible to configure all syslog sources by
+Fortinet and SonicWALL. For this reason, a *Syslog Log Producers* section is available in the
+**Settings** tab of the syslog interface in the web GUI, where it is possible to configure all syslog sources by
 providing the source IP address or the device name (as they appear in the log) and the
 source type (e.g. Fortinet, or SonicWALL). Please note that some firewalls do not add
 the IP address and device name to the log, in that case it is possible to use `*`
@@ -80,7 +80,7 @@ as IP address, it will be used as default in case no configured IP is matching.
 Note:
 
 - adding or removing sources does *not* require an application restart
-- if the *Syslog Log Producers* tab does not happear, the *Identity Management*
+- if the *Syslog Log Producers* section does not appear, the *Identity Management*
   plugins are probably not installed or available
 
 ## Syslog Relay Configuration (Optional) {#syslog-relay-configuration-optional}
@@ -126,27 +126,31 @@ Please remember to *restart* the *rsyslog* service in order to apply the configu
 At this point the host should start sending syslog logs to ntopng.
 In order to instruct ntopng to treat those logs as coming from hosts in
 the monitored network, it is requested to specify the producer IP and
-producer type (in this case Host Log) under *Interface* -> *Syslog Log Producers*
+producer type (in this case Host Log) in the **Settings** tab of the syslog interface, under **Syslog Log Producers**,
 as explained in the *Logs Demultiplexing* section.
 
 Please note that it is also possible to change the severity level for
 controlling which log event should actually trigger an alert in ntopng
-under *Settings* -> *Syslog* -> *Edit* -> *Host Log* -> *Edit*.
+in **Settings › Behavioural Checks**, **Syslog** tab, by editing the *Host Log* check.
 
 It's a common practice to setup syslog ingestion for (important) hosts in the
 monitored network. In this case it is convenient to have alerts generated in
 the same interface (the syslog interface should be used otherwise) where network
 traffic for the corresponding host is analysed. This is possible by configuring
-the syslog interface as companion interface under *Interface* -> *Settings* -> *Companion Interface*.
+the syslog interface as companion interface under the **Settings** tab of the interface, **Companion Interface**.
 
 ## Network Syslog Ingestion {#network-syslog-ingestion}
 
 ntopng can ingest syslog messages from network devices and hosts, including
 routers, switches, firewalls, servers, and other syslog capable applications.
 The collector receives messages, evaluates configured ingestion rules, and
-stores accepted events in ClickHouse (thus an enterprise M or greater license, and clickhouse are needed. Start ntopng with `-F clickhouse`). By navigating to the menu entry Network and clicking on **Syslog** page lets operators
-configure those rules and inspect the ingested events.
-ntopng Enterprise XL and clickhouse are required.
+stores accepted events in ClickHouse.
+The **Alerts › Syslog** page lets operators configure those rules and inspect the ingested events
+(see [Syslog](/ui_guide/alerts/syslog_config.md)).
+::: info
+ntopng Enterprise XL with ClickHouse enabled (`-F clickhouse`) is required, and **Experimental Features** must be
+enabled in **Settings › Preferences › User Interface**.
+:::
 
 ### Architecture and setup {#architecture-and-setup}
 

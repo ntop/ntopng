@@ -109,8 +109,7 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 
 | Page | What it is for |
 |---|---|
-| [REST API](/ui_guide/dev/rest_api.md) | List and test the ntopng REST endpoints |
-| [MCP](/ui_guide/dev/mcp.md) | List the tools of the ntopng MCP server with their parameters and annotations. |
+| [Documentation](/ui_guide/dev/documentation.md) | List and test the ntopng REST endpoints, and list the MCP tools for AI assistants |
 | [Catalog](/ui_guide/dev/catalog.md) | Reference of behavioural checks, alert and flow status definitions, timeseries and directories (read-only tables with search and sort) |
 | [ClickHouse Explorer](/ui_guide/dev/clickhouse_explorer.md) | Run read-only SQL queries on the ClickHouse flows and alerts database |
 
@@ -127,8 +126,10 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 | Page | What it is for |
 |---|---|
 | [nAnalyst](/ui_guide/nanalyst/nanalyst.md) | AI chat assistant: ask questions about flows, hosts and alerts in plain language, with history, tools catalog and evidence panel |
+| [Skills](/ui_guide/nanalyst/ai_skills.md) | The playbooks nAnalyst follows: read, write and switch them on or off |
 | [Analyst Pipeline](/ui_guide/nanalyst/analyst_pipeline.md) | AI-generated multi-step SQL investigation playbooks on historical flows, saved and run on a time range |
 | [AI Policy](/ui_guide/nanalyst/ai_policy.md) | Create and manage plain-language detection policies that an LLM turns into SQL alerts |
+| [Investigations](/ui_guide/nanalyst/ai_investigations.md) | Questions nAnalyst answers on a schedule, with the report sent to a recipient |
 
 ## Details {#details}
 

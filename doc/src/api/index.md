@@ -9,8 +9,6 @@ lastUpdated: 2023-01-11T18:52:58+01:00
 - [RESTful API](/api/rest/index.md)
   - [RESTful API v2 Specification](/api/rest/api_v2.md)
   - [Examples v2](/api/rest/examples_v2.md)
-  - [RESTful API v1 Specification](/api/rest/api_v1.md)
-  - [Examples v1](/api/rest/examples_v1.md)
 - [Lua API](/api/lua_c/index.md)
   - [ntop Lua Object](/api/lua_c/ntop/index.md)
   - [interface Lua Object](/api/lua_c/interface/index.md)

@@ -133,8 +133,8 @@ Learning Period**, **Status Post Learning Period**). With the
 an alert. Administrators change the status of a service from its actions menu; after
 [Delete Services](#delete-services) the map learns the services again from new traffic.
 The graph draws at most 2500 services: a warning icon appears when there are more, use the filters to see the
-others. Background: [Service Map](https://www.ntop.org/ntop/whats-new-in-ntopng-keep-an-eye-to-lateral-movements/),
-[Periodicity Map](https://www.ntop.org/news/whats-new-in-ntopng-a-periodic-problem/).
+others. Background: [Service Map](https://www.ntop.org/whats-new-in-ntopng-keep-an-eye-to-lateral-movements/),
+[Periodicity Map](https://www.ntop.org/whats-new-in-ntopng-a-periodic-problem/).
 
 ## Related Pages {#related-pages}
 

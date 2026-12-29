@@ -59,7 +59,7 @@ Function codes are reported with their name and their numeric (decimal) value, e
 
 In the example above, an HMI polls the device by reading its discrete inputs, input registers and coils (`Read Discrete Inputs`, `Read Input Registers`, `Read Coils`), and occasionally writes a coil (`Write Single Coil`).
 
-The Modbus information is also available for the historical flows when flows are dumped to ClickHouse (see [Historical Flows](/flow_dump/clickhouse/historical_flows.md#historical-flows)): the historical flow details report the same *Modbus* tab.
+The Modbus information is also available for the historical flows when flows are dumped to ClickHouse (see [Historical Flows](/ui_guide/flows/db_explorer.md#historical-flows)): the historical flow details report the same *Modbus* tab.
 
 Finally, the server of a Modbus flow (i.e. the PLC or field device) is marked with the *OT Server* tag (see [Tags](/basic_concepts/tags.md#tags)). The tag can be used, for instance, to list all the Modbus devices in the *Hosts* page, by selecting *OT Server* in the *Tags* filter:
 

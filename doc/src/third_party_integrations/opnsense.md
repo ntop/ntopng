@@ -14,7 +14,7 @@ or using the command line. In both cases the ntop repository for FreeBSD should 
 configured as described at <https://www.ntop.org/support/documentation/software-installation/>.
 
 ::: warning
-ntopng will create files on your OPNsense device to store traffic data. If you have a device with limited disk space, please configure ntopng to store only a few timeseries to disk othewise you might fill all the available disk space and make your system unstable.
+ntopng will create files on your OPNsense device to store traffic data. If you have a device with limited disk space, please configure ntopng to store only a few timeseries to disk otherwise you might fill all the available disk space and make your system unstable.
 :::
 
 ## Repository Configuration {#repository-configuration}

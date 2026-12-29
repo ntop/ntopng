@@ -5,7 +5,7 @@ outline: [2, 3]
 tab_param: page
 tabs: ["table|Table", "map|Map", "overview|Overview", "interfaces|Interfaces", "rules|Rules", "usage|Usage", "topology|Topology", "interfaces-similarity|Interface Similarity"]
 filter_syntax: value
-filters: ["snmp_admin_status|Admin. Status|", "snmp_status|Oper. Status|", "snmp_if_type|Interface Type|", "err_counters_filter|Errors Filter|errors=Interfaces With Errors;discards=Interfaces With Discards;errors_or_discards=Interfaces With Errors/Discards", "roles|Roles|"]
+filters: ["snmp_admin_status|Admin Status|", "snmp_status|Operational Status|", "snmp_if_type|Interface Type|", "err_counters_filter|Errors Filter|errors=Interfaces With Errors;discards=Interfaces With Discards;errors_or_discards=Interfaces With Errors/Discards", "roles|Roles|"]
 ---
 
 # SNMP Devices {#snmp-monitoring}
@@ -232,8 +232,8 @@ To find polling problems:
 
 A growing number of late devices means the poller is overloaded: too many devices, slow or high-latency links,
 slow SNMP agents, high CPU on the ntopng host, or disk/database I/O bottlenecks. Best practices:
-[advanced SNMP monitoring](https://www.ntop.org/ntopng/advanced-snmp-monitoring-with-ntopng/),
-[monitoring network devices with SNMP](https://www.ntop.org/ntopng/monitoring-network-devices-with-ntopng-and-snmp/).
+[advanced SNMP monitoring](https://www.ntop.org/advanced-snmp-monitoring-with-ntopng/),
+[monitoring network devices with SNMP](https://www.ntop.org/monitoring-network-devices-with-ntopng-and-snmp/).
 
 ## Related Pages {#related-pages}
 

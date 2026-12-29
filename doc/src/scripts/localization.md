@@ -99,7 +99,7 @@ Dots `.` are allowed in strings to be localized. Dots are treated as separators 
 1. Key `s` is looked up into the localization table. The value of `s` is expected to be another table.
 2. Key `t` is looked up into the table found as the value for key `s`.
 
-A script can extend ntopng localization tables. Extension is done using Lua files placed under script sub-directory `./locales`. Lua files contain localization tables. Each file must have the name of one of the ntopng supported languages and it must return a Lua table. For example, to extend the ntopng English localization file a script can use an `en.lua` file as shown [here](https://github.com/ntop/ntopng/tree/dev/scripts/scripts/example/locales). Script localization tables are automatically merged with ntopng localization tables.
+A script can extend ntopng localization tables. Extension is done using Lua files placed under script sub-directory `./locales`. Lua files contain localization tables. Each file must have the name of one of the ntopng supported languages and it must return a Lua table. For example, to extend the ntopng English localization file a script can use an `en.lua` file structured as the [ntopng ones](https://github.com/ntop/ntopng/tree/dev/scripts/locales). Script localization tables are automatically merged with ntopng localization tables.
 
 ### Parameters {#parameters}
 

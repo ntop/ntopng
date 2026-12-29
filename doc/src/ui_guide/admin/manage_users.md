@@ -133,7 +133,7 @@ The user, with its preferences and token, is lost and cannot be restored.
 To show each user only their own part of the traffic (e.g. customers sharing one SPAN port), restrict
 non-privileged users with **Allowed Interface** and **Allowed Networks**: they see only the hosts and flows
 of those networks, live and historical. Examples in the
-[multitenancy blog post](https://www.ntop.org/ntopng/using-multitenancy-in-ntopng/).
+[multitenancy blog post](https://www.ntop.org/using-multitenancy-in-ntopng/).
 
 ## Related Pages {#related-pages}
 - [Preferences](/ui_guide/index.md): global settings of ntopng, including authentication.

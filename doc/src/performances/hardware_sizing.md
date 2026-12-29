@@ -13,7 +13,7 @@ Indications on process, memory and disk required are given below for networks wi
 |  | Small Network | Medium Network | Large Network |
 |---|---|---|---|
 | Traffic | &lt; 100Mbps | Between 100Mbps and 1Gbps | Above 1Gbps |
-| Active Hosts | Hundredths | Thousands | Hundreds of thousands |
+| Active Hosts | Hundreds | Thousands | Hundreds of thousands |
 | Active Flows | Thousands | Hundreds of thousands | Millions |
 
 ::: info
@@ -29,4 +29,4 @@ On large networks, special extra configuration is required as explained in [Oper
 
 ## Disk {#disk}
 
-See [ntopng Disk Requirements for Timeseries and Flows](https://www.ntop.org/ntopng/ntopng-disk-requirements-for-timeseries-and-flows/).
+See [Disk Space Requirements](/basic_concepts/disk_space.md) and the blog post [ntopng Disk Requirements for Timeseries and Flows](https://www.ntop.org/ntopng-disk-requirements-for-timeseries-and-flows/).

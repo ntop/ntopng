@@ -9,7 +9,7 @@ lastUpdated: 2026-11-19T10:48:53+01:00
 ntopng can split and visualize the traffic into virtual sub-interfaces based on a specified criterion.
 This comes handy, for example, when a single nProbe instance is capturing flows from multiple
 NetFlow/sFLow Exporters. By default, ntopng would aggregate all the Exporters traffic together
-into one `tcp://...` interface, whereas by enabling the disaggregation by "Probe IP" ntopng
+into one `tcp://...` interface, whereas by enabling the disaggregation by "Exporter IP" ntopng
 will also create as many virtual interfaces as the Exporters, for example
 `tcp://...192.168.0.1` and `tcp://...192.168.2.20`.
 
@@ -27,11 +27,12 @@ Here is a summary of the available disaggregation criterion:
 - `VLAN Mismatch`: on packet interfaces, available only with [--local-networks-vlans](/basic_concepts/hosts.md#local-networks-vlans)
   (`-M`) and in place of `VLAN Id` (`-M` ignores the VLANs). Create one virtual interface with the packets discarded
   by `-M`, analysed with their VLAN Id.
-- `Probe IP`: on ZMQ, create a virtual interface for each %EXPORTER_IPV4_ADDRESS
-- `Interface`: on ZMQ, create a virtual interface for %INPUT_SNMP and another for %OUTPUT_SNMP.
+- `Exporter IP`: on ZMQ, create a virtual interface for each %EXPORTER_IPV4_ADDRESS
+- `Ingress/Egress Interface`: on ZMQ, create a virtual interface for %INPUT_SNMP and another for %OUTPUT_SNMP.
   A single flow will be *duplicated* on two virtual interfaces.
-- `Ingress Interface`: on ZMQ, create a virtual interface for each %INPUT_SNMP
-- `VRF Id`: on ZMQ, create a virtual interface for each %INGRESS_VRFID
+- `Ingress-only Interface`: on ZMQ, create a virtual interface for each %INPUT_SNMP
+- `Ingress VRF Id`: on ZMQ, create a virtual interface for each %INGRESS_VRFID
+- `Exporter IP + Ingress Interface`: on ZMQ, create a virtual interface for each pair of exporter and %INPUT_SNMP
 
 Most of them only work in ZMQ mode and require the relevant template field to be
 added to the nprobe options as explained in the [nprobe section].
@@ -60,4 +61,4 @@ overlapping filters.
 Changes will take effect only after a ntopng restart
 :::
 
-[nprobe section]: /using_with_nprobe.md#exported-flow-fields
+[nprobe section]: /using_with_other_tools/nprobe.md#exported-flow-fields

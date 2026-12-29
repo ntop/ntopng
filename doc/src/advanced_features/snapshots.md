@@ -17,15 +17,15 @@ This feature is available only from Enterprise M license.
 
 It is possible to use the Snapshot feature on the Alerts and Historical charts.
 
-To access the Snapshots feature, users have to click on the corresponding icon usually available on the filter bar, close to the selectable timeframe.
+To open the snapshots, select **Actions › Manage Snapshots** in the toolbar, next to the time range.
 
-![Snapshot icon](../img/advanced_features_snapshot_icon.png "Snapshot icon")
+![Manage Snapshots in the Actions menu](../img/advanced_features_snapshot_icon.png "Manage Snapshots in the Actions menu")
 
-After clicking on it, a manage Snapshots modal is going to pop up.
+The Manage Snapshots dialog opens.
 
 ![ntopng Add Snapshot](../img/advanced_features_add_snapshot.png "ntopng Add Snapshot")
 
-With the Add Snapshot it's possible to save the current filter set, using a customizable name.
+The first tab saves the current filters and time range under a name of your choice.
 
 ![ntopng Manage Snapshots](../img/advanced_features_manage_snapshots.png "ntopng Manage Snapshots")
 

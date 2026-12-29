@@ -41,7 +41,7 @@ The page and the exports follow the time range and the filters you set. When a f
 Four tiles at the top. A tile is red with a warning triangle when there is something to fix, green with a tick when there is nothing. Click a tile to open the list behind it in a new tab.
 
 Non-PQ Flows
-: Number of flows that do **not** use a post-quantum key exchange, and their share of all flows. Opens the [Historical Flows](/flow_dump/clickhouse/historical_flows.md) of those flows.
+: Number of flows that do **not** use a post-quantum key exchange, and their share of all flows. Opens the [Historical Flows](/ui_guide/flows/db_explorer.md) of those flows.
 
 Active Non-PQC Hosts
 : Local hosts that have a non post-quantum flow right now. Opens the Hosts list filtered on them. These are the first ones to migrate.
@@ -143,5 +143,5 @@ The **Post-Quantum State** filter and the historical flows use these states:
 ## Related Pages {#related-pages}
 
 - [Asset Details](/ui_guide/details/asset_details.md#tab-pqc): the PQC status of one device.
-- [Historical Flows](/flow_dump/clickhouse/historical_flows.md): the flows behind every chart and tile.
+- [Historical Flows](/ui_guide/flows/db_explorer.md): the flows behind every chart and tile.
 - [Assets Inventory](/ui_guide/if_stats/assets.md): hosts tagged **Non-PQC Compliant**.

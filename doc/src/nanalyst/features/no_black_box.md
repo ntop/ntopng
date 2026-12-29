@@ -15,7 +15,7 @@ A core design principle of nAnalyst is that every answer must be verifiable. Unl
 
 Every chat response includes an evidence log — a structured record of:
 
-- **Tools called** — which of the 25+ domain tools were invoked and in what order
+- **Tools called** — which [tools](/nanalyst/tools_and_licensing.md) were invoked and in what order
 - **SQL executed** — the exact ClickHouse queries run against your data
 - **Raw results** — the data returned by each tool call before summarisation
 - **Reasoning steps** — the agent's intermediate conclusions as it assembled the answer

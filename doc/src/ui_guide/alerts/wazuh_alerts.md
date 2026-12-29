@@ -21,10 +21,10 @@ ntopng collects the alerts of [Wazuh](https://wazuh.com), an open-source SIEM an
 | **Requirements** | Flows dump to ClickHouse enabled (`-F clickhouse`), Wazuh enabled in Preferences, Wazuh alerts forwarded to ntopng. Only administrators can add, edit or delete rules and exceptions, and see the Notifications tab |
 
 ::: info
-Enable the integration in **Settings › Preferences › External Integrations › Wazuh**, then forward the Wazuh alerts to ntopng as described in [Wazuh Alerts Collection](/third_party_integrations/wazuh.md#wazuh-alerts-collection). Until then the page shows **Feature Not Available**, as in the screenshot below. The menu entry is hidden without the license or the ClickHouse dump.
+Enable the integration in **Settings › Preferences › External Integrations › Wazuh**, then forward the Wazuh alerts to ntopng as described in [Wazuh Alerts Collection](/third_party_integrations/wazuh.md#wazuh-alerts-collection). Until then the page shows **Feature Not Available**. The menu entry is hidden without the license or the ClickHouse dump.
 :::
 
-![Wazuh Alerts](../../img/ui_guide/ui-wazuh_alerts.png "Feature Not Available: Wazuh is not enabled on this system")
+![Wazuh Alerts](../../img/ui_guide/ui-wazuh_alerts.png "Wazuh Alerts, Overview tab")
 
 ## What You See {#what-you-see}
 
@@ -69,6 +69,12 @@ The Wazuh alerts received from the Wazuh manager and stored in ClickHouse. Use t
 **Min Level** lists **All Levels** and every Wazuh level from 0 to 16 with its name (e.g. "12 - High Importance Event"). The other filters list the values of the alerts in the selected time range (the 200 most frequent), with the number of alerts of each one; type in the filter to search a value. A filter shows only the alerts with exactly that value. **Networks** lists the local networks configured in ntopng (the IPv4 ones, shown when there are at least two): it keeps the alerts with the agent, the source or the destination address in that network, as in the [Live Flows](/ui_guide/flows/active_flows.md). **Clear filters** removes them all. The links of the Overview and of the Agents tab open this tab with the filters already set.
 
 Columns: **Rule ID**, **Timestamp**, **Level**, **Description**, **Agent Name**, **Agent IP**, **Source IP**, **Source Port**, **Destination IP**, **Destination Port**, **Username**, **Domain** and **Command**. Empty values are shown blank. The page can be opened with a search already applied (e.g. from a host page).
+
+### Find Similar Alerts {#find-similar}
+
+Open the menu next to the **Info** button of a row and choose **Find Similar**: the table shows only the alerts of the selected time range that look like that one, the most similar first. Use it to see if the same thing happened before, or on other machines, even when names, addresses or times in the log are different.
+
+The **Similarity** column says how much the description and the log (its first 1024 characters) are alike: 100% means identical, alerts below 50% are not listed. The alert you started from is in the list too, when it is in the time range. The other filters still apply. Remove **Similar To** from the filters above the table to go back to all the alerts.
 
 ### Alert Details {#alert-details}
 

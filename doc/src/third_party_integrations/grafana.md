@@ -15,5 +15,5 @@ When using ClickHouse as the timeseries backend, ntopng provides a built-in Graf
 dashboard that can be downloaded directly from the ntopng Preferences page. See the
 [Timeseries](/basic_concepts/timeseries.md#basicconceptstimeseries) page for details on how to download and import the dashboard.
 
-For additional Grafana dashboard examples and configuration templates, refer to the
-[ntopng Grafana repository](https://github.com/ntop/ntopng/tree/dev/grafana) on GitHub.
+The dashboards are also available in the
+[ntopng repository](https://github.com/ntop/ntopng/tree/dev/httpdocs/misc/grafana) on GitHub.

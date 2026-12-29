@@ -13,5 +13,5 @@ With UDP-based protocols it is not possible to implement a "generic" QoE measure
 
 In particular:
 
-- QUIC streams cn be monitored only when the [spin bit](https://blog.apnic.net/2018/05/11/explicit-passive-measurability-and-the-quic-spin-bit/) is set.
-- RTP streams are monitored calculaing a [pseudo-MOS](https://en.wikipedia.org/wiki/Mean_opinion_score) as in [nProbe RTP plugin](https://www.ntop.org/guides/nprobe/plugins/rtp.html).
+- QUIC streams can be monitored only when the [spin bit](https://blog.apnic.net/2018/05/11/explicit-passive-measurability-and-the-quic-spin-bit/) is set.
+- RTP streams are monitored calculating a [pseudo-MOS](https://en.wikipedia.org/wiki/Mean_opinion_score) as in [nProbe RTP plugin](https://www.ntop.org/guides/nprobe/plugins/rtp.html).

@@ -20,7 +20,7 @@ To access these settings, jump to *Settings* -> *Preferences* -> *Timeseries*
 
 The resolution of data depends on the actual timeseries type. For example, the
 network interfaces traffic is usually recorded with a 1 second resolution, whereas the
-hosts L7 protocols data usually have 5 minutes resolution. Moreover, in same cases (e.g. RRD),
+hosts L7 protocols data usually have 5 minutes resolution. Moreover, in some cases (e.g. RRD),
 the resolution of the data depends on how old is the data.
 
 ## RRD Driver {#rrd-driver}
@@ -34,7 +34,7 @@ Querying a single data series is efficient since the data is contained into a si
 while performing more complex queries on multiple data series (e.g. when trying to determine
 the top protocols) can take some time. Moreover RRD has shown some limitations when writing
 a large volume of data, usually leading to gaps in the timeseries data points. With a large
-volume of data, the use of InfluxDB is suggested.
+volume of data, the use of ClickHouse is suggested (or InfluxDB, when ClickHouse is not available).
 
 
 <a id="influxdb-driver"></a>
@@ -46,7 +46,7 @@ Since database communication happens via the network, the server can also be loc
 on an external host.
 
 ::: info
-ntopng supports InfluxDB version 1.x (no 2.x series) and the minimum supported version is 1.5.1
+ntopng supports InfluxDB 1.x (1.5.1 or later). InfluxDB 2.x works through its 1.x compatible API, see [Using InfluxDB 2.x](#using-influxdb-2-x).
 :::
 
 ![InfluxDB Preferences](../img/basic_concepts_influxdb_settings.png "InfluxDB Preferences")
@@ -59,7 +59,7 @@ Here is an overview of the features ntopng provides:
 InfluxDB is really suitable to export high frequency data due to the high insertion
 throughput. For this reason it's possible to increase the timeseries resolution to
 get more detailed historical data. This can be configured from the
-"L7 Application Resolution" preference.
+**Timeseries Resolution** preference.
 
 ::: warning
 Increasing the timeseries resolution involves more buffering into ntopng. This
@@ -83,10 +83,8 @@ timeseries [Data Retention](/ui_guide/admin/preferences.md#data-retention).
 
 ::: info
 It is possible to review the current InfluxDB storage size used by ntopng from the
-"Runtime Status" page.
+[InfluxDB Status](/ui_guide/health/influxdb_status.md) page.
 :::
-
-InfluxDB status can be monitored using the InfluxDB Monitor.
 
 ### Authentication {#authentication}
 
@@ -95,9 +93,9 @@ InfluxDB supports HTTP/HTTPS authentication. To enable HTTP/HTTPS authentication
 To enable InfluxDB authentication follow the steps highlighted at <https://github.com/influxdata/influxdb/issues/8824#issuecomment-329746475>.
 
 ::: info
-ntopng creates retention policies and continuous queries. This requires an InfludDB user with admin privileges. It is not possible for non-admin users to create retention policies (<https://stackoverflow.com/a/45656074>).
+ntopng creates retention policies and continuous queries. This requires an InfluxDB user with admin privileges. It is not possible for non-admin users to create retention policies (<https://stackoverflow.com/a/45656074>).
 
-Therefore, an admin user is required the first time ntopng is set up to use InfluxDB to allow creation of retention policies and continuous queries. Once the database has been created, a non-privileged user can used.
+Therefore, an admin user is required the first time ntopng is set up to use InfluxDB to allow creation of retention policies and continuous queries. Once the database has been created, a non-privileged user can be used.
 :::
 
 ### Using InfluxDB 2.x {#using-influxdb-2-x}
@@ -146,7 +144,7 @@ The following steps describe how to set this up.
 2. In ntopng, go to *Settings* -> *Preferences* -> *Timeseries* and configure
    the following fields:
 
-   - *Timeseries Driver*: select `InfluxDB 1.x`.
+   - *Timeseries Driver*: select `InfluxDB 1.x/2.x`.
    - *InfluxDB URL*: the URL of the InfluxDB 2.x REST API (by default,
      `http://localhost:8086`).
    - *InfluxDB Database*: the name of the bucket created for ntopng (e.g.
@@ -230,31 +228,24 @@ limits. Such limits usually are:
 
 Moreover, having a lot of timeseries usually means slower query time.
 
-![InfluxDB Preferences](../img/basic_concepts_timeseries_to_enable.png)
+![Local hosts timeseries preferences](../img/basic_concepts_timeseries_to_enable.png "Local Hosts Timeseries Preferences")
 
 Enabling a "Traffic" timeseries usually has little impact on the performance. On the
 other hand, enabling the "Layer-7 Applications" (in particular for the local hosts)
 has a high impact since there are many protocols and timeseries must be processed
 for each of them.
 
-It is possible to skip timeseries generation for a specific network interface
-from the interface settings page. By disabling timeseries generation on a network
-interface, no timeseries data will be written for the interface itself and for
-all the local hosts belonging to it.
-
-![Per Interface Settings](../img/basic_concepts_timeseries_to_enable_interface.png)
-
 ntopng also provides timeseries on other traffic elements such as Autonomous Systems,
 Countries, VLANs and so on, which can be enabled independently.
 
-![InfluxDB Preferences](../img/basic_concepts_timeseries_to_enable_2.png)
+![Other timeseries preferences](../img/basic_concepts_timeseries_to_enable_2.png "Other Timeseries Preferences")
 
 ## Network Matrix Timeseries {#network-matrix-timeseries}
 
 ::: info
 Network Matrix is not available in the community edition.
 
-ntopng can store timeseries for communicatins across local networks, called Network Matrix.
+ntopng can store timeseries for communications across local networks, called Network Matrix.
 :::
 
 It represent the traffic done between Local Networks (can be added to ntopng using the `-m` option in the configuration file), both sent and received.

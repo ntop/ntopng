@@ -81,7 +81,7 @@ cento -i zc:eth1@[0-3] -A --direct-monitor
 ```
 
 This eliminates aggregation overhead and enables parallel processing across multiple
-ntopng interafaces.
+ntopng interfaces.
 
 ## Data Encryption {#data-encryption}
 

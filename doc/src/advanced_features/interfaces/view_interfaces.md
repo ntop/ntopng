@@ -28,15 +28,15 @@ Interfaces that are part of a view must also be specified separately as physical
 means that you cannot omit the -i en0 -i en4 from the example above.
 :::
 
-A convenient way to create a view of all the other network interfaces is to use the `view:all` identified:
+A convenient way to create a view of all the other network interfaces is to use the `view:all` identifier:
 
 ```bash
 ntopng -i tcp://127.0.0.1:5556 -i tcp://127.0.0.1:5557 -i view:all
 ```
 
 Upon successful startup, ntopng shows, in the top toolbar ‘Interfaces’ menu, the interface view together
-with other physical interfaces. An eye is show next to each view, which can be clicked and selected as if it
-was a physical interface.
+with the other interfaces. A stack icon is shown next to each view, which can be selected as if it
+were a physical interface.
 
 ![View Interfaces Dropdown](../../img/advanced_features_view_ifaces_dropdown.png "The Interfaces Dropdown Menu in the Top Toolbar")
 

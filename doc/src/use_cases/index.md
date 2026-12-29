@@ -1,6 +1,6 @@
 ---
 title: "Use Cases"
-description: "Here is a list of common ntopng use cases. Each use case contains detailed instuctions on how"
+description: "Here is a list of common ntopng use cases. Each use case contains detailed instructions on how"
 outline: [2, 3]
 lastUpdated: 2023-02-02T16:13:03+01:00
 ---
@@ -9,7 +9,7 @@ lastUpdated: 2023-02-02T16:13:03+01:00
 
 # Use Cases {#use-cases}
 
-Here is a list of common ntopng use cases. Each use case contains detailed instuctions on how
+Here is a list of common ntopng use cases. Each use case contains detailed instructions on how
 to setup ntopng to solve it.
 
 - [Mikrotik](/use_cases/mikrotik.md)

@@ -932,69 +932,21 @@ Response:
 *curl*
 
 ```bash
-curl -u admin:admin -H "Content-Type: application/json" -d '{"ifid": "0", "status": "historical-flows", "epoch_begin": 1590710400, "epoch_end": 1590796800}' http://localhost:3000/lua/rest/v2/get/alert/ts.lua
+curl -u admin:admin "http://localhost:3000/lua/rest/v2/get/flow/alert/ts.lua?ifid=0&status=historical&epoch_begin=1590710400&epoch_end=1590796800"
 ```
 
-Response:
+Response (each entry of `data` is a time in milliseconds and the number of alerts):
 
 ```json
 {
-  "rsp": {
-      "1590710400": [
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        37,
-        3,
-        4,
-        6,
-        13,
-        9,
-        0,
-        15,
-        0,
-        3,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        0
-      ],
-      "1590796800": [
-        0,
-        0,
-        1,
-        0,
-        0,
-        2,
-        0,
-        0,
-        0,
-        1,
-        0,
-        0,
-        0,
-        16,
-        0,
-        0,
-        3,
-        34,
-        48,
-        13,
-        0,
-        0,
-        2,
-        0
-      ]
-  },
   "rc": 0,
-  "rc_str": "OK"
+  "rc_str": "OK",
+  "rc_str_hr": "Success",
+  "rsp": {
+    "series": [
+      { "data": [[1590710400000, 37], [1590713856000, 13], [1590717312000, 9]] }
+    ]
+  }
 }
 ```
 
@@ -1575,5 +1527,5 @@ Response:
 Using the session:
 
 ```bash
-curl --cookie "user=admin; session=3ff5cf2aba7168e9ef955c20291a9ad4" "http://192.168.1.1:3000/lua/rest/get/interface/data.lua?ifid=1"
+curl --cookie "user=admin; session=3ff5cf2aba7168e9ef955c20291a9ad4" "http://192.168.1.1:3000/lua/rest/v2/get/interface/data.lua?ifid=1"
 ```

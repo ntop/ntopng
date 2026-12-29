@@ -11,11 +11,10 @@ allow them, for example, to trigger custom alerts or provide new data visualizat
 in ntopng.
 
 Scripts can contain different resources, for example [localization files], [custom pages]
-and [Checks]. The [Checks] are used to implement logic such as the triggering of alerts when a certain even occurs.
+and [Checks]. The [Checks] are used to implement logic such as the triggering of alerts when a certain event occurs.
 
 For an extensive discussion on how to develop new scripts check out the [scripts section] .
 
-[alert definitions]: ../scripts/alert_definitions.html
 [checks]: /ui_guide/dev/catalog.md#tab-checks
 [custom pages]: /scripts/overview.md
 [localization files]: /scripts/localization.md

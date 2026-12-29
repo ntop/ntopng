@@ -20,8 +20,8 @@ a tuning is required. Those indicators are discussed below.
 
 ## Red Badges {#red-badges}
 
-Sometimes, badges shown in the bottom-right corner of ntopng can turn
-into red. A red hosts badge indicates ntopng has not enough room to
+Sometimes, badges shown in the top bar of ntopng can turn
+red. A red hosts badge indicates ntopng has not enough room to
 handle all the hosts. Similarly, a red flows badge indicates ntopng has
 not enough room to handle all the flows.
 
@@ -38,8 +38,7 @@ For example, assuming that ntopng has, on average, 10000 hosts and
 
 When ntopng drops packets, it means that it cannot keep up with the
 rate at which packets are entering the NIC being monitored. One first
-check to perform is to disable the "Idle Local Hosts Cache" preference from the
-ntopng "Cache Settings", which has an high impact on the packet capture
+check to perform is to disable the **Idle Local Hosts Cache** preference (Settings › Preferences › Cache Settings), which has a high impact on the packet capture
 thread due to its interactions with Redis for newly created hosts.
 
 If the above change does not solve the packet drops issue, one should
@@ -61,4 +60,4 @@ back into a single interface, check out
 
 We recommend the user interested in fine-tuning ntopng to refer to
 this blog post for additional tips and tricks:
-<https://www.ntop.org/ntopng/best-practices-for-running-ntopng/>.
+<https://www.ntop.org/best-practices-for-running-ntopng/>.

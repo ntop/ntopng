@@ -9,8 +9,8 @@ lastUpdated: 2025-04-14T11:43:11+02:00
 With TCP-based protocol such as TLS and SSH, QoE is computed based on the following metrics:
 
 - RTT (Round-Trip Time)
-- Retrasmissions
+- Retransmissions
 - Packet Lost
 - Jitter
 
-The above metrics are computed continuously for the duration of the flow and not just at the flow start durin the three-way handshake.
+The above metrics are computed continuously for the duration of the flow and not just at the flow start during the three-way handshake.

@@ -9,10 +9,9 @@ lastUpdated: 2022-01-19T09:53:29+01:00
 A pcap file containing packets matching a certain host can be generated on-the-fly by ntopng and streamed
 via web using a browser or by directly requesting endpoint `live_traffic.lua`.
 
-In order to download the pcap using the web GUI, click on the `pcap` hyperlink available on every host page and device
-page. You can control the pcap duration and set an optional BPF filter for further filtering packets.
+In order to download the pcap using the web GUI, click **Download pcap** on the host page, or select **Live capture** in the **⋮** menu of the interface page. You can control the pcap duration and set an optional BPF filter for further filtering packets.
 
-![Link for downloading the pcap file](../img/advanced_features_host_pcap_link.png "Link for downloading the pcap file")
+![Live Capture](../img/ui_guide/ui-interface-live-capture.png "Live capture dialog")
 
 The pcap file can also be downloaded directly through http, using a command line tool such as `wget` or `curl`.
 The direct URL for downloading the pcap is `http://<ntopng IP>:3000/lua/rest/v2/get/pcap/live_traffic.lua?ifid=<interface index>&host=<host IP>`.

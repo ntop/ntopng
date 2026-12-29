@@ -4,7 +4,6 @@ description: "ntopng Pro/Enterprise can be installed on pfsense using the comman
 outline: [2, 3]
 lastUpdated: 2024-12-30T09:27:41+01:00
 ---
-> (pfsenseintegration)=
 
 
 <a id="pfsenseintegration"></a>
@@ -17,7 +16,7 @@ repository (FreeBSD 14 for pfSense CE 2.7) as described at
 <https://packages.ntop.org/FreeBSD/>.
 
 ::: warning
-ntopng will create files on your pfSense device to store traffic data. If you have a device with limited disk space, please configure ntopng to store only a few timeseries to disk othewise you might fill all the available disk space and make your system unstable.
+ntopng will create files on your pfSense device to store traffic data. If you have a device with limited disk space, please configure ntopng to store only a few timeseries to disk otherwise you might fill all the available disk space and make your system unstable.
 :::
 
 ## Repository Configuration {#repository-configuration}
@@ -109,9 +108,9 @@ echo LICENSE_KEY > /usr/local/etc/ntopng.license
 ## ntopng Configuration {#ntopng-configuration}
 
 A sample ntopng configuration file is located under /usr/local/etc/ntopng/ntopng.conf.sample,
-please copy it to /usr/local/etc/ntopng.conf (it is recommended to keep the 'ntopng' user as
+please copy it to /usr/local/etc/ntopng/ntopng.conf (it is recommended to keep the 'ntopng' user as
 owner) and open it with the preferred editor in case the default settings should be modified.
-Add a new line with the *--community* option to run ntopng in Community mode.
+Without a license ntopng falls back to Community mode.
 
 ```bash
 cp /usr/local/etc/ntopng/ntopng.conf.sample /usr/local/etc/ntopng/ntopng.conf

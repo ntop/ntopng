@@ -1,6 +1,6 @@
 ---
 title: "Exporting Flows to Kafka"
-description: "Similar to other export methods such as ClickHouse and Elastic, you can instruct ntopng to export flows to Kakfa using the -F option. The format of this..."
+description: "Similar to other export methods such as ClickHouse and Elastic, you can instruct ntopng to export flows to Kafka using the -F option. The format of this..."
 outline: [2, 3]
 lastUpdated: 2025-02-12T16:12:50+01:00
 ---
@@ -9,7 +9,7 @@ lastUpdated: 2025-02-12T16:12:50+01:00
 
 # Exporting Flows to Kafka {#exporting-flows-to-kafka}
 
-Similar to other export methods such as ClickHouse and Elastic, you can instruct ntopng to export flows to Kakfa using the `-F` option. The format of this option is the following
+Similar to other export methods such as ClickHouse and Elastic, you can instruct ntopng to export flows to Kafka using the `-F` option. The format of this option is the following
 
 ```bash
 kafka;[<brokerIP[:<port>]]+;<topic>[;<kafka option>=<value>]+

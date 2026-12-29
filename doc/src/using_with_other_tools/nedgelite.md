@@ -25,16 +25,12 @@ nedgelite -q 0 -z tcp://ntopng-host:5556 -p tcp://ntopng-host:5557
 ntopng -i tcp://127.0.0.1:1234 --zmq-publish-events tcp://*:5557
 ```
 
-Please refer to the [nEdgeLite documentation](https://www.ntop.org/guides/nEdgeLite/ntopng_integration.html) for more
+Please refer to the [nEdgeLite documentation](https://www.ntop.org/guides/nedgelite/) for more
 details about the nEdgeLite configuration and ntopng integration.
 
-A different traffic policy can be configured for each pool of hosts (see [Host Pools](/ui_guide/if_stats/host_pools.md)) by selecting the pool to edit, in the dropdown icon ('Actions column'), click 'Manage Pool'
+A different traffic policy can be configured for each pool of hosts (see [Host Pools](/ui_guide/if_stats/host_pools.md)) by opening the menu of the pool in the **Actions** column of the *Network* › *Host/Network/MAC Pools* page and selecting **Edit Traffic Policy**.
 
 ![Manage Host Pool](../img/web_gui_interfaces_manage_pool.png "The Host Pool Page")
-
-then on the “key” button in the *Interface* > *Host/Network/MAC Pools* page to edit the selected pool.
-
-![Edit Host Pool Policy](../img/web_gui_interfaces_edit_host_pool_policy.png "The Edit Host Pool Page")
 
 The policies configuration includes a default policy, that can be Pass or Drop (Default Deny), and
 more specific rules that can be used to configure exceptions with respect to the default policy, including:

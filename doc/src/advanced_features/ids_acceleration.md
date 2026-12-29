@@ -30,7 +30,7 @@ where it is possible to toggle the *Push Alerted Hosts to PF_RING* flag.
 ![Push Alerted Hosts to PF_RING](../img/alerts_push_alerted_hosts_to_pfring.png "Push Alerted Hosts to PF_RING")
 
 With this setting enabled, ntopng notifies hosts for which there is an *engaged*
-alert to PF_RING, triggering the divertion of the traffic matching those hosts
+alert to PF_RING, triggering the diversion of the traffic matching those hosts
 to an IDS/IPS (or any other application running on top of PF_RING), which is
 otherwise discarded by default.
 

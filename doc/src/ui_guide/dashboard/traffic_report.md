@@ -118,7 +118,8 @@ Use **Clear filters** in **More Filters** to remove them all.
 |---|---|---|
 | **Name** | Name of the stored report. A date-based name is suggested. | `weekly-review` |
 
-**Save** stores the data currently shown on ntopng. It stays available after the flows expire.
+**Save** stores the data currently shown on ntopng. It stays available after the flows expire, until the
+reports [data retention](#data-retention) deletes it.
 
 ### Open Report {#open-report}
 
@@ -129,6 +130,8 @@ Use **Clear filters** in **More Filters** to remove them all.
 | **Order By** | Sort the list of saved reports, e.g. by **Date**. |
 | **Report Name** | The saved report to open. |
 
+Administrators see the reports saved by all the administrators. Other users see only their own.
+
 **Open** shows the report; **Delete** removes the chosen one; **Delete All** removes every saved
 report.
 
@@ -138,18 +141,22 @@ report.
 
 ### Download {#download}
 
-Saves the current report as a file on your computer. Nothing to fill in.
+Saves the current report as a JSON file on your computer, to keep a backup or to open it on another
+ntopng. Nothing to fill in.
 
 ### Upload {#upload}
 
 ![Upload](../../img/ui_guide/ui-traffic_report-upload.png "Upload dialog")
 
-Choose a file saved with **Download** in **Report File** and click **Open** to show it.
+Choose a file saved with **Download** in **Report File** and click **Open** to show it. The report is
+only shown: use **Save Report** to keep a copy on ntopng.
 
 ### Print Report {#print-report}
 
 Opens a print-friendly view of the report (no menu): print it, or save it as PDF from the
 browser print dialog.
+
+![Print Report](../../img/report-print.png "A report ready to be printed")
 
 ### New Template {#new-template}
 
@@ -159,18 +166,153 @@ browser print dialog.
 |---|---|---|
 | **Name** | Name of your template. | `SOC Morning Check` |
 
-**Save** creates an empty template and selects it. Needs Enterprise XL or higher.
+**Save** creates an empty template and selects it: fill it with the [Template Editor](#template-editor).
+Needs Enterprise XL or higher.
 
-### Template Editor {#template-editor}
+## Automatic Reports and Notifications {#automatic-reports-and-notifications}
 
-Shown with Enterprise XL and up, only on your own templates: the built-in ones cannot be
-changed. The pencil button next to **Actions** turns on **Edit Mode**, which shows:
+::: info
+Automatic reports need Enterprise L or higher.
+:::
 
-- **Add component** (plus icon): picks a chart, table or number box for the template;
-- **Delete template** (trash icon): asks for a confirmation, then removes the template;
-- on each component, move, resize, edit and remove.
+ntopng can build a report of the last 24 hours every night, for every interface. Turn on **Settings ›
+Preferences › Reports › Daily Reports Generation**.
+
+![Reports preferences](../../img/report-preferences-daily.png "Daily reports and their data retention")
+
+To skip an interface, turn off **Create Daily Reports** in the **Settings** tab of its
+[Interface](/ui_guide/if_stats/interface.md) page. It is on by default.
+
+![Interface setting](../../img/report-interface-preferences-daily.png "Create Daily Reports, in the interface settings")
+
+To be told when a report is ready, e.g. by email, create a recipient and a
+[notification](/ui_guide/alerts/notifications.md#how-it-works) with **Send** set to **Reports**.
+
+![Report notification](../../img/report-notifications-recipient.png "A notification for the reports")
+
+The message has a direct link to the report:
+
+![Report email](../../img/report-email-preview.png "Email sent when a daily report is ready")
+
+## Data Retention {#data-retention}
+
+ntopng deletes old reports, both saved by hand and automatic, so that they do not fill the disk. Set how
+many days to keep them in **Settings › Preferences › Reports › Reports Data Retention**.
+
+## Template Editor {#template-editor}
+
+::: info
+The template editor needs Enterprise XL or higher.
+:::
+
+Build your own report by choosing its widgets (charts, tables and number boxes). Create a template with
+[New Template](#new-template): it starts empty.
+
+![Empty template](../../img/report_editor_empty_template.png "A new, empty template")
+
+The pencil button next to **Actions** turns on the editor. It appears only on your own templates: the
+built-in ones cannot be changed.
+
+![Editor button](../../img/report_editor_button.png "The button of the template editor")
+
+In the editor you can:
+
+- **Add Widget** (plus icon): choose a widget from the list. It is added at the end of the template.
+- **Delete template** (trash icon): asks for a confirmation, then removes the template.
+- **Move** a widget: drag it to its new place.
+- **Edit** or **remove** a widget, with the buttons on it.
+
+![Widget list](../../img/report_editor_widgets.png "The widgets you can add")
+
+![Template with widgets](../../img/report_editor_sample.png "A template with some widgets")
+
+![Moving a widget](../../img/report_editor_drag.png "Drag a widget to move it")
+
+![Widget buttons](../../img/report_editor_widget_actions.png "The buttons of a widget in the editor")
+
+Every change is saved at once: there is no Save button in the editor.
+
+### Widget Settings {#widget-settings}
+
+![Widget settings](../../img/report_editor_edit.png "Settings of a widget")
+
+Edit a widget to change its title, its size (height and width) and its **Time Offset**, which shows the
+traffic of an earlier period, e.g. one week before, to compare it with the current one.
+
+**Advanced Settings** changes the data of the widget: the REST API address and its parameters, in JSON
+format. Special words are replaced when the report is built, e.g. `$IFID$` becomes the ID of the selected interface.
+
+![Advanced settings](../../img/report_editor_advanced_edit.png "Advanced settings of a widget")
+
+### Charts with Multiple Timeseries {#charts-with-multiple-timeseries}
+
+The **Interface Traffic** widget can draw several timeseries in the same chart,
+for instance the traffic of an Autonomous System (AS) next to the traffic of
+the whole interface. Add the widget, open its settings, enable Advanced Settings
+and list one entry per timeseries in the `ts_requests` section. Leave the
+other settings as they are.
+
+Each entry has a name of your choice (it only has to be unique in the widget) and:
+
+- `ts_schema`: the timeseries to draw, e.g. `iface:traffic` (interface traffic)
+  or `asn:traffic` (AS traffic). The full list is in [Metrics](/api/timeseries/metrics.md).
+- `ts_query`: what the timeseries refers to, as `name:value` pairs separated
+  by commas, using the tags listed for that timeseries (e.g. `ifid:$IFID$,asn:15169`
+  for AS 15169 on the interface selected in ntopng).
+- `tskey`: the main value of the query (the AS number, the interface ID, the host...).
+
+The example below draws AS 15169 (Google) and the whole interface in one chart:
+
+```json
+{
+  "url": "/lua/pro/rest/v2/get/timeseries/ts_multi.lua",
+  "url_params": {},
+  "post_params": {
+    "limit": 180,
+    "version": 4,
+    "ts_requests": {
+      "google": { "ts_schema": "asn:traffic",   "ts_query": "ifid:$IFID$,asn:15169", "tskey": "15169" },
+      "iface":  { "ts_schema": "iface:traffic", "ts_query": "ifid:$IFID$",           "tskey": "$IFID$" }
+    }
+  },
+  "source_type": "interface"
+}
+```
+
+Each line of the chart is named after its source (e.g. "AS15169 (Google LLC) - Sent",
+or the interface name) followed by the name of the value.
+
+Special entry names add one timeseries per item, using the same settings:
+
+- `$ANY_IFID$`: one timeseries per monitored interface.
+- `$ANY_EXPORTER$`: one timeseries per flow exporter (e.g. a router sending NetFlow).
+- `$ANY_NETWORK$`: one timeseries per local network.
+
+**Total instead of separate values.** Some timeseries contain more than one value,
+e.g. `asn:traffic` has the traffic sent and the traffic received by the AS.
+Add `"sum_series": true` to the entry to draw a single "Total" line with their
+sum; the statistics shown below the chart (average, 95th percentile, total) are
+computed on the sum too:
+
+```json
+"google": { "ts_schema": "asn:traffic", "ts_query": "ifid:$IFID$,asn:15169", "tskey": "15169", "sum_series": true }
+```
+
+Things to know when combining timeseries:
+
+- Timeseries can be stored with different resolutions (e.g. every second for the
+  interface traffic, every minute or every 5 minutes for an AS). In the same chart
+  all of them are shown with the coarsest one: every point of the chart covers the
+  same time for all the lines, so their values can be compared.
+- "Sent" and "Received" do not mean the same thing everywhere: for an AS they are
+  the traffic sent and received by the hosts of that AS, for an interface they
+  are the outgoing and incoming traffic seen by the interface. To compare an AS
+  with the interface, compare the AS total (`"sum_series": true`) with the
+  interface total (`iface:traffic`).
+- Values received are drawn below the zero line, values sent above it.
+
 
 ## Related Pages {#related-pages}
 
-- [Traffic Reports in detail](/flow_dump/clickhouse/reports.md): automatic reports, notifications, data retention and the template editor.
+- [REST API](/ui_guide/dev/documentation.md#tab-rest-api): the calls you can use in the advanced settings of a widget.
 - [Traffic Dashboard](/ui_guide/dashboard/traffic_dashboard.md): the same kind of charts, live.

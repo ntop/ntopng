@@ -1,12 +1,12 @@
 ---
 title: "Interfaces vs View Interfaces"
-description: "There are cases when multipe interfaces need to be aggregated together with the aim of performing traffic analyses on the aggregate."
+description: "There are cases when multiple interfaces need to be aggregated together with the aim of performing traffic analyses on the aggregate."
 outline: [2, 3]
 lastUpdated: 2025-02-14T18:12:37+01:00
 ---
 # Interfaces vs View Interfaces {#interfaces-vs-view-interfaces}
 
-There are cases when multipe interfaces need to be aggregated together with the aim of performing traffic analyses on the aggregate.
+There are cases when multiple interfaces need to be aggregated together with the aim of performing traffic analyses on the aggregate.
 
 For example, when RSS is used to process packets across multiple queues, a re-aggregation is useful to obtain visibility of the whole traffic and not just a subset of it.
 

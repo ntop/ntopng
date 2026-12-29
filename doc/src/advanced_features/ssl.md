@@ -31,9 +31,9 @@ Below you can find instructions on how to run ntopng with either a self signed o
 
 To create the self-signed certificate you need to install OpenSSL
 
-On Debian/Ubuntu: sudo apt-get install openssl
-OnRedHat/CentOS: sudo yum install openssl
-On OSX do: brew install openssl
+- Debian/Ubuntu: `sudo apt-get install openssl`
+- RedHat/RockyLinux: `sudo dnf install openssl`
+- macOS: `brew install openssl`
 
 ### From Source Code {#from-source-code}
 
@@ -59,9 +59,9 @@ Then start ntopng.
 
 Please find below the steps to generate a certificate manually.
 The certificate should be installed under the ntopng `share` directory, usually located at `/usr/share/ntopng` or at `/usr/local/share/ntopng`.
-The next instructions assume it's located at `/usr/local/share/ntopng`.
+The next instructions assume it's located at `/usr/share/ntopng`.
 
-#### Ubuntu and Centos {#ubuntu-and-centos}
+#### Linux {#ubuntu-and-centos}
 
 ```bash
 cd /tmp/
@@ -86,7 +86,7 @@ ntopng
 
 ## CA CERTIFICATE [ Let's Encrypt ] {#ca-certificate-let-s-encrypt}
 
-Please read <https://www.ntop.org/ntopng/securing-ntopng-with-ssl-and-lets-encrypt/> for
+Please read <https://www.ntop.org/securing-ntopng-with-ssl-and-lets-encrypt/> for
 a complete tutorial on using Let's Encrypt to secure ntopng.
 
 ## HTTPS Client Authentication {#https-client-authentication}
@@ -133,4 +133,4 @@ openssl pkcs12 -export -clcerts -in client.crt -inkey client.key -out client.p12
 ```
 
 Then import client certificate in the browser and restart ntopng.
-Remember first to enable HTTPS Client Authentication in the Preferences->User Authetication.
+Remember first to enable HTTPS Client Authentication in the Settings › Preferences › User Authentication.

@@ -8,12 +8,12 @@ lastUpdated: 2025-07-14T10:10:37+02:00
 
 ntopng is a web-based traffic monitoring application able to:
 
-- Passive monitor traffic by passively capturing network traffic
+- Passively monitor traffic by capturing network traffic
 - Collect network flows (NetFlow, sFlow and IPFIX)
 - Actively monitor selected network devices
 - Monitor a network infrastructure via SNMP
 
-The main difference between ntopng and a traffic collector, is that ntopng not only reports traffic statistics but it also analizes the traffic, draws conclusions on observed traffic type and reports cybersecurity metrics.
+The main difference between ntopng and a traffic collector, is that ntopng not only reports traffic statistics but it also analyzes the traffic, draws conclusions on observed traffic type and reports cybersecurity metrics.
 
 ![ntopng main components](./img/ntopng-main-components.png)
 
@@ -22,7 +22,7 @@ The main difference between ntopng and a traffic collector, is that ntopng not o
 ntopng development lifecycle is typically 6 to 9 months. The history of changes and features implemented by every release, is available on its [Changelog](https://github.com/ntop/ntopng/blob/dev/CHANGELOG.md).
 
 Please stay tuned and follow the ntop blog (<http://blog.ntop.org>) for all the latest news or visit the ntop
-GitHub page at <http://github.com/ntop>.
+GitHub page at <https://github.com/ntop>.
 
 ## Basic Concepts & Use Cases {#basic-concepts-use-cases}
 
@@ -58,7 +58,6 @@ GitHub page at <http://github.com/ntop>.
   - [Scripts and Checks](/basic_concepts/scripts.md)
   - [Local Broadcast Domain](/basic_concepts/local_broadcast_domain.md)
   - [Disk Space Requirements](/basic_concepts/disk_space.md)
-    - [Estimating Space Requirements](/basic_concepts/disk_space.md#estimating-space-requirements)
     - [Flows](/basic_concepts/disk_space.md#flows)
 - [Use Cases](/use_cases/index.md)
   - [Mikrotik](/use_cases/mikrotik.md)

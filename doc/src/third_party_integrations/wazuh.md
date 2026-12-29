@@ -40,19 +40,21 @@ You can do that as follows:
 - Create /etc/filebeat-ntop/filebeat.yml and in the filebeat.inputs section <https://www.elastic.co/docs/reference/beats/filebeat/configuration-filebeat-options> add something like
 
 ```bash
+filebeat.inputs:
 - type: filestream
-   id: wazuh-ntop
-   paths:
-   - /var/ossec/logs/alerts/alerts.json
+  id: wazuh-ntop
+  paths:
+    - /var/ossec/logs/alerts/alerts.json
 output.redis:
  hosts: ["ntop.remote.host"]
  key: "filebeat"
  db: 0
  timeout: 5
-   #output.console:
-   #  pretty: true
+#output.console:
+#  pretty: true
 seccomp:
- default_action: allow   syscalls:
+ default_action: allow
+ syscalls:
  - action: allow
    names:
    - rseq
@@ -68,7 +70,7 @@ Please note that:
 - you need to replace ntop.remote.host with the hostname or IP address of the host where ntopng (and the redis instance used by ntopng) is running.
 - the redis port (6379/tcp) need to be open and reachable to the Wazuh manager host that has to deliver alerts on the remote queue.
 
-Done this you can find Wazuh alert in the left sidebar from hich you can access the Wazuh pages
+Done this you can find Wazuh alert in the left sidebar from which you can access the Wazuh pages
 
 ![Wazuh Alerts](../img/wazuh_alerts.png)
 
@@ -82,19 +84,13 @@ You can edit a rule
 
 specifying parameters such as
 
-- Priority: it specified the rule evaluation order (lower first)
-- Minumum Level: the rule has no effect on alerts with level less than the specified valie
+- Priority: it specifies the rule evaluation order (lower first)
+- Minimum Level: the rule has no effect on alerts with level less than the specified value
 - Groups: if empty it will apply to all alert groups, otherwise only to the specified alert groups
 - Subject: Subject of the notification that will be sent if this rule triggers. Note that you can specify some wildcards in the subject that are expanded at runtime.
-- Immediate: if set an alert is trigger per alert, if not it is cumulated with other alerts.
-- Enabled: you can temporarely disable a rule by using this slider
-- Comment: human readeable comment for this rule.- Priority: it specified the rule evaluation order (lower first)
-- Minumum Level: the rule has no effect on alerts with level less than the specified valie
-- Groups: if empty it will apply to all alert groups, otherwise only to the specified alert groups
-- Subject: Subject of the notification that will be sent if this rule triggers. Note that you can specify some wildcards in the subject that are expanded at runtime.
-- Immediate: if set an alert is trigger per alert, if not it is cumulated with other alerts.
-- Enabled: you can temporarely disable a rule by using this slider
-- Comment: human readeable comment for this rule.
+- Immediate: if set a notification is sent for each alert, if not it is cumulated with other alerts.
+- Enabled: you can temporarily disable a rule by using this slider
+- Comment: human readable comment for this rule.
 
 Finally you can see the list of collected alerts in the main page.
 
@@ -104,10 +100,10 @@ Note that in the ntopng preferences page, you can set the alert retention time (
 
 ## Alerts Lifecycle {#alerts-lifecycle}
 
-Every minute ntopng polls redis for new incoming alerts are processes them accordingly
+Every minute ntopng polls redis for new incoming alerts and processes them
 
-- Alerts are store permanently in the database
-- A notification is triggered if an alert rule matches the received alert. No alerts are generated in the ntopng alerts page, this to avoid duplicating data.
+- Alerts are stored permanently in the database
+- A notification is triggered if an alert rule matches the received alert. No alerts are generated in the ntopng alerts page, to avoid duplicating data.
 
 In order to deliver notifications to remote users, you need to configure a Recipient and a Notification Policy:
 

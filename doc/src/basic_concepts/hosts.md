@@ -9,7 +9,7 @@ lastUpdated: 2025-02-14T18:12:37+01:00
 
 # Hosts {#hosts}
 
-Broadly speaking, ntopng considers an host any IPv4 or IPv6 address for which it has seen some traffic in at least one of the interfaces monitored. Hosts are continuously monitored by ntopng to account for total traffic volume, layer-7 application protocols, and contracted peers, just to name a few.
+Broadly speaking, ntopng considers an host any IPv4 or IPv6 address for which it has seen some traffic in at least one of the interfaces monitored. Hosts are continuously monitored by ntopng to account for total traffic volume, layer-7 application protocols, and contacted peers, just to name a few.
 
 To give an example, let's consider ntopng is monitoring interface `eth1` with IP address `192.168.2.1` of a desktop that is trying to PING host `192.168.2.2`. ntopng will see the following packets:
 
@@ -40,7 +40,7 @@ As the networks list can be quite long, it is a good idea to write a configurati
 ntopng --local-networks /etc/ntopng/localnetworks.txt
 ```
 
-Then make sure that the configuration file /etc/ntopng/localnetworks.txt is readeable by ntopng and ut one network per line. Example:
+Then make sure that the configuration file /etc/ntopng/localnetworks.txt is readable by ntopng and put one network per line. Example:
 
 ```bash
 10.0.0.0/8=Office
@@ -91,9 +91,9 @@ Below a table showing which pages and the relative statistics, `remote hosts` do
 | Sites Page                                           | x           |              |
 | Timeseries Page                                      | x           |              |
 | Configuration Page                                   | x           | x            |
-| Historical Flow Explorer (Enterprise M or L license) | x           | x            |
-| Quotas Page (Enterprise M or L license)              | x           | x            |
-| SNMP Page (Enterprise M or L license)                | x           | x            |
-| Periodicity Map (Enterprise M or L license)          | x           | x            |
-| Service Map (Enterprise M or L license)              | x           |              |
-| > Traffic Report(Enterprise M or L license)          | x           |              |
+| Historical Flow Explorer (Enterprise M license or above) | x           | x            |
+| Quotas Page (Enterprise M license or above)              | x           | x            |
+| SNMP Page (Enterprise M license or above)                | x           | x            |
+| Periodicity Map (Enterprise M license or above)          | x           | x            |
+| Service Map (Enterprise M license or above)              | x           |              |
+| Traffic Report (Enterprise M license or above)       | x           |              |

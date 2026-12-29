@@ -113,7 +113,7 @@ available for building any custom chart by selecting the aggregation filter/crit
 ### Interface-Level HR Chart {#interface-level-hr-chart}
 
 The HR throughput chart is available on the **Interface Statistics** page
-(*Dashboard → Interface*) for any interface that has received at least one flow
+(**Timeseries** tab) for any interface that has received at least one flow
 with HR counters. The chart aggregates all HR slots across every flow seen on
 that interface, producing a 15-second-resolution view of total interface
 throughput in both directions. This gives operators an immediate, high-fidelity
@@ -125,7 +125,7 @@ with "High-Resolution" in the dropdown.
 ### Host-Level HR Chart {#host-level-hr-chart}
 
 The same 15-second resolution is available on the **Host Details** page
-(*Hosts → Host Details → Charts*) for any host involved in HR-enabled flows.
+(**Timeseries** tab) for any host involved in HR-enabled flows.
 The chart shows the host's per-direction throughput at HR granularity,
 aggregating all flows where the host appears as client or server. Visibility at
 this level is valuable for identifying which endpoints are responsible for

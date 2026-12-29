@@ -111,7 +111,7 @@ The tab appears only for assets tagged **Non-PQC Compliant** (they have at least
 Acknowledge
 : Administrators only. Marks the PQC status of the asset as known, for example when the device cannot be upgraded. It adds the tag **PQC_Acknowledged** to the asset; the red tiles turn green. Click again (**Acknowledged**) to remove it. Other users only see a green **Acknowledged** badge.
 
-**Tiles.** **Non-PQ Flows As Client** and **Non-PQ Flows As Server** count the flows of the asset without post-quantum key exchange in the time range. Red with a triangle when above zero (and not acknowledged), green with a tick otherwise. Click a tile to open the [Historical Flows](/flow_dump/clickhouse/historical_flows.md) of those flows in a new tab.
+**Tiles.** **Non-PQ Flows As Client** and **Non-PQ Flows As Server** count the flows of the asset without post-quantum key exchange in the time range. Red with a triangle when above zero (and not acknowledged), green with a tick otherwise. Click a tile to open the [Historical Flows](/ui_guide/flows/db_explorer.md) of those flows in a new tab.
 
 **Charts.**
 

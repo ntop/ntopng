@@ -11,22 +11,11 @@ The systemd script is installed automatically on Unix systems as it is part of a
 
 ## Daemon Configuration File {#daemon-configuration-file}
 
-Ntopng configuration file is required when running it as a daemon. The configuration file has to be named `ntopng.conf` and must be placed under `/etc/ntopng/`. The interested reader can find above and example of a configuration file. A default configuration file is created by default when installing ntopng from any binary package.
+Ntopng configuration file is required when running it as a daemon. The configuration file has to be named `ntopng.conf` and must be placed under `/etc/ntopng/`. The interested reader can find an example in [The ntopng Configuration File](/how_to_start/configuration_file.md). A default configuration file is created when installing ntopng from any binary package.
 
 ## Automatic Daemon Startup on Boot {#automatic-daemon-startup-on-boot}
 
-In order to launch ntopng daemon automatically on system startup, an empty file ntopng.start must be created in the same directory of the configuration files. Therefore, the directory will contain both the configuration and the startup files
-
-```bash
-root@devel:/etc/ntopng$ ls -lha
-total 28K
-drwxr-xr-x   2 root root 4.0K Mar 17 15:44 .
-drwxr-xr-x 117 root root  12K Mar 11 12:16 ..
--rw-r--r--   1 root root  211 Mar 15 17:54 ntopng.conf
--rw-r--r--   1 root root    0 Mar 17 15:44 ntopng.start
-```
-
-The existence of the `ntopng.start` file is no longer required on systems that have systemd. On those systems, automatic ntopng daemon startup is controlled by enabling/disabling the ntopng service as
+Automatic startup on boot is controlled by enabling or disabling the ntopng service:
 
 ```bash
 systemctl enable ntopng
@@ -63,7 +52,7 @@ systemctl restart ntopng
 
 ### status {#status}
 
-This options prints the status of the ntopng daemon.
+This option prints the status of the ntopng daemon.
 
 ```bash
 systemctl status ntopng
@@ -104,10 +93,10 @@ In order to start daemons on boot, it is necessary to enable them as
 
 ```bash
 systemctl enable ntopng@eno1
-systemctl enable ntopng@eno1
+systemctl enable ntopng@lo
 ```
 
-Daemons which have been `enable` d, will be automatically
+Daemons which have been enabled will be automatically
 restarted after each ntopng update. Note that backup and restore of
 ntopng configuration is not supported when multiple daemons are in use.
 
@@ -142,7 +131,7 @@ Then run systemctl daemon-reexec to apply the change:
 sudo systemctl daemon-reexec
 ```
 
-Alternatively, proxy information can be added the the ntopng service only
+Alternatively, proxy information can be added to the ntopng service only
 by configuring /etc/systemd/system/ntopng.service as below:
 
 ```text

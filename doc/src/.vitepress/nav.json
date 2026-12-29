@@ -501,12 +501,8 @@
        "text": "Developer",
        "items": [
         {
-         "text": "REST API",
-         "link": "/ui_guide/dev/rest_api"
-        },
-        {
-         "text": "MCP",
-         "link": "/ui_guide/dev/mcp"
+         "text": "Documentation",
+         "link": "/ui_guide/dev/documentation"
         },
         {
          "text": "Catalog",
@@ -543,6 +539,10 @@
         {
          "text": "nAnalyst",
          "link": "/ui_guide/nanalyst/nanalyst"
+        },
+        {
+         "text": "Skills",
+         "link": "/ui_guide/nanalyst/ai_skills"
         },
         {
          "text": "Analyst Pipeline",
@@ -904,14 +904,6 @@
         {
          "text": "ClickHouse DB Schema",
          "link": "/flow_dump/clickhouse/clickhouse_schema"
-        },
-        {
-         "text": "Historical",
-         "link": "/flow_dump/clickhouse/historical_flows"
-        },
-        {
-         "text": "Traffic Reports",
-         "link": "/flow_dump/clickhouse/reports"
         }
        ],
        "collapsed": true
@@ -1154,14 +1146,6 @@
         {
          "text": "Examples v2",
          "link": "/api/rest/examples_v2"
-        },
-        {
-         "text": "RESTful API v1 Specification",
-         "link": "/api/rest/api_v1"
-        },
-        {
-         "text": "Examples v1",
-         "link": "/api/rest/examples_v1"
         }
        ],
        "collapsed": true
@@ -1793,7 +1777,7 @@
   "user_interface/shared/developer/analyze_pcap_file": "ui_guide/if_stats/analyze_pcap",
   "user_interface/shared/developer/clickhouse_explorer": "ui_guide/dev/clickhouse_explorer",
   "user_interface/shared/developer/manage_data": "ui_guide/admin/manage_data",
-  "user_interface/shared/developer/rest_api": "ui_guide/dev/rest_api",
+  "user_interface/shared/developer/rest_api": "ui_guide/dev/documentation",
   "user_interface/shared/help/about": "ui_guide/about/about",
   "user_interface/shared/help/index": "ui_guide/about/about",
   "user_interface/shared/help/ntop_blog": "ui_guide/about/about",
@@ -1932,6 +1916,32 @@
   "ui_guide/if_stats/observation_points": "ui_guide/flows/observation_points",
   "ui_guide/if_stats/syslog_config": "ui_guide/alerts/syslog_config",
   "ui_guide/dev/analyze_pcap": "ui_guide/if_stats/analyze_pcap",
-  "ui_guide/dev/manage_data": "ui_guide/admin/manage_data"
+  "ui_guide/dev/manage_data": "ui_guide/admin/manage_data",
+  "api/rest/api_v1": "api/rest/api_v2",
+  "api/rest/examples_v1": "api/rest/examples_v2",
+  "using_with_nprobe": "using_with_other_tools/nprobe",
+  "using_with_nprobe_agent": "using_with_other_tools/nprobeagent",
+  "flow_dump/clickhouse/historical_flows_archive": "ui_guide/flows/db_explorer#historical-flows-archive-for-compliance",
+  "pages/nanalyst": "nanalyst/index",
+  "img/wazuh": "third_party_integrations/wazuh",
+  "ui_guide/dev/rest_api": "ui_guide/dev/documentation",
+  "ui_guide/dev/mcp": "ui_guide/dev/documentation#tab-mcp",
+  "ui_guide/dev/mcp#what-you-see": "ui_guide/dev/documentation#mcp-what-you-see",
+  "ui_guide/dev/mcp#what-you-can-do": "ui_guide/dev/documentation#mcp-what-you-can-do",
+  "flow_dump/clickhouse/historical_flows": "ui_guide/flows/db_explorer",
+  "flow_dump/clickhouse/historical_flows#details": "ui_guide/details/db_flow_details",
+  "flow_dump/clickhouse/historical_flows#enabling-flow-dump": "flow_dump/clickhouse/index",
+  "flow_dump/clickhouse/historical_flows#exporting-flows": "ui_guide/flows/db_explorer#download-records",
+  "flow_dump/clickhouse/historical_flows#hourly-historical-flows": "ui_guide/flows/db_explorer#aggregated-flows",
+  "flow_dump/clickhouse/historical_flows#replay-historical-flows": "ui_guide/flows/db_explorer#analyse-records",
+  "flow_dump/clickhouse/historical_flows#benefits": "ui_guide/flows/db_explorer#historical-flows-archive-for-compliance",
+  "flow_dump/clickhouse/historical_flows#custom-export-directory": "ui_guide/flows/db_explorer#default-export-location",
+  "flow_dump/clickhouse/historical_flows#viewing-imported-data-in-ntopng": "ui_guide/flows/db_explorer#importing-archived-flow-data",
+  "flow_dump/clickhouse/historical_flows#important-notes": "ui_guide/flows/db_explorer#importing-archived-flow-data",
+  "flow_dump/clickhouse/reports": "ui_guide/dashboard/traffic_report",
+  "flow_dump/clickhouse/reports#save-open-reports-on-ntopng": "ui_guide/dashboard/traffic_report#save-report",
+  "flow_dump/clickhouse/reports#backup-load-reports-locally": "ui_guide/dashboard/traffic_report#download",
+  "flow_dump/clickhouse/reports#print-report-pdf": "ui_guide/dashboard/traffic_report#print-report",
+  "flow_dump/clickhouse/reports#reports-editor": "ui_guide/dashboard/traffic_report#template-editor"
  }
 }

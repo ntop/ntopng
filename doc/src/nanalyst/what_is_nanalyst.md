@@ -34,7 +34,7 @@ The result is a shift from passive monitoring to active understanding:
 
 ## What makes nAnalyst different {#what-makes-nanalyst-different}
 
-nAnalyst is not a generic LLM wrapper or a chatbot bolted onto a monitoring tool. It is a purpose-built network intelligence agent with 25+ domain-specific tools that understand ntopng data natively.
+nAnalyst is not a generic LLM wrapper or a chatbot bolted onto a monitoring tool. It is a purpose-built network intelligence agent with [domain-specific tools](/nanalyst/tools_and_licensing.md) that understand ntopng data natively.
 
 **Explainability, not black boxes**
 

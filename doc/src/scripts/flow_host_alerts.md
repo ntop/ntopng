@@ -26,7 +26,7 @@ Those classes must be used as base classes when implementing checks:
 Classes are implemented with two files, namely a `.h` file with the class declaration, and a `.cpp` file with the class definition:
 
 > - Host check declarations (`.h` files) are under `include/host_checks`. Host check definitions (`.cpp`) files are under `src/host_checks`.
-> - Flow check declarations (`.h` files) are under `include/flow_checks`. Flow check definitions (`.cpp`) files are under `src/host_checks`.
+> - Flow check declarations (`.h` files) are under `include/flow_checks`. Flow check definitions (`.cpp`) files are under `src/flow_checks`.
 
 ### Check Execution {#check-execution}
 
@@ -122,7 +122,7 @@ local flow_alert_keys = {
  }
 ```
 
-To implement an alert, an additional alert key must be added to bot C++ and Lua.
+To implement an alert, an additional alert key must be added to both C++ and Lua.
 
 ### Alert Formatting {#alert-formatting}
 
@@ -143,8 +143,8 @@ These files are mandatory and must be present for an alert to be properly create
 
 Alert classes are instantiated inside `buildAlert`, a method that must be implemented by each flow check. This method is called by ntopng to create the alert, when it has been told to do so from a flow check.
 
-Checks use `triggerAlert` to pass ntopng an alert. The first method is an asyncronous call, faster, but can cause the alert JSON to be generated after the call. The FlowCheck should implement the buildAlert() method which is called in the predominant check to actually build the FlowAlert object.
-The second method is a syncrhonous call, more expensive, but causes the alert (FlowAlert) to be immediately enqueued to all recipients.
+Checks use `triggerAlert` to pass ntopng an alert. The first method is an asynchronous call, faster, but can cause the alert JSON to be generated after the call. The FlowCheck should implement the buildAlert() method which is called in the predominant check to actually build the FlowAlert object.
+The second method is a synchronous call, more expensive, but causes the alert (FlowAlert) to be immediately enqueued to all recipients.
 
 ### Creating Host Alerts {#creating-host-alerts}
 

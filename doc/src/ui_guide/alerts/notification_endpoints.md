@@ -166,10 +166,10 @@ the STARTSSL option will be ignored
 
 ## Fail2Ban {#fail2ban}
 
-First of all, install Fail2Ban, for infos about the download check [Fail2Ban](https://www.fail2ban.org/wiki/index.php/Downloads).
+First of all, install Fail2Ban, for infos about the download check [Fail2Ban](https://github.com/fail2ban/fail2ban).
 After that you will be able to see the Fail2Ban Endpoint.
 
-After creating the endpoint, create a new recipient to associate with the new endpoint just created and put inside the JAIL option the JAIL that's going to be used to ban the dangerous IP (to have more infos about the JAIL check [here](https://www.fail2ban.org/wiki/index.php/MANUAL_0_8#Jails)).
+After creating the endpoint, create a new recipient to associate with the new endpoint just created and put inside the JAIL option the JAIL that's going to be used to ban the dangerous IP (to have more infos about the JAIL check [here](https://github.com/fail2ban/fail2ban/wiki#Jails)).
 
 ![f2b recipient](../../img/f2b_recipient.png)
 

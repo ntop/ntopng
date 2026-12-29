@@ -40,7 +40,7 @@ Click **Add Investigation** and fill in:
 - **Name**: lowercase letters, digits and dashes. It cannot be changed later.
 - **Instructions**: what to check and what the report must contain, as you would ask it in the nAnalyst chat.
 - **Runs**: how often. A run must finish before the next one starts. Questions that need many steps fit every day better.
-- **Skills**: optional playbooks (see Skills) that the run follows.
+- **Skills**: optional playbooks (see [Skills](/ui_guide/nanalyst/ai_skills.md)) that the run follows.
 - **Recipient**: where the report goes. Choose **Send Test** to check the delivery before the first run. Recipients are created in Notifications: **Add Recipient** takes you there.
 - **Send the Report**: **Only when something is found** (the default) or **At every run**. When nothing is found, nothing is sent: an hourly check would otherwise fill your inbox. If a run fails, you get one message, and another only after a run has worked again.
 

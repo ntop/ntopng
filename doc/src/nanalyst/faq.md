@@ -39,4 +39,4 @@ Yes. See [MCP Server](/nanalyst/mcp_server.md#nanalystmcp) for connection instru
 
 **What is the difference between nAnalyst and a generic AI assistant?**
 
-Generic AI assistants use web search and have no access to your network data. nAnalyst has 25+ purpose-built tools that query your live and historical ntopng data directly. It understands nDPI application signatures, ntopng flow semantics, and network security terminology natively. Every answer is grounded in your actual traffic — not general internet knowledge.
+Generic AI assistants use web search and have no access to your network data. nAnalyst has [purpose-built tools](/nanalyst/tools_and_licensing.md) that query your live and historical ntopng data directly. It understands nDPI application signatures, ntopng flow semantics, and network security terminology natively. Every answer is grounded in your actual traffic — not general internet knowledge.

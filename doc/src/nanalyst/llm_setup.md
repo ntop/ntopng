@@ -36,13 +36,13 @@ Cloud providers (Anthropic, OpenAI, Qwen, AWS Bedrock) support tool calling with
 
 ## Configuration {#configuration}
 
-LLM settings are configured in ntopng under **Settings -> LLM Providers**.
+LLM settings are configured in ntopng under **Settings › Preferences › LLM Providers**.
 
 Required fields:
 
 - **API Key** — your LLM provider API key (not required for local servers)
 - **Endpoint URL** — the API base URL (default values are pre-filled for Anthropic and OpenAI)
-- **Model name** — the model identifier (e.g., `claude-sonnet-4-6`, `gpt-4o`, `qwen3-235b-a22b`, `llama3.2`)
+- **Model name** — the model identifier (e.g., `claude-opus-5-5`, `gpt-6-luna`, `qwen3-235b-a22b`, `llama3.2`)
 
 The API key is stored locally on the ntopng instance and never transmitted to any service other than the configured LLM endpoint.
 
@@ -66,7 +66,7 @@ You can change the active LLM model at any time from the LLM model panel. Existi
 
 ## Per-provider settings and request timeout {#per-provider-settings-and-request-timeout}
 
-Each built-in provider (Local LLM, Qwen, Anthropic, OpenAI) has its own independent configuration block under **Settings -> LLM Providers**: API URL, API Token, Model Name, and **Request Timeout (seconds)**.
+Each built-in provider (Local LLM, Qwen, Anthropic, OpenAI) has its own independent configuration block under **Settings › Preferences › LLM Providers**: API URL, API Token, Model Name, and **Request Timeout (seconds)**.
 
 ![nAnalyst built-in LLM provider settings](../img/nAnalyst_llm_providers_builtin.png "Per-provider configuration: API URL, token, model name, request timeout")
 
@@ -86,7 +86,7 @@ Changing the default provider does not affect conversations already in progress 
 
 ## Custom providers {#custom-providers}
 
-Beyond the four built-in providers, nAnalyst supports adding an arbitrary number of **custom LLM providers** under **Settings -> LLM Providers -> Custom Providers**. This covers any OpenAI-compatible or Anthropic-compatible endpoint not already covered by the built-in list — for example a self-hosted gateway, a second local inference server, or an internal LLM router.
+Beyond the four built-in providers, nAnalyst supports adding an arbitrary number of **custom LLM providers** under **Settings › Preferences › LLM Providers -> Custom Providers**. This covers any OpenAI-compatible or Anthropic-compatible endpoint not already covered by the built-in list — for example a self-hosted gateway, a second local inference server, or an internal LLM router.
 
 ![nAnalyst custom LLM providers](../img/nAnalyst_custom_providers.png "Custom LLM Providers panel, showing a configured custom provider")
 

@@ -1,13 +1,13 @@
 ---
 title: "Using ntopng with ntop Tools"
-description: "Advanced ntopng features such as logical interface aggregation and bridging are described in this"
+description: "How to use ntopng together with nProbe, nProbe Cento, nProbe Agent, nEdgeLite and n2disk."
 outline: [2, 3]
 lastUpdated: 2026-08-27T19:09:16+02:00
 ---
 # Using ntopng with ntop Tools {#using-ntopng-with-ntop-tools}
 
-Advanced ntopng features such as logical interface aggregation and bridging are described in this
-section.
+This section describes how to use ntopng together with the other ntop tools: nProbe, nProbe Cento,
+nEdgeLite and n2disk.
 
 - [Using ntopng with nProbe](/using_with_other_tools/nprobe.md)
   - [Exported Flow Fields](/using_with_other_tools/nprobe.md#exported-flow-fields)

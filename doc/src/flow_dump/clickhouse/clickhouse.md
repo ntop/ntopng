@@ -20,11 +20,11 @@ clickhouse-cluster;<host[@<tcp-port>,<mysql-port>]|socket>;<dbname>;<user>;<pw>;
 
 Where
 
-- `<host[@mysqlport]|socket>` Specifies the database `host` or a `socket` file. By default, port `9000` is used for the connection via native API and `9004` for connection over MySQL API. To use a different port, specify it with `@TCP_PORT,MYSQL_PORT`. The host can be a symbolic name or an IP address. By default ntopng connects in clear text, this unless you want to do it over TLS and in this case you need to append a 's' after the port. Example `192.168.2.1@9000,9004s`. Please see later in this pare more information about TLS connections.
+- `<host[@<tcp-port>,<mysql-port>]|socket>` Specifies the database `host` or a `socket` file. By default, port `9000` is used for the connection via native API and `9004` for connection over MySQL API. To use a different port, specify it with `@TCP_PORT,MYSQL_PORT`. The host can be a symbolic name or an IP address. By default ntopng connects in clear text, this unless you want to do it over TLS and in this case you need to append a 's' after the port. Example `192.168.2.1@9000,9004s`. See later in this page for more information about TLS connections.
 - `<dbname>` Specifies the name of the database to be used and defaults to `ntopng`
 - `<user>` Specifies an user with read and write permissions on `<dbname>`
 - `<pw>` Specifies the password that authenticates `<user>`
-- `<cluster name>` Specifies the name of the ClickHouse cluster `<user>`
+- `<cluster name>` Specifies the name of the ClickHouse cluster
 
 If you use a stand-alone ClickHouse database you need to use `-F clickhouse;....` whereas with a cluster you need to use `-F clickhouse-cluster;....`
 
@@ -36,7 +36,7 @@ To connect ntopng and ClickHouse, both running on the same machine, the followin
 ntopng -F "clickhouse;127.0.0.1;ntopng;default;default"
 ```
 
-In the example above, `127.0.0.1` is used to connect using IPv4 (using the symbolic string `localhost` could resolve to an IPv6 address). A user `default`, identified with password `default`, with read and write permissions on database `ntopng` is indicated as well. As shortcut you can use `-F clickhouse` for `F="clickhouse;127.0.0.1;ntopng;default;default"`
+In the example above, `127.0.0.1` is used to connect using IPv4 (using the symbolic string `localhost` could resolve to an IPv6 address). A user `default`, identified with password `default`, with read and write permissions on database `ntopng` is indicated as well. As a shortcut, `-F clickhouse` is the same as `-F "clickhouse;127.0.0.1;ntopng;default;"` (user `default` with no password)
 
 The above example with a ClickHouse cluster would be:
 
@@ -48,7 +48,7 @@ ntopng -F "clickhouse-cluster;127.0.0.1;ntopng;default;default;ntop_cluster"
 
 ntopng stores both historical flows and alerts in ClickHouse.
 
-IPv4 and IPv6 flows are stored in table `flows`. A column `INTERFACE_ID` is used to identify the interface on which the flow was seen, this is useful ntopng is monitoring multiple interfaces (see `-i`).
+IPv4 and IPv6 flows are stored in table `flows`. A column `INTERFACE_ID` is used to identify the interface on which the flow was seen, this is useful when ntopng is monitoring multiple interfaces (see `-i`).
 
 Alerts are stored in several tables, all ending with suffix `_alerts`. The table prefix indicates the alert family, e.g. `host_alerts` table contains alerts for hosts, `flow_alerts` table contains alerts for flows, and so on.
 
@@ -90,7 +90,7 @@ clickhouse;<host[@<port>s]>;<dbname>;<user>;<pw>
 For example:
 
 ```bash
-ntopng -F "clickhouse;127.0.0.1@9000,9440s;ntopng;default;default`
+ntopng -F "clickhouse;127.0.0.1@9000,9440s;ntopng;default;default"
 ```
 
 ## Securing the Connection in ClickHouse Cloud {#securing-the-connection-in-clickhouse-cloud}
@@ -100,7 +100,7 @@ without needing to configure anything else.
 For example:
 
 ```bash
-ntopng -F "clickhouse-cloud;127.0.0.1@9440,3306s;ntopng;default,default;default`
+ntopng -F "clickhouse-cloud;my-cloud-host.clickhouse.cloud@9440s,3306;ntopng;default,mysql-user;password"
 ```
 
 ::: info

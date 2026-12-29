@@ -9,7 +9,7 @@ lastUpdated: 2022-10-20T16:32:47+02:00
 
 # Netflow/sFlow Monitoring {#netflow-sflow-monitoring}
 
-To monitor data from Netflow/sFlow-capable devices, refer to [Using ntopng with nProbe](/using_with_other_tools/nprobe.md#usingntopngwithnprobe) and to [Monitoring Netflow/sFlow Traffic](https://www.ntop.org/nprobe/network-monitoring-101-a-beginners-guide-to-understanding-ntop-tools/).
+To monitor data from Netflow/sFlow-capable devices, refer to [Using ntopng with nProbe](/using_with_other_tools/nprobe.md#usingntopngwithnprobe) and to [Monitoring Netflow/sFlow Traffic](https://www.ntop.org/network-monitoring-101-a-beginners-guide-to-understanding-ntop-tools/).
 
 Shall you need to configure NetFlow in your router, please refer to the following guides:
 

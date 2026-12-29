@@ -78,7 +78,7 @@ can be listed more than once when it is seen on more than one interface.
 The Report (Dashboard menu) summarizes the traffic of all the interfaces in the selected time
 range: total, ingress and egress bytes, top categories, applications and protocols, flow quality,
 top local and remote hosts, top clients and servers, top networks and countries, and the traffic
-chart. It works as the [Traffic Report](/flow_dump/clickhouse/reports.md) of a single
+chart. It works as the [Traffic Report](/ui_guide/dashboard/traffic_report.md) of a single
 interface, with the *Any Interface* option always enabled: the values are computed once on the
 flows of all the interfaces, so each host, network or country is listed once with its total.
 
@@ -90,7 +90,7 @@ interface. As the report is built from the flows stored in the database, it need
 
 ## Historical Flows {#historical-flows}
 
-The [Historical Flows Explorer](/flow_dump/clickhouse/historical_flows.md) lists the flows
+The [Historical Flows Explorer](/ui_guide/flows/db_explorer.md) lists the flows
 (connections) stored in ClickHouse for all the interfaces. The *Interface* column reports
 the interface where each flow has been seen. Queries, filters, the top lists (applications,
 protocols, clients, servers, ...) and the flow details work on the flows of all the interfaces.

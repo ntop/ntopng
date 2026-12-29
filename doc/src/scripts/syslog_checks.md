@@ -13,17 +13,17 @@ Intrusion Detection Systems).
 ## Scripts Location {#scripts-location}
 
 Syslog scripts are located under
-`/usr/share/ntopng/scripts/callbacks/system/syslog` and should use the
+`/usr/share/ntopng/scripts/lua/modules/check_definitions/syslog` and should use the
 source name (e.g. application name) with the `.lua` extension as
 file name. In fact messages demultiplexing is implemented by using the
 source name for matching the script name. For example, log messages
 coming from `suricata` will be delivered to the
-`/usr/share/ntopng/scripts/checks/syslog/suricata.lua`
+`/usr/share/ntopng/scripts/lua/modules/check_definitions/syslog/suricata.lua`
 script.
 
 ## Script API {#script-api}
 
-A syslog module shoule implement the below functions:
+A syslog module should implement the below functions:
 
 > - `setup` (optional) which is called once to initialize the module.
 > - `teardown` (optional) which is called once to terminate the module.

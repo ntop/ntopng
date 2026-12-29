@@ -39,6 +39,5 @@ ntopng centers and has been developed around some basic concepts that include in
 - [Scripts and Checks](/basic_concepts/scripts.md)
 - [Local Broadcast Domain](/basic_concepts/local_broadcast_domain.md)
 - [Disk Space Requirements](/basic_concepts/disk_space.md)
-  - [Estimating Space Requirements](/basic_concepts/disk_space.md#estimating-space-requirements)
   - [Flows](/basic_concepts/disk_space.md#flows)
 

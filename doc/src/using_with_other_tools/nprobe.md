@@ -28,7 +28,7 @@ The following picture summarizes the two scenarios highlighted above and demonst
 In the picture above, arrows from nProbe to ntopng represent the logical direction of exported flows. In practice:
 
 > - The actual connection can either be initiated by ntopng or nProbe as discussed in [Using Behind a Firewall].
-> - nProbe export flows in TLV format, or optionally as standard JSON, over ZMQ (<http://zeromq.org/>). The benefits of this are described in detail in the following blog post <https://www.ntop.org/nprobe/why-nprobejsonzmq-instead-of-native-sflownetflow-support-in-ntopng/>.
+> - nProbe export flows in TLV format, or optionally as standard JSON, over ZMQ (<http://zeromq.org/>). The benefits of this are described in detail in the following blog post <https://www.ntop.org/why-nprobejsonzmq-instead-of-native-sflownetflow-support-in-ntopng/>.
 
 Following is a minimum, working, configuration example of nProbe and ntopng to obtain what has been sketched in the picture above. The example assumes both ntopng and nProbe are running on the same (local) host. In case they run on separate machines, the IP address `127.0.0.1` has to be changed with the address of the machine hosting nProbe.
 
@@ -47,7 +47,7 @@ nprobe --zmq "tcp://*:5556" -i none -n none --collector-port 2055 -T "@NTOPNG@" 
 
 Option `-T "@NTOPNG@"`, known as template, tells nprobe the minimum set of fields it has to export in order to ensure interoperability with ntopng. Specifying this option is recommended when using nProbe with ntopng. Other collectors may require different sets of fields in order to work. Templates and exported fields are discussed below.
 
-For more information about configuring nProbe for ntopng check out <https://www.ntop.org/nprobe/best-practices-for-the-collection-of-flows-with-ntopng-and-nprobe>.
+For more information about configuring nProbe for ntopng check out <https://www.ntop.org/best-practices-for-the-collection-of-flows-with-ntopng-and-nprobe>.
 
 ## Exported Flow Fields {#exported-flow-fields}
 
@@ -115,7 +115,7 @@ will be split into two separate virtual network interfaces into ntopng:
 
 ntopng 5.0 and later, and nProbe 9.6 and later, include support for Observation Points. An Observation Point is defined in
 IPFIX as a location in the Network where packets can be observed. This is useful when collecting flows
-on large networks from hundred of routers, as ntopng allows you to create a limited number of collection
+on large networks from hundreds of routers, as ntopng allows you to create a limited number of collection
 interfaces (up to 32 virtual at the moment), to avoid merging collected flows from all routers.
 
 ![Probes/Collector Architecture](../img/observation_points_diagram.png)
@@ -125,7 +125,7 @@ identifies a site. Depending on the site size, a site can have one or multiple p
 
 The Observation Point can be configured in nProbe using the -E option as in the below example.
 
-Site A (1 nProbe intance):
+Site A (1 nProbe instance):
 
 ```bash
 nprobe -i eth1 -E 0:1234 --zmq tcp://192.168.1.1:5556 --zmq-probe-mode
@@ -141,7 +141,7 @@ nprobe -i eth2 -E 0:1235 --zmq tcp://192.168.1.1:5556 --zmq-probe-mode
 Central ntopng (Flow Collector):
 
 ```bash
-ntopng -i tcp://92.168.1.100:5556c
+ntopng -i tcp://*:5556c
 ```
 
 In this configuration, flows sent by nProbe to ntopng are marked with the Observation Point ID, which is
@@ -152,12 +152,12 @@ By selecting an Observation Point it is possible to visualise only flows matchin
 Until an Observation Point is selected, or when **All Obs. Points** is selected, all flows are shown, including
 those with no Observation Point.
 
-![Observastion Point Selection and Flow Details](../img/observation_points_flow.png)
+![Observation Point Selection and Flow Details](../img/observation_points_flow.png)
 
 On the Probes menu from the sidebar, it is possible to list all the Observation Point IDs seen by ntopng,
 set a custom name by clicking on the wheel icon, and visualize traffic statistics by clicking on the chart icon.
 
-![Observastion Points List](../img/observation_points_list.png)
+![Observation Points List](../img/observation_points_list.png)
 
 Please pay attention that, while flows are selected by the Observation Point when using the dropdown menu,
 traffic reported for hosts, ASs, networks etc is merged at the interface level regardless of the that.
@@ -165,13 +165,13 @@ This allows statistics not to be duplicated when hosts from different Observatio
 
 ### Observation Points Charts {#observation-points-charts}
 
-In the Observation Points Page, 5 columns are shown: the `Observation Points` column, showing the Observation Point number and Alias (e.g. Paris); the `Chart` column, necessary to show the Observation Points graphs; the `Current Hosts` column that shows up the current number of hosts of the Observation Point; the `Current Throughput` that represents the current throughput of the Observation Point; the `Total Traffic` column, showing the total traffic done by an Observation Point (Bytes sent + receved).
+In the Observation Points Page, 5 columns are shown: the `Observation Points` column, showing the Observation Point number and Alias (e.g. Paris); the `Chart` column, necessary to show the Observation Points graphs; the `Current Hosts` column that shows up the current number of hosts of the Observation Point; the `Current Throughput` that represents the current throughput of the Observation Point; the `Total Traffic` column, showing the total traffic done by an Observation Point (Bytes sent + received).
 
-To be able to see Observation Points charts it's necessary to enable the corresponding timeseries settings. To do so go to `Settings`, `Timeseries` and scroll down; then enable the `Flow Probes` timeseries.
+To be able to see Observation Points charts it's necessary to enable the corresponding timeseries settings. To do so go to Settings › Preferences › Timeseries and, under *Other Timeseries*, enable **Observation Points**.
 
 ![Observation Points Timeseries](../img/observation_points_timeseries.png)
 
-Other then the base timeseries (like Traffic, Score, ecc.) it is possible to have Applications timeseries. To have them it's needed to activate the Interfaces Application Timeseries (turn the Interface L-7 Application on 'Per Application' or on 'Both').
+Other then the base timeseries (like Traffic, Score, ecc.) it is possible to have Applications timeseries. To have them it's needed to activate the Interfaces Application Timeseries (under *Interfaces Timeseries*, set **Layer 7 Applications (nDPI)** to 'Per Application' or 'Both').
 
 ![Interface L7 Timeseries](../img/interface_l7proto_timeseries.png)
 

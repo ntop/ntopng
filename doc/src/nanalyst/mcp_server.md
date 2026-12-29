@@ -37,7 +37,7 @@ claude mcp add-json ntopng \
 
 ## Authentication {#authentication}
 
-MCP requests are authenticated using ntopng API keys. Keys are generated and managed in ntopng under **User -> User Authentication Token**. Assign appropriate permissions to the key based on whether the client needs read-only access or the ability to create policies and monitoring scripts.
+MCP requests are authenticated using ntopng API keys. Keys are generated and managed in ntopng under **Settings › Users**, editing the user, tab **User Authentication Token**. Assign appropriate permissions to the key based on whether the client needs read-only access or the ability to create policies and monitoring scripts.
 
 ::: info
 The MCP server honours ntopng's existing role-based access control. A key with read-only permissions cannot create policies or add monitoring scripts even if the client requests it.

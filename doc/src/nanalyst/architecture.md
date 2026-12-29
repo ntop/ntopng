@@ -40,7 +40,7 @@ User question (chat or MCP client)
 
 1. **User asks a question** — through the built-in chat UI or any MCP-compatible client.
 2. **Agent starts** — nAnalyst initialises a reasoning session tied to the authenticated ntopng user.
-3. **Tool selection** — the agent determines which of its 25+ network-specific tools are relevant. Tools are not called blindly; the agent reasons about what evidence is needed.
+3. **Tool selection** — the agent determines which of its [network-specific tools](/nanalyst/tools_and_licensing.md) are relevant. Tools are not called blindly; the agent reasons about what evidence is needed.
 4. **Data collection** — tools query ClickHouse for historical flows, the asset inventory for host metadata, SNMP for device information, and the alert subsystem for active incidents.
 5. **Evidence assembly** — collected data is structured into an evidence log. Charts are generated and embedded in the chat response. The full SQL and tool-call trace is stored.
 6. **Answer and next steps** — the agent synthesises the evidence into a plain-language answer with citations and, where appropriate, suggests or performs follow-up actions (creating policies, adding monitors, silencing noise).

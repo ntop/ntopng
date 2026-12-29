@@ -44,11 +44,11 @@ yum install n2disk
 ```
 
 Please make sure that *ntopng* is running using the *ntopng* user, which
-is the default since version 3.7, as reported in [this notice](https://www.ntop.org/faq/migrate-the-data-directory-in-ntopng/).
+is the default.
 
 In order to use *n2disk* a license is also required, you can get one at
-[e-shop](https://shop.ntop.org) or, if you are no-profit, research or an
-education institution please read [this](https://www.ntop.org/faq/do-you-charge-universities-no-profit-and-research/).
+[e-shop](https://shop.ntop.org) or, if you are a no-profit, research or
+education institution please read the [ntop FAQ](https://www.ntop.org/faq/).
 The *n2disk* license can be installed directly from *ntopng* through the
 *Preferences*, *Traffic Recording* menu. The same page also provides
 the installed *n2disk* version and SystemID, both required to generate
@@ -64,7 +64,7 @@ to buy a n2disk license if a ntopng Enterprise L license is installed.
 At this point you are ready to start recording traffic.
 Packets are dumped to disk using the industry standard Pcap file format. The default
 folder for pcap files is the ntopng data directory, under the "pcap" folder of a
-specific network inteface id (e.g. `/var/lib/ntopng/0/pcap`), however it is possible to
+specific network interface id (e.g. `/var/lib/ntopng/0/pcap`), however it is possible to
 replace the `/var/lib/ntopng` root folder with a different one adding *--pcap-dir \&lt;path>*
 to the *ntopng* configuration file.
 
@@ -239,7 +239,7 @@ ntopng).
 ![Extract pcap dialog](../img/web_gui_interfaces_extract_pcap_dialog.png "The Extract Pcap Dialog")
 
 In addition to the time constraint, it is possible to configure a BPF-like filter,
-to further reduce the extracted amount of data, by clicking on the *Advanced*. button
+to further reduce the extracted amount of data, by clicking on the *Advanced* button.
 The filter format is described at [Packet Filtering](https://www.ntop.org/guides/n2disk/filters.html).
 
 ![Extract pcap dialog filter](../img/web_gui_interfaces_extract_pcap_dialog_filter.png "The Extract Pcap Dialog Filter")
@@ -274,13 +274,13 @@ appears on the top status bar when there is at least one extraction job schedule
 The pcap file can also be downloaded directly through http, running a live extraction.
 It is possible to use a command line tool such as `wget` or `curl` for this.
 The direct URL for downloading the pcap is
-`http://<ntopng IP>:3000/lua/rest/get/pcap/live_extraction.lua?ifid=<id>&epoch_begin=<epoch>&epoch_end=<epoch>[&bpf_filter=<filter>]`
+`http://<ntopng IP>:3000/lua/rest/v2/get/pcap/live_extraction.lua?ifid=<id>&epoch_begin=<epoch>&epoch_end=<epoch>[&bpf_filter=<filter>]`
 
 Where:
 
 - *ifid* is the interface Id as reported by *ntopng* in the interface page
-- *epoch_begin* is the start of the time interval to be extracted (epoch)>
-- *epoch_end* is the end of the time interval to be extracted (epoch)>
+- *epoch_begin* is the start of the time interval to be extracted (epoch)
+- *epoch_end* is the end of the time interval to be extracted (epoch)
 - *bpf_filter* is a filter in [nBPF](https://www.ntop.org/guides/n2disk/filters.html) format
 
 Please note that you should use cookies for authentication, as explained in the documentation.
@@ -290,7 +290,7 @@ Command line tools are useful for example to process a pcap stream and pipe it t
 For example, to process the extracted traffic directly with `wireshark`, it is possible to use `curl` as in the example below:
 
 ```bash
-curl -s --cookie "user=admin; password=admin" "http://192.168.1.1:3000/lua/rest/get/pcap/live_extraction.lua?ifid=1&epoch_begin=1542183525&epoch_end=1542184200" | wireshark -k -i -
+curl -s --cookie "user=admin; password=admin" "http://192.168.1.1:3000/lua/rest/v2/get/pcap/live_extraction.lua?ifid=1&epoch_begin=1542183525&epoch_end=1542184200" | wireshark -k -i -
 ```
 
 
@@ -308,7 +308,7 @@ you cannot run ntopng for traffic analysis and n2disk for raw traffic recording 
 on the same interface.
 
 In order to overcome this, n2disk is able to export flow metadata to ntopng over ZMQ, similar to
-what nProbe does as explained in the [Using ntopng with nProbe](https://www.ntop.org/guides/ntopng/using_with_nprobe.html) section.
+what nProbe does as explained in the [Using ntopng with nProbe](/using_with_other_tools/nprobe.md) section.
 As depicted below, in this configuration n2disk can be configured to capture raw packets, dump PCAP
 data to disk, and export flow metadata in JSON format through ZMQ to ntopng at the same time.
 

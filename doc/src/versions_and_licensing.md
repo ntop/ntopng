@@ -1,6 +1,6 @@
 ---
 title: "Available Versions & Licensing"
-description: "The ntopng software comes in four versions: Community, Professional, Enterprise M, Enterprise L, and Enterprise L Bundle. Each version unlocks additional..."
+description: "ntopng editions compared: Community, Pro, Enterprise M, L, XL, XXL, XXXL and the Bundles. Features and limits of each one, and how to install a license."
 outline: [2, 3]
 lastUpdated: 2026-11-04T12:43:21+01:00
 ---
@@ -12,7 +12,7 @@ lastUpdated: 2026-11-04T12:43:21+01:00
 ntopng comes in these editions: Community, Professional, Enterprise M, L, XL, XXL and XXXL, plus the Enterprise L and XL Bundles. Each edition unlocks additional features with respect to the smaller one: see the [Versions Comparison Table](#versions-comparison-table).
 
 The full list of features and differences between versions is available in the ntopng
-[Product Page](https://www.ntop.org/products/traffic-analysis/ntop/).
+[Product Page](https://www.ntop.org/products/traffic-analysis/ntopng/).
 
 ## ntopng Community {#ntopng-community}
 
@@ -40,20 +40,19 @@ ntopng and nProbe must be on the same machine to have them unlocked with the nto
 
 ## ntopng Enterprise XL/XXL/XXXL {#ntopng-enterprise-xl-xxl-xxxl}
 
-The Enterprise XL/XXL/XXXL version offer additional features and releases some limitations in terms of number of hosts, SNMP devices and flow collectors number. See the [Versions Comparison Table](#versions-comparison-table) for the differences.
+The Enterprise XL/XXL/XXXL versions offer additional features and raise the limits in terms of number of hosts, SNMP devices and flow collectors number. See the [Versions Comparison Table](#versions-comparison-table) for the differences.
 
 ## Licensing {#licensing}
 
 The Community edition does not need any license. Professional and Enterprise
-versions require a license. ntopng automatically switches to one of these four versions,
-depending on the presence of a license.
+versions require a license. ntopng automatically switches to the edition of the installed license.
 
 License is per-server and is released according to the EULA (End User
 License Agreement). Each license is perpetual (i.e. it does not
 expire) and it allows to install updates for one year since
 purchase/license issue. This means that a license generated on
-1/1/2021 will be able to activate new versions of the software until
-12/31/2021. If you want to install new versions of the software release
+1/1/2026 will be able to activate new versions of the software until
+12/31/2026. If you want to install new versions of the software release
 after that date, you need to renew the maintenance or avoid further
 updating the software. For source-based ntopng you can refer to the
 GPL-v3 License.
@@ -62,7 +61,7 @@ ntopng licenses are generated using the orderId and email you provided
 when the license has been purchased on <https://shop.ntop.org/>.
 
 Once the license has been generated, it can be applied to ntopng
-simply by visiting page "Settings"->"License" of the web GUI and
+simply by visiting the [License](/ui_guide/about/license.md) page of the web GUI and
 pasting the license key in the license form.
 
 Alternatively, the license key can be placed in a one-line file
@@ -94,13 +93,13 @@ License keys are generated at <https://shop.ntop.org/mkntopng/>. To generate the
 
 - The `Order Id` received after the purchase and the `email` indicated during the purchase procedure (see [Purchasing a License](/versions_and_licensing.md#purchasingalicense)).
 - The `System Id`, that is, an identifier associated to the host running ntopng
-- The ntopng `version`, that is, a string representing the version of the installed ntopng (e.g., `5.1.210819`).
+- The ntopng `version`, that is, a string representing the version of the installed ntopng (e.g., `7.1.261210`).
 
 ::: info
 The `System Id` and the `version` can only be obtained after ntopng has been installed successfully. If you have not yet installed it, follow the installation procedure indicated at <https://packages.ntop.org/> before moving forward with the license key generation.
 :::
 
-The `System Id` and the `version` can be always obtained from the ntopng UI, page `"Help -> About"`
+The `System Id` and the `version` can be always obtained from the ntopng UI, page [About](/ui_guide/about/about.md)
 
 !['`System Id` and `version` from the UI'](img/adding_a_license_ui_systemid_version.png "System Id and version from the UI")
 
@@ -108,15 +107,15 @@ On Linux, FreeBSD and other unix-based systems, the `System Id` and the `version
 
 ```bash
 $ ntopng --version
-Version: 5.1.210819 [Enterprise/Professional build]
-GIT rev: dev:065742705143bd1af06cf99fb2f35505ee349bb3:20210819
+Version: 7.1.261210 [Enterprise/Professional build]
+GIT rev: dev:065742705143bd1af06cf99fb2f35505ee349bb3:20261210
 Pro rev: r4187
-Built on:   Ubuntu 16.04.7 LTS
+Built on:   Ubuntu 24.04.4 LTS
 System Id:  LA2D7D2FB9206AAF2--UA2D7D2FBDDCCD490--OL
 Platform:   x86_64
 Edition: Enterprise L (Bundle)
 License Type:  Time-Limited [Empty license file]
-Validity:   Until Thu Aug 19 18:23:03 2021
+Validity:   Until Thu Dec 10 18:23:03 2026
 ```
 
 On Windows, `System Id` and the `version` can be printed from the command interpreter with a `ntopng.exe /c --version` inside the ntopng installation directory `C:\Program Files\ntopng`.
@@ -139,7 +138,7 @@ You can copy the license key in a plain text file `/etc/ntopng.license`, e.g.,
 # echo "XJQ6U04QIW2ixxzNMfGnWibAySvd8Rd3K4qxymrZNT3DoR0m1K6Ybx1nnG1Y1n+7O4znPE4Zroy+A5EZZfu/i0UzrOhly/HNUgNju+RTP6d/zAvMTs04ZtIG9/BjalrrOfHzw0bU3uTm0z1F+S5N6IFUP6cXzoWP+yrpGmPjzmQHGa5kSw5IJw6YjmPvAgGLHsKn+u2KoA6xP7c4eZ7YGJ/S6MTmYtLFOBse4qoaViSC30RBu54QVG4Zafz4qwhMEnT+hijwbkWJfjZBRzl3eLE05HclnkRWibuYJqKG6c9NRExF0u6a3+P/+ouB7PcczDf8G4O22MWgr2cTNjsmRA==" > /etc/ntopng.license
 ```
 
-Alternatively on selected platforms (e.g. Windows), you can paste the license key straight into the ntopng UI, page `"Settings -> License"`
+Alternatively on selected platforms (e.g. Windows), you can paste the license key straight into the ntopng UI, page [License](/ui_guide/about/license.md)
 
 ![Installing the ntopng License Key](img/adding_a_license_ui_install.png "Installing the ntopng License Key")
 
@@ -155,7 +154,7 @@ Let's say that we've purchased an ntopng Enterprise L license for:
 
 ```bash
 $ ntopng --version
-Version: 5.1.210819 [Enterprise/Professional build]
+Version: 7.1.261210 [Enterprise/Professional build]
 [...]
 System Id:  LA2D7D2FB9206AAF2--UA2D7D2FBDDCCD490--OL
 ```
@@ -210,14 +209,14 @@ PRODUCT_EDITION=enterprise_m
 where
 
 - LICENSE_MANAGER is the IP and port of the host where the LM is running.
-- INSTANCE_NAME is a string used to indetity this specific instance
+- INSTANCE_NAME is a string used to identify this specific instance
 - AUTH_TOKEN is a token that the LM can use to prevent issuing valid licenses for unknown AUTH_TOKEN. Its value must be configured in the LM.
-- PRODUCT_FAMILY and PRODUCT_EDITION define what license the ntop application will as the LM when contacting it.
+- PRODUCT_FAMILY and PRODUCT_EDITION define what license the ntop application will ask the LM when contacting it.
 
 ## Licenses on a Container {#licenses-on-a-container}
 
-An article that explain everything in details on how to deploy a license inside a container can be found here:
-[Deploying Licenses inside Conteainers](https://www.ntop.org/faq/my-license-does-not-work-inside-a-container-what-can-i-do/)
+An article that explains in details on how to deploy a license inside a container can be found here:
+[Deploying Licenses inside Containers](https://www.ntop.org/faq/my-license-does-not-work-inside-a-container-what-can-i-do/)
 
 ## Versions Comparison Table {#versions-comparison-table}
 

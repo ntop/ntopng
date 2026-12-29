@@ -8,7 +8,7 @@ lastUpdated: 2026-10-21T10:36:08+02:00
 
 A flow exporter is any network device or software that generates and sends flow data to a collector. It's essentially the source of flow information in network monitoring.
 
-Key exporters caracteristics include:
+Key exporters characteristics include:
 
 - Flow Creation: Examines packets and groups them into flows based on 5-tuple (source IP, destination IP, source port, destination port, protocol)
 - Statistics Aggregation: Counts bytes, packets, tracks TCP flags, timestamps
@@ -40,7 +40,7 @@ ntopng -i tcp://127.0.0.1:5556
 ```
 
 The dashboard and the other pages fill with the collected data. More in the
-[sFlow collection blog post](https://www.ntop.org/nprobe/sflow-collection-and-analysis-with-nprobe-and-ntopng).
+[sFlow collection blog post](https://www.ntop.org/sflow-collection-and-analysis-with-nprobe-and-ntopng).
 NetFlow and IPFIX work the same way, on the port set with `--collector-port`.
 
 ## Exporters in ntopng {#exporters-in-ntopng}

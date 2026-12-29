@@ -10,7 +10,7 @@ lastUpdated: 2024-07-23T10:30:08+02:00
 Only OEMs are allowed to customize ntopng logo and name, and they are required to enter ad-hoc agreements with ntop before doing this. Simply removing the ntopng logo or changing its name would result in user-license infringements.
 :::
 
-Linux versions of ntopng Professional/Enterprise allows OEMs to customize logo, favincon, CSS and product name.
+Linux versions of ntopng Professional/Enterprise allows OEMs to customize logo, favicon, CSS and product name.
 
 To set a product name, place it in a single-line text file under
 
@@ -26,7 +26,7 @@ To load a custom logo, place it under
 
 The logo must be in format `png` and it must be 52x52 pixels in size.
 
-To load a custom favicon, please it under
+To load a custom favicon, place it under
 
 ```bash
 /etc/ntopng/custom_favicon.ico

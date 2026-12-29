@@ -48,7 +48,7 @@ default.
 
 If you want to uninstall ntopng you can open a terminal and type `sudo /usr/local/bin/ntopng-uninstall.sh`
 
-To enable geolocation, macOS packages require database files to be manually placed under `/usr/local/share/ntopng/httpdocs/geoip`. Detailed instructions on how to obtain database files and install them are available at <https://github.com/ntop/ntopng/blob/dev/doc/README.geolocation.md/>. Once the files have been downloaded and placed in the folder, a restart of ntopng is necessary to read load them.
+To enable geolocation, macOS packages require database files to be manually placed under `/usr/local/share/ntopng/httpdocs/geoip`. Detailed instructions on how to obtain database files and install them are available at <https://github.com/ntop/ntopng/blob/dev/doc/README.geolocation.md>. Once the files have been downloaded and placed in the folder, a restart of ntopng is necessary to load them.
 
 The ntopng configuration file is installed in /usr/local/etc/ntopng/ntopng.conf that can be edited
 (as privileged user) with a text editor.
@@ -109,27 +109,27 @@ Installation instructions can be found at <http://packages.ntop.org/>.
 OPNsense installation instructions are available in the [OPNsense](/third_party_integrations/opnsense.md#opnsenseintegration) integration page. pfSense installation instructions are available in the [pfSense](/third_party_integrations/pfsense.md#pfsenseintegration) integration page.
 
 ::: info
-On some versions, the redis package comes with a default configuration that is suboptimal for OPNsense/pfSense. Please edit `/usr/local/etc/redis.conf` and check the line `dir /var/db/redis/` that specifies where redis leeps the database. Such database must be on persistent storage (i.e. the disk) and not in the ramdisk as for instance on pfSense. In this case you can fix he problem setting it to `dir /var/db/pkg/ntopng/` or to any other appropriate directory that is on persistent storage and not in ramdisk.
+On some versions, the redis package comes with a default configuration that is suboptimal for OPNsense/pfSense. Please edit `/usr/local/etc/redis.conf` and check the line `dir /var/db/redis/` that specifies where redis keeps the database. Such database must be on persistent storage (i.e. the disk) and not in the ramdisk as for instance on pfSense. In this case you can fix the problem setting it to `dir /var/db/pkg/ntopng/` or to any other appropriate directory that is on persistent storage and not in ramdisk.
 :::
 
 ::: warning
-Please remember that OPNsense/pfSense devices have often limited resources. If you have to monitor a large network, we suggest you to consider running nProbe (that has limited resources usage and do not need disk stoage for keeping historical data) on OPNsense/pfSense that exports flow towards ntopng running on an host on the LAN that has more resources available.
+Please remember that OPNsense/pfSense devices have often limited resources. If you have to monitor a large network, we suggest you to consider running nProbe (that uses few resources and does not need disk storage for keeping historical data) on OPNsense/pfSense that exports flow towards ntopng running on an host on the LAN that has more resources available.
 :::
 
 ## Installing on a Container {#installing-on-a-container}
 
 To install ntopng (ntop tools in general) in a container, a step by step guide can be found here:
-[Using ntop tools on Docker](https://www.ntop.org/ntop/using-ntop-tools-including-pf_ring-zc-on-docker/).
+[Using ntop tools on Docker](https://www.ntop.org/using-ntop-tools-including-pf_ring-zc-on-docker/).
 
 The Docker images of ntop tools can be found in [Docker Hub](https://hub.docker.com/u/ntop).
 
-[Here](https://www.ntop.org/ntop/best-practices-for-using-ntop-tools-on-containers/) instead an other guide regarding Best Practices for using ntop tools on Containers.
+[Here](https://www.ntop.org/best-practices-for-using-ntop-tools-on-containers/) instead another guide regarding Best Practices for using ntop tools on Containers.
 
 ## Updating the Software on Linux {#updating-the-software-on-linux}
 
 General instructions for updating the software can be found at
 <http://packages.ntop.org/> together with the installation instructions.
-Depending on the Operating System.
+Follow the ones of your Operating System.
 
 It is also possible to check for software updates through
 the Web interface using the top-right menu as shown in the picture below.
@@ -147,7 +147,7 @@ In the same menu, whenever a new ntopng version is available, it is possible
 to install it by clicking on *Install update*, as depicted below.
 
 It is also possible to configure ntopng to self-update itself overnight,
-this can be enabled through *Settings* > *Preferences* > *Updates*. By
+this can be enabled through *Settings* › *Preferences* › *Updates*. By
 default ntopng does not update itself overnight as it requires restarting
 the service, but if you want you can enable this preference and let ntopng
 do everything automatically.

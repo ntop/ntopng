@@ -14,7 +14,7 @@ lastUpdated: 2025-02-12T16:12:50+01:00
 We suppose that the kafka broker has been already setup and configured in order to be used by ntopng.
 :::
 
-Below you can read mode about how to use Kafka with ntopng (and nProbe):
+Below you can read more about how to use Kafka with ntopng (and nProbe):
 
 - [Exporting Flows to Kafka](/flow_dump/kafka/export_flows.md)
   - [Example](/flow_dump/kafka/export_flows.md#example)

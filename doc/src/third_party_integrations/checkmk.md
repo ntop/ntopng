@@ -32,8 +32,7 @@ The integration offers several views and dashboards in Checkmk to support variou
 Before setting up the integration, ensure you have the correct versions:
 
 **ntopng Requirements:**
-\- Professional or Enterprise version 4.2 or higher
-\- REST API V1 support (available from version 4.2 onwards)
+\- Professional or Enterprise version 6.0 or higher (older versions are no longer supported by Checkmk, see [Werk #16483](https://checkmk.com/werk/16483))
 
 **Checkmk Requirements:**
 \- Enterprise Edition version 2.0 or higher

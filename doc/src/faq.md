@@ -18,19 +18,19 @@ Yes. See the [nProbe Cento product page](https://www.ntop.org/products/netflow/n
 
 ### I'm using n2disk with ntopng. Do I need a license for it? {#i-m-using-n2disk-with-ntopng-do-i-need-a-license-for-it}
 
-Yes. See the [n2disk product page](https://www.ntop.org/products/traffic-recording-replay/n2disk/).
+Yes. See the [n2disk product page](https://www.ntop.org/products/traffic-recording/n2disk/).
 
 ## What to Save: Timeseries, Flows, pcaps {#what-to-save-timeseries-flows-pcaps}
 
-In it's standard setup, ntopng provides (near-)realtime visibility into what's happening on the network. Historical analyses can be done with ntopng using:
+In its standard setup, ntopng provides (near-)realtime visibility into what's happening on the network. Historical analyses can be done with ntopng using:
 
 - [Timeseries](/basic_concepts/timeseries.md#basicconceptstimeseries)
 - Flows
 - pcaps
 
-In terms of disk space used, timeseries take less space than flows which, in turn, take less space than pcaps. This [article](https://www.ntop.org/ntopng/ntopng-disk-requirements-for-timeseries-and-flows/) gives useful indications on the space required.
+In terms of disk space used, timeseries take less space than flows which, in turn, take less space than pcaps. See [Disk Space Requirements](/basic_concepts/disk_space.md) for the space required.
 
-A good introduction and discussion of how to use timeseries, flows and pcaps to investigate issues is available in blog post [Drill Down Deeper: Using ntopng to Zoom In, Filter Out and Go Straight to the Packets](https://www.ntop.org/n2disk/drill-down-deeper-using-ntopng-to-zoom-in-filter-out-and-go-straight-to-the-packets/).
+A good introduction and discussion of how to use timeseries, flows and pcaps to investigate issues is available in blog post [Drill Down Deeper: Using ntopng to Zoom In, Filter Out and Go Straight to the Packets](https://www.ntop.org/drill-down-deeper-using-ntopng-to-zoom-in-filter-out-and-go-straight-to-the-packets/).
 
 ### Timeseries {#timeseries}
 
@@ -40,7 +40,7 @@ Use timeseries when neither flows nor packets are required for historical analys
 
 ### Flows {#flows}
 
-Monitored [Flows](/ui_guide/flows/active_flows.md) can be saved so they can be accessed when doing historical analyses. This allows to go back in time and browse all the past flows. To dump flows refer to Flows Dump and [Historical](/flow_dump/clickhouse/historical_flows.md#historical-flows).
+Monitored [Flows](/ui_guide/flows/active_flows.md) can be saved so they can be accessed when doing historical analyses. This allows to go back in time and browse all the past flows. To dump flows refer to [Flows Dump](/flow_dump/index.md) and [Historical Flows](/ui_guide/flows/db_explorer.md#historical-flows).
 
 ### pcaps {#pcaps}
 
@@ -58,7 +58,7 @@ The maximum number of interfaces depends on the license, as is highlighted in th
 | Pro | 8 |
 | Enterprise M | 16 |
 | Enterprise L | 32 |
-| Enterprise XL | 64 |
+| Enterprise XL, XXL and XXXL | 64 |
 
 Limits above also apply when disaggregated interfaces are used. For example, the maximum 32 interfaces limit can be hit when:
 
@@ -72,11 +72,7 @@ If you locked yourself out of the ntopng GUI after a change in the [authenticati
 you can reset the ntopng login method to the default one (local authentication) with the following command:
 
 ```bash
-# For ntopng 3.7 and above:
 redis-cli set ntopng.prefs.local.auth_enabled 1
-
-# For ntopng 3.6 and below:
-redis-cli set ntopng.prefs.auth_type local
 ```
 
 After restarting ntopng, you should be able to login with the administrator credentials.
@@ -101,7 +97,7 @@ If the login issue persist, deleting the browser cookies sometimes helps.
 
 ## Too many failed authentication attempts {#too-many-failed-authentication-attempts}
 
-If a device tries to login with wrong credentials too many times, it's IP
+If a device tries to login with wrong credentials too many times, its IP
 address is blacklisted for 5 minutes. In order to manually clean the blacklist,
 the following command can be used:
 
@@ -124,15 +120,15 @@ sudo systemctl restart ntopng
 ```
 
 ::: info
-On windows instead of restarting ntopnng with the systemctl tool you need to use the Windows Services Manager.
+On windows instead of restarting ntopng with the systemctl tool you need to use the Windows Services Manager.
 :::
 
 ## How Can I Troubleshoot SNMP ? {#how-can-i-troubleshoot-snmp}
 
 If SNMP polling is not working as expected it may be necessary to inspect
 the low-level SNMP messages exchanged by ntopng and the SNMP agents.
-In order to do this SNMP debug must be enabled as follows: inside menu Settings -> Preferences
-select SNMP from the left tab and enable "SNMP Debug" then save the form.
+In order to do this SNMP debug must be enabled as follows: inside menu Settings › Preferences
+select SNMP on the left, enable "SNMP Debug" and save.
 
 ![Howto Enable SNMP Debug](./img/snmp_debug.png)
 
@@ -151,7 +147,7 @@ up your disk space with ntopng SNMP logs.
 To monitor the web sites visited by an host, make sure it is local (if unsure
 about what is a local host check page [Hosts](/basic_concepts/hosts.md#hosts)). Then, you'll be
 able to immediately view its visited sites by following the simple
-instructions available at [Sites](/ui_guide/if_stats/hosts.md).
+instructions available at [Host Details](/ui_guide/details/host_details.md).
 
 Note that both plain HTTP sites as well as HTTPS sites are monitored!
 
@@ -161,33 +157,31 @@ Is your Internet connection slow? Do you think someone in the network
 is consuming all the available bandwidth? Well, ntopng helps you in
 understanding this.
 
-First, have a look at the Dashboard and the
-DashboardPro. You'll immediately see the top local talkers and
+First, have a look at the [Traffic Dashboard](/ui_guide/dashboard/traffic_dashboard.md). You'll immediately see the top local talkers and
 the top remote destinations there!
 
 Then, you can click on any of the hosts that have the highest throughput to
-see what are they doing. Select the [Host Flows](/ui_guide/if_stats/hosts.md) page and sort flows
-according to an ascending order of the "Actual Thpt" to have
-visibility on the actually traffic the host is currently doing.
+see what are they doing. Open the **Flows** tab of the [host details](/ui_guide/details/host_details.md) and sort by throughput,
+highest first, to see the traffic the host is doing right now.
 
 ## How can I associate an hostname to a certain category? {#how-can-i-associate-an-hostname-to-a-certain-category}
 
-Let's say you want to want to associate traffic from and to hostname
-`crazynetwork.it` to category "Download-FileTransfer-FileSharing" as
+Let's say you want to associate traffic from and to hostname
+`crazynetwork.it` to category "Download" as
 you know that that particular host is a mirror for the download of ISO
 images.
 
-Select the "Settings" wheel and click on "Categories"
+Open Settings › Applications and Categories and select the **Categories** tab.
 
-![Edit Categories](./img/faq_edit_traffic_categories.png "The Edit Categories Menu Entry")
+![Edit Categories](./img/faq_edit_traffic_categories.png "The Categories Tab")
 
-Then, add hostname `crazynetwork.it` to category
-"Download-FileTransfer-FileSharing" by clicking on "Edit Hosts".
+Then click the edit button of the category "Download" and add the hostname
+`crazynetwork.it` to **Custom Rules**, one rule per line.
 
-![Edit Category Hostnames](./img/faq_edit_traffic_categories_custom_host.png "The Edit Category Hostnames Page")
+![Edit Category Hostnames](./img/faq_edit_traffic_categories_custom_host.png "The Edit Custom Rules Dialog")
 
 Finally, save and from that moment on you'll have the matching traffic
-opportunely categorized
+correctly categorized
 
 ![Flow With a Custom Category](./img/faq_edit_traffic_categories_flow.png "The Flow Details Page of a Flow with a Custom Category")
 
@@ -195,9 +189,8 @@ Additional details and examples can be found at [Custom Categories](/ui_guide/ad
 
 ## How can I estimate the disk space required by ntopng? {#how-can-i-estimate-the-disk-space-required-by-ntopng}
 
-The following blog post gives accurate estimations of the disk space
-required by ntopng to store timeseries and flows:
-<https://www.ntop.org/ntopng/ntopng-disk-requirements-for-timeseries-and-flows/>
+See [Disk Space Requirements](/basic_concepts/disk_space.md): space needed by timeseries (RRD, InfluxDB,
+ClickHouse), flows and alerts, with examples.
 
 ## Cannot see data in Grafana {#cannot-see-data-in-grafana}
 
@@ -234,7 +227,7 @@ Such errors usually occur in the following cases:
 
 - ntopng was started as root with `-s` or `--dont-change-users` options and now
   it is started as a normal user
-- on Ubuntu 18, sometimes the permissions for new files are wrong.
+- files were copied or restored into the data directory by another user.
 
 In order to fix this issue, the following commands should be used:
 

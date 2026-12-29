@@ -1,12 +1,12 @@
 ---
 title: "Running on Windows"
-description: "on Windows ntopng runs as service. The ntopng installer registers the service and automatically starts is as shown below."
+description: "On Windows ntopng runs as a service. The ntopng installer registers the service and automatically starts it as shown below."
 outline: [2, 3]
 lastUpdated: 2025-11-25T12:32:13+01:00
 ---
 # Running on Windows {#running-on-windows}
 
-on Windows ntopng runs as service. The ntopng installer registers the service and automatically starts is as shown below.
+On Windows ntopng runs as a service. The ntopng installer registers the service and automatically starts it as shown below.
 
 ![The Windows Services Manager](../img/what_is_ntopng_running_on_windows.png "The Windows Services Manager")
 
@@ -54,11 +54,11 @@ C:\nssm\nssm.exe install ntopng
 After running this command a GUI is going to open, where it is possible to customize the process, with the executable path of the process to run (ntopng in this case) and the arguments to use when running.
 
 ::: warning
-In windows, a configuration file can't be used as a parameter like on Linux, so all the options needs to be specified in the Arguments section.
+On Windows, a configuration file can't be used as a parameter like on Linux, so all the options need to be specified in the Arguments section.
 :::
 
 ::: warning
-In windows, before the arguments there must be a `/c`, for example `/c -i 1 -i tcp://127.0.0.1:5556 -m 192.168.2.0/24`.
+On Windows, before the arguments there must be a `/c`, for example `/c -i 1 -i tcp://127.0.0.1:5556 -m 192.168.2.0/24`.
 :::
 
 After correctly configuring the process, the service needs to be launched (by either using the `sc start ntopng` command from the CMD or by using the Windows Services).
@@ -67,4 +67,4 @@ After correctly configuring the process, the service needs to be launched (by ei
 
 ntopng requires the Redis service to be activated in order to start. You can check Redis status from the Services application.
 
-In some Windows PCs, in particular those with WiFi adapters, ntopng might not be able to detect these adapters. Shall this be the case, we suggest you to uninstall the Win10Pcap drivers that are installed with ntopng and move to the ncap Windows drivers that can be installed from [npcap Windows drivers](https://nmap.org/npcap/windows-10.html).
+In some Windows PCs, in particular those with WiFi adapters, ntopng might not be able to detect these adapters. Shall this be the case, make sure the capture drivers in use are the [npcap drivers](https://nmap.org/npcap/) and not older ones such as Win10Pcap (see [Installing on Windows](/installation.md#installing-on-windows)).

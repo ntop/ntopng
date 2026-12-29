@@ -1,6 +1,6 @@
 ---
 title: "Flows Dump (ClickHouse)"
-description: "Ntopng supports flows dump towards multiple downstream databases, namely ClickHouse, Elasticsearch and Syslog. Flows dump is enabled using option -F."
+description: "Ntopng supports flows dump towards multiple downstream databases, namely ClickHouse, Elasticsearch, Kafka and Syslog. Flows dump is enabled using option -F."
 outline: [2, 3]
 lastUpdated: 2026-08-27T14:05:53+00:00
 ---
@@ -9,21 +9,21 @@ lastUpdated: 2026-08-27T14:05:53+00:00
 
 # Flows Dump (ClickHouse) {#flows-dump-clickhouse}
 
-Ntopng supports flows dump towards multiple downstream databases, namely ClickHouse, Elasticsearch and Syslog. Flows dump is enabled using option `-F`.
+Ntopng supports flows dump towards multiple downstream databases, namely ClickHouse, Elasticsearch, Kafka and Syslog. Flows dump is enabled using option `-F`.
 
 ::: info
 ClickHouse support is the recommended database backend used to dump flows and alerts.
 :::
 
-When flows dump is enabled, a new `Flow Dump Settings` tab appears in the preferences.
+When flows dump is enabled, a **Flows Dump** section appears in Settings › Preferences.
 
 ![Flows Dump Settings](../img/advanced_features_flows_dump_setting.png "Flows Dump Settings")
 
-`Flow Dump Settings` entries are:
+Its entries are:
 
 - `Flows Dump`: to toggle the dump of flows during the execution of ntopng. Flows dump can be turned on or off using this toggle. Turning flows dump off may be useful when the destination downstream database is running out of space, for debug purposes, or when the user only wants alerts stored in [Elasticsearch](/ui_guide/alerts/notifications.md).
 - `Tiny Flows Dump`: to toggle the dump of tiny flows. Tiny flows are small flows, that is, flows totalling less than a certain configurable number of packets or bytes. Excluding tiny flows from the dump is an effective strategy to reduce the number of dumped flows. This reduction is mostly effective when dumped flows are used to do analyses based on the volume. It is not recommended to use this option when dumped flows are used for security analyses.
-- `ElasticSearch Flow Dump Frequency`: is the frequency of the flow dump towards ElasticSearch.
+- `Elasticsearch Flow Dump Frequency`: is the frequency of the flow dump towards Elasticsearch.
 
 These settings are effective for all databases.
 
@@ -31,8 +31,7 @@ These settings are effective for all databases.
   - [Installation](/flow_dump/clickhouse/installation.md)
   - [Connect to ClickHouse](/flow_dump/clickhouse/clickhouse.md)
   - [ClickHouse DB Schema](/flow_dump/clickhouse/clickhouse_schema.md)
-  - [Historical](/flow_dump/clickhouse/historical_flows.md)
-  - [Traffic Reports](/flow_dump/clickhouse/reports.md)
+- [Elasticsearch](/flow_dump/elasticsearch/index.md)
 - [Kafka](/flow_dump/kafka/index.md)
   - [Exporting Flows to Kafka](/flow_dump/kafka/export_flows.md)
   - [Collecting nProbe Flows Using Kafka](/flow_dump/kafka/collect_flows.md)

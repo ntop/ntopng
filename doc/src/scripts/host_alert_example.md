@@ -21,7 +21,7 @@ In order to create the alert, we need to create and modify a few files, they inc
 
 - Existing files to be modified:
 
-  > - `scripts/lua/modules/alert_key/host_alert_keys.lua` and `include/ntop_typedefs.h`, we have to place the unique alert key in both files. The number representing the alert identifier must be unused before and the same in the two files.
+  > - `scripts/lua/modules/alert_keys/host_alert_keys.lua` and `include/ntop_typedefs.h`, we have to place the unique alert key in both files. The number representing the alert identifier must be unused before and the same in the two files.
   > - `include/host_alerts_includes.h`, where we need to add the include for the new alert's header file
 
 Let's see what is the content of each file, step by step.
@@ -80,7 +80,7 @@ This example contains all the information needed in order to show the alert on t
 
 As seen before, we need to specify an unique alert key both in Lua and C++ files.
 
-Next thing to do is to define the alert key of the new alert, inside `scripts/lua/modules/alert_key/host_alert_keys.lua`
+Next thing to do is to define the alert key of the new alert, inside `scripts/lua/modules/alert_keys/host_alert_keys.lua`
 
 ```lua
 local host_alert_keys = {

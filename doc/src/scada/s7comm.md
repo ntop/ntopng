@@ -48,7 +48,7 @@ Function codes are reported with their name and their numeric (decimal) value, e
 
 In the example above, an engineering station uploads some blocks from the PLC (`Start upload` → `Upload` → `End upload`), reads and writes some variables, stops the PLC (`PLC Stop`) and restarts it (`PI-Service`).
 
-The S7Comm information is also available for the historical flows when flows are dumped to ClickHouse (see [Historical Flows](/flow_dump/clickhouse/historical_flows.md#historical-flows)): the historical flow details report the same *S7Comm* tab.
+The S7Comm information is also available for the historical flows when flows are dumped to ClickHouse (see [Historical Flows](/ui_guide/flows/db_explorer.md#historical-flows)): the historical flow details report the same *S7Comm* tab.
 
 Finally, the server of an S7Comm flow (i.e. the PLC) is marked with the *OT Server* tag (see [Tags](/basic_concepts/tags.md#tags)). The tag can be used, for instance, to list all the PLCs in the *Hosts* page, by selecting *OT Server* in the *Tags* filter:
 

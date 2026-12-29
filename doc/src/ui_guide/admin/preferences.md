@@ -283,7 +283,7 @@ Do not turn off Local Authentication unless another method already works: you co
   while the database is above the limit, the oldest day of raw flows and alerts is deleted (never the current
   day); the other data keep their own retention. Data is deleted when either limit is reached.
 - **Archive Flows Before TTL Deletion**: each day is archived to the archive path before being deleted (see
-  [Historical Flows](/flow_dump/clickhouse/historical_flows.md)).
+  [Historical Flows](/ui_guide/flows/db_explorer.md)).
 
 ::: info
 The disk space limit reads the partition sizes from the ClickHouse `system.parts` table. If the ClickHouse
