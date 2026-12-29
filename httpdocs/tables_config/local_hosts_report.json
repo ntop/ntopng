@@ -27,7 +27,7 @@
 				{
 					"id": "timeseries",
 					"icon": "fas fa-chart-area",
-					"title_i18n": "chart",
+					"title_i18n": "prefs.timeseries",
 					"event_id": "click_button_timeseries"
 				},
 				{

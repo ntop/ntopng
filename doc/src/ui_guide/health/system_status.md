@@ -3,14 +3,14 @@ title: "System Status: ntopng Server Health, CPU, Memory, Storage and Logs"
 description: "Network monitoring health page: CPU, memory, ntopng process, alerts queue, disk usage per interface, last log lines, historical charts and internal tasks."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "historical|Historical Data", "internals|Internals"]
+tabs: ["overview|Overview", "historical|Timeseries", "internals|Internals"]
 ---
 
 # System Status {#system-status}
 
 The health of the server running ntopng and of the ntopng process itself. It answers "is ntopng
 running well, and does it have enough CPU, memory and disk?". It has three tabs: **Overview**
-(live values), **Historical Data** (charts of the same values over time) and **Internals**
+(live values), **Timeseries** (charts of the same values over time) and **Internals**
 (queues, scheduled tasks and checks of ntopng).
 
 | | |
@@ -19,7 +19,7 @@ running well, and does it have enough CPU, memory and disk?". It has three tabs:
 | **URL** | `/lua/system_stats.lua` |
 | **Available since** | ntopng 3.8.1 (**Internals** tab: ntopng 4.0) |
 | **License** | Community (some checks listed in **Internals** need Pro or Enterprise) |
-| **Requirements** | The System interface selected (choose **System** in the interface menu at the top left); **Historical Data** needs system timeseries enabled |
+| **Requirements** | The System interface selected (choose **System** in the interface menu at the top left); **Timeseries** needs system timeseries enabled |
 
 ![System Status](../../img/ui_guide/ui-system_status.png "System Status, Overview tab")
 
@@ -35,7 +35,7 @@ The **Overview** tab refreshes every 5 seconds and has three cards.
 | **System CPU States** | Share of CPU time spent waiting for the disk (**iowait**), working (**active**) and doing nothing (**Idle**). A high iowait means a slow disk. |
 | **RAM** | Memory used (%), available and total. |
 
-Next to a value, the small chart icon opens the **Historical Data** tab on that measure (only when
+Next to a value, the small chart icon opens the **Timeseries** tab on that measure (only when
 system timeseries are enabled).
 
 ### ntopng {#ntopng-process}
@@ -59,15 +59,15 @@ first when something looks wrong. Not shown on OEM builds. Administrators also s
 - **Find out if you are losing alerts**: **Alerts › Dropped** must stay at 0.
 - **Plan disk space**: **Storage Utilization** shows which interface uses most of the volume.
 - **Find a cause in the log**: look for **ERROR** and **WARNING** badges in **Last Log Trace**.
-- **See a trend**: click the chart icon next to a value, or open **Historical Data**.
+- **See a trend**: click the chart icon next to a value, or open **Timeseries**.
 - **Spot a stuck task**: **Internals › Periodic Activities** with the **Issue** filter.
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
 Charts of the system measures over time, as in every ntopng chart page. It is disabled (greyed out,
 with a tooltip) when system timeseries are not enabled in the preferences.
 
-![Historical Data](../../img/ui_guide/ui-system_status-historical.png "Historical Data tab: CPU states, last 30 minutes")
+![Timeseries](../../img/ui_guide/ui-system_status-historical.png "Timeseries tab: CPU states, last 30 minutes")
 
 The chart compares the selected period with the same period before ("iowait 30m ago"). Click a
 legend entry to hide or show a series. The table below the chart gives **Average**, **95th

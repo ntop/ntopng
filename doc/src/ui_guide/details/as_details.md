@@ -3,7 +3,7 @@ title: "AS Details: Autonomous System Traffic, Flow Exporters and BGP Peers"
 description: "Network monitoring of one Autonomous System (ASN): ingress/egress traffic by NetFlow/IPFIX exporter and interface, AS-to-AS traffic and historical charts."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "historical|Historical Data"]
+tabs: ["overview|Overview", "historical|Timeseries"]
 ---
 
 # AS Details {#as-details}
@@ -16,7 +16,7 @@ The page of one Autonomous System (AS, a network with its own number, the ASN, r
 | **URL** | `/lua/as_overview.lua?asn=<ASN>&ifid=<interface id>` |
 | **Available since** | ntopng 6.6 |
 | **License** | Community (past time ranges need Enterprise XL, the interface role filter needs Enterprise M) |
-| **Requirements** | An ASN number in the address. The **Historical Data** tab needs the Autonomous System timeseries enabled in Preferences |
+| **Requirements** | An ASN number in the address. The **Timeseries** tab needs the Autonomous System timeseries enabled in Preferences |
 
 ::: info
 The diagrams and tables are filled from flows sent by an nProbe or other flow exporter (NetFlow, IPFIX, sFlow) that carry the AS and the exporter interface. On a plain packet capture the page opens with "No Data Available. Is the ASN still doing traffic?", as in the screenshots below.
@@ -35,7 +35,7 @@ The title shows **Autonomous Systems / ASN &lt;number&gt;** with a way back to t
 
 - **See where an AS enters your network**: the diagram shows the flow exporters and interfaces that carry its traffic.
 - **Find who it talks to**: switch to **AS Traffic** to list the other ASes and the transit ASes in between.
-- **Look at the past**: pick a time range (Enterprise XL with ClickHouse) or open **Historical Data**.
+- **Look at the past**: pick a time range (Enterprise XL with ClickHouse) or open **Timeseries**.
 - **Jump to the details**: open its flows, hosts or alerts.
 
 ## Actions {#actions}
@@ -80,7 +80,7 @@ Shown with **Ingress/Egress Interfaces** and Enterprise M. **Transit + Peering +
 Rows have buttons that only open other pages:
 
 - **Flows**: the live flows of that exporter interface or AS pair, or, in a past range, the historical flows (needs ClickHouse).
-- **Timeseries** (Ingress/Egress table): the chart of that exporter interface in **Historical Data**. Disabled for ASN 0 or when the AS timeseries are off.
+- **Timeseries** (Ingress/Egress table): the chart of that exporter interface in **Timeseries**. Disabled for ASN 0 or when the AS timeseries are off.
 
 The table tools (rows per page, show or hide columns, reload, **Search**) work as in other tables.
 
@@ -88,9 +88,9 @@ The table tools (rows per page, show or hide columns, reload, **Search**) work a
 
 The default tab, described above: view options, time range, diagram and table. A note under it explains the diagram.
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
-![Historical Data](../../img/ui_guide/ui-as_details-historical.png "Historical Data tab")
+![Timeseries](../../img/ui_guide/ui-as_details-historical.png "Timeseries tab")
 
 Charts of the traffic of the AS over time: **Sent** and **Rcvd**, compared with the previous period (the "30m ago" lines). Tools: time range and **Apply**, **Actions** menu, a series selector (**Traffic (RX + TX)**), **Separate** or **Combined**, **Stacked** and **Manage Timeseries**. Below it a table with average, 95th percentile, maximum, minimum and total.
 

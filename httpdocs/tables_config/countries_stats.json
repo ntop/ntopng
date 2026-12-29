@@ -33,7 +33,7 @@
 				{
 					"id": "country_timeseries",
 					"icon": "fas fa-chart-area",
-					"title_i18n": "country_stats.country_timeseries",
+					"title_i18n": "prefs.timeseries",
 					"event_id": "click_button_country_timeseries"
 				}
 			]

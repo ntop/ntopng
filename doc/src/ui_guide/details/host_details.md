@@ -3,7 +3,7 @@ title: "Host Details: Traffic, Applications, Flows and Risk of One Host"
 description: "Everything ntopng knows about one host: traffic, packets, ports, DPI applications, DNS/HTTP/TLS protocols, flows, charts and settings for network monitoring."
 outline: [2, 3]
 tab_param: page
-tabs: ["ICMP|ICMP", "dns|DNS", "http|HTTP", "tls|TLS", "ssh|SSH", "overview|Overview", "ndpi|Summary", "protocols|Application Details", "sites|Sites", "packets|Packet Distribution", "snmp|SNMP", "listening_ports|Listening Ports", "flows|Flows", "historical|Charts", "traffic_report|Report", "config|Settings"]
+tabs: ["ICMP|ICMP", "dns|DNS", "http|HTTP", "tls|TLS", "ssh|SSH", "overview|Overview", "ndpi|Summary", "protocols|Application Details", "packets|Packet Distribution", "sites|Sites", "snmp|SNMP", "listening_ports|Listening Ports", "flows|Flows", "historical|Timeseries", "traffic_report|Report", "config|Settings"]
 filter_syntax: value
 filters: ["category|Category|"]
 ---
@@ -40,7 +40,7 @@ A tab or button that cannot be used is shown greyed out, and hovering it tells w
 | **Traffic** > **Application Details**: **DNS**, **HTTP** | Local hosts only. |
 | **Traffic** > **Application Details**: **ICMP**, **TLS**, **SSH** | Greyed out until ICMP traffic, TLS (JA4) or SSH (HASSH) fingerprints are seen. |
 | **SNMP** | Needs Enterprise M and the host seen on a monitored SNMP device. |
-| **Charts** | Local hosts only, and host timeseries enabled in the preferences. |
+| **Timeseries** | Local hosts only, and host timeseries enabled in the preferences. |
 | **Report** | Local hosts only; needs Enterprise M and the RRD timeseries driver. |
 | **Settings** | Administrators only. |
 | nEdge | Packet Distribution and Application Details are not shown. |
@@ -52,7 +52,7 @@ A tab or button that cannot be used is shown greyed out, and hovering it tells w
 - **See who it talks to and how**: **Host Flows** lists its live connections; **Traffic** shows the applications, protocols and sites it uses.
 - **Find the services it exposes**: **Listening Ports** lists the ports it accepts connections on, who uses them and
   whether the software behind them has known vulnerabilities.
-- **Follow it over time**: the **Charts** tab.
+- **Follow it over time**: the **Timeseries** tab.
 - **Name and classify it**: alias, notes, tags and pool in **Settings**.
 
 ## Overview Tab {#tab-overview}
@@ -194,9 +194,9 @@ The [live flows](/ui_guide/flows/active_flows.md) of this host, refreshed every 
 ## SNMP Tab {#tab-snmp}
 Shows the SNMP device and port the host is attached to, when its MAC was learned from a monitored SNMP device. Needs Enterprise M; greyed out otherwise.
 
-## Charts Tab {#tab-charts}
+## Timeseries Tab {#tab-charts}
 
-![Charts](../../img/ui_guide/ui-host_details-historical.png "Charts tab")
+![Timeseries](../../img/ui_guide/ui-host_details-historical.png "Timeseries tab")
 
 Timeseries of the host (traffic, packets, flows, scores, DNS, applications...). Pick the period and the metric, switch between **Separate** and **Combined**, and use **Manage Timeseries** to add metrics to the chart. A table below gives average, 95th percentile, max, min and total. Application and category rankings need the Layer 7 timeseries enabled in the local hosts preferences (a notice tells it).
 

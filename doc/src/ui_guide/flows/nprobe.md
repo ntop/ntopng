@@ -3,7 +3,7 @@ title: "nProbe Instances: Monitor Your NetFlow/IPFIX/sFlow Collectors and Probes
 description: "Health of every nProbe sending flows to ntopng: version, license, exported and dropped flows and packets, flow exporters and their interfaces."
 outline: [2, 3]
 tab_param: page
-tabs: ["nprobe|nProbe", "exporters|Exporters", "interfaces|Interfaces", "exporter_map|Exporters Map", "sites_map|Sites", "historical_probe|Historical Data"]
+tabs: ["nprobe|nProbe", "exporters|Exporters", "interfaces|Interfaces", "exporter_map|Exporters Map", "sites_map|Sites", "historical_probe|Timeseries"]
 ---
 
 # nProbe {#nprobe}
@@ -26,9 +26,9 @@ probes healthy and losing nothing?".
 
 At the top, a short description and the tabs shared with the other flow exporter pages:
 **nProbe** (this page), **Exporters**, **Interfaces**, **Exporters Map**, **Sites** and
-**Historical Data**. Some tabs are greyed out when their data is not available. On the test instance a notice
+**Timeseries**. Some tabs are greyed out when their data is not available. On the test instance a notice
 said the flow exporters timeseries were disabled and can be enabled in the preferences; they feed
-**Historical Data**.
+**Timeseries**.
 
 Below there are two blocks, refreshed every 10 seconds.
 
@@ -110,6 +110,6 @@ described from the code and not shown in a screenshot.
 
 ## Related Pages {#related-pages}
 
-- [Flow Exporter Historical Data](/ui_guide/details/exporter_details.md): traffic history of one exporter
+- [Flow Exporter Timeseries](/ui_guide/details/exporter_details.md): traffic history of one exporter
 - [Exporters/Interfaces Stats](/ui_guide/flows/exporters_interfaces_stats.md): all exporter interfaces and their traffic
 - [sFlow Counter Exporters](/ui_guide/flows/sflow_exporters.md): switches sending sFlow counters

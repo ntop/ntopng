@@ -33,7 +33,7 @@
 				{
 					"id": "vlan_timeseries",
 					"icon": "fas fa-chart-area",
-					"title_i18n": "vlan_stats.vlan_timeseries",
+					"title_i18n": "prefs.timeseries",
 					"event_id": "click_button_vlan_timeseries"
 				},
 				{

@@ -3,7 +3,7 @@ title: "Exporter Interface Overview: AS Traffic of One NetFlow/IPFIX/sFlow Inter
 description: "Traffic of one interface of a NetFlow, IPFIX or sFlow exporter: AS flow diagram, historical charts and port settings for bandwidth monitoring."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "historical|Historical Data", "config|Settings"]
+tabs: ["overview|Overview", "historical|Timeseries", "config|Settings"]
 ---
 
 # Exporter Interface Overview {#exporter-interface-overview}
@@ -16,10 +16,10 @@ The page of one interface (port) of a router, switch or firewall that sends NetF
 | **URL** | `/lua/pro/exporter_interface_overview.lua?deviceIP=<exporter IP>&ifIdx=<interface index>` |
 | **Available since** | ntopng 6.6 |
 | **License** | Pro and up (flow diagram table and time range: Enterprise XL) |
-| **Requirements** | A flow collector interface receiving flows from the exporter; **Historical Data** needs the flow exporters timeseries enabled; **Settings** needs an administrator user |
+| **Requirements** | A flow collector interface receiving flows from the exporter; **Timeseries** needs the flow exporters timeseries enabled; **Settings** needs an administrator user |
 
 ::: info
-The table under the diagram and the time range selector need an Enterprise XL license. The time range selector also needs flows stored in ClickHouse (`-F clickhouse`). **Historical Data** is greyed out until the flow exporters timeseries are enabled in **Settings › Preferences › Timeseries**.
+The table under the diagram and the time range selector need an Enterprise XL license. The time range selector also needs flows stored in ClickHouse (`-F clickhouse`). **Timeseries** is greyed out until the flow exporters timeseries are enabled in **Settings › Preferences › Timeseries**.
 :::
 
 ![Exporter Interface Overview](../../img/ui_guide/ui-exporter_interface_overview.png "Overview tab: traffic of one exporter interface by AS")
@@ -28,7 +28,7 @@ The table under the diagram and the time range selector need an Enterprise XL li
 
 The title shows the path **Exporters/Interfaces Stats › exporter address › Interface N**. Click the first part to go back to the list, the second to open all the interfaces of that exporter. On the right, the **Flows** link opens the [Active Flows](/ui_guide/flows/active_flows.md) page showing only the flows seen on this interface.
 
-Below the title are the tabs **Overview**, **Historical Data** and, for administrators, **Settings**. If the exporter is not known on the selected interface, the page says that the flow exporter was not found.
+Below the title are the tabs **Overview**, **Timeseries** and, for administrators, **Settings**. If the exporter is not known on the selected interface, the page says that the flow exporter was not found.
 
 ## Overview Tab {#tab-overview}
 
@@ -63,14 +63,14 @@ Use the search box to find an AS, the column menu to choose the visible columns,
 ## What You Can Do With It {#what-you-can-do}
 - **Find who uses a link**: open the Overview and look at the thickest bands, or sort the table by **Total Bytes**.
 - **See a past period**: pick a time range (Enterprise XL and ClickHouse).
-- **Check the trend**: open **Historical Data** for the traffic charts of the port.
+- **Check the trend**: open **Timeseries** for the traffic charts of the port.
 - **Name the port**: open **Settings** and set an alias and the link speeds.
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
 Charts of the traffic of this interface over time (in and out bytes), with the usual time range selector, the **Traffic RX/TX** metric menu, **Separate** or **Combined** view, **Manage Timeseries** to add other metrics, and a table of average, 95th percentile, maximum, minimum and total. The **Actions** menu exports the chart data. Greyed out, with a hint, until the flow exporters timeseries are enabled.
 
-![Historical Data](../../img/ui_guide/ui-exporter_interface_overview-historical.png "Historical Data tab")
+![Timeseries](../../img/ui_guide/ui-exporter_interface_overview-historical.png "Timeseries tab")
 
 ## Settings Tab {#tab-settings}
 

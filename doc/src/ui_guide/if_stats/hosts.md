@@ -161,7 +161,7 @@ The selector at the top chooses **Live** (now), **Last Hour**, **Last Day**, **L
 
 ![Row actions](../../img/ui_guide/ui-hosts-activity-row-actions.png "Row Actions menu of Loc. Hosts Activity")
 
-- **Chart** (button): opens the historical charts of the host. Disabled when the host is no longer active.
+- **Timeseries** (button): opens the timeseries of the host. Disabled when the host is no longer active.
 - **Hide Host** / **Show Host** (menu): hide a host you do not care about from the report, or show it again. Administrators only, and the change applies at once (no confirmation). **Hide Host** is disabled in the **Hidden Hosts** view and **Show Host** is disabled in all other views.
 
 The notes under the table explain the Activity colors.

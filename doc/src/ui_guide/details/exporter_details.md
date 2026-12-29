@@ -1,12 +1,12 @@
 ---
-title: "Flow Exporter Historical Data: NetFlow/IPFIX/sFlow Exporter Traffic Charts"
+title: "Flow Exporter Timeseries: NetFlow/IPFIX/sFlow Exporter Traffic Charts"
 description: "Traffic history of one NetFlow, IPFIX or sFlow exporter (router or switch): charts, statistics and top interfaces for network monitoring."
 outline: [2, 3]
 tab_param: page
-tabs: ["interfaces|Interfaces", "historical|Historical Data", "config|Settings"]
+tabs: ["interfaces|Interfaces", "historical|Timeseries", "config|Settings"]
 ---
 
-# Flow Exporter Historical Data {#exporter-details}
+# Flow Exporter Timeseries {#exporter-details}
 
 The traffic history of one flow exporter (a router or switch that sends NetFlow, IPFIX or sFlow
 records, directly or through nProbe). It answers "how much traffic did this exporter report
@@ -14,24 +14,24 @@ over time, and which of its interfaces carried it?".
 
 | | |
 |---|---|
-| **Menu** | Flows › Flow Exporters › nProbe › Exporters › (click an exporter) › Historical Data |
+| **Menu** | Flows › Flow Exporters › nProbe › Exporters › (click an exporter) › Timeseries |
 | **URL** | `/lua/pro/enterprise/exporter_details.lua?ip=<exporter IP>` |
 | **Available since** | ntopng 6.2 |
 | **License** | Enterprise M and up |
 | **Requirements** | A network interface (not the System interface) receiving flows from the exporter; flow exporters timeseries enabled in the preferences |
 
 ::: info
-The **Historical Data** tab is greyed out, and a notice is shown, when the flow exporters
+The **Timeseries** tab is greyed out, and a notice is shown, when the flow exporters
 timeseries are disabled. Enable them in the preferences, in the timeseries section. Without
 them the chart stays empty.
 :::
 
-![Flow Exporter Historical Data](../../img/ui_guide/ui-exporter_details.png "Historical Data of a flow exporter (no traffic reported in the selected time range)")
+![Flow Exporter Timeseries](../../img/ui_guide/ui-exporter_details.png "Timeseries of a flow exporter (no traffic reported in the selected time range)")
 
 ## What You See {#what-you-see}
 
 At the top, the path **nProbe / Exporters / &lt;exporter&gt;** (click a part to go back) and the
-tabs of the exporter: **Interfaces**, **Historical Data** (this page) and **Settings**
+tabs of the exporter: **Interfaces**, **Timeseries** (this page) and **Settings**
 (administrators only). If the exporter is unknown, the page only says so.
 
 Below the tabs:

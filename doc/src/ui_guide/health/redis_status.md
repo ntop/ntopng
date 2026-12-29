@@ -3,7 +3,7 @@ title: "Redis Monitor: Health, Memory, Commands and Queues of the ntopng Databas
 description: "Check the health, memory, keys and command load of the Redis database used by ntopng, and see how full its internal queues are. Network monitoring server health."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "historical|Historical Data", "queues|Queues"]
+tabs: ["overview|Overview", "historical|Timeseries", "queues|Queues"]
 ---
 
 # Redis {#redis-status}
@@ -21,14 +21,14 @@ the queues that depend on Redis filling up?".
 | **Requirements** | The System interface selected (choose **System** in the interface menu at the top left) |
 
 ::: info
-The **Historical Data** tab and the chart icons need the system timeseries enabled in Preferences. Without them the chart icons are disabled.
+The **Timeseries** tab and the chart icons need the system timeseries enabled in Preferences. Without them the chart icons are disabled.
 :::
 
 ![Redis](../../img/ui_guide/ui-redis_status.png "Redis Monitor, Overview tab")
 
 ## What You See {#what-you-see}
 
-The page has three tabs: **Overview** (shown first), **Historical Data** and **Queues**. The **Overview** tab has a **Status** box, refreshed every 5 seconds, and a table of commands.
+The page has three tabs: **Overview** (shown first), **Timeseries** and **Queues**. The **Overview** tab has a **Status** box, refreshed every 5 seconds, and a table of commands.
 
 **Health**
 : **OK** (green) when Redis works. **Persistence Issues** (red) means Redis cannot save its data: expect ntopng to malfunction. Not shown on Windows.
@@ -39,7 +39,7 @@ The page has three tabs: **Overview** (shown first), **Historical Data** and **Q
 **Database Keys**
 : Number of entries stored in Redis. Not shown on Windows.
 
-When system timeseries are enabled, the chart icon next to **RAM** and **Database Keys** opens the chart of that value in the **Historical Data** tab.
+When system timeseries are enabled, the chart icon next to **RAM** and **Database Keys** opens the chart of that value in the **Timeseries** tab.
 
 Below the box, a table lists the calls ntopng made to Redis since startup, one row per command (e.g. GET, HGET, DEL).
 
@@ -60,7 +60,7 @@ Below the box, a table lists the calls ntopng made to Redis since startup, one r
 
 ### Command Chart {#command-chart}
 
-The chart icon in the **Actions** column of a command row opens the **Historical Data** tab for that command, with its number of calls over time. The icon is disabled (with a tooltip) when system timeseries are off.
+The chart icon in the **Actions** column of a command row opens the **Timeseries** tab for that command, with its number of calls over time. The icon is disabled (with a tooltip) when system timeseries are off.
 
 ![Command chart](../../img/ui_guide/ui-redis_status-row-chart.png "Chart opened from a command row")
 
@@ -82,9 +82,9 @@ Above each table, from left to right:
 
 All these controls only change how the table is shown. Nothing is saved on the server.
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
-![Historical Data](../../img/ui_guide/ui-redis_status-historical.png "Historical Data tab")
+![Timeseries](../../img/ui_guide/ui-redis_status-historical.png "Timeseries tab")
 
 Charts of Redis memory, keys and calls per command. Choose the metric in the selector at the left (e.g. **RAM**), use **Separate** or **Combined** to draw several metrics in one chart or in many, change the time range or compare with the previous period, and use **Manage Timeseries** to add more metrics. The **Actions** menu next to the time range works as in the other chart pages. A table under the chart gives average, 95th percentile, maximum, minimum and total. The tab is disabled when the system timeseries are off.
 

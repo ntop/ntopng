@@ -3,7 +3,7 @@ title: "VLAN Details: Traffic Charts and Alias of One VLAN"
 description: "Network monitoring of one VLAN: historical traffic charts, a link to its hosts and, for administrators, a settings tab to give the VLAN a readable name."
 outline: [2, 3]
 tab_param: page
-tabs: ["historical|Historical Data", "config|Settings"]
+tabs: ["historical|Timeseries", "config|Settings"]
 ---
 
 # VLAN Details {#vlan-details}
@@ -19,7 +19,7 @@ Everything ntopng keeps about one VLAN (a virtual LAN, a network tagged with a n
 | **Requirements** | A VLAN ID in the address (`0` is the untagged traffic); an interface that has seen VLAN-tagged traffic. The **Settings** tab is for administrators only. |
 
 ::: info
-The **Historical Data** tab needs the VLAN timeseries enabled in **Settings › Preferences › Timeseries**: otherwise it is greyed out and the tooltip says "VLAN timeseries are disabled". Without a valid VLAN ID in the address the page goes back to the [VLANs](/ui_guide/if_stats/vlans.md) list.
+The **Timeseries** tab needs the VLAN timeseries enabled in **Settings › Preferences › Timeseries**: otherwise it is greyed out and the tooltip says "VLAN timeseries are disabled". Without a valid VLAN ID in the address the page goes back to the [VLANs](/ui_guide/if_stats/vlans.md) list.
 :::
 
 ::: warning
@@ -28,11 +28,11 @@ Screenshots pending: the test instance has not seen any VLAN-tagged traffic, so 
 
 ## What You See {#what-you-see}
 
-The title shows the way back (**VLANs**, then **VLAN** followed by the ID, or **Untagged** for ID 0). Below it, the **Historical Data** tab, the **Settings** tab (administrators) and, on the right, a **Hosts** link. The page opens on **Historical Data**.
+The title shows the way back (**VLANs**, then **VLAN** followed by the ID, or **Untagged** for ID 0). Below it, the **Timeseries** tab, the **Settings** tab (administrators) and, on the right, a **Hosts** link. The page opens on **Timeseries**.
 
 ## What You Can Do With It {#what-you-can-do}
 
-- **See how the traffic of a VLAN evolved**: open **Historical Data** and change the time range.
+- **See how the traffic of a VLAN evolved**: open **Timeseries** and change the time range.
 - **See which devices are in the VLAN**: click **Hosts**.
 - **Give the VLAN a readable name**: open **Settings** and set an alias, e.g. `Guests`.
 
@@ -41,7 +41,7 @@ The title shows the way back (**VLANs**, then **VLAN** followed by the ID, or **
 ### Hosts {#hosts-link}
 The **Hosts** link next to the tabs opens [Hosts](/ui_guide/if_stats/hosts.md) filtered by this VLAN. It changes nothing.
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
 The charts of the traffic of the VLAN over time, with the usual time range selector and the choice of the timeseries to show. It needs the VLAN timeseries enabled (see above).
 

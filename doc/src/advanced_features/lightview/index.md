@@ -115,7 +115,7 @@ The *Reset Counters* action resets the counters of all the local interfaces.
 
 ### Timeseries {#timeseries}
 
-The *Historical Data* tab of the Interface Details page shows the interface timeseries
+The *Timeseries* tab of the Interface Details page shows the interface timeseries
 (traffic, packets, flows, ...) of all the local interfaces. Pick the timeseries in the dropdown
 and the time range as for a regular interface.
 

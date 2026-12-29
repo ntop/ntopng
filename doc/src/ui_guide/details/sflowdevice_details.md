@@ -3,7 +3,7 @@ title: "sFlow Device Details: Switch and Router Port Statistics from sFlow Count
 description: "Ports of one sFlow device: status, speed, traffic, errors and the sFlow/SNMP ratio. sFlow collector port monitoring and bandwidth monitoring."
 outline: [2, 3]
 tab_param: page
-tabs: ["interfaces|Interfaces", "historical|Historical Data"]
+tabs: ["interfaces|Interfaces", "historical|Timeseries"]
 ---
 
 # sFlow Device Details {#sflowdevice-details}
@@ -67,7 +67,7 @@ The ethernet button (**SNMP interface**) opens the [SNMP interface](/ui_guide/de
 
 The default tab: the port table above.
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
 Charts of the whole device. It is greyed out, with the message "Enable the flow exporters timeseries in Settings > Preferences > Timeseries", until the flow exporters timeseries are enabled.
 

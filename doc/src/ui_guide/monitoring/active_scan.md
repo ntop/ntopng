@@ -3,7 +3,7 @@ title: "Active Scan: Network Port Scanning and Open Port Discovery with nmap"
 description: "Scan hosts and networks with nmap to find open TCP/UDP ports and exposed services, on demand or on a schedule, for network monitoring and threat detection."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "open_ports|Open Ports", "show_result|Scan Details", "va_historical|Historical Data", "reports|Scan Reports"]
+tabs: ["overview|Overview", "open_ports|Open Ports", "show_result|Scan Details", "va_historical|Timeseries", "reports|Scan Reports"]
 ---
 
 # Active Scan {#active-scan}
@@ -17,7 +17,7 @@ and are they the ones I expect?".
 | **Menu** | Monitoring › Active Scan |
 | **URL** | `/lua/active_scan.lua` |
 | **Available since** | ntopng 7.0 |
-| **License** | Community; Historical Data needs Pro; Open Ports, Scan Reports and Batch Edit need Enterprise L |
+| **License** | Community; Timeseries needs Pro; Open Ports, Scan Reports and Batch Edit need Enterprise L |
 | **Requirements** | Administrator user; nmap installed on the ntopng server; not available on flow collector interfaces or the system interface |
 
 ::: info
@@ -133,9 +133,9 @@ hosts have been scanned.
 The full nmap output of one scan, titled "Scan Report for &lt;host&gt; at &lt;date&gt;". The host links to its
 page when ntopng sees it. The tab is greyed out until you open it from **Show Last Scan Report** on a row.
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
-![Historical Data](../../img/ui_guide/ui-active_scan-historical.png "Historical Data tab")
+![Timeseries](../../img/ui_guide/ui-active_scan-historical.png "Timeseries tab")
 
 Needs Pro. A chart of the **Scanned Hosts** over time, compared with the previous day, with the
 average, 95th percentile, maximum and minimum below. Choose the period at the top (e.g. Last Day),

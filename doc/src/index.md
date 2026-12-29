@@ -158,7 +158,7 @@ ntopng can be used in combination with other ntop tools. Documentation to use nt
     - [Host Pool Details](/ui_guide/details/pool_details.md)
     - [sFlow Device Details](/ui_guide/details/sflowdevice_details.md)
     - [Exporter Interface Overview](/ui_guide/details/exporter_interface_overview.md)
-    - [Flow Exporter Historical Data](/ui_guide/details/exporter_details.md)
+    - [Flow Exporter Timeseries](/ui_guide/details/exporter_details.md)
     - [VLAN Details](/ui_guide/details/vlan_details.md)
     - [Traffic Profile Details](/ui_guide/details/profile_details.md)
     - [Site Details](/ui_guide/details/site_details.md)

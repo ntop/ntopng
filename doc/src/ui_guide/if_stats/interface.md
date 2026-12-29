@@ -3,7 +3,7 @@ title: "Interface: Network Interface Traffic, Packets, Applications and Settings
 description: "Monitor one network interface: throughput, drops, DPI applications, visited sites, packet statistics, charts, reports, disaggregation and settings."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "networks|Networks", "traffic|Traffic", "historical|Historical Data", "trafficprofiles|Traffic Profiles", "traffic_recording|Recording", "traffic_report|Report", "disaggregation|Disaggregation", "config|Settings"]
+tabs: ["overview|Overview", "networks|Networks", "traffic|Traffic", "historical|Timeseries", "trafficprofiles|Traffic Profiles", "traffic_recording|Recording", "traffic_report|Report", "disaggregation|Disaggregation", "config|Settings"]
 ---
 
 # Interface {#interface}
@@ -29,7 +29,7 @@ The top bar shows the interface name and the tabs. Which tabs appear depends on 
 | [Overview](#tab-overview) | State, key figures, throughput, packet capture | Always |
 | [Networks](#tab-networks) | Interface addresses and broadcast domains | Packet capture interface |
 | [Traffic](#tab-traffic) | Traffic by application, category, packets (TCP analysis, distributions, ICMP) and visited sites | Always (Packets: packets received; Sites: Pro license, ClickHouse) |
-| [Historical Data](#tab-historical) | Charts over time | Timeseries enabled |
+| [Timeseries](#tab-historical) | Charts over time | Timeseries enabled |
 | [Traffic Profiles](#tab-traffic-profiles) | Traffic of each profile | Pro license, a profile defined |
 | [Recording](#tab-recording) | Packet recording with n2disk | Administrator, n2disk |
 | [Report](#tab-report) | Daily, weekly, monthly traffic | Enterprise M, RRD timeseries |
@@ -41,7 +41,7 @@ The top bar shows the interface name and the tabs. Which tabs appear depends on 
 - **Check the link**: compare the throughput with the interface speed and watch **Dropped Packets** on the Overview. Drops mean ntopng cannot keep up with the capture.
 - **Find network problems**: on **Traffic** > **Packets**, many TCP retransmissions or lost packets point to congestion or a faulty link.
 - **See what the traffic is made of**: **Traffic** groups it by application (found by deep packet inspection, DPI) or by category.
-- **Go back in time**: **Historical Data** charts the interface over any period.
+- **Go back in time**: **Timeseries** charts the interface over any period.
 - **Capture packets now**: **Live capture** in the **⋮** menu downloads a pcap of the next seconds.
 
 ## Actions {#actions}
@@ -86,7 +86,7 @@ The default tab. From top to bottom:
 - **Header**: name, **Active** or **Paused** status, ID, capture library (e.g. PF_RING), speed and MAC address, with the **Pause** button and the **⋮** menu.
 - **Problems**: a list shown only when something is wrong (dropped packets, flows dropped by a probe, flow export drops, lost alerts, a recording gap, netfilter queue nearly full). Each line may link to the chart of the problem.
 - **Throughput**, **Traffic**, **Hosts** and **Active flows** tiles. Click a tile to open the interface charts, the Traffic tab, the hosts list or the live flows.
-- **Throughput, last 5 minutes**: sent and received traffic, with a **Charts** link to the historical chart.
+- **Throughput, last 5 minutes**: sent and received traffic, with a **Timeseries** link to the historical chart.
 - **Packet capture**: capture family, MTU, speed and dropped packets. For interfaces fed by a flow collector (ZMQ) it becomes **Flow collection**: probes, collected and discarded flows, messages received and dropped.
 - Panels shown only when they apply: traffic split (sent/received, local/remote), top local and remote hosts, top applications, syslog statistics, netfilter statistics, database statistics.
 
@@ -155,9 +155,9 @@ Each table has the usual controls: rows per page, column chooser and refresh.
 Needs a Pro license and ClickHouse: the view is greyed out without ClickHouse.
 :::
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
-![Historical Data](../../img/ui_guide/ui-interface-historical.png "Historical Data tab")
+![Timeseries](../../img/ui_guide/ui-interface-historical.png "Timeseries tab")
 
 The charts of the interface over time. Controls:
 

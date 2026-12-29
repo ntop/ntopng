@@ -3,7 +3,7 @@ title: "Category Lists: Threat Intelligence Blacklists for Threat Detection"
 description: "Enable, update and chart the blacklists (malware, mining, advertising) ntopng uses for threat detection and traffic categorization."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "charts|Historical Data"]
+tabs: ["overview|Overview", "charts|Timeseries"]
 filter_syntax: value
 filters: ["enabled_status|Status|enabled=Enabled;disabled=Disabled;all=All", "category|Category|"]
 ---
@@ -22,7 +22,7 @@ Category lists (also called blacklists or threat intelligence feeds) are lists o
 
 ![Category Lists](../../img/ui_guide/ui-category_lists.png "Category Lists")
 
-The page title on screen is **Threat Intelligence**. It has two tabs: **Overview** and **Historical Data**.
+The page title on screen is **Threat Intelligence**. It has two tabs: **Overview** and **Timeseries**.
 
 ## What You See {#what-you-see}
 
@@ -30,7 +30,7 @@ A table with one row per list. By default only enabled lists are shown (**Status
 
 | Column | Meaning |
 |---|---|
-| **Actions** | Row menu: **Chart**, **Edit** and **Refresh**. |
+| **Actions** | Row menu: **Timeseries**, **Edit** and **Refresh**. |
 | **Name** | Name of the list. |
 | **Status** | **Enabled** (green) or **Disabled**; **Error** if the last download failed. |
 | **Category** | What the hosts of the list are: e.g. **Malware**, **Advertisement**, **Mining**. |
@@ -73,9 +73,9 @@ The row menu (the button in the **Actions** column) has three items.
 
 ![Row Actions menu](../../img/ui_guide/ui-category_lists-actions.png "Row Actions menu")
 
-### Chart {#chart}
+### Timeseries {#chart}
 
-Opens the **Historical Data** tab with the hits of that list over time. It is greyed out, with a tooltip, when the list is disabled or has no hits yet.
+Opens the **Timeseries** tab with the hits of that list over time. It is greyed out, with a tooltip, when the list is disabled or has no hits yet.
 
 ### Edit {#edit}
 
@@ -105,11 +105,11 @@ Downloads the list again now, without opening a dialog. It works only on enabled
 Enabling a very large list, or a short update frequency on many lists, makes ntopng download and load many entries: memory use and update time grow with the total number of entries.
 :::
 
-## Historical Data Tab {#tab-charts}
+## Timeseries Tab {#tab-charts}
 
 Time series of the **Top Blacklist Hits** of the system, with the usual time range selector, **Separate**/**Combined** chart mode, **Manage Timeseries** button and a table of Average, 95th Percentile, Max, Min and Total. It shows "No Data Found" until some list has hits and timeseries are stored.
 
-![Historical Data tab](../../img/ui_guide/ui-category_lists-historical.png "Historical Data tab")
+![Timeseries tab](../../img/ui_guide/ui-category_lists-historical.png "Timeseries tab")
 
 ## Lists from Files {#custom-list-files}
 

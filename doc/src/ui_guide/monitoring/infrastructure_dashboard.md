@@ -72,12 +72,12 @@ Click **+ Add Instance**. Fields:
 - **Add** (enabled when all fields are valid) saves: the instance appears in the table, shows
   **Not polled yet** and is polled every minute. **Cancel** or the close button discard it.
 
-### Chart, Edit and Delete {#row-actions}
+### Timeseries, Edit and Delete {#row-actions}
 
 The row buttons are shown for every instance (the instance list was empty on the test
 system, so they are described from the code).
 
-- **Chart**: opens the timeseries of the instance in **Historical Data**. Disabled until the
+- **Timeseries**: opens the timeseries of the instance. Disabled until the
   instance has a chart.
 - **Edit**: opens the same dialog as **Add Instance**, titled **Edit ntopng Instance**, with the
   current values; **Save** stores the changes.

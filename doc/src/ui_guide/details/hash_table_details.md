@@ -19,7 +19,7 @@ answers "how many entries did this table hold over time, and are they growing?".
 | **Requirements** | The **System** interface selected; timeseries enabled in the preferences |
 
 ::: info
-The page opens only from the **Chart** button of a row in
+The page opens only from the **Timeseries** button of a row in
 [Interfaces Status](/ui_guide/health/interfaces_status.md#hash-tables). Without a hash table name
 it goes back to that list.
 :::

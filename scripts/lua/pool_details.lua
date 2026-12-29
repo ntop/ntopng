@@ -106,7 +106,7 @@ page_utils.print_navbar(title, base_url, {
     {
         active = page == "historical" or not page,
         page_name = "historical",
-        label = "<i class='fas fa-lg fa-chart-area'></i>"
+        label = "<i class='fas fa-lg fa-chart-area' data-bs-toggle='tooltip' title='" .. i18n("prefs.timeseries") .. "'></i>"
     }, {
         hidden = not (ntop.isEnterpriseM and ntop.isEnterpriseM()) or not (ntop.isnEdge and ntop.isnEdge()) or not ifstats or
             pool_id == host_pools_instance.DEFAULT_POOL_ID,

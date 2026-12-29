@@ -3,7 +3,7 @@ title: "Observation Points: NetFlow/IPFIX Collector Views per Collection Point"
 description: "Lists the observation points (places where nProbe collects NetFlow/IPFIX/sFlow) with exporters, flows, hosts and traffic, plus per-point exporters, charts and alias."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "exporters|Exporters", "historical|Historical Data", "config|Settings"]
+tabs: ["overview|Overview", "exporters|Exporters", "historical|Timeseries", "config|Settings"]
 ---
 
 # Observation Points {#observation-points}
@@ -28,7 +28,7 @@ The test instance has no observation point, so the page shows the **Feature Not 
 
 ## What You See {#what-you-see}
 
-The page has an **Overview** tab with one row per observation point (the table is searchable and refreshed from the interface; the default order is by observation point). Three more tabs act on one observation point and stay disabled until you choose one: **Exporters**, **Historical Data** and, for administrators, **Settings**.
+The page has an **Overview** tab with one row per observation point (the table is searchable and refreshed from the interface; the default order is by observation point). Three more tabs act on one observation point and stay disabled until you choose one: **Exporters**, **Timeseries** and, for administrators, **Settings**.
 
 | Column | Meaning |
 |---|---|
@@ -52,7 +52,7 @@ The page has an **Overview** tab with one row per observation point (the table i
 Each row has three buttons. A disabled button shows the reason in its tooltip.
 
 ### Timeseries {#timeseries}
-Opens the **Historical Data** tab of the point, with its traffic charts. Disabled when the observation points timeseries are not enabled in Preferences (the first points appear a few minutes after enabling).
+Opens the **Timeseries** tab of the point, with its traffic charts. Disabled when the observation points timeseries are not enabled in Preferences (the first points appear a few minutes after enabling).
 
 ### Historical Flows {#historical-flows}
 Opens the historical flow explorer already filtered on this observation point. Disabled without ClickHouse flows dump.
@@ -68,9 +68,9 @@ Pressing the save button stores the alias and shows a confirmation message; disc
 
 ## Exporters Tab {#tab-exporters}
 
-Lists the flow exporters (devices sending flows to nProbe) seen on the chosen observation point, with **Exporter IP** and **Name**. Each row has two buttons: **Exporters Interfaces** opens the [Exporters Interfaces](/ui_guide/flows/exporters_interfaces_stats.md) page of that device, and **Historical Data** opens the flow explorer filtered on it (needs ClickHouse). Disabled until an observation point is chosen.
+Lists the flow exporters (devices sending flows to nProbe) seen on the chosen observation point, with **Exporter IP** and **Name**. Each row has two buttons: **Exporters Interfaces** opens the [Exporters Interfaces](/ui_guide/flows/exporters_interfaces_stats.md) page of that device, and **Timeseries** opens the flow explorer filtered on it (needs ClickHouse). Disabled until an observation point is chosen.
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
 Traffic charts of the chosen observation point. Disabled until a point is chosen and while the timeseries are not enabled.
 

@@ -3,7 +3,7 @@ title: "MAC Details: Layer 2 Device Traffic, Packets and Asset Settings"
 description: "Network monitoring of one MAC address: vendor, IPs, traffic, ARP and DHCP counters, IP version split, charts, SNMP location and device settings."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "packets|Packets", "snmp|SNMP", "historical|Charts", "config|Settings"]
+tabs: ["overview|Overview", "packets|Packets", "snmp|SNMP", "historical|Timeseries", "config|Settings"]
 ---
 
 # MAC Details {#mac-details}
@@ -19,7 +19,7 @@ Everything ntopng knows about one layer 2 device (a MAC address, the hardware ad
 | **Requirements** | The MAC address is active on the interface, or has charts stored |
 
 ::: info
-If the MAC address is no longer active, the page shows only its **Charts** tab (when the MAC timeseries are enabled in Preferences > Timeseries). If it was never seen, it says "MAC ... cannot be found".
+If the MAC address is no longer active, the page shows only its **Timeseries** tab (when the MAC timeseries are enabled in Preferences > Timeseries). If it was never seen, it says "MAC ... cannot be found".
 :::
 
 ![MAC Details](../../img/ui_guide/ui-mac_details.png "MAC Details, Overview tab (addresses and names blurred)")
@@ -34,7 +34,7 @@ The title shows the MAC address (or its name) with a way back to the [MAC Addres
 - **Check what it does on the network**: traffic, DHCP and ARP counters update live, with an arrow showing whether they are growing.
 - **Find where it is plugged in**: the **SNMP** tab lists the switch ports where the MAC was learned.
 - **Name it or classify it**: the **Settings** tab sets an alias, device type and host pool.
-- **Look at the past**: the **Charts** tab shows its traffic over time.
+- **Look at the past**: the **Timeseries** tab shows its traffic over time.
 
 ## Actions {#actions}
 
@@ -79,9 +79,9 @@ A pie chart of the **IP Version Distribution** of the packets of this MAC (IPv4 
 
 The ports of the monitored SNMP devices (switches) where this MAC address was learned, with links to the [SNMP device](/ui_guide/details/snmp_device_details.md) and [port](/ui_guide/details/snmp_interface_details.md). It is greyed out in the screenshots because the test instance has no SNMP devices; this tab is described from the code. It needs the Enterprise M license and SNMP devices added to ntopng.
 
-## Charts Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
-![Charts tab](../../img/ui_guide/ui-mac_details-charts.png "Charts tab")
+![Timeseries tab](../../img/ui_guide/ui-mac_details-charts.png "Timeseries tab")
 
 The traffic timeseries of the MAC (sent and received), with the same time selector, **Actions** menu and **Manage Timeseries** button as the other charts of ntopng, and a table with average, 95th percentile, maximum, minimum and total per metric. Needs the MAC timeseries enabled in Preferences > Timeseries.
 

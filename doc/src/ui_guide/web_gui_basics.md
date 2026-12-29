@@ -61,7 +61,7 @@ searched; a change is saved at once:
 
 ## Charts {#charts}
 
-The **Historical Data** tab of interfaces, hosts, networks and the other entities works the same way
+The **Timeseries** tab of interfaces, hosts, networks and the other entities works the same way
 everywhere: time range, comparison with the past, average and 95th percentile, **Manage Timeseries** and the
 actions menu (permanent link, pcap download with traffic recording, [snapshots](/advanced_features/snapshots.md)).
-See [Historical Data](/ui_guide/health/system_status.md#tab-historical).
+See [Timeseries](/ui_guide/health/system_status.md#tab-historical).

@@ -3,7 +3,7 @@ title: "Active Monitoring: Host Reachability, Latency (RTT) and Speed Tests"
 description: "Network monitoring with ping (ICMP), HTTP(S), throughput and speed tests of hosts and services, with alerts when latency, loss or speed cross a threshold."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "historical|Historical Data"]
+tabs: ["overview|Overview", "historical|Timeseries"]
 filter_syntax: value
 filters: ["measurement|Measurement|", "only_alerted_hosts|Alert Status|1=Alerted;0=Not Alerted"]
 ---
@@ -109,7 +109,7 @@ ntopng generates traffic towards the configured hosts to measure them. Use a rea
 Each row has three buttons. The test instance has no measurement, so these are described from the product, without screenshots.
 
 ### Timeseries {#timeseries}
-Opens the **Historical Data** tab on the charts of that measurement. Greyed out when the row has no timeseries yet.
+Opens the **Timeseries** tab on the charts of that measurement. Greyed out when the row has no timeseries yet.
 For HTTP and HTTPS measurements the **HTTP Stats** chart splits the response time into **Name Lookup**
 (DNS resolution), **App Connect** (TLS handshake, HTTPS only) and **Other** (the rest of the request).
 
@@ -123,8 +123,8 @@ Administrators only. Asks "Are you sure to remove the selected Measurement? The 
 Deleting a measurement is irreversible: its row goes away.
 :::
 
-## Historical Data Tab {#tab-historical}
-The **Overview** tab is the table above. **Historical Data** shows the charts (latency, availability, speed) of one measurement over time, so you can see when it got slow.
+## Timeseries Tab {#tab-historical}
+The **Overview** tab is the table above. **Timeseries** shows the charts (latency, availability, speed) of one measurement over time, so you can see when it got slow.
 
 - It opens from the **Timeseries** row action; the tab is not usable without choosing a measurement in the table first.
 - It needs the system timeseries enabled in **Settings › Preferences**. If they are not, the tab is greyed out and its tooltip says so.

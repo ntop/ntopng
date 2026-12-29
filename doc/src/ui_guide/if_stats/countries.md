@@ -19,7 +19,7 @@ It answers "which countries does my network talk to, and how much?".
 
 ::: info
 The country timeseries (charts over time) need the country timeseries enabled in
-Settings › Preferences › Timeseries. Without them the **Country timeseries** action is disabled.
+Settings › Preferences › Timeseries. Without them the **Timeseries** action is disabled.
 :::
 
 ![Countries](../../img/ui_guide/ui-countries.png "Countries")
@@ -73,7 +73,7 @@ Each row has a button and a small arrow menu in the **Actions** column.
 The main button (laptop icon) opens the [Hosts](/ui_guide/if_stats/hosts.md) page filtered by that
 country. It acts at once, no dialog.
 
-### Country timeseries {#country-timeseries}
+### Timeseries {#country-timeseries}
 
 In the arrow menu. Opens the historical charts of the country (traffic over time), see [Country Details](/ui_guide/details/country_details.md). It is disabled,
 with an explanation, when the country timeseries are off in the preferences.

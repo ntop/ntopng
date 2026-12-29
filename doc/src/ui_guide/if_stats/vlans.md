@@ -15,7 +15,7 @@ each one, and which ones are busy or risky?".
 | **Menu** | Network › VLANs |
 | **URL** | `/lua/vlan_stats.lua` |
 | **Available since** | All versions |
-| **License** | Community (the **VLAN timeseries** button needs the VLAN timeseries enabled) |
+| **License** | Community (the **Timeseries** button needs the VLAN timeseries enabled) |
 | **Requirements** | A network interface that has seen VLAN-tagged traffic (not the System interface); not in the Infrastructure or Light view; not for a viewed interface |
 
 ::: info
@@ -58,7 +58,7 @@ The **Actions** column has three buttons on every row. They open another page an
 ### Hosts in this VLAN {#vlan-hosts}
 The laptop button opens [Hosts](/ui_guide/if_stats/hosts.md) filtered by that VLAN, to see its devices.
 
-### VLAN timeseries {#vlan-timeseries}
+### Timeseries {#vlan-timeseries}
 The chart button opens the historical charts of the VLAN (traffic over time). It is disabled, with
 the tooltip "VLAN timeseries are disabled", until the VLAN timeseries are enabled in the preferences.
 
@@ -69,7 +69,7 @@ that are not administrators ("Only administrators can change the VLAN settings")
 
 ## VLAN Details {#vlan-details}
 The timeseries and settings buttons open the detail page of one VLAN ([VLAN Details](/ui_guide/details/vlan_details.md)),
-with the tabs **Historical Data** and **Settings** (administrators only), and a **Hosts** link back
+with the tabs **Timeseries** and **Settings** (administrators only), and a **Hosts** link back
 to the hosts of the VLAN. The breadcrumb leads back to this list.
 
 ::: info

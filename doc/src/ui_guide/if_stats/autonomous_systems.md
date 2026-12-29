@@ -3,7 +3,7 @@ title: "Autonomous Systems: Traffic per ISP and Network Operator (ASN)"
 description: "Network traffic analysis per autonomous system (ASN): which ISPs and operators your hosts talk to, with traffic, score, alerts and transit ASN statistics."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "historical|Historical Data"]
+tabs: ["overview|Overview", "historical|Timeseries"]
 ---
 
 # Autonomous Systems {#autonomous-systems}
@@ -16,7 +16,7 @@ The autonomous systems (ASes: networks run by one operator, such as an ISP, a cl
 | **URL** | `/lua/as_stats.lua` |
 | **Available since** | All versions |
 | **License** | Community for the table; Enterprise for the chart; Enterprise M for the **Interface Role** filter |
-| **Requirements** | A network interface selected (not the System interface); a geolocation database installed (the ASN of each host comes from it); not a viewed interface. The chart and the **Historical Data** tab need the Autonomous System timeseries enabled in Preferences; past time ranges need flows dump to ClickHouse |
+| **Requirements** | A network interface selected (not the System interface); a geolocation database installed (the ASN of each host comes from it); not a viewed interface. The chart and the **Timeseries** tab need the Autonomous System timeseries enabled in Preferences; past time ranges need flows dump to ClickHouse |
 
 ::: info
 The menu entry is hidden when no geolocation database is available or the interface is a viewed one. The menu then shows the reason and what to do.
@@ -103,7 +103,7 @@ Live: the live flows of the AS. In a past range: the historical flows of that ra
 Opens the [Hosts](/ui_guide/if_stats/hosts.md) page filtered by the AS. Disabled in a past range for ASes no longer active.
 
 ### Timeseries {#as-timeseries}
-Opens the **Historical Data** chart of the AS. Disabled when the AS timeseries are not enabled.
+Opens the **Timeseries** chart of the AS. Disabled when the AS timeseries are not enabled.
 
 ### AS details {#as-details}
 Opens `/lua/as_overview.lua?asn=...`, the page of one AS: its overview and its historical charts, with shortcuts to its alerts, flows and hosts. See [AS Details](/ui_guide/details/as_details.md).
@@ -123,8 +123,8 @@ Choosing **Transit ASNs** replaces the table with the traffic that other ASes se
 
 The transit ASes are the BGP peer ASes of the flows that differ from the AS of the flow endpoints, so the table is empty when no flow carries this information (e.g. the exporter does not send it). In the example the range has no such flows.
 
-## Historical Data Tab {#tab-historical}
-![Historical Data](../../img/ui_guide/ui-autonomous_systems-historical.png "Historical Data tab")
+## Timeseries Tab {#tab-historical}
+![Timeseries](../../img/ui_guide/ui-autonomous_systems-historical.png "Timeseries tab")
 
 Charts of the traffic of one AS over time, with the usual chart tools: time range and **Apply**, an **Actions** menu, **Stacked**, comparison with the previous period (the dashed "30m ago" lines), **Separate** or **Combined** charts and **Manage Timeseries**. Pick the AS in the first dropdown (**No ASN** until you choose one). Below the chart, a table with the average, 95th percentile, maximum, minimum and total of **Sent** and **Rcvd** traffic.
 

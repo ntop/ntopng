@@ -10,7 +10,7 @@ The charts over time of one country (the GeoIP location of the hosts). It answer
 
 | | |
 |---|---|
-| **Menu** | Network › Countries, then the **Country timeseries** action of a row (see [Countries](/ui_guide/if_stats/countries.md#country-timeseries)) |
+| **Menu** | Network › Countries, then the **Timeseries** action of a row (see [Countries](/ui_guide/if_stats/countries.md#country-timeseries)) |
 | **URL** | `/lua/country_details.lua?country=IT&page=historical` |
 | **Available since** | ntopng 3.4 |
 | **License** | Community |

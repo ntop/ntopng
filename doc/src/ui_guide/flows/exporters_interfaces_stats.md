@@ -95,9 +95,9 @@ They need at least one exporter interface in the table, so they are not shown in
 | **Interface Overview** | Opens the [Exporter Interface Overview](/ui_guide/details/exporter_interface_overview.md) of this interface (traffic by AS, charts, settings). |
 | **Active Flows** | Opens the [Flows](/ui_guide/flows/active_flows.md) page showing only the flows seen on this interface. |
 | **Active Hosts** | Opens the flows page grouped by host, for this interface. |
-| **Timeseries** | Opens the **Historical Data** tab of the interface. Disabled, with a hint, until the flow exporters timeseries are enabled in the preferences. |
+| **Timeseries** | Opens the **Timeseries** tab of the interface. Disabled, with a hint, until the flow exporters timeseries are enabled in the preferences. |
 
-The interface page has the tabs **Overview**, **Historical Data** and, for administrators,
+The interface page has the tabs **Overview**, **Timeseries** and, for administrators,
 **Settings** (for example the role of the interface), plus a link to its flows.
 
 ## Related Pages {#related-pages}

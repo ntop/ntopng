@@ -3,7 +3,7 @@ title: "sFlow Exporters: sFlow Counter Collector Devices and Interface Statistic
 description: "List of the devices (sFlow agents) sending sFlow counters to ntopng through nProbe, with SNMP name, description and location, for network and bandwidth monitoring."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "historical|Historical Data"]
+tabs: ["overview|Overview", "historical|Timeseries"]
 ---
 
 # sFlow Exporters {#sflow-exporters}
@@ -52,19 +52,19 @@ Each row has three buttons in the **Actions** column. They only open pages: noth
 
 ### Device Interfaces {#device-interfaces}
 
-The ethernet button (**Device interfaces**) opens the [device details](/ui_guide/details/sflowdevice_details.md): the ports of the device, with status, speed, traffic and errors from its sFlow counters. The **Timeseries** button of a port there opens the [sFlow Device Interface](/ui_guide/details/sflowdevice_interface_details.md) chart. With a matching SNMP device it also shows the port names and the Counters/SNMP ratio (how much of the SNMP traffic the sFlow counters report). It has two tabs: **Interfaces** and **Historical Data**.
+The ethernet button (**Device interfaces**) opens the [device details](/ui_guide/details/sflowdevice_details.md): the ports of the device, with status, speed, traffic and errors from its sFlow counters. The **Timeseries** button of a port there opens the [sFlow Device Interface](/ui_guide/details/sflowdevice_interface_details.md) chart. With a matching SNMP device it also shows the port names and the Counters/SNMP ratio (how much of the SNMP traffic the sFlow counters report). It has two tabs: **Interfaces** and **Timeseries**.
 
 ### Timeseries {#timeseries}
 
-The chart button (**Timeseries**) opens the **Historical Data** charts of the device. It is disabled with the message "Enable the flow exporters timeseries in Settings > Preferences > Timeseries" until that preference is on.
+The chart button (**Timeseries**) opens the **Timeseries** charts of the device. It is disabled with the message "Enable the flow exporters timeseries in Settings > Preferences > Timeseries" until that preference is on.
 
 ### Open SNMP Device {#open-snmp-device}
 
 The server button (**SNMP device**) opens the [SNMP device](/ui_guide/details/snmp_device_details.md) with the same IP address. It is disabled with "No matching SNMP device found" when none exists.
 
-## Overview and Historical Data Tabs {#tabs}
+## Overview and Timeseries Tabs {#tabs}
 
-Choosing a device (an `ip` in the address) shows two tabs at the top of the page: **Overview** (the list above) and **Historical Data** (charts of that device). **Historical Data** is disabled until a device is selected and the exporters timeseries are enabled.
+Choosing a device (an `ip` in the address) shows two tabs at the top of the page: **Overview** (the list above) and **Timeseries** (charts of that device). **Timeseries** is disabled until a device is selected and the exporters timeseries are enabled.
 
 ## Related Pages {#related-pages}
 

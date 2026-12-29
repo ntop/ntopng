@@ -28,7 +28,7 @@
 				{
 					"id": "chart_blacklist",
 					"icon": "fas fa-lg fa-chart-area",
-					"title_i18n": "chart",
+					"title_i18n": "prefs.timeseries",
 					"class": [],
 					"event_id": "click_chart"
 				},

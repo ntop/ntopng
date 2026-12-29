@@ -155,7 +155,7 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 | [Host Pool Details](/ui_guide/details/pool_details.md) | Traffic charts of one host pool (sent and received over time) |
 | [sFlow Device Details](/ui_guide/details/sflowdevice_details.md) | Ports of one sFlow device: status, speed, traffic, errors and the sFlow/SNMP ratio |
 | [Exporter Interface Overview](/ui_guide/details/exporter_interface_overview.md) | Traffic by AS, charts and settings of one NetFlow/IPFIX/sFlow exporter interface |
-| [Flow Exporter Historical Data](/ui_guide/details/exporter_details.md) | Traffic history of one NetFlow/IPFIX/sFlow exporter: chart, statistics and top interfaces |
+| [Flow Exporter Timeseries](/ui_guide/details/exporter_details.md) | Traffic history of one NetFlow/IPFIX/sFlow exporter: chart, statistics and top interfaces |
 | [VLAN Details](/ui_guide/details/vlan_details.md) | Historical charts, hosts link and alias settings of one VLAN |
 | [Traffic Profile Details](/ui_guide/details/profile_details.md) | Traffic charts of one traffic profile (bandwidth over time, snapshots, PNG export) |
 | [Site Details](/ui_guide/details/site_details.md) | Traffic charts (ingress, egress, inner) of one site, with snapshots and export |

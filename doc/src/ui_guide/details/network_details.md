@@ -3,7 +3,7 @@ title: "Network Details: Hosts, Traffic Charts and Traffic Report of a Local Net
 description: "Network monitoring of one local network (subnet): active hosts with score and throughput, historical traffic charts and a daily, weekly or monthly traffic report."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Hosts", "historical|Historical Data", "traffic_report|Traffic Report"]
+tabs: ["overview|Hosts", "historical|Timeseries", "traffic_report|Traffic Report"]
 filter_syntax: value
 filters: ["version|IP Version|4=IPv4 Only;6=IPv6 Only", "network|Local Network|", "vlan|VLAN|", "traffic_type|Direction|one_way=One-Way Traffic;bidirectional=Bidirectional Traffic", "mode|Host Type|blacklisted=Blacklisted Hosts;broadcast_multicast=Broadcast or Multicast Hosts;local=Local Unicast;local_no_tx=Local Unicast No TX;local_no_tcp_tx=Local Unicast TCP/UDP No TX;remote=Remote Hosts;remote_no_tx=Remote No TX;remote_no_tcp_tx=Remote TCP/UDP No TX", "pool|Host Pools|", "deviceIP|Flow Exporter|", "ifIdx|Exporter Interface|", "country|Country|", "asn|AS|", "mac|MAC Address|", "location|Location|all=All;wan=WAN;lan=LAN;unknown=Unknown", "label|Tags|"]
 ---
@@ -21,19 +21,19 @@ Everything ntopng knows about one local network (a subnet such as 192.168.1.0/24
 | **Requirements** | The network is one of the local networks of the interface. Without a network in the address the page goes back to the networks list. |
 
 ::: info
-The **Historical Data** tab needs the network timeseries enabled in Preferences > Timeseries. The **Traffic Report** tab needs an Enterprise M license and the RRD timeseries driver, and is not available on pcap files: otherwise it is greyed out and the tooltip says why.
+The **Timeseries** tab needs the network timeseries enabled in Preferences > Timeseries. The **Traffic Report** tab needs an Enterprise M license and the RRD timeseries driver, and is not available on pcap files: otherwise it is greyed out and the tooltip says why.
 :::
 
 ![Network Details](../../img/ui_guide/ui-network_details.png "Network Details, Hosts tab (network address and host addresses blurred)")
 
 ## What You See {#what-you-see}
 
-The title shows the way back (**Sites**, or **Networks** without Pro) and the network. Below it, three tabs: **Hosts**, **Historical Data** and **Traffic Report**. The tab you pick is kept when you reload the page. With alerts enabled, an **Alerts** link on the right of the title opens the alerts of this network.
+The title shows the way back (**Sites**, or **Networks** without Pro) and the network. Below it, three tabs: **Hosts**, **Timeseries** and **Traffic Report**. The tab you pick is kept when you reload the page. With alerts enabled, an **Alerts** link on the right of the title opens the alerts of this network.
 
 ## What You Can Do With It {#what-you-can-do}
 
 - **Find the busiest hosts of the network**: in **Hosts**, sort by **Throughput** or **Total Bytes**. E.g. sort by **Score** to find the riskiest hosts first.
-- **Look at the past traffic of the network**: open **Historical Data** and change the time range.
+- **Look at the past traffic of the network**: open **Timeseries** and change the time range.
 - **Compare with the previous period**: open **Traffic Report** and read the difference column.
 - **Jump to a host**: click the magnifier of a row to open its [Host Details](/ui_guide/details/host_details.md).
 
@@ -81,15 +81,15 @@ The hosts of the network that are active now, refreshed every 10 seconds. Beside
 | **Throughput** | Current speed, with an arrow for the trend. |
 | **Total Bytes** | Bytes exchanged since the host appeared. |
 
-## Historical Data Tab {#tab-historical}
+## Timeseries Tab {#tab-historical}
 
-![Historical Data](../../img/ui_guide/ui-network_details-historical.png "Historical Data tab (network blurred)")
+![Timeseries](../../img/ui_guide/ui-network_details-historical.png "Timeseries tab (network blurred)")
 
 The traffic of the network over time, from the stored timeseries. The chart shows the **Ingress** (into the network), **Egress** (out of it) and **Inner** (between its hosts) traffic, each compared with the same period before. The table below gives average, 95th percentile, maximum, minimum and total for each line.
 
 Use the time range menu or the two date boxes and **Apply**, the refresh button, **Separate**/**Combined** to draw the lines in separate charts or together, **Stacked** to pile them up, and **Manage Timeseries** to choose other metrics.
 
-![Historical Data actions](../../img/ui_guide/ui-network_details-historical_actions.png "Actions menu of the Historical Data tab")
+![Timeseries actions](../../img/ui_guide/ui-network_details-historical_actions.png "Actions menu of the Timeseries tab")
 
 The **Actions** menu has **Manage Snapshots** (saved views of the chart), **Export Chart Image as .png** and **Jump to Historical Flows**, which opens the stored flows of the network (needs flows dumped to ClickHouse).
 

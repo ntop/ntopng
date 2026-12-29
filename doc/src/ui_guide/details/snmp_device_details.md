@@ -3,9 +3,9 @@ title: "SNMP Device Details: Switch and Router Ports, CPU, Memory and Topology"
 description: "SNMP monitoring of one switch, router or printer: system data, port traffic, CPU and memory, LLDP/CDP topology, MAC addresses and QoS."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "interfaces|Interfaces", "usage|Usage", "netsnmp|CPU/Memory", "topology|Topology", "layer_2|MAC Addresses", "qos|QoS", "topology-graph|Topology Map", "interfaces-similarity|Interface Similarity", "printer|Printer", "historical|Historical Data", "config|Configuration"]
+tabs: ["overview|Overview", "interfaces|Interfaces", "usage|Usage", "netsnmp|CPU/Memory", "topology|Topology", "layer_2|MAC Addresses", "qos|QoS", "topology-graph|Topology Map", "interfaces-similarity|Interface Similarity", "printer|Printer", "historical|Timeseries", "config|Configuration"]
 filter_syntax: value
-filters: ["snmp_admin_status|Admin. Status|", "snmp_status|Oper. Status|", "snmp_if_type|Interface Type|", "err_counters_filter|Errors Filter|errors=Interfaces With Errors;discards=Interfaces With Discards;errors_or_discards=Interfaces With Errors/Discards", "roles|Roles|"]
+filters: ["snmp_admin_status|Admin Status|", "snmp_status|Operational Status|", "snmp_if_type|Interface Type|", "err_counters_filter|Errors Filter|errors=Interfaces With Errors;discards=Interfaces With Discards;errors_or_discards=Interfaces With Errors/Discards", "roles|Roles|"]
 ---
 
 # SNMP Device Details {#snmp-device-details}
@@ -34,7 +34,7 @@ The title shows the device name and its address, with a way back to the SNMP dev
 
 | Button | What it does |
 |---|---|
-| **Historical Data** | Opens the flows the device exported, filtered on it. Shown only when flows are stored in ClickHouse and the device is also a flow exporter (NetFlow/sFlow). |
+| **Historical Flows** | Opens the flows the device exported, filtered on it. Shown only when flows are stored in ClickHouse and the device is also a flow exporter (NetFlow/sFlow). |
 | **Alerts** | Opens the [Alerts Explorer](/ui_guide/alerts/alerts_list.md) on the SNMP device alerts of this device. |
 
 A tab that is not available is greyed out: move the mouse over it to read why (e.g. "No interfaces polled on this device yet"). The **Printer** tab appears only for printers and **Configuration** only for administrators.

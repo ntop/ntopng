@@ -53,6 +53,6 @@ find the checks that take most of its time, and disable or tune them.
 ## Thread CPU Load {#threads-cpu}
 
 ntopng records the CPU load of the system and of each of its threads every 5 seconds. The **ntopng Threads CPU Load**
-chart of the [System](/ui_guide/health/system_status.md#tab-historical) Historical Data tab shows how the CPU
+chart of the [System](/ui_guide/health/system_status.md#tab-historical) Timeseries tab shows how the CPU
 time splits between threads (packet processing, periodic activities...), to match a CPU spike with the
 activity that caused it.

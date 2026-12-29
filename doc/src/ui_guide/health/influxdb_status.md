@@ -3,7 +3,7 @@ title: "InfluxDB Status: Health of the Timeseries Export to InfluxDB"
 description: "Check that ntopng writes its timeseries to InfluxDB: export health, storage, memory, exported points and series cardinality, for network monitoring."
 outline: [2, 3]
 tab_param: page
-tabs: ["overview|Overview", "historical|Historical Data"]
+tabs: ["overview|Overview", "historical|Timeseries"]
 ---
 
 # InfluxDB Status {#influxdb-status}
