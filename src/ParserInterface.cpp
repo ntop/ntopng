@@ -83,6 +83,7 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
   u_int32_t in_pkts, in_bytes, out_pkts, out_bytes;
 #ifdef NTOPNG_PRO
   FlowInterfaceStats *in_iface_stats = NULL, *out_iface_stats = NULL;
+  SNMPInterfaceRole main_role = role_other;
 
   if (!flow_devices_stats) return false;
 #endif
@@ -332,8 +333,6 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
     SNMPInterfaceRole in_role, out_role;
 
 #if defined(NTOPNG_PRO)
-    SNMPInterfaceRole main_role;
-
     in_role  = ntop->snmpGetInterfaceRole(&zflow->exporter_device_ip, zflow->inIndex);
     out_role = ntop->snmpGetInterfaceRole(&zflow->exporter_device_ip, zflow->outIndex);
 
@@ -355,19 +354,11 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
                             zflow->inIndex, zflow->outIndex,
 			    in_role, out_role,
                             zflow->getFlowSource(), src2dst_direction);
-
-#if defined(NTOPNG_PRO)
-      incRoleBytes(in_pkts + in_bytes, main_role);
-#endif
     } else {
       /* Existing flow */
       bool exporter_found = false, duplicated_flow = false;
       /* Compute what is the exporter per direction */
       struct ndpi_in6_addr addr = src2dst_direction ? flow->getOriginalExporterIP(&exporter_found) : flow->getOriginalReverseExporterIP(&exporter_found);
-
-#if defined(NTOPNG_PRO)
-      incRoleBytes(in_pkts + in_bytes, main_role);
-#endif
 
       if (ntop->getPrefs()->isFlowDedupEnabled()
 	  && exporter_found
@@ -410,6 +401,8 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 				       flow->getStatsProtocol(), out_pkts, out_bytes,
 				       in_pkts, in_bytes, zflow->nprobe_source_id);
 	}
+
+	incRoleBytes((u_int64_t)in_bytes + out_bytes, main_role);
 #endif
 
 	num_deduplicated_flows++;
@@ -522,6 +515,11 @@ bool ParserInterface::processFlow(ParsedFlow* zflow) {
 #endif
     }
   }
+
+#ifdef NTOPNG_PRO
+  /* After the adjustment above, not to count absolute values multiple times */
+  incRoleBytes((u_int64_t)in_bytes + out_bytes, main_role);
+#endif
 
   if (zflow->tcp.clientNwLatency.tv_sec || zflow->tcp.clientNwLatency.tv_usec) {
     /* As nProbe divides RTT by 2, we need to double it */

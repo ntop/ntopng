@@ -167,7 +167,8 @@
 			"width" : 8,
 			"height" : 4,
 			"requires" : {
-				"modules" : [ "l7_timeseries" ]
+				"modules" : [ "l7_timeseries" ],
+				"unavailable_i18n" : "dashboard.l7_timeseries_disabled"
 			},
 			"params" : {
 				"url" : "/lua/pro/rest/v2/get/timeseries/ts_multi.lua",
@@ -194,9 +195,6 @@
 			"i18n_name" : "top_l7_proto",
 			"width" : 4,
 			"height" : 4,
-			"requires" : {
-				"modules" : [ "l7_timeseries" ]
-			},
 			"params" : {
 				"url" : "/lua/rest/v2/get/interface/l7/stats.lua",
 				"url_params" : {
@@ -253,9 +251,6 @@
 			"i18n_name" : "dashboard.classification",
 			"width" : 4,
 			"height" : 4,
-			"requires" : {
-				"modules" : [ "l7_timeseries" ]
-			},
 			"params" : {
 				"url" : "/lua/rest/v2/get/interface/l7/stats.lua",
 				"url_params" : {

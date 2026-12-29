@@ -168,7 +168,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
   QoEStats qoe_stats;
 #endif
 
-  struct {
+  struct RoleStats {
     u_int64_t peering_bytes, transit_bytes, ix_bytes, other_bytes;
   } roleStats; /* AS mode only */
 
@@ -761,6 +761,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                         DSCPStats* _dscpStats, SyslogStats* _syslogStats,
                         RoundTripStats* _downloadStats,
                         RoundTripStats* _uploadStats) const;
+  virtual void sumRoleStats(RoleStats* _roleStats) const;
   inline DB* getDB() const { return db ? db : clickhouse_db; };
   inline FlowDB* getFlowsDB() const { return clickhouse_db; };
 #ifndef HAVE_NEDGE

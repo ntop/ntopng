@@ -4073,6 +4073,7 @@ local lang = {
     ["empty_template"] = "Empty Template",
     ["empty_template_note"] = "This template is empty, please use the Template Editor in the Toolbox to start adding Widgets to this report.",
     ["gateways_users"] = "Gateways and Users",
+    ["l7_timeseries_disabled"] = "Layer 7 Applications timeseries are disabled: enable them in the Timeseries preferences",
     ["lastday_app_traffic"] = "Top Applications (Last Day)",
     ["lastday_traffic"] = "All Network Interfaces (Last Day)",
     ["new_template"] = "New Template",

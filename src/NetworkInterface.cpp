@@ -9092,6 +9092,15 @@ void NetworkInterface::sumStats(
 
 /* *************************************** */
 
+void NetworkInterface::sumRoleStats(RoleStats* _roleStats) const {
+  _roleStats->peering_bytes += roleStats.peering_bytes;
+  _roleStats->transit_bytes += roleStats.transit_bytes;
+  _roleStats->ix_bytes += roleStats.ix_bytes;
+  _roleStats->other_bytes += roleStats.other_bytes;
+}
+
+/* *************************************** */
+
 void NetworkInterface::lua(lua_State* vm, bool fullStats) {
   char buf[32];
   TcpFlowStats _tcpFlowStats;
@@ -9104,6 +9113,7 @@ void NetworkInterface::lua(lua_State* vm, bool fullStats) {
   TcpPacketStats _tcpPacketStats;
   DSCPStats _dscpStats;
   SyslogStats _syslogStats;
+  RoleStats _roleStats = {};
 
   lua_newtable(vm);
 
@@ -9176,16 +9186,18 @@ void NetworkInterface::lua(lua_State* vm, bool fullStats) {
     lua_push_uint64_table_entry(vm, "periodic_stats_update_frequency_secs",
                                 periodicStatsUpdateFrequency());
 
-    if (roleStats.peering_bytes
-	|| roleStats.transit_bytes
-	|| roleStats.ix_bytes
-        || roleStats.other_bytes) {
+    sumRoleStats(&_roleStats);
+
+    if (_roleStats.peering_bytes
+	|| _roleStats.transit_bytes
+	|| _roleStats.ix_bytes
+        || _roleStats.other_bytes) {
       lua_newtable(vm);
 
-      lua_push_uint64_table_entry(vm, "peering", roleStats.peering_bytes);
-      lua_push_uint64_table_entry(vm, "transit", roleStats.transit_bytes);
-      lua_push_uint64_table_entry(vm, "ix", roleStats.ix_bytes);
-      lua_push_uint64_table_entry(vm, "other", roleStats.other_bytes);
+      lua_push_uint64_table_entry(vm, "peering", _roleStats.peering_bytes);
+      lua_push_uint64_table_entry(vm, "transit", _roleStats.transit_bytes);
+      lua_push_uint64_table_entry(vm, "ix", _roleStats.ix_bytes);
+      lua_push_uint64_table_entry(vm, "other", _roleStats.other_bytes);
 
       lua_pushstring(vm, "iface_role_traffic");
       lua_insert(vm, -2);
