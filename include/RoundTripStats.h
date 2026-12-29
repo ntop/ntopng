@@ -22,7 +22,7 @@
 #ifndef _ROUND_TRIP_STATS_H_
 #define _ROUND_TRIP_STATS_H_
 
-#define ROUND_TRIP_LENGTH 30
+#define ROUND_TRIP_LENGTH 60 /* 5 minutes, one point every 5 seconds */
 
 class RoundTripStats {
  private:

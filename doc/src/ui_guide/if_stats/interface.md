@@ -86,7 +86,7 @@ The default tab. From top to bottom:
 - **Header**: name, **Active** or **Paused** status, ID, capture library (e.g. PF_RING), speed and MAC address, with the **Pause** button and the **⋮** menu.
 - **Problems**: a list shown only when something is wrong (dropped packets, flows dropped by a probe, flow export drops, lost alerts, a recording gap, netfilter queue nearly full). Each line may link to the chart of the problem.
 - **Throughput**, **Traffic**, **Hosts** and **Active flows** tiles. Click a tile to open the interface charts, the Traffic tab, the hosts list or the live flows.
-- **Throughput, last 2.5 minutes**: sent and received traffic, with a **Charts** link to the historical chart.
+- **Throughput, last 5 minutes**: sent and received traffic, with a **Charts** link to the historical chart.
 - **Packet capture**: capture family, MTU, speed and dropped packets. For interfaces fed by a flow collector (ZMQ) it becomes **Flow collection**: probes, collected and discarded flows, messages received and dropped.
 - Panels shown only when they apply: traffic split (sent/received, local/remote), top local and remote hosts, top applications, syslog statistics, netfilter statistics, database statistics.
 
