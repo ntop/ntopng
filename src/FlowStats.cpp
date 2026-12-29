@@ -57,7 +57,7 @@ void FlowStats::incStats(Bitmap128 alert_bitmap, u_int8_t l4_protocol,
     ndpi_risk risk_bitmap = flow->getRiskBitmap();
 
     for (i = 1; i < NDPI_MAX_RISK; i++)
-      if (NDPI_ISSET_BIT(risk_bitmap, i)) risks[i]++;
+      if (ndpi_risk_bitmap_is_set(&risk_bitmap, (ndpi_risk_enum)i)) risks[i]++;
   }
 
   if (dscp_cli2srv != dscp_srv2cli) {

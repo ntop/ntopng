@@ -31,10 +31,12 @@ class FlowRiskAlerts {
   static bool checkConsistency();
   static inline u_int8_t getFlowRiskScore(ndpi_risk_enum risk) {
     if (risk < NDPI_MAX_RISK) {
-      ndpi_risk r = 0;
+      ndpi_risk r;
       u_int16_t c, s;
 
-      ndpi_risk2score(NDPI_SET_BIT(r, risk), &c, &s);
+      ndpi_risk_bitmap_reset(&r);
+      ndpi_risk_bitmap_set(&r, risk);
+      ndpi_risk2score(r, &c, &s);
 
       return (c + s);
     }

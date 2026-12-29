@@ -1531,7 +1531,7 @@ class NetworkInterface : public NetworkInterfaceAlertableEntity {
                                ndpi_protocol_category_t protoCategory);
   bool nDPILoadIPCategory(char* what, u_int16_t id, char* list_name);
   bool nDPILoadHostnameCategory(char* what, u_int16_t id, char* list_name);
-  int setDomainMask(const char* domain, u_int64_t domain_mask);
+  int setDomainMask(const char* domain);
   int nDPILoadMaliciousSHA1File(const char* path);
   int addTrustedIssuerDN(const char* dn);
   inline void setLastInterfacenDPIReload(time_t now) { last_ndpi_reload = now; }

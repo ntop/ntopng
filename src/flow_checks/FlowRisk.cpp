@@ -68,8 +68,8 @@ void FlowRisk::checkRisk(Flow* f) {
       }
     }
 
-    risk_bitmap = 0;
-    NDPI_SET_BIT(risk_bitmap, r);
+    ndpi_risk_bitmap_reset(&risk_bitmap);
+    ndpi_risk_bitmap_set(&risk_bitmap, r);
 
     ndpi_risk2score(risk_bitmap, &c_score, &s_score);
 

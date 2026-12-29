@@ -511,7 +511,7 @@ void Flow::freeDPIMemory() {
       }
     }
 
-    setRisk(ndpi_flow_risk_bitmap | ndpiFlow->core.risk);
+    addRisk(ndpiFlow->core.risk);
     ndpi_confidence = ndpiFlow->core.confidence;
 
     if ((protocol == IPPROTO_TCP) && (tcp_fingerprint == NULL) && ndpiFlow->metadata.l4.tcp.fingerprint)
@@ -1297,8 +1297,10 @@ void Flow::processExtraDissectedInformation() {
       this); /* <- here we eventually set is_periodic_flow */
 
   if (is_periodic_flow) {
-    ndpi_risk_enum risk = NDPI_PERIODIC_FLOW;
-    ndpi_risk r_bitmap = ((ndpi_risk)2) << (risk - 1);
+    ndpi_risk r_bitmap;
+
+    ndpi_risk_bitmap_reset(&r_bitmap);
+    ndpi_risk_bitmap_set(&r_bitmap, NDPI_PERIODIC_FLOW);
 
     if (get_ndpi_flow() != NULL) {
       char msg[32];
@@ -1398,13 +1400,14 @@ void Flow::processPacket(bool* src2dst_direction, const struct pcap_pkthdr* h,
   flow_category = Utils::unpackCustomCategory(&proto_id.category);
   flow_breed = proto_id.breed;
 
-  if ((ndpi_flow_risk_bitmap != 0) && (ndpiFlow->core.risk == 0)) {
+  if (!ndpi_risk_bitmap_is_empty(&ndpi_flow_risk_bitmap) &&
+      ndpi_risk_bitmap_is_empty(&ndpiFlow->core.risk)) {
     /*
       Probably an exception has cleared the risk that was previously
       stored in ntopng so we need to rollback also the risk in ntopng
     */
 
-    ndpi_flow_risk_bitmap = 0;
+    ndpi_risk_bitmap_reset(&ndpi_flow_risk_bitmap);
   }
 
   /* Before completing the detection (also by the giveup below), see
@@ -1465,21 +1468,17 @@ void Flow::processPacket(bool* src2dst_direction, const struct pcap_pkthdr* h,
     updateProtocol(proto_id);
     setProtocolDetectionCompleted(payload, payload_len, h->ts.tv_sec);
 
-    if (ndpiFlow->core.risk != 0) {
+    if (!ndpi_risk_bitmap_is_empty(&ndpiFlow->core.risk)) {
       if (srv_host) {
         /* Ignore unsafe protocols for broadcast packets (e.g. SMBv1) */
         Mac* srv_mac = srv_host->getMac();
 
-        if (srv_mac && srv_mac->isBroadcast()) {
-          ndpi_risk r = ((ndpi_risk)1) << NDPI_UNSAFE_PROTOCOL;
-
-          if ((ndpiFlow->core.risk & r) == r)
-            ndpiFlow->core.risk &= ~r; /* Clear the bit */
-        }
+        if (srv_mac && srv_mac->isBroadcast())
+          ndpi_risk_bitmap_clear(&ndpiFlow->core.risk, NDPI_UNSAFE_PROTOCOL);
       }
 
       if (cli_host) {
-        if (NDPI_ISSET_BIT(ndpiFlow->core.risk, NDPI_HTTP_CRAWLER_BOT))
+        if (ndpi_risk_bitmap_is_set(&ndpiFlow->core.risk, NDPI_HTTP_CRAWLER_BOT))
           cli_host->setCrawlerBotScannerHost();
       }
 
@@ -1715,7 +1714,7 @@ bool Flow::endProtocolDissection(bool src2dst_direction, bool apply_direction) {
 
   if (!detection_completed) {
     updateProtocol(ndpi_detection_giveup(iface->get_ndpi_struct(), ndpiFlow));
-    setRisk(ndpi_flow_risk_bitmap | ndpiFlow->core.risk);
+    addRisk(ndpiFlow->core.risk);
     /* Before completing the detection, so that it gets the actual peers */
     if (apply_direction)
       checkDirection(&src2dst_direction, 0 /* No packet */, false,
@@ -1840,7 +1839,7 @@ void Flow::setExtraDissectionCompleted(bool src2dst_direction) {
     return;
   } else if (needsExtraDissection()) {
     updateProtocol(ndpi_detection_giveup(iface->get_ndpi_struct(), ndpiFlow));
-    setRisk(ndpi_flow_risk_bitmap | ndpiFlow->core.risk);
+    addRisk(ndpiFlow->core.risk);
   }
 
   if (ndpiFlow) {
@@ -4226,10 +4225,11 @@ void Flow::lua_tos(lua_State* vm) {
 /* *************************************** */
 
 void Flow::lua_get_risk_info(lua_State* vm) {
-  if (ndpi_flow_risk_bitmap != 0) {
+  if (!ndpi_risk_bitmap_is_empty(&ndpi_flow_risk_bitmap)) {
     ndpi_risk unhandled_ndpi_risks = ntop->getUnhandledRisks();
 
-    if (unhandled_ndpi_risks & ndpi_flow_risk_bitmap) {
+    if (ndpi_risk_bitmap_intersects(&unhandled_ndpi_risks,
+                                    &ndpi_flow_risk_bitmap)) {
       /* This flow has some unhandled risks, that is, risks set by nDPI but not
        * handled by flow checks */
 
@@ -4237,7 +4237,7 @@ void Flow::lua_get_risk_info(lua_State* vm) {
 
       for (u_int i = 1; i < NDPI_MAX_RISK; i++)
         if (hasRisk((ndpi_risk_enum)i) &&
-            NDPI_ISSET_BIT(unhandled_ndpi_risks, (ndpi_risk_enum)i))
+            ndpi_risk_bitmap_is_set(&unhandled_ndpi_risks, (ndpi_risk_enum)i))
           lua_push_uint64_table_entry(vm, ndpi_risk2str((ndpi_risk_enum)i), i);
 
       lua_pushstring(vm, "unhandled_flow_risk");
@@ -4250,10 +4250,12 @@ void Flow::lua_get_risk_info(lua_State* vm) {
 
     for (u_int i = 1; i < NDPI_MAX_RISK; i++)
       if (hasRisk((ndpi_risk_enum)i)) {
-        ndpi_risk single_risk = ((uint64_t)2) << (i - 1);
-        u_int16_t client_score, server_score;
-        u_int16_t risk_score =
-            ndpi_risk2score(single_risk, &client_score, &server_score);
+        ndpi_risk single_risk;
+        u_int16_t risk_score, client_score, server_score;
+
+        ndpi_risk_bitmap_reset(&single_risk);
+        ndpi_risk_bitmap_set(&single_risk, (ndpi_risk_enum)i);
+        risk_score = ndpi_risk2score(single_risk, &client_score, &server_score);
 
         lua_newtable(vm);
         lua_push_uint32_table_entry(vm, "id", i);
@@ -4275,28 +4277,28 @@ void Flow::lua_get_risk_info(lua_State* vm) {
 
 void Flow::setRisk(ndpi_risk risk_bitmap) {
   /* Handle OR of risks with no risk */
-  NDPI_CLR_BIT(risk_bitmap, NDPI_NO_RISK);
+  ndpi_risk_bitmap_clear(&risk_bitmap, NDPI_NO_RISK);
 
-  if (risk_bitmap == 0) NDPI_SET_BIT(risk_bitmap, NDPI_NO_RISK);
+  if (ndpi_risk_bitmap_is_empty(&risk_bitmap))
+    ndpi_risk_bitmap_set(&risk_bitmap, NDPI_NO_RISK);
 
   ndpi_flow_risk_bitmap = risk_bitmap;
 
   has_malicious_cli_signature =
-      NDPI_ISSET_BIT(ndpi_flow_risk_bitmap, NDPI_MALICIOUS_FINGERPRINT);
+      ndpi_risk_bitmap_is_set(&ndpi_flow_risk_bitmap, NDPI_MALICIOUS_FINGERPRINT);
 }
 
 /* *************************************** */
 
 void Flow::addRisk(ndpi_risk risk_bitmap) {
-  setRisk(ndpi_flow_risk_bitmap | risk_bitmap);
+  ndpi_risk_bitmap_or(&risk_bitmap, &ndpi_flow_risk_bitmap);
+  setRisk(risk_bitmap);
 }
 
 /* *************************************** */
 
 bool Flow::hasRisk(ndpi_risk_enum r) const {
-  if (r < NDPI_MAX_RISK) return NDPI_ISSET_BIT(ndpi_flow_risk_bitmap, r);
-
-  return false;
+  return ndpi_risk_bitmap_is_set(&ndpi_flow_risk_bitmap, r);
 }
 
 /* *************************************** */
@@ -4313,8 +4315,8 @@ bool Flow::hasRisks() const {
 /* *************************************** */
 
 void Flow::clearRisks() {
-  ndpi_flow_risk_bitmap = 0;
-  NDPI_SET_BIT(ndpi_flow_risk_bitmap, NDPI_NO_RISK);
+  ndpi_risk_bitmap_reset(&ndpi_flow_risk_bitmap);
+  ndpi_risk_bitmap_set(&ndpi_flow_risk_bitmap, NDPI_NO_RISK);
 }
 
 /* *************************************** */
@@ -5084,7 +5086,7 @@ void Flow::formatGenericFlow(json_object* my_object) {
       my_object,
       Utils::jsonLabel(L7_PROTO_RISK, "L7_PROTO_RISK", jsonbuf,
                        sizeof(jsonbuf)),
-      json_object_new_int64((u_int64_t)ndpi_flow_risk_bitmap));
+      json_object_new_int64(ndpi_risk_bitmap_get_u64(&ndpi_flow_risk_bitmap)));
 
   if (ndpiFlowRiskName)
     json_object_object_add(
@@ -5559,7 +5561,8 @@ void Flow::alert2JSON(FlowAlert* alert, ndpi_serializer* s) {
   ndpi_serialize_string_int32(s, "proto", get_protocol());
 
   if (hasRisks())
-    ndpi_serialize_string_uint64(s, "flow_risk_bitmap", ndpi_flow_risk_bitmap);
+    ndpi_serialize_string_uint64(s, "flow_risk_bitmap",
+                                 ndpi_risk_bitmap_get_u64(&ndpi_flow_risk_bitmap));
 
   /* All the statuses set */
   char status_buf[64];
@@ -6232,8 +6235,7 @@ void Flow::incStats(bool cli2srv_direction, u_int pkt_len, u_int8_t* payload,
       Need to reset this bit as nDPI might "forget" to do it in case of
       protocol detection with only one packet
     */
-    ndpi_flow_risk_bitmap &=
-        ~(1UL << NDPI_UNIDIRECTIONAL_TRAFFIC); /* Clear bit */
+    ndpi_risk_bitmap_clear(&ndpi_flow_risk_bitmap, NDPI_UNIDIRECTIONAL_TRAFFIC);
   }
 
   if (payload_len > 0) {

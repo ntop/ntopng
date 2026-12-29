@@ -22,9 +22,6 @@
 #include "ntop_includes.h"
 #include "flow_checks_includes.h"
 
-#define NDPI_RISK_CLR_BIT(num, n) num &= ~(1ULL << (n))
-#define NDPI_RISK_ISSET_BIT(num, n) (num & (1ULL << (n)))
-
 /* **************************************************** */
 
 FlowChecksLoader::FlowChecksLoader() : ChecksLoader() {
@@ -35,9 +32,8 @@ FlowChecksLoader::FlowChecksLoader() : ChecksLoader() {
   if (trace_new_delete)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "[new] %s", __FILE__);
 
-  memset(&unhandled_ndpi_risks, 0xFF,
-         sizeof(unhandled_ndpi_risks)); /* Set all bits */
-  NDPI_RISK_CLR_BIT(unhandled_ndpi_risks, NDPI_NO_RISK);
+  ndpi_risk_bitmap_set_all(&unhandled_ndpi_risks);
+  ndpi_risk_bitmap_clear(&unhandled_ndpi_risks, NDPI_NO_RISK);
 }
 
 /* **************************************************** */
@@ -72,7 +68,7 @@ void FlowChecksLoader::registerCheck(FlowCheck* cb) {
     the corresponding risk is cleared in the unhandled risks bitmap
    */
   FlowRisk* fr = dynamic_cast<FlowRisk*>(cb);
-  if (fr) NDPI_RISK_CLR_BIT(unhandled_ndpi_risks, fr->handledRisk());
+  if (fr) ndpi_risk_bitmap_clear(&unhandled_ndpi_risks, fr->handledRisk());
 }
 /* **************************************************** */
 
@@ -382,11 +378,11 @@ void FlowChecksLoader::printChecks() {
        it != cb_all.end(); ++it)
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "\t%s", it->first.c_str());
 
-  if (unhandled_ndpi_risks) {
+  if (!ndpi_risk_bitmap_is_empty(&unhandled_ndpi_risks)) {
     ntop->getTrace()->traceEvent(TRACE_NORMAL, "Unhandled Risks:");
 
     for (int i = 1; i < NDPI_MAX_RISK; i++)
-      if (NDPI_RISK_ISSET_BIT(unhandled_ndpi_risks, (ndpi_risk_enum)i))
+      if (isRiskUnhandled((ndpi_risk_enum)i))
         ntop->getTrace()->traceEvent(TRACE_NORMAL, "\t%s [%u]",
                                      ndpi_risk2str((ndpi_risk_enum)i), i);
   }

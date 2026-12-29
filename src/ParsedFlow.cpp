@@ -45,7 +45,7 @@ ParsedFlow::ParsedFlow() : ParsedFlowCore(), ParsedeBPF() {
   ot_info = NULL;
   tls_cipher = tls_unsafe_cipher = http_ret_code = 0;
   dns_query_type = dns_ret_code = dns_query_id = 0;
-  ndpi_flow_risk_bitmap = 0;
+  ndpi_risk_bitmap_reset(&ndpi_flow_risk_bitmap);
   ndpi_flow_risk_name = NULL;
   smtp_rcp_to = NULL;
   smtp_mail_from = NULL;

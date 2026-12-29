@@ -64,7 +64,7 @@ class FlowChecksLoader
   }
   inline ndpi_risk getUnhandledRisks() const { return unhandled_ndpi_risks; };
   inline bool isRiskUnhandled(ndpi_risk_enum risk) const {
-    return NDPI_ISSET_BIT(unhandled_ndpi_risks, risk);
+    return ndpi_risk_bitmap_is_set(&unhandled_ndpi_risks, risk);
   };
   bool luaCheckInfo(lua_State* vm, std::string check_name) const;
   void lua(lua_State* vm);

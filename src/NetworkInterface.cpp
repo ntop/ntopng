@@ -736,7 +736,10 @@ int NetworkInterface::nDPILoadMaliciousSHA1File(const char* path) {
 
 /* *************************************** */
 
-int NetworkInterface::setDomainMask(const char* domain, u_int64_t domain_mask) {
+/* Mask all the risks of the domain */
+int NetworkInterface::setDomainMask(const char* domain) {
+  ndpi_risk no_risks;
+
   // ntop->getTrace()->traceEvent(TRACE_NORMAL, "%s(%p) [%s]", __FUNCTION__,
   // ndpi_struct_shadow, domain);
 
@@ -751,11 +754,11 @@ int NetworkInterface::setDomainMask(const char* domain, u_int64_t domain_mask) {
     ntop->getTrace()->traceEvent(
         TRACE_WARNING, "Internal error [%s]: invalid nDPI state", ifname);
     return (-1);
-  } else
-    return (ndpi_add_host_risk_mask(ndpi_struct_shadow, (char*)domain,
-                                    domain_mask));
+  }
 
-  return (-1);
+  ndpi_risk_bitmap_reset(&no_risks);
+
+  return (ndpi_add_host_risk_mask(ndpi_struct_shadow, (char*)domain, no_risks));
 }
 
 /* *************************************** */
