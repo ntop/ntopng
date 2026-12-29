@@ -342,7 +342,7 @@ static int ntop_ip_cmp(lua_State* vm) {
 
 /* ****************************************** */
 
-/* @brief Applies a traffic mask to a domain name for nDPI classification.  Lua: ntop.setDomainMask(domain, mask) → integer */
+/* @brief Masks all the nDPI flow risks of a domain name.  Lua: ntop.setDomainMask(domain) → integer */
 static int ntop_setDomainMask(lua_State* vm) {
   const char* domain;
   int rc;
@@ -354,7 +354,7 @@ static int ntop_setDomainMask(lua_State* vm) {
 
   domain = lua_tostring(vm, 1);
 
-  rc = ntop->nDPISetDomainMask(domain, 0 /* mask all */);
+  rc = ntop->nDPISetDomainMask(domain);
 
   return (ntop_lua_return_value(vm, __FUNCTION__, rc));
 }

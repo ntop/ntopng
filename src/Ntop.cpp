@@ -5942,12 +5942,12 @@ int Ntop::nDPILoadMaliciousSHA1File(const char* path) {
 
 /* ******************************************* */
 
-int Ntop::nDPISetDomainMask(const char* domain, u_int64_t domain_mask) {
+int Ntop::nDPISetDomainMask(const char* domain) {
   int rc = 0;
 
   for (u_int i = 0; i < get_num_interfaces(); i++)
     if (getInterface(i))
-      rc = getInterface(i)->setDomainMask(domain, domain_mask);
+      rc = getInterface(i)->setDomainMask(domain);
 
   return (rc /* last one returned */);
 }
@@ -7257,9 +7257,9 @@ void Ntop::getTagsForProtocol(u_int16_t protocol, std::vector<int> &tags_out) {
     tagsMapping->getTagsForProtocol(protocol, tags_out);
 }
 
-void Ntop::getTagsForRisks(ndpi_risk flow_risks, std::vector<int> &tags_out) {
+void Ntop::getTagsForRisk(ndpi_risk_enum risk, std::vector<int> &tags_out) {
   if(tagsMapping)
-    tagsMapping->getTagsForRisks(flow_risks, tags_out);
+    tagsMapping->getTagsForRisk(risk, tags_out);
 }
 
 u_int64_t Ntop::getTTLTagsBitmap() {

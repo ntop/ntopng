@@ -913,7 +913,7 @@ class Ntop {
   };
 #ifdef NTOPNG_PRO
   void getTagsForProtocol(u_int16_t protocol, std::vector<int> &tags_out);
-  void getTagsForRisks(ndpi_risk flow_risks, std::vector<int> &tags_out);
+  void getTagsForRisk(ndpi_risk_enum risk, std::vector<int> &tags_out);
   /* Bitmap of the tags configured with a TTL */
   u_int64_t getTTLTagsBitmap();
 #endif
@@ -1036,8 +1036,12 @@ class Ntop {
   bool luaHostCheckInfo(lua_State* vm, const std::string &check_name) const;
   inline ndpi_risk getUnhandledRisks() const {
     FlowChecksLoader* fcl = getFlowChecksLoader();
+    ndpi_risk no_risks;
 
-    return fcl ? fcl->getUnhandledRisks() : 0;
+    if (fcl) return fcl->getUnhandledRisks();
+
+    ndpi_risk_bitmap_reset(&no_risks);
+    return no_risks;
   };
 #ifndef HAVE_NEDGE
   bool initPublisher();
@@ -1073,7 +1077,7 @@ class Ntop {
                           char* list_name);
   bool nDPILoadHostnameCategory(char* what, ndpi_protocol_category_t id,
                                 char* list_name);
-  int nDPISetDomainMask(const char* domain, u_int64_t domain_mask);
+  int nDPISetDomainMask(const char* domain);
   int nDPILoadMaliciousSHA1File(const char* path);
   void setLastInterfacenDPIReload(time_t now);
   bool needsnDPICleanup();

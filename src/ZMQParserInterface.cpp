@@ -1593,12 +1593,21 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
     flow->setTLSUnsafeCipher(value->int_num);
     break;
 
-  case L7_PROTO_RISK:
-    /* Keep only the risks known to nDPI (NDPI_MAX_RISK <= 63): the other
-     * bits come from the exporter and have no meaning */
-    flow->setRisk((ndpi_risk)value->int_num &
-                  ((((ndpi_risk)1) << NDPI_MAX_RISK) - 1));
+  case L7_PROTO_RISK: {
+    ndpi_risk exported_risks, known_risks;
+
+    ndpi_risk_bitmap_set_u64(&exported_risks, value->int_num);
+    ndpi_risk_bitmap_reset(&known_risks);
+
+    /* Keep only the risks known to nDPI: the other bits come from the exporter
+     * and have no meaning */
+    for (u_int i = 0; i < NDPI_MAX_RISK; i++)
+      if (ndpi_risk_bitmap_is_set(&exported_risks, (ndpi_risk_enum)i))
+        ndpi_risk_bitmap_set(&known_risks, (ndpi_risk_enum)i);
+
+    flow->setRisk(known_risks);
     break;
+  }
 
   case L7_PROTO_RISK_NAME:
     flow->setRiskName(value->string);
