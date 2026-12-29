@@ -49,7 +49,7 @@ Lists the servers that are expected to provide a service. A host that provides t
 | **Windows Domain Controllers** | Active Directory servers. |
 | **Network Gateways** | Your routers and default gateways. |
 
-Each entry is an IP address, or `IP@VLAN` when the host is on a VLAN, e.g. `192.168.1.1` or `10.0.0.1@100`. A **Search** box on the page filters the cards by name, description or an entry (e.g. `192.168.0`): the matching entries are listed under the card.
+Each entry is an IP address or an IPv4 range of the last number, e.g. `192.168.1.1` or `192.168.2.[25-30]` (all the hosts from `192.168.2.25` to `192.168.2.30`). Add `@VLAN` when the hosts are on a VLAN, e.g. `10.0.0.1@100` or `192.168.2.[25-30]@10`. A **Search** box on the page filters the cards by name, description or an entry (e.g. `192.168.0`): the matching entries are listed under the card.
 
 ### Edit a List {#edit-list}
 
