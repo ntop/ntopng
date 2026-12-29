@@ -250,17 +250,6 @@ return function(f)
             is_divider = true,
             hard_hidden = f.is_system_interface or f.is_viewed,
             hidden = f.infrastructure_view
-        }, {
-            key = "geo_map",
-            i18n = "geo_map.geo_map",
-            icon = "fas fa-globe",
-            url = "/lua/hosts_geomap.lua",
-            hard_hidden = f.is_system_interface or f.is_viewed or f.is_nedge, -- nEdge: nedge_geo_map in Views
-            hidden = f.infrastructure_view or f.is_loopback_interface or f.no_geoip,
-            reason = {
-                f.infrastructure_view and reason("iface", "menu.reason.infrastructure_view", "menu.suggestion.infrastructure_view") or nil,
-                f.no_geoip and reason("feature", "menu.reason.no_geoip", "menu.suggestion.no_geoip") or nil,
-            }
         } -- pro entry appended by menu_definition_pro: hosts_map
         }
     },

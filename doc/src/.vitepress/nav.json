@@ -399,10 +399,6 @@
          "link": "/ui_guide/if_stats/vlans"
         },
         {
-         "text": "Geo Map",
-         "link": "/ui_guide/if_stats/geo_map"
-        },
-        {
          "text": "Hosts Map",
          "link": "/ui_guide/if_stats/hosts_map"
         }
@@ -1826,7 +1822,8 @@
   "user_interface/network_interface/interface/containers": "ui_guide/details/containers_stats",
   "user_interface/network_interface/maps/analysis_map": "ui_guide/flows/analysis_map",
   "user_interface/network_interface/maps/analysis_map#service-status-and-learning": "ui_guide/flows/analysis_map#learning",
-  "user_interface/network_interface/maps/geo_map": "ui_guide/if_stats/geo_map",
+  "user_interface/network_interface/maps/geo_map": "ui_guide/if_stats/hosts#tab-geo-map",
+  "ui_guide/if_stats/geo_map": "ui_guide/if_stats/hosts#tab-geo-map",
   "user_interface/network_interface/maps/host_map": "ui_guide/if_stats/hosts_map",
   "user_interface/network_interface/flow_exporters/index": "flows/exporters",
   "user_interface/network_interface/flow_exporters/index#nprobe-instances": "ui_guide/flows/nprobe",

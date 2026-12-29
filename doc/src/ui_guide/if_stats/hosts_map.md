@@ -81,4 +81,4 @@ The page has no tabs, no toolbar buttons and no row actions: the criteria menu a
 ## Related Pages {#related-pages}
 
 - [Hosts](/ui_guide/if_stats/hosts.md): the full table of the active hosts
-- [Geo Map](/ui_guide/if_stats/geo_map.md): the same hosts placed on a world map
+- [Geo Map](/ui_guide/if_stats/hosts.md#tab-geo-map): the same hosts placed on a world map

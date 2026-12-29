@@ -101,7 +101,6 @@ ntopng can be used in combination with other ntop tools. Documentation to use nt
     - [Autonomous Systems](/ui_guide/if_stats/autonomous_systems.md)
     - [Countries](/ui_guide/if_stats/countries.md)
     - [VLANs](/ui_guide/if_stats/vlans.md)
-    - [Geo Map](/ui_guide/if_stats/geo_map.md)
     - [Hosts Map](/ui_guide/if_stats/hosts_map.md)
   - **Health**
     - [System](/ui_guide/health/system_status.md)

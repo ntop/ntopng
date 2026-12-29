@@ -84,5 +84,5 @@ There are no add, edit or delete actions: the list is built automatically from t
 
 - [Country Details](/ui_guide/details/country_details.md): the charts of one country.
 - [Hosts](/ui_guide/if_stats/hosts.md): the hosts of a country.
-- [Geo Map](/ui_guide/if_stats/geo_map.md): the same hosts on a map.
+- [Geo Map](/ui_guide/if_stats/hosts.md#tab-geo-map): the same hosts on a map.
 - [Geolocation](/basic_concepts/geolocation.md): how to install the GeoIP databases.

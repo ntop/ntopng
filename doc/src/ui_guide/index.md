@@ -73,7 +73,6 @@ to reach it, which ntopng version and license it needs, what it shows and what y
 | [Autonomous Systems](/ui_guide/if_stats/autonomous_systems.md) | Traffic by ISP, cloud and content provider (ASN) |
 | [Countries](/ui_guide/if_stats/countries.md) | Traffic, hosts and score by country (GeoIP) |
 | [VLANs](/ui_guide/if_stats/vlans.md) | Traffic, hosts and score per VLAN |
-| [Geo Map](/ui_guide/if_stats/geo_map.md) | Active, alerted, local or remote hosts on a world map |
 | [Hosts Map](/ui_guide/if_stats/hosts_map.md) | Bubble chart of hosts to spot anomalies |
 
 ## Health {#health}

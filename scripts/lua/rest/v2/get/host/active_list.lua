@@ -202,6 +202,11 @@ for key, value in pairs(hosts_stats["hosts"]) do
     if value["country"] then
         column_ip.country = value["country"]
     end
+    if value["latitude"] and value["longitude"] and (value["latitude"] ~= 0 or value["longitude"] ~= 0) then
+        column_ip.latitude = value["latitude"]
+        column_ip.longitude = value["longitude"]
+        column_ip.city = value["city"]
+    end
     if value["is_blacklisted"] then
         column_ip.is_blacklisted = value["is_blacklisted"]
     end

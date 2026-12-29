@@ -534,12 +534,6 @@ page_utils.menu_entries = {
         i18n_title = "flow_topology",
         section = "flows"
     },
-    geo_map = {
-        key = "geo_map",
-        i18n_title = "geo_map.geo_map",
-        section = "if_stats",
-        help_link = "https://www.ntop.org/guides/ntopng/ui_guide/if_stats/geo_map.html?utm_source=ntopng"
-    },
     network_topology = {
         key = "network_topology",
         i18n_title = "network_topology",
@@ -912,11 +906,6 @@ page_utils.menu_entries = {
     nedge_os = {
         key = "nedge_os",
         i18n_title = "operating_systems",
-        section = "views"
-    },
-    nedge_geo_map = {
-        key = "nedge_geo_map",
-        i18n_title = "geo_map.geo_map",
         section = "views"
     },
     nedge_interfaces = {

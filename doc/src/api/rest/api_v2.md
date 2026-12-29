@@ -1462,7 +1462,7 @@ Example:
 
 **Get the active hosts list**
 
-**Description:** Active hosts of the interface, one page at a time, with the filters of the Hosts page. Each row: host (ip, vlan, mac address, os, country and flags), hostname, first_seen, last_seen, throughput, bytes, alerts, num_flows, score, isBlocked (nEdge), location (nEdge). recordsTotal is the number of hosts matching the filters. Only the hosts of the networks the user is allowed to see are listed.
+**Description:** Active hosts of the interface, one page at a time, with the filters of the Hosts page. Each row: host (ip, vlan, mac address, os, country, latitude, longitude and city when known, and flags), hostname, first_seen, last_seen, throughput, bytes, alerts, num_flows, score, isBlocked (nEdge), location (nEdge). recordsTotal is the number of hosts matching the filters. Only the hosts of the networks the user is allowed to see are listed.
 
 **License:** Community
 
@@ -4998,7 +4998,7 @@ Example:
 
 **Get the active flows on the map**
 
-**Description:** The hosts of the active flows placed by GeoIP (nodes: ip, label, lat, lng, country, protocols, connectionCount, status) and the flows between them (edges), at most 512 flows. Same filters of get/flow/active_list.lua (e.g. application, l4proto, flowhosts_type, status, vlan, host). Enterprise L with the GeoIP database.
+**Description:** The hosts of the active flows placed by GeoIP (nodes: ip, vlan, label (ip[@vlan]), name, lat, lng, country, protocols, connectionCount, status) and the flows between them (edges), at most 5000 flows: shown_flows of the total_flows matching the filters. Same filters of get/flow/active_list.lua (e.g. application, l4proto, flowhosts_type, status, vlan, host). Enterprise L with the GeoIP database.
 
 **License:** Enterprise L
 

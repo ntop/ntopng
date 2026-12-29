@@ -3,7 +3,7 @@ title: "Hosts: Live Inventory of Network Hosts with Traffic, Score and Alerts"
 description: "List of every active host on the network: IP, name, flows, alerts, risk score, traffic and throughput, with filters, plus the activity of local hosts over time."
 outline: [2, 3]
 tab_param: page
-tabs: ["active_hosts|Live Hosts", "local_hosts_report|Local Hosts Activity"]
+tabs: ["active_hosts|Live Hosts", "geomap|Geo Map", "local_hosts_report|Local Hosts Activity"]
 filter_syntax: value
 filters: ["version|IP Version|4=IPv4 Only;6=IPv6 Only", "network|Local Network|", "vlan|VLAN|", "traffic_type|Direction|one_way=One-Way Traffic;bidirectional=Bidirectional Traffic", "mode|Host Type|blacklisted=Blacklisted Hosts;broadcast_multicast=Broadcast or Multicast Hosts;local=Local Unicast;local_no_tx=Local Unicast No TX;local_no_tcp_tx=Local Unicast TCP/UDP No TX;remote=Remote Hosts;remote_no_tx=Remote No TX;remote_no_tcp_tx=Remote TCP/UDP No TX", "pool|Host Pools|", "deviceIP|Flow Exporter|", "ifIdx|Exporter Interface|", "country|Country|", "asn|AS|", "mac|MAC Address|", "location|Location|all=All;wan=WAN;lan=LAN;unknown=Unknown", "label|Tags|"]
 ---
@@ -26,8 +26,8 @@ does each one make, and which ones are risky?".
 
 ## What You See {#what-you-see}
 
-The page has two tabs: **Live Hosts** (hosts active now, refreshed every 10 seconds) and
-**Loc. Hosts Activity** (traffic of local hosts over time, see [below](#tab-activity)).
+The page has three tabs: **Live Hosts** (hosts active now, refreshed every 10 seconds),
+**Geo Map** (where they are, see [below](#tab-geo-map)) and **Loc. Hosts Activity** (traffic of local hosts over time, see [below](#tab-activity)).
 
 The **Live Hosts** table has these columns:
 
@@ -126,6 +126,22 @@ Third item of the row menu, only on nEdge. It blocks the traffic of the host (th
 ### Click-to-filter values {#click-to-filter}
 
 Clicking a VLAN, location, operating system, country flag or **L**/**R**/**M**/blacklisted badge sets the matching filter at once.
+
+## Geo Map Tab {#tab-geo-map}
+
+The live hosts on a world map, from the GeoIP position of their address, refreshed every 10 seconds.
+It has the same filters and search of the **Live Hosts** table, and needs the GeoIP databases (see
+[Geolocation](/basic_concepts/geolocation.md)).
+
+- Hosts with the same position share one dot, with their number inside. Click it to list them with
+  their traffic, by name when known (the address is in the tooltip); a dot with one host shows its city, traffic, flows, score and alerts.
+- Click the flag to see only the hosts of that country, the icon next to an address to open the host
+  details.
+- The map draws the first 5,000 hosts by traffic. Those without a known position, such as private
+  addresses, are left out: a note on the map says how many hosts are shown.
+- The hosts of the dot you selected stay in its list when they leave the map: **Inactive**, with the
+  time they were last seen if known, when they are no longer active; **Not Shown** when they are
+  active but not among the ones drawn.
 
 ## Loc. Hosts Activity Tab {#tab-activity}
 

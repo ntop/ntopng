@@ -156,8 +156,19 @@ opens the **Flows** tab already filtered on that row (same client, server, port 
 ![Geo Map View](../../img/ui_guide/ui-active_flows-geomap.png "Geo Map View tab")
 
 Where the active flows go on a world map, from the GeoIP position of their hosts. The panel on
-the right, **Flow Alerts**, counts the alerts of the flows shown, by type. Click an address on
-the map to filter by it; use the buttons on the map to zoom, fit all points or refresh.
+the right, **Flow Alerts**, counts the alerts of the flows shown, by type. Hosts with the same
+position share one dot, with their number inside: click it to list them. Click an address to filter
+the map by it, or the icon next to it to open the host details; use the buttons on the map to zoom,
+reset the view or stop the refresh. The map draws up to 5,000 flows: when there are more, a note
+on it says how many are shown, and the filters bring in the others.
+
+The hosts of the dot you selected stay on the map when they have no more flows on it: **Inactive**,
+with the time they were last seen if known, when they have no active flows (a dot with only inactive hosts
+turns gray); **Not Shown** when their flows are not among the ones drawn.
+
+While a dot is selected, small dots move along its lines from the client to the server of the flows,
+in both directions when both sides start flows. A ring marks, once, a position that was not on the
+map before. With the reduced motion setting of the system the lines stay still and the ring only fades.
 
 ![Geo Map filters](../../img/ui_guide/ui-active_flows-geomap-filters.png "Geo Map filters")
 
