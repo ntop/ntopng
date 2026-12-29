@@ -41,6 +41,7 @@
 		{
 			"id": "client",
 			"title_i18n": "map_page.client",
+			"description_i18n": "column_descr.network_map.client",
 			"data_field": "client",
 			"sortable": true,
 			"class": [
@@ -50,6 +51,7 @@
 		{
 			"id": "server",
 			"title_i18n": "map_page.server",
+			"description_i18n": "column_descr.network_map.server",
 			"data_field": "server",
 			"sortable": true,
 			"class": [
@@ -59,6 +61,7 @@
 		{
 			"id": "port",
 			"title_i18n": "map_page.port",
+			"description_i18n": "column_descr.network_map.port",
 			"data_field": "port",
 			"sortable": true,
 			"class": [
@@ -68,6 +71,7 @@
 		{
 			"id": "l7proto",
 			"title_i18n": "map_page.protocol",
+			"description_i18n": "db_search.flowfilters_descr.protocol",
 			"data_field": "l7_proto",
 			"sortable": true,
 			"class": [
@@ -77,6 +81,7 @@
 		{
 			"id": "vlan",
 			"title_i18n": "vlan",
+			"description_i18n": "column_descr.common.vlan",
 			"data_field": "vlan_id",
 			"sortable": true,
 			"class": [
@@ -86,6 +91,7 @@
 		{
 			"id": "observations",
 			"title_i18n": "map_page.observations",
+			"description_i18n": "column_descr.network_map.observations",
 			"data_field": "observations",
 			"sortable": true,
 			"class": [
@@ -95,6 +101,7 @@
 		{
 			"id": "frequency",
 			"title_i18n": "map_page.frequency",
+			"description_i18n": "column_descr.network_map.frequency",
 			"data_field": "frequency",
 			"sortable": true,
 			"class": [
@@ -105,6 +112,7 @@
 		{
 			"id": "first_seen",
 			"title_i18n": "map_page.first_seen",
+			"description_i18n": "column_descr.network_map.first_seen",
 			"data_field": "first_seen",
 			"sortable": false,
 			"class": [
@@ -115,6 +123,7 @@
 		{
 			"id": "last_seen",
 			"title_i18n": "map_page.last_seen",
+			"description_i18n": "column_descr.network_map.last_seen",
 			"data_field": "last_seen",
 			"sortable": true,
 			"class": [
@@ -125,6 +134,7 @@
 		{
 			"id": "info",
 			"title_i18n": "map_page.info",
+			"description_i18n": "column_descr.network_map.info",
 			"data_field": "info",
 			"sortable": true
 		}

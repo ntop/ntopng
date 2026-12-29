@@ -14,6 +14,7 @@
 		{
 			"id": "site",
 			"title_i18n": "sites_page.site",
+			"description_i18n": "column_descr.top_sites.site",
 			"data_field": "site",
 			"sortable": true,
 			"class": [
@@ -23,6 +24,7 @@
 		{
 			"id": "percentage",
 			"title_i18n": "sites_page.contacts_percentage",
+			"description_i18n": "column_descr.top_sites.percentage",
 			"data_field": "percentage",
 			"sortable": true,
 			"min-width": "160px",
@@ -33,6 +35,7 @@
 		{
 			"id": "contacts",
 			"title_i18n": "sites_page.contacts",
+			"description_i18n": "column_descr.top_sites.contacts",
 			"data_field": "contacts",
 			"sortable": true,
 			"class": [
@@ -44,6 +47,7 @@
 		{
 			"id": "bytes",
 			"title_i18n": "traffic",
+			"description_i18n": "column_descr.top_sites.bytes",
 			"data_field": "bytes",
 			"sortable": true,
 			"render_type": "bytes",

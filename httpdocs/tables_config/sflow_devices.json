@@ -47,6 +47,7 @@
 		{
 			"id": "ip",
 			"title_i18n": "ip_address",
+			"description_i18n": "column_descr.sflow.ip",
 			"data_field": "ip",
 			"sortable": true,
 			"class": [
@@ -56,6 +57,7 @@
 		{
 			"id": "snmp_name",
 			"title_i18n": "flow_devices.snmp_devname",
+			"description_i18n": "column_descr.sflow.snmp_name",
 			"data_field": "snmp_name",
 			"sortable": true,
 			"class": []
@@ -63,6 +65,7 @@
 		{
 			"id": "snmp_descr",
 			"title_i18n": "flow_devices.snmp_description",
+			"description_i18n": "column_descr.sflow.snmp_descr",
 			"data_field": "snmp_descr",
 			"sortable": true,
 			"class": []
@@ -70,6 +73,7 @@
 		{
 			"id": "snmp_location",
 			"title_i18n": "flow_devices.snmp_location",
+			"description_i18n": "column_descr.sflow.snmp_location",
 			"data_field": "snmp_location",
 			"sortable": true,
 			"class": []

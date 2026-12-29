@@ -15,6 +15,7 @@
 		{
 			"id": "event_time",
 			"title_i18n": "assets_journal_page.event_time",
+			"description_i18n": "column_descr.assets_journal.event_time",
 			"data_field": "event_time",
 			"sortable": true,
 			"min-width": "150px",
@@ -25,6 +26,7 @@
 		{
 			"id": "created_time",
 			"title_i18n": "assets_journal_page.created_time",
+			"description_i18n": "column_descr.assets_journal.created_time",
 			"data_field": "created_time",
 			"sortable": true,
 			"min-width": "150px",
@@ -35,6 +37,7 @@
 		{
 			"id": "asset",
 			"title_i18n": "assets_journal_page.asset",
+			"description_i18n": "column_descr.assets_journal.asset",
 			"data_field": "asset",
 			"sortable": true,
 			"min-width": "180px",
@@ -45,6 +48,7 @@
 		{
 			"id": "action",
 			"title_i18n": "assets_journal_page.action",
+			"description_i18n": "column_descr.assets_journal.action",
 			"data_field": "action",
 			"sortable": true,
 			"class": [
@@ -54,6 +58,7 @@
 		{
 			"id": "subaction",
 			"title_i18n": "assets_journal_page.subaction",
+			"description_i18n": "column_descr.assets_journal.subaction",
 			"data_field": "subaction",
 			"sortable": true,
 			"class": [
@@ -63,6 +68,7 @@
 		{
 			"id": "who",
 			"title_i18n": "assets_journal_page.who",
+			"description_i18n": "column_descr.assets_journal.who",
 			"data_field": "who",
 			"sortable": true,
 			"class": [
@@ -72,6 +78,7 @@
 		{
 			"id": "message",
 			"title_i18n": "assets_journal_page.message",
+			"description_i18n": "column_descr.assets_journal.message",
 			"data_field": "message",
 			"sortable": false,
 			"min-width": "300px",

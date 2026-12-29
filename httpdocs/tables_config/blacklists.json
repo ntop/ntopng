@@ -50,6 +50,7 @@
 		},
 		{
 			"title_i18n": "name",
+			"description_i18n": "column_descr.blacklists.name",
 			"data_field": "name",
 			"sortable": true,
 			"min-width": "155px",
@@ -59,6 +60,7 @@
 		},
 		{
 			"title_i18n": "status",
+			"description_i18n": "column_descr.blacklists.status",
 			"data_field": "status",
 			"sortable": true,
 			"min-width": "100px",
@@ -69,6 +71,7 @@
 		},
 		{
 			"title_i18n": "category",
+			"description_i18n": "column_descr.blacklists.category",
 			"data_field": "category",
 			"sortable": true,
 			"min-width": "100px",
@@ -79,6 +82,7 @@
 		},
 		{
 			"title_i18n": "category_lists.update_frequency",
+			"description_i18n": "column_descr.blacklists.update_frequency",
 			"data_field": "update_frequency",
 			"sortable": true,
 			"min-width": "100px",
@@ -89,6 +93,7 @@
 		},
 		{
 			"title_i18n": "category_lists.last_update",
+			"description_i18n": "column_descr.blacklists.last_update",
 			"data_field": "last_update",
 			"sortable": true,
 			"min-width": "100px",
@@ -99,6 +104,7 @@
 		},
 		{
 			"title_i18n": "num_entries",
+			"description_i18n": "column_descr.blacklists.entries",
 			"data_field": "entries",
 			"sortable": true,
 			"min-width": "100px",
@@ -109,6 +115,7 @@
 		},
 		{
 			"title_i18n": "graphs.metrics_prefixes.num_hits",
+			"description_i18n": "column_descr.blacklists.hits",
 			"data_field": "hits",
 			"sortable": true,
 			"min-width": "100px",

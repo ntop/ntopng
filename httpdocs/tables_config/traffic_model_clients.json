@@ -22,11 +22,13 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.client"
+			"title_i18n": "traffic_model.col.client",
+			"description_i18n": "column_descr.traffic_model.client"
 		},
 		{
 			"id": "network",
 			"title_i18n": "traffic_model.col.network",
+			"description_i18n": "column_descr.traffic_model.network",
 			"data_field": "network",
 			"sortable": true,
 			"min-width": "140px",
@@ -44,7 +46,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.servers"
+			"title_i18n": "traffic_model.col.servers",
+			"description_i18n": "column_descr.traffic_model.servers"
 		},
 		{
 			"id": "servers_list",
@@ -54,7 +57,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.servers_contacted"
+			"title_i18n": "traffic_model.col.servers_contacted",
+			"description_i18n": "column_descr.traffic_model.servers_list"
 		},
 		{
 			"id": "days_seen",
@@ -66,7 +70,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.days_active"
+			"title_i18n": "traffic_model.col.days_active",
+			"description_i18n": "column_descr.traffic_model.days_seen"
 		},
 		{
 			"id": "flows",
@@ -78,7 +83,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.flows"
+			"title_i18n": "traffic_model.col.flows",
+			"description_i18n": "column_descr.traffic_model.flows"
 		},
 		{
 			"id": "bytes",
@@ -90,7 +96,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.traffic"
+			"title_i18n": "traffic_model.col.traffic",
+			"description_i18n": "column_descr.traffic_model.bytes"
 		}
 	]
 }

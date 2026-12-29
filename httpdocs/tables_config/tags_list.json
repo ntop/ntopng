@@ -41,6 +41,7 @@
 		},
 		{
 			"title_i18n": "tags_page.tag_name",
+			"description_i18n": "column_descr.tags.name",
 			"data_field": "name",
 			"sortable": true,
 			"min-width" : "120px",
@@ -50,6 +51,7 @@
 		},
         {
 			"title_i18n": "tags_page.tag_description",
+			"description_i18n": "column_descr.tags.description",
 			"data_field": "description",
 			"sortable": false,
 			"min-width" : "180px",
@@ -59,18 +61,21 @@
 		},
 		{
 			"title_i18n": "tags_page.tag_applications",
+			"description_i18n": "column_descr.tags.applications",
 			"data_field": "applications",
 			"sortable": false,
 			"min-width" : "180px"
 		},
 		{
 			"title_i18n": "tags_page.tag_flow_risks",
+			"description_i18n": "column_descr.tags.flow_risks",
 			"data_field": "flow_risks",
 			"sortable": false,
 			"min-width" : "180px"
 		},
 		{
 			"title_i18n": "tags_page.tag_ttl",
+			"description_i18n": "column_descr.tags.ttl",
 			"data_field": "ttl",
 			"sortable": true,
 			"min-width" : "80px",

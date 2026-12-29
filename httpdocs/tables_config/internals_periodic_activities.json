@@ -11,6 +11,7 @@
 		{
 			"id": "iface_name",
 			"title_i18n": "interface",
+			"description_i18n": "column_descr.internals_activities.iface_name",
 			"data_field": "iface_name",
 			"sortable": true,
 			"min-width": "150px",
@@ -19,6 +20,7 @@
 		{
 			"id": "script",
 			"title_i18n": "internals.periodic_activity",
+			"description_i18n": "column_descr.internals_activities.script",
 			"data_field": "script",
 			"sortable": true,
 			"min-width": "200px",
@@ -27,6 +29,7 @@
 		{
 			"id": "periodicity_label",
 			"title_i18n": "frequency",
+			"description_i18n": "column_descr.internals_activities.periodicity_label",
 			"data_field": "periodicity_label",
 			"sortable": true,
 			"min-width": "80px",
@@ -35,6 +38,7 @@
 		{
 			"id": "max_duration_label",
 			"title_i18n": "internals.max_duration_secs",
+			"description_i18n": "column_descr.internals_activities.max_duration_label",
 			"data_field": "max_duration_label",
 			"sortable": true,
 			"min-width": "100px",
@@ -43,6 +47,7 @@
 		{
 			"id": "time_usage",
 			"title_i18n": "internals.time_usage",
+			"description_i18n": "column_descr.internals_activities.time_usage",
 			"data_field": "busy_pct",
 			"sortable": true,
 			"min-width": "140px",
@@ -51,6 +56,7 @@
 		{
 			"id": "state",
 			"title_i18n": "status",
+			"description_i18n": "column_descr.internals_activities.state",
 			"data_field": "state",
 			"sortable": true,
 			"min-width": "90px",
@@ -59,6 +65,7 @@
 		{
 			"id": "last_start_ago",
 			"title_i18n": "internals.last_start_time",
+			"description_i18n": "column_descr.internals_activities.last_start_ago",
 			"data_field": "last_start_ago",
 			"sortable": true,
 			"min-width": "120px",
@@ -67,6 +74,7 @@
 		{
 			"id": "last_duration_label",
 			"title_i18n": "internals.last_duration_ms",
+			"description_i18n": "column_descr.internals_activities.last_duration_label",
 			"data_field": "last_duration_label",
 			"sortable": true,
 			"min-width": "100px",
@@ -75,6 +83,7 @@
 		{
 			"id": "progress",
 			"title_i18n": "internals.work_completion",
+			"description_i18n": "column_descr.internals_activities.progress",
 			"data_field": "progress",
 			"sortable": true,
 			"min-width": "90px",
@@ -83,6 +92,7 @@
 		{
 			"id": "tot_not_executed",
 			"title_i18n": "internals.tot_not_executed",
+			"description_i18n": "column_descr.internals_activities.tot_not_executed",
 			"data_field": "tot_not_executed",
 			"sortable": true,
 			"min-width": "100px",
@@ -91,6 +101,7 @@
 		{
 			"id": "tot_running_slow",
 			"title_i18n": "internals.tot_running_slow",
+			"description_i18n": "column_descr.internals_activities.tot_running_slow",
 			"data_field": "tot_running_slow",
 			"sortable": true,
 			"min-width": "100px",
@@ -99,6 +110,7 @@
 		{
 			"id": "ts_writes",
 			"title_i18n": "internals.timeseries_writes",
+			"description_i18n": "column_descr.internals_activities.ts_writes",
 			"data_field": "ts_writes",
 			"sortable": true,
 			"min-width": "100px",
@@ -107,6 +119,7 @@
 		{
 			"id": "ts_drops",
 			"title_i18n": "internals.rrd_drops",
+			"description_i18n": "column_descr.internals_activities.ts_drops",
 			"data_field": "ts_drops",
 			"sortable": true,
 			"min-width": "100px",
@@ -115,6 +128,7 @@
 		{
 			"id": "snmp_fat_mibs",
 			"title_i18n": "internals.snmp_fat_mibs",
+			"description_i18n": "column_descr.internals_activities.snmp_fat_mibs",
 			"data_field": "snmp_fat_mibs",
 			"sortable": true,
 			"min-width": "100px",
@@ -123,6 +137,7 @@
 		{
 			"id": "snmp_other_mibs",
 			"title_i18n": "internals.snmp_other_mibs",
+			"description_i18n": "column_descr.internals_activities.snmp_other_mibs",
 			"data_field": "snmp_other_mibs",
 			"sortable": true,
 			"min-width": "100px",

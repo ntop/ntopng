@@ -38,6 +38,7 @@
 		{
 			"id": "mac_address",
 			"title_i18n": "mac_address",
+			"description_i18n": "column_descr.common.mac",
 			"data_field": "mac",
 			"min-width": "120px",
 			"sortable": true,
@@ -48,6 +49,7 @@
 		{
 			"id": "ip_address",
 			"title_i18n": "ip_address",
+			"description_i18n": "column_descr.assets_snmp.ip_address",
 			"data_field": "ip_address",
 			"sortable": true,
 			"min-width": "180px",
@@ -58,6 +60,7 @@
 		{
 			"id": "switch_ip",
 			"title_i18n": "switch_ip",
+			"description_i18n": "column_descr.assets_snmp.switch_ip",
 			"data_field": "switch_ip",
 			"min-width": "120px",
 			"sortable": true,
@@ -68,6 +71,7 @@
 		{
 			"id": "switch_port",
 			"title_i18n": "switch_port",
+			"description_i18n": "column_descr.assets_snmp.switch_port",
 			"data_field": "switch_port",
 			"min-width": "120px",
 			"sortable": true,
@@ -78,6 +82,7 @@
 		{
 			"id": "manufacturer",
 			"title_i18n": "manufacturer",
+			"description_i18n": "column_descr.common.manufacturer",
 			"data_field": "manufacturer",
 			"sortable": true,
 			"min-width": "120px",
@@ -88,6 +93,7 @@
 		{
 			"id": "model",
 			"title_i18n": "model",
+			"description_i18n": "column_descr.assets.model",
 			"data_field": "model",
 			"sortable": true,
 			"min-width": "120px",
@@ -98,6 +104,7 @@
 		{
 			"id": "first_seen",
 			"title_i18n": "first_seen",
+			"description_i18n": "column_descr.assets.first_seen",
 			"data_field": "first_seen",
 			"sortable": true,
 			"min-width": "120px",
@@ -109,6 +116,7 @@
 		{
 			"id": "last_seen",
 			"title_i18n": "last_seen",
+			"description_i18n": "column_descr.assets_snmp.last_seen",
 			"data_field": "last_seen",
 			"sortable": true,
 			"min-width": "120px",

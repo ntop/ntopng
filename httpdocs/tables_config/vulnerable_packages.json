@@ -22,7 +22,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "security_sources.col.package"
+			"title_i18n": "security_sources.col.package",
+			"description_i18n": "column_descr.vulnerabilities.package_name"
 		},
 		{
 			"id": "package_version",
@@ -32,7 +33,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "security_sources.col.versions"
+			"title_i18n": "security_sources.col.versions",
+			"description_i18n": "column_descr.vulnerabilities.package_versions"
 		},
 		{
 			"id": "hosts",
@@ -44,6 +46,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "security_sources.col.hosts",
+			"description_i18n": "column_descr.vulnerabilities.hosts",
 			"render_type": "full_number"
 		},
 		{
@@ -56,6 +59,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "security_sources.band.critical",
+			"description_i18n": "column_descr.vulnerabilities.critical",
 			"render_type": "full_number"
 		},
 		{
@@ -68,6 +72,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "security_sources.band.high",
+			"description_i18n": "column_descr.vulnerabilities.high",
 			"render_type": "full_number"
 		},
 		{
@@ -80,6 +85,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "security_sources.band.medium",
+			"description_i18n": "column_descr.vulnerabilities.medium",
 			"render_type": "full_number"
 		},
 		{
@@ -92,6 +98,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "security_sources.band.low",
+			"description_i18n": "column_descr.vulnerabilities.low",
 			"render_type": "full_number"
 		},
 		{
@@ -104,6 +111,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "security_sources.band.unknown",
+			"description_i18n": "column_descr.vulnerabilities.unknown",
 			"render_type": "full_number"
 		},
 		{
@@ -116,6 +124,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "security_sources.col.total",
+			"description_i18n": "column_descr.vulnerabilities.total",
 			"render_type": "full_number"
 		},
 		{
@@ -127,7 +136,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "security_sources.col.max_score"
+			"title_i18n": "security_sources.col.max_score",
+			"description_i18n": "column_descr.vulnerabilities.max_score"
 		}
 	],
 	"filters_url": "lua/pro/rest/v2/get/host/vulnerabilities_filters.lua"

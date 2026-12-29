@@ -53,6 +53,7 @@
 		},
 		{
 			"title_i18n": "snmp.device_name",
+			"description_i18n": "column_descr.snmp_devices.name",
 			"data_field": "name",
 			"min-width": "80px",
 			"sortable": true,
@@ -60,6 +61,7 @@
 		},
 		{
 			"title_i18n": "snmp.device_ip",
+			"description_i18n": "column_descr.snmp_devices.ip",
 			"data_field": "ip",
 			"min-width": "160px",
 			"sortable": true,
@@ -70,6 +72,7 @@
 		{
 			"id": "site",
 			"title_i18n": "snmp.snmp_device_site",
+			"description_i18n": "column_descr.snmp_devices.site",
 			"data_field": "site",
 			"min-width": "100px",
 			"sortable": true,
@@ -79,6 +82,7 @@
 		},
 		{
 			"title_i18n": "snmp.snmp_version",
+			"description_i18n": "column_descr.snmp_devices.snmp_version",
 			"data_field": "snmp_version",
 			"min-width": "100px",
 			"sortable": true,
@@ -88,6 +92,7 @@
 		},
 		{
 			"title_i18n": "show_alerts.alert_description",
+			"description_i18n": "column_descr.snmp_devices.description",
 			"data_field": "description",
 			"min-width": "80px",
 			"sortable": true,
@@ -95,6 +100,7 @@
 		},
 		{
 			"title_i18n": "snmp.alerted_interfaces",
+			"description_i18n": "column_descr.snmp_devices.interfaces_with_errors",
 			"data_field": "interfaces_with_errors",
 			"min-width": "180px",
 			"sortable": true,
@@ -105,6 +111,7 @@
 		},
 		{
 			"title_i18n": "snmp.snmp_device_last_poll",
+			"description_i18n": "column_descr.snmp_devices.last_update",
 			"data_field": "last_update",
 			"min-width": "80px",
 			"sortable": true,
@@ -114,6 +121,7 @@
 		},
 		{
 			"title_i18n": "snmp.snmp_device_last_poll_duration",
+			"description_i18n": "column_descr.snmp_devices.last_poll_duration",
 			"data_field": "last_poll_duration",
 			"min-width": "80px",
 			"sortable": true,

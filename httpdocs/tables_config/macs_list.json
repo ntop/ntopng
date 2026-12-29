@@ -41,6 +41,7 @@
 		},
 		{
 			"title_i18n": "mac_address",
+			"description_i18n": "column_descr.common.mac",
 			"data_field": "mac",
 			"sortable": true,
 			"min-width" : "180px",
@@ -50,6 +51,7 @@
 		},
         {
 			"title_i18n": "manufacturer",
+			"description_i18n": "column_descr.common.manufacturer",
 			"data_field": "manufacturer",
 			"sortable": true,
 			"min-width" : "120px",
@@ -59,6 +61,7 @@
 		},
 		{
 			"title_i18n": "location",
+			"description_i18n": "column_descr.macs.location",
 			"data_field": "location",
 			"sortable": false,
 			"min-width" : "120px",
@@ -68,6 +71,7 @@
 		},
         {
 			"title_i18n": "device_type",
+			"description_i18n": "column_descr.common.device_type",
 			"data_field": "device_type",
 			"sortable": false,
 			"min-width" : "120px",
@@ -77,6 +81,7 @@
 		},
 		{
 			"title_i18n": "name",
+			"description_i18n": "column_descr.macs.name",
 			"data_field": "name",
 			"sortable": false,
 			"min-width" : "120px",
@@ -86,6 +91,7 @@
 		},
         {
 			"title_i18n": "hosts",
+			"description_i18n": "column_descr.macs.hosts",
 			"data_field": "hosts",
 			"sortable": true,
 			"min-width" : "100px",
@@ -96,6 +102,7 @@
 		},
         {
 			"title_i18n": "arp",
+			"description_i18n": "column_descr.macs.arp",
 			"data_field": "arp",
 			"sortable": true,
 			"min-width" : "100px",
@@ -106,6 +113,7 @@
 		},
 		{
 			"title_i18n": "seen_since",
+			"description_i18n": "column_descr.macs.seen_since",
 			"data_field": "seen_since",
 			"sortable": true,
 			"min-width" : "100px",
@@ -116,6 +124,7 @@
 		},
 		{
 			"title_i18n": "if_stats_overview.traffic_breakdown",
+			"description_i18n": "column_descr.common.breakdown",
 			"data_field": "breakdown",
 			"min-width" : "250px",
 			"sortable": false,
@@ -126,6 +135,7 @@
 		},
 		{
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.common.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"min-width" : "110px",
@@ -136,6 +146,7 @@
 		},
 		{
 			"title_i18n": "traffic",
+			"description_i18n": "column_descr.macs.traffic",
 			"data_field": "traffic",
 			"sortable": true,
 			"min-width" : "110px",

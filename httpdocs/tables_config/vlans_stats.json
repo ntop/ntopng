@@ -47,6 +47,7 @@
 		{
 			"id": "vlan_id",
 			"title_i18n": "vlan_stats.vlan_id",
+			"description_i18n": "column_descr.vlans.vlan_id",
 			"data_field": "vlan_id",
 			"min-width": "200px",
 			"sortable": true,
@@ -55,6 +56,7 @@
 		{
 			"id": "num_hosts",
 			"title_i18n": "hosts_stats.hosts",
+			"description_i18n": "column_descr.vlans.num_hosts",
 			"data_field": "num_hosts",
 			"min-width": "100px",
 			"sortable": true,
@@ -65,6 +67,7 @@
 		{
 			"id": "seen_since",
 			"title_i18n": "seen_since",
+			"description_i18n": "column_descr.vlans.seen_since",
 			"data_field": "seen_since",
 			"min-width": "100px",
 			"sortable": true,
@@ -75,6 +78,7 @@
 		{
 			"id": "score",
 			"title_i18n": "score",
+			"description_i18n": "column_descr.vlans.score",
 			"data_field": "score",
 			"min-width": "80px",
 			"sortable": true,
@@ -85,6 +89,7 @@
 		{
 			"id": "breakdown",
 			"title_i18n": "if_stats_overview.traffic_breakdown",
+			"description_i18n": "column_descr.common.breakdown",
 			"data_field": "breakdown",
 			"sortable": false,
 			"class": [
@@ -95,6 +100,7 @@
 		{
 			"id": "throughput",
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.common.throughput",
 			"data_field": "throughput_bps",
 			"min-width": "100px",
 			"sortable": true,
@@ -106,6 +112,7 @@
 		{
 			"id": "traffic",
 			"title_i18n": "traffic",
+			"description_i18n": "column_descr.vlans.traffic",
 			"data_field": "traffic",
 			"min-width": "100px",
 			"sortable": true,

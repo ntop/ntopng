@@ -33,6 +33,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.alert_rule_id",
+			"description_i18n": "column_descr.wazuh_alerts.alert_rule_id",
 			"data_field": "alert_rule_id",
 			"sortable": true,
 			"min-width": "120px",
@@ -40,6 +41,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.timestamp",
+			"description_i18n": "column_descr.wazuh_alerts.timestamp",
 			"data_field": "timestamp",
 			"sortable": true,
 			"min-width": "150px",
@@ -47,6 +49,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.rule_level",
+			"description_i18n": "column_descr.wazuh_alerts.rule_level",
 			"data_field": "rule_level",
 			"sortable": true,
 			"min-width": "80px",
@@ -54,6 +57,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.rule_description",
+			"description_i18n": "column_descr.wazuh_alerts.rule_description",
 			"data_field": "rule_description",
 			"sortable": true,
 			"min-width": "220px",
@@ -61,6 +65,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.agent_name",
+			"description_i18n": "column_descr.common.wazuh_agent",
 			"data_field": "agent_name",
 			"sortable": true,
 			"min-width": "140px",
@@ -68,6 +73,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.agent_ip",
+			"description_i18n": "column_descr.common.wazuh_ip",
 			"data_field": "agent_ip",
 			"sortable": true,
 			"min-width": "120px",
@@ -75,6 +81,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.src_ip",
+			"description_i18n": "column_descr.wazuh_alerts.src_ip",
 			"data_field": "src_ip",
 			"sortable": true,
 			"min-width": "120px",
@@ -82,6 +89,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.src_port",
+			"description_i18n": "column_descr.wazuh_alerts.src_port",
 			"data_field": "src_port",
 			"sortable": true,
 			"min-width": "80px",
@@ -89,6 +97,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.dst_ip",
+			"description_i18n": "column_descr.wazuh_alerts.dst_ip",
 			"data_field": "dst_ip",
 			"sortable": true,
 			"min-width": "120px",
@@ -96,6 +105,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.dst_port",
+			"description_i18n": "column_descr.wazuh_alerts.dst_port",
 			"data_field": "dst_port",
 			"sortable": true,
 			"min-width": "80px",
@@ -103,6 +113,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.username",
+			"description_i18n": "column_descr.wazuh_alerts.username",
 			"data_field": "username",
 			"sortable": true,
 			"min-width": "120px",
@@ -110,6 +121,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.domain",
+			"description_i18n": "column_descr.wazuh_alerts.domain",
 			"data_field": "domain",
 			"sortable": true,
 			"min-width": "120px",
@@ -117,6 +129,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.command",
+			"description_i18n": "column_descr.wazuh_alerts.command",
 			"data_field": "command",
 			"sortable": true,
 			"min-width": "220px",

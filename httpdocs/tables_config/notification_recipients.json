@@ -47,6 +47,7 @@
 		{
 			"id": "recipient_name",
 			"title_i18n": "name",
+			"description_i18n": "column_descr.notifications.recipient_name",
 			"data_field": "recipient_name",
 			"sortable": true,
 			"min-width": "160px",
@@ -57,6 +58,7 @@
 		{
 			"id": "channel",
 			"title_i18n": "notifications_page.channel",
+			"description_i18n": "column_descr.notifications.channel",
 			"data_field": "endpoint_key",
 			"sortable": true,
 			"min-width": "130px",
@@ -67,6 +69,7 @@
 		{
 			"id": "destination",
 			"title_i18n": "notifications_page.destination",
+			"description_i18n": "column_descr.notifications.destination",
 			"data_field": "destination",
 			"sortable": true,
 			"min-width": "180px",
@@ -77,6 +80,7 @@
 		{
 			"id": "policies",
 			"title_i18n": "notifications_page.policies",
+			"description_i18n": "column_descr.notifications.policies",
 			"data_field": "policy_names",
 			"sortable": true,
 			"min-width": "160px"
@@ -84,6 +88,7 @@
 		{
 			"id": "num_delivered",
 			"title_i18n": "endpoint_notifications.num_delivered",
+			"description_i18n": "column_descr.notifications.num_delivered",
 			"data_field": "num_delivered",
 			"sortable": true,
 			"min-width": "90px",
@@ -95,6 +100,7 @@
 		{
 			"id": "num_failures",
 			"title_i18n": "endpoint_notifications.num_delivery_failures",
+			"description_i18n": "column_descr.notifications.num_failures",
 			"data_field": "num_failures",
 			"sortable": true,
 			"min-width": "90px",
@@ -106,6 +112,7 @@
 		{
 			"id": "last_use",
 			"title_i18n": "endpoint_notifications.time_since_last_use",
+			"description_i18n": "column_descr.notifications.last_use",
 			"data_field": "last_use",
 			"sortable": true,
 			"min-width": "120px",

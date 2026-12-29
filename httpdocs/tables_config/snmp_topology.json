@@ -13,6 +13,7 @@
 	"columns": [
 		{
 			"title_i18n": "snmp.interface",
+			"description_i18n": "column_descr.snmp_topology.interface",
 			"data_field": "interface",
 			"min-width": "135px",
 			"sortable": true,
@@ -22,6 +23,7 @@
 		},
 		{
 			"title_i18n": "device",
+			"description_i18n": "column_descr.snmp_topology.device",
 			"data_field": "device",
 			"min-width": "135px",
 			"sortable": true,
@@ -31,6 +33,7 @@
 		},
 		{
 			"title_i18n": "vlan",
+			"description_i18n": "column_descr.snmp_interfaces.vlan",
 			"data_field": "vlan",
 			"min-width": "80px",
 			"sortable": true,
@@ -40,6 +43,7 @@
 		},
 		{
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.snmp_interfaces.throughput",
 			"data_field": "thpt",
 			"min-width": "110px",
 			"sortable": true,
@@ -49,6 +53,7 @@
 		},
 		{
 			"title_i18n": "status",
+			"description_i18n": "column_descr.snmp_topology.port_status",
 			"data_field": "port_status",
 			"min-width": "70px",
 			"sortable": true,
@@ -58,6 +63,7 @@
 		},
 		{
 			"title_i18n": "snmp.lldpRemPortId",
+			"description_i18n": "column_descr.snmp_topology.lldp_remote_port_id",
 			"data_field": "lldp_remote_port_id",
 			"min-width": "150px",
 			"sortable": true,
@@ -67,6 +73,7 @@
 		},
 		{
 			"title_i18n": "snmp.lldpRemSysName",
+			"description_i18n": "column_descr.snmp_topology.lldp_remote_sys_name",
 			"data_field": "lldp_remote_sys_name",
 			"min-width": "135px",
 			"sortable": true,
@@ -76,6 +83,7 @@
 		},
 		{
 			"title_i18n": "snmp.lldpRemPortDesc",
+			"description_i18n": "column_descr.snmp_topology.lldp_remote_port_descr",
 			"data_field": "lldp_remote_port_descr",
 			"min-width": "150px",
 			"sortable": true,
@@ -85,6 +93,7 @@
 		},
 		{
 			"title_i18n": "snmp.lldpRemSysDesc",
+			"description_i18n": "column_descr.snmp_topology.lldp_remote_sys_descr",
 			"data_field": "lldp_remote_sys_descr",
 			"min-width": "150px",
 			"sortable": true,

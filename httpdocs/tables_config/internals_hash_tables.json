@@ -32,6 +32,7 @@
 		{
 			"id": "iface_name",
 			"title_i18n": "interface",
+			"description_i18n": "column_descr.internals_hash_tables.iface_name",
 			"data_field": "iface_name",
 			"sortable": true,
 			"min-width": "150px",
@@ -40,6 +41,7 @@
 		{
 			"id": "hash_table",
 			"title_i18n": "internals.hash_table",
+			"description_i18n": "column_descr.internals_hash_tables.hash_table",
 			"data_field": "hash_table",
 			"sortable": true,
 			"min-width": "180px",
@@ -48,6 +50,7 @@
 		{
 			"id": "active",
 			"title_i18n": "internals.state_active",
+			"description_i18n": "column_descr.internals_hash_tables.active",
 			"data_field": "active",
 			"sortable": true,
 			"min-width": "100px",
@@ -56,6 +59,7 @@
 		{
 			"id": "idle",
 			"title_i18n": "internals.state_idle",
+			"description_i18n": "column_descr.internals_hash_tables.idle",
 			"data_field": "idle",
 			"sortable": true,
 			"min-width": "100px",
@@ -64,6 +68,7 @@
 		{
 			"id": "utilization",
 			"title_i18n": "internals.hash_table_utilization",
+			"description_i18n": "column_descr.internals_hash_tables.utilization",
 			"data_field": "active_pct",
 			"sortable": true,
 			"min-width": "160px",

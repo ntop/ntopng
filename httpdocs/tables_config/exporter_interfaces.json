@@ -52,6 +52,7 @@
 		},
 		{
 			"title_i18n": "flow_devices.interface",
+			"description_i18n": "column_descr.common.exporter_interface",
 			"data_field": "snmp_ifname",
 			"sortable": true,
 			"min-width": "30px",
@@ -61,6 +62,7 @@
 		},
 		{
 			"title_i18n": "snmp.in_bytes",
+			"description_i18n": "column_descr.common.port_in_bytes",
 			"data_field": "in_bytes",
 			"sortable": true,
 			"min-width": "40px",
@@ -71,6 +73,7 @@
 		},
 		{
 			"title_i18n": "snmp.out_bytes",
+			"description_i18n": "column_descr.common.port_out_bytes",
 			"data_field": "out_bytes",
 			"sortable": true,
 			"min-width": "40px",

@@ -52,6 +52,7 @@
 		}, {
             "id": "as_number",
 			"title_i18n": "asn",
+			"description_i18n": "column_descr.common.asn",
 			"data_field": "asn",
 			"sortable": true,
 			"class": [
@@ -61,6 +62,7 @@
 		{
             "id": "name",
             "title_i18n": "name",
+            "description_i18n": "column_descr.as_stats.name",
             "data_field": "asname",
 			"sortable": true,
 			"class": [
@@ -71,6 +73,7 @@
         {
             "id": "num_hosts",
             "title_i18n": "current_hosts",
+            "description_i18n": "column_descr.as_stats.num_hosts",
             "data_field": "num_hosts",
             "sortable": true,
             "class": [
@@ -81,6 +84,7 @@
 		{
             "id": "score",
 			"title_i18n": "score",
+			"description_i18n": "column_descr.as_stats.score",
 			"data_field": "score",
 			"sortable": true,
 			"class": [
@@ -91,6 +95,7 @@
 		{
             "id": "alerted_flows",
 			"title_i18n": "flow_details.alerted_flows",
+			"description_i18n": "column_descr.as_stats.alerted_flows",
 			"data_field": "alerted_flows",
 			"sortable": true,
 			"class": [
@@ -101,6 +106,7 @@
 		{
             "id": "breakdown",
             "title_i18n": "if_stats_overview.traffic_breakdown",
+            "description_i18n": "column_descr.common.breakdown",
             "data_field": "breakdown",
 			"sortable": false,
 			"class": [
@@ -111,6 +117,7 @@
 		{
             "id": "breakdown_role",
             "title_i18n": "breakdown_role",
+            "description_i18n": "column_descr.as_stats.breakdown_role",
             "data_field": "breakdown_role",
 			"sortable": false,
 			"class": [
@@ -121,6 +128,7 @@
 		{
             "id": "throughput",
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.common.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"class": [
@@ -131,6 +139,7 @@
 		{
             "id": "traffic",
 			"title_i18n": "traffic",
+			"description_i18n": "column_descr.as_stats.traffic",
 			"data_field": "traffic",
 			"sortable": true,
 			"class": [

@@ -35,6 +35,7 @@
 		{
 			"id": "dst_as",
 			"title_i18n": "as_stats.destination_as",
+			"description_i18n": "column_descr.as_transit.dst_as",
 			"data_field": "dst_as",
 			"sortable": true,
 			"class": [
@@ -45,6 +46,7 @@
 		{
 			"id": "transit_share",
 			"title_i18n": "as_stats.transit_share",
+			"description_i18n": "column_descr.as_transit.transit_share",
 			"data_field": "transit_share",
 			"sortable": true,
 			"class": [
@@ -55,6 +57,7 @@
 		{
 			"id": "traffic",
 			"title_i18n": "traffic",
+			"description_i18n": "column_descr.as_transit.traffic",
 			"data_field": "traffic",
 			"sortable": true,
 			"class": [

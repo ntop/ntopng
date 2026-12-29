@@ -41,6 +41,7 @@
 		{
 			"id": "name",
 			"title_i18n": "name",
+			"description_i18n": "column_descr.countries.name",
 			"data_field": "name",
 			"sortable": true,
 			"class": [
@@ -49,6 +50,7 @@
 		},
 		{
 			"title_i18n": "hosts",
+			"description_i18n": "column_descr.countries.hosts",
 			"data_field": "hosts",
 			"sortable": true,
 			"class": [
@@ -59,6 +61,7 @@
 		},
 		{
 			"title_i18n": "seen_since",
+			"description_i18n": "column_descr.countries.seen_since",
 			"data_field": "seen_since",
 			"sortable": true,
 			"class": [
@@ -69,6 +72,7 @@
 		},
 		{
 			"title_i18n": "score",
+			"description_i18n": "column_descr.countries.score",
 			"data_field": "score",
 			"sortable": true,
 			"class": [
@@ -79,6 +83,7 @@
 		},
 		{
 			"title_i18n": "if_stats_overview.traffic_breakdown",
+			"description_i18n": "column_descr.common.breakdown",
 			"data_field": "breakdown",
 			"sortable": false,
 			"class": [
@@ -89,6 +94,7 @@
 		},
 		{
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.common.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"class": [
@@ -99,6 +105,7 @@
 		},
 		{
 			"title_i18n": "traffic",
+			"description_i18n": "column_descr.countries.traffic",
 			"data_field": "traffic",
 			"sortable": true,
 			"class": [

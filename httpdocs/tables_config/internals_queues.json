@@ -11,6 +11,7 @@
 		{
 			"id": "queue",
 			"title_i18n": "internals.queue",
+			"description_i18n": "column_descr.internals_queues.queue",
 			"data_field": "queue",
 			"sortable": true,
 			"min-width": "200px",
@@ -19,6 +20,7 @@
 		{
 			"id": "iface_name",
 			"title_i18n": "interface_name",
+			"description_i18n": "column_descr.internals_queues.iface_name",
 			"data_field": "iface_name",
 			"sortable": true,
 			"min-width": "200px",
@@ -27,6 +29,7 @@
 		{
 			"id": "num_failed_enqueues",
 			"title_i18n": "internals.num_failed_enqueues",
+			"description_i18n": "column_descr.internals_queues.num_failed_enqueues",
 			"data_field": "num_failed_enqueues",
 			"sortable": true,
 			"min-width": "160px",

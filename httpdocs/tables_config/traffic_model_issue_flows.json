@@ -15,7 +15,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.anomalies.flows_col.first_seen"
+			"title_i18n": "traffic_model.anomalies.flows_col.first_seen",
+			"description_i18n": "db_search.flowfilters_descr.first_seen"
 		},
 		{
 			"id": "client",
@@ -25,7 +26,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.anomalies.flows_col.client"
+			"title_i18n": "traffic_model.anomalies.flows_col.client",
+			"description_i18n": "column_descr.traffic_model_anomalies.client"
 		},
 		{
 			"id": "client_port",
@@ -35,7 +37,8 @@
 			"class": [
 				"text-end"
 			],
-			"title_i18n": "traffic_model.anomalies.flows_col.client_port"
+			"title_i18n": "traffic_model.anomalies.flows_col.client_port",
+			"description_i18n": "column_descr.traffic_model_anomalies.client_port"
 		},
 		{
 			"id": "server",
@@ -45,7 +48,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.anomalies.flows_col.server"
+			"title_i18n": "traffic_model.anomalies.flows_col.server",
+			"description_i18n": "column_descr.traffic_model_anomalies.server"
 		},
 		{
 			"id": "server_port",
@@ -55,7 +59,8 @@
 			"class": [
 				"text-end"
 			],
-			"title_i18n": "traffic_model.anomalies.flows_col.server_port"
+			"title_i18n": "traffic_model.anomalies.flows_col.server_port",
+			"description_i18n": "column_descr.traffic_model_anomalies.server_port"
 		},
 		{
 			"id": "l4",
@@ -65,7 +70,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.anomalies.flows_col.l4"
+			"title_i18n": "traffic_model.anomalies.flows_col.l4",
+			"description_i18n": "db_search.flowfilters_descr.l4proto"
 		},
 		{
 			"id": "l7",
@@ -75,7 +81,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.anomalies.flows_col.l7"
+			"title_i18n": "traffic_model.anomalies.flows_col.l7",
+			"description_i18n": "db_search.flowfilters_descr.l7proto"
 		},
 		{
 			"id": "sent",
@@ -87,6 +94,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "traffic_model.anomalies.flows_col.sent",
+			"description_i18n": "column_descr.flow_historical.cli2srv_bytes",
 			"render_type": "bytes"
 		},
 		{
@@ -99,6 +107,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "traffic_model.anomalies.flows_col.received",
+			"description_i18n": "column_descr.flow_historical.srv2cli_bytes",
 			"render_type": "bytes"
 		},
 		{
@@ -107,7 +116,8 @@
 			"sortable": true,
 			"min-width": "200px",
 			"class": [],
-			"title_i18n": "traffic_model.anomalies.flows_col.info"
+			"title_i18n": "traffic_model.anomalies.flows_col.info",
+			"description_i18n": "db_search.flowfilters_descr.info"
 		}
 	]
 }

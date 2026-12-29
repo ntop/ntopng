@@ -49,6 +49,7 @@
 		},
 		{
 			"title_i18n": "application",
+			"description_i18n": "column_descr.common.l7_application",
 			"data_field": "application",
 			"sortable": true,
 			"min-width" : "150px",
@@ -58,6 +59,7 @@
 		},
 		{
 			"title_i18n": "breed_title",
+			"description_i18n": "column_descr.common.breed",
 			"data_field": "breed",
 			"sortable": true,
 			"min-width" : "90px",
@@ -67,6 +69,7 @@
 		},
 		{
 			"title_i18n": "db_explorer.total_packets",
+			"description_i18n": "column_descr.top_interface.total_packets",
 			"data_field": "total_packets",
 			"sortable": true,
 			"min-width" : "90px",
@@ -76,6 +79,7 @@
 		},
 		{
 			"title_i18n": "total_bytes",
+			"description_i18n": "column_descr.common.total_bytes",
 			"data_field": "total_bytes",
 			"sortable": true,
 			"min-width" : "90px",
@@ -85,6 +89,7 @@
 		},
 		{
 			"title_i18n": "traffic_labels.bytes_sent",
+			"description_i18n": "column_descr.common.bytes_sent",
 			"data_field": "bytes_sent",
 			"sortable": true,
 			"min-width" : "90px",
@@ -94,6 +99,7 @@
 		},
 		{
 			"title_i18n": "traffic_labels.bytes_rcvd",
+			"description_i18n": "column_descr.common.bytes_rcvd",
 			"data_field": "bytes_rcvd",
 			"sortable": true,
 			"min-width" : "90px",
@@ -103,6 +109,7 @@
 		},
 		{
 			"title_i18n": "percentage",
+			"description_i18n": "column_descr.top_interface.percentage",
 			"data_field": "percentage",
 			"min-width" : "120px",
 			"sortable": false,

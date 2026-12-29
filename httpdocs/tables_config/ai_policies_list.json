@@ -39,6 +39,7 @@
     {
       "id": "periodicity",
       "title_i18n": "periodicity",
+      "description_i18n": "column_descr.ai_policies.periodicity",
       "data_field": "periodicity_string",
       "sortable": true,
       "min-width": "100px",
@@ -47,6 +48,7 @@
     {
       "id": "score",
       "title_i18n": "score",
+      "description_i18n": "column_descr.ai_policies.score",
       "data_field": "custom_score",
       "sortable": true,
       "min-width": "120px",
@@ -55,6 +57,7 @@
     {
       "id": "is_active",
       "title_i18n": "status",
+      "description_i18n": "column_descr.ai_policies.is_active",
       "data_field": "is_active",
       "sortable": true,
       "min-width": "80px",
@@ -63,6 +66,7 @@
     {
       "id": "trigger_count",
       "title_i18n": "llm.trigger_count",
+      "description_i18n": "column_descr.ai_policies.trigger_count",
       "data_field": "trigger_count",
       "sortable": true,
       "min-width": "90px",
@@ -71,6 +75,7 @@
     {
       "id": "run_count",
       "title_i18n": "llm.run_count",
+      "description_i18n": "column_descr.ai_policies.run_count",
       "data_field": "run_count",
       "sortable": true,
       "min-width": "90px",
@@ -79,6 +84,7 @@
     {
       "id": "name",
       "title_i18n": "name",
+      "description_i18n": "column_descr.ai_policies.name",
       "data_field": "name",
       "sortable": true,
       "min-width": "160px"
@@ -86,6 +92,7 @@
     {
       "id": "tags",
       "title_i18n": "tags_page.tags",
+      "description_i18n": "column_descr.ai_policies.tags",
       "data_field": "tags",
       "render_type": "formatTagBadges",
       "sortable": false,
@@ -95,6 +102,7 @@
     {
       "id": "description",
       "title_i18n": "description",
+      "description_i18n": "column_descr.ai_policies.description",
       "data_field": "description",
       "sortable": false,
       "min-width": "220px"

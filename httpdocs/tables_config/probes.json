@@ -47,6 +47,7 @@
 		{
 			"id": "probe_ip",
 			"title_i18n": "flow_devices.probe",
+			"description_i18n": "column_descr.probes.probe_ip",
 			"data_field": "probe_ip",
 			"sortable": true,
 			"min-width": "80px",
@@ -57,6 +58,7 @@
 		{
 			"id": "probe_instance_name",
 			"title_i18n": "if_stats_overview.nprobe_instance_name",
+			"description_i18n": "column_descr.probes.probe_instance_name",
 			"data_field": "probe_instance_name",
 			"sortable": true,
 			"min-width": "60px",
@@ -67,6 +69,7 @@
 		{
 			"id": "probe_version",
 			"title_i18n": "flow_devices.nprobe_version",
+			"description_i18n": "column_descr.probes.probe_version",
 			"data_field": "probe_version",
 			"sortable": true,
 			"min-width": "60px",
@@ -77,6 +80,7 @@
 		{
 			"id": "ntopng_interface",
 			"title_i18n": "flow_devices.ntopng_interface",
+			"description_i18n": "column_descr.probes.ntopng_interface",
 			"data_field": "ntopng_interface",
 			"sortable": true,
 			"min-width": "60px",
@@ -87,6 +91,7 @@
 		{
 			"id": "probe_interface",
 			"title_i18n": "flow_devices.nprobe_interface",
+			"description_i18n": "column_descr.probes.probe_interface",
 			"data_field": "probe_interface",
 			"sortable": true,
 			"min-width": "30px",
@@ -97,6 +102,7 @@
 		{
 			"id": "flow_exporters",
 			"title_i18n": "if_stats_overview.flow_exporters_num",
+			"description_i18n": "column_descr.probes.flow_exporters",
 			"data_field": "flow_exporters",
 			"sortable": true,
 			"class": [
@@ -107,6 +113,7 @@
 		{
 			"id": "exporters_interfaces",
 			"title_i18n": "if_stats_overview.flow_exporters_interfaces_num",
+			"description_i18n": "column_descr.probes.exporters_interfaces",
 			"data_field": "exporters_interfaces",
 			"sortable": true,
 			"class": [
@@ -117,6 +124,7 @@
 		{
 			"id": "exported_flows",
 			"title_i18n": "nprobe_exported_flows",
+			"description_i18n": "column_descr.probes.exported_flows",
 			"data_field": "exported_flows",
 			"sortable": true,
 			"class": [
@@ -127,6 +135,7 @@
 		{
 			"id": "dropped_flows",
 			"title_i18n": "nprobe_dropped_flows",
+			"description_i18n": "column_descr.probes.dropped_flows",
 			"data_field": "dropped_flows",
 			"sortable": true,
 			"class": [
@@ -137,6 +146,7 @@
 		{
 			"id": "captured_packets",
 			"title_i18n": "nprobe_packets",
+			"description_i18n": "column_descr.probes.captured_packets",
 			"data_field": "captured_packets",
 			"sortable": true,
 			"class": [
@@ -147,6 +157,7 @@
 		{
 			"id": "dropped_packets",
 			"title_i18n": "nprobe_dropped_packets",
+			"description_i18n": "column_descr.probes.dropped_packets",
 			"data_field": "dropped_packets",
 			"sortable": true,
 			"class": [
@@ -157,6 +168,7 @@
 		{
 			"id": "probe_edition",
 			"title_i18n": "if_stats_overview.remote_probe_edition",
+			"description_i18n": "column_descr.probes.probe_edition",
 			"data_field": "probe_edition",
 			"sortable": true,
 			"class": [
@@ -166,6 +178,7 @@
 		{
 			"id": "probe_last_update",
 			"title_i18n": "if_stats_overview.probe_last_update",
+			"description_i18n": "column_descr.probes.probe_last_update",
 			"data_field": "probe_last_update",
 			"sortable": true,
 			"class": [
@@ -175,6 +188,7 @@
 		{
 			"id": "probe_license",
 			"title_i18n": "if_stats_overview.remote_probe_license",
+			"description_i18n": "column_descr.probes.probe_license",
 			"data_field": "probe_license",
 			"sortable": true,
 			"class": [
@@ -184,6 +198,7 @@
 		{
 			"id": "probe_maintenance",
 			"title_i18n": "if_stats_overview.remote_probe_maintenance",
+			"description_i18n": "column_descr.probes.probe_maintenance",
 			"data_field": "probe_maintenance",
 			"sortable": true,
 			"class": [
@@ -193,6 +208,7 @@
 		{
 			"id": "probe_public_ip",
 			"title_i18n": "if_stats_overview.probe_public_ip",
+			"description_i18n": "column_descr.probes.probe_public_ip",
 			"data_field": "probe_public_ip",
 			"sortable": true,
 			"class": [
@@ -202,6 +218,7 @@
 		{
 			"id": "probe_uuid",
 			"title_i18n": "if_stats_overview.probe_uuid",
+			"description_i18n": "column_descr.probes.probe_uuid",
 			"data_field": "probe_uuid",
 			"sortable": true,
 			"class": [

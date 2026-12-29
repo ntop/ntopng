@@ -15,6 +15,7 @@
     {
       "id": "timestamp",
       "title_i18n": "timestamp",
+      "description_i18n": "column_descr.ai_audit.timestamp",
       "data_field": "timestamp",
       "sortable": true,
       "class": ["text-nowrap"],
@@ -23,6 +24,7 @@
     {
       "id": "username",
       "title_i18n": "llm.user",
+      "description_i18n": "column_descr.ai_audit.username",
       "data_field": "username",
       "sortable": true,
       "class": ["text-nowrap"],
@@ -31,6 +33,7 @@
     {
       "id": "triggered_by",
       "title_i18n": "triggered_by",
+      "description_i18n": "column_descr.ai_audit.triggered_by",
       "data_field": "triggered_by",
       "sortable": true,
       "class": ["text-center", "text-nowrap"],
@@ -39,6 +42,7 @@
     {
       "id": "tool_name",
       "title_i18n": "llm.tool_name",
+      "description_i18n": "column_descr.ai_audit.tool_name",
       "data_field": "tool_name",
       "sortable": true,
       "class": ["text-nowrap"],
@@ -47,6 +51,7 @@
     {
       "id": "action_label",
       "title_i18n": "llm.action_label",
+      "description_i18n": "column_descr.ai_audit.action_label",
       "data_field": "action_label",
       "sortable": true,
       "min-width": "200px"
@@ -54,6 +59,7 @@
     {
       "id": "content",
       "title_i18n": "llm.content",
+      "description_i18n": "column_descr.ai_audit.content",
       "data_field": "content",
       "sortable": false,
       "min-width": "180px",

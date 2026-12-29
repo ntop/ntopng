@@ -44,6 +44,7 @@
 		{
 			"id": "ip_address",
 			"title_i18n": "ip_address",
+			"description_i18n": "column_descr.assets.ip_address",
 			"data_field": "ip_address",
 			"sortable": true,
 			"min-width": "180px",
@@ -54,6 +55,7 @@
 		{
 			"id": "vlans",
 			"title_i18n": "asset_details.vlans",
+			"description_i18n": "column_descr.assets.vlans",
 			"data_field": "vlans",
 			"sortable": false,
 			"min-width": "100px",
@@ -65,6 +67,7 @@
 		{
 			"id": "name",
 			"title_i18n": "name",
+			"description_i18n": "column_descr.assets.name",
 			"data_field": "host_name",
 			"sortable": true,
 			"min-width": "120px",
@@ -75,6 +78,7 @@
 		{
 			"id": "mac_address",
 			"title_i18n": "mac_address",
+			"description_i18n": "column_descr.common.mac",
 			"data_field": "mac",
 			"min-width": "120px",
 			"sortable": true,
@@ -85,6 +89,7 @@
 		{
 			"id": "model",
 			"title_i18n": "model",
+			"description_i18n": "column_descr.assets.model",
 			"data_field": "model",
 			"sortable": true,
 			"min-width": "120px",
@@ -95,6 +100,7 @@
 		{
 			"id": "os",
 			"title_i18n": "os",
+			"description_i18n": "column_descr.assets.os",
 			"data_field": "os",
 			"sortable": true,
 			"min-width": "60px",
@@ -105,6 +111,7 @@
 		{
 			"id": "status",
 			"title_i18n": "status",
+			"description_i18n": "column_descr.assets.status",
 			"data_field": "status",
 			"sortable": true,
 			"min-width": "70px",
@@ -116,6 +123,7 @@
 		{
 			"id": "first_seen",
 			"title_i18n": "first_seen",
+			"description_i18n": "column_descr.assets.first_seen",
 			"data_field": "first_seen",
 			"sortable": true,
 			"min-width": "120px",
@@ -127,6 +135,7 @@
 		{
 			"id": "last_seen",
 			"title_i18n": "last_seen",
+			"description_i18n": "column_descr.assets.last_seen",
 			"data_field": "last_seen",
 			"sortable": true,
 			"min-width": "120px",

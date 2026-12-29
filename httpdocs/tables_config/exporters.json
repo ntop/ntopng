@@ -64,6 +64,7 @@
 		{
 			"id": "name",
 			"title_i18n": "flow_devices.exporter",
+			"description_i18n": "column_descr.exporters.name",
 			"data_field": "name",
 			"sortable": true,
 			"class": [
@@ -73,6 +74,7 @@
 		{
 			"id": "ntopng_interface",
 			"title_i18n": "flow_devices.ntopng_interface",
+			"description_i18n": "column_descr.exporters.ntopng_interface",
 			"data_field": "ntopng_interface",
 			"sortable": true,
 			"min-width": "40px",
@@ -83,6 +85,7 @@
 		{
 			"id": "site",
 			"title_i18n": "flow_devices.site",
+			"description_i18n": "column_descr.exporters.site",
 			"data_field": "site",
 			"sortable": true,
 			"min-width": "40px",
@@ -93,6 +96,7 @@
 		{
 			"id": "ip",
 			"title_i18n": "flow_devices.exporter_ip",
+			"description_i18n": "column_descr.exporters.ip",
 			"data_field": "ip",
 			"sortable": true,
 			"class": [
@@ -102,6 +106,7 @@
 		{
 			"id": "export_type",
 			"title_i18n": "flow_devices.exporter_type",
+			"description_i18n": "column_descr.exporters.export_type",
 			"data_field": "export_type",
 			"sortable": true,
 			"class": [
@@ -111,6 +116,7 @@
 		{
 			"id": "exporter_interfaces",
 			"title_i18n": "if_stats_overview.flow_exporters_interfaces_num",
+			"description_i18n": "column_descr.exporters.exporter_interfaces",
 			"data_field": "exporter_interfaces",
 			"sortable": true,
 			"min-width": "30px",
@@ -122,6 +128,7 @@
 		{
 			"id": "time_last_used",
 			"title_i18n": "flow_devices.exporter_time_last_used",
+			"description_i18n": "column_descr.exporters.time_last_used",
 			"data_field": "time_last_used",
 			"sortable": true,
 			"class": [
@@ -131,6 +138,7 @@
 		{
 			"id": "exported_flows",
 			"title_i18n": "nprobe_exported_flows",
+			"description_i18n": "column_descr.exporters.exported_flows",
 			"data_field": "exported_flows",
 			"sortable": true,
 			"class": [
@@ -141,6 +149,7 @@
 		{
 			"id": "dropped_flows",
 			"title_i18n": "nprobe_dropped_flows",
+			"description_i18n": "column_descr.exporters.dropped_flows",
 			"data_field": "dropped_flows",
 			"sortable": true,
 			"class": [

@@ -13,6 +13,7 @@
         {
             "id": "domain",
             "title_i18n": "mosaic_card.column.domain",
+            "description_i18n": "column_descr.threat_intel.domain",
             "data_field": "domain",
             "sortable": true,
             "class": [
@@ -22,6 +23,7 @@
         {
             "id": "flows",
             "title_i18n": "mosaic_card.column.flows",
+            "description_i18n": "column_descr.threat_intel.flows",
             "data_field": "flows",
             "sortable": true,
             "class": [
@@ -31,6 +33,7 @@
         {
             "id": "traffic",
             "title_i18n": "mosaic_card.column.traffic",
+            "description_i18n": "column_descr.threat_intel.traffic",
             "data_field": "bytes",
             "sortable": true,
             "class": [
@@ -41,12 +44,14 @@
         {
             "id": "category",
             "title_i18n": "mosaic_card.column.category",
+            "description_i18n": "column_descr.threat_intel.category",
             "data_field": "category",
             "sortable": false
         },
         {
             "id": "risk",
             "title_i18n": "mosaic_card.column.risk",
+            "description_i18n": "column_descr.threat_intel.risk",
             "data_field": "risk_score",
             "sortable": false,
             "class": [
@@ -56,6 +61,7 @@
         {
             "id": "pqc",
             "title_i18n": "mosaic_card.column.pqc",
+            "description_i18n": "column_descr.threat_intel.pqc",
             "data_field": "pq_posture",
             "sortable": false,
             "class": [
@@ -65,6 +71,7 @@
         {
             "id": "certificate_expires",
             "title_i18n": "mosaic_card.column.certificate_expires",
+            "description_i18n": "column_descr.threat_intel.certificate_expires",
             "data_field": "cert_not_after",
             "sortable": false,
             "class": [

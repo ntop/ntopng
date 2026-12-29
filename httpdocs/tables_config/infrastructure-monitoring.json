@@ -49,6 +49,7 @@
 		},
 		{
 			"title_i18n": "infrastructure_dashboard.name",
+			"description_i18n": "column_descr.infrastructure.alias",
 			"data_field": "alias",
 			"sortable": true,
 			"min-width": "180px",
@@ -58,6 +59,7 @@
 		},
 		{
 			"title_i18n": "infrastructure_dashboard.url",
+			"description_i18n": "column_descr.infrastructure.url",
 			"data_field": "url",
 			"sortable": true,
 			"min-width": "160px",
@@ -67,6 +69,7 @@
 		},
 		{
 			"title_i18n": "infrastructure_dashboard.status",
+			"description_i18n": "column_descr.infrastructure.am_success",
 			"data_field": "am_success",
 			"sortable": true,
 			"min-width": "90px",
@@ -77,6 +80,7 @@
 		},
 		{
 			"title_i18n": "infrastructure_dashboard.collected_stats.throughput",
+			"description_i18n": "column_descr.infrastructure.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"min-width": "90px",
@@ -87,6 +91,7 @@
 		},
 		{
 			"title_i18n": "infrastructure_dashboard.collected_stats.hosts",
+			"description_i18n": "column_descr.infrastructure.hosts",
 			"data_field": "hosts",
 			"sortable": true,
 			"min-width": "90px",
@@ -97,6 +102,7 @@
 		},
 		{
 			"title_i18n": "infrastructure_dashboard.collected_stats.flows",
+			"description_i18n": "column_descr.infrastructure.flows",
 			"data_field": "flows",
 			"sortable": true,
 			"min-width": "90px",
@@ -107,6 +113,7 @@
 		},
 		{
 			"title_i18n": "infrastructure_dashboard.collected_stats.engaged_alerts",
+			"description_i18n": "column_descr.infrastructure.engaged_alerts",
 			"data_field": "engaged_alerts",
 			"sortable": true,
 			"min-width": "90px",
@@ -117,6 +124,7 @@
 		},
 		{
 			"title_i18n": "infrastructure_dashboard.collected_stats.flow_alerts",
+			"description_i18n": "column_descr.infrastructure.flow_alerts",
 			"data_field": "flow_alerts",
 			"sortable": true,
 			"min-width": "90px",
@@ -127,6 +135,7 @@
 		},
 		{
 			"title_i18n": "infrastructure_dashboard.collected_stats.last_update",
+			"description_i18n": "column_descr.infrastructure.last_update",
 			"data_field": "last_update",
 			"sortable": true,
 			"min-width": "90px",

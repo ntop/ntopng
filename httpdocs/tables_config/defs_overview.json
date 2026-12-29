@@ -14,6 +14,7 @@
 		{
 			"id": "alert_key",
 			"title_i18n": "scripts_overview.alert_key",
+			"description_i18n": "column_descr.alert_definitions.alert_key",
 			"data_field": "alert_key",
 			"sortable": true,
 			"min-width": "80px",
@@ -25,6 +26,7 @@
 		{
 			"id": "entity",
 			"title_i18n": "scripts_overview.alert_entity",
+			"description_i18n": "column_descr.alert_definitions.entity",
 			"data_field": "entity",
 			"sortable": true,
 			"min-width": "80px",
@@ -35,6 +37,7 @@
 		{
 			"id": "alert_type",
 			"title_i18n": "scripts_overview.alert_key_string",
+			"description_i18n": "column_descr.alert_definitions.alert_type",
 			"data_field": "alert_type",
 			"sortable": true,
 			"min-width": "200px",
@@ -43,6 +46,7 @@
 		{
 			"id": "name",
 			"title_i18n": "scripts_overview.alert_name",
+			"description_i18n": "column_descr.alert_definitions.name",
 			"data_field": "name",
 			"sortable": true,
 			"min-width": "160px",
@@ -51,6 +55,7 @@
 		{
 			"id": "has_attacker",
 			"title_i18n": "scripts_overview.has_attacker",
+			"description_i18n": "column_descr.alert_definitions.has_attacker",
 			"data_field": "has_attacker",
 			"sortable": true,
 			"min-width": "100px",
@@ -62,6 +67,7 @@
 		{
 			"id": "has_victim",
 			"title_i18n": "scripts_overview.has_victim",
+			"description_i18n": "column_descr.alert_definitions.has_victim",
 			"data_field": "has_victim",
 			"sortable": true,
 			"min-width": "100px",
@@ -73,6 +79,7 @@
 		{
 			"id": "status_key",
 			"title_i18n": "scripts_overview.status_key",
+			"description_i18n": "column_descr.alert_definitions.status_key",
 			"data_field": "status_key",
 			"sortable": true,
 			"min-width": "100px",

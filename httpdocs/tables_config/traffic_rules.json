@@ -43,6 +43,7 @@
 		{
 			"id": "target",
 			"title_i18n": "traffic_rules.monitored",
+			"description_i18n": "column_descr.rules.target",
 			"data_field": "target",
 			"sortable": true,
 			"min-width": "200px",
@@ -53,6 +54,7 @@
 		{
 			"id": "metric",
 			"title_i18n": "traffic_rules.measure",
+			"description_i18n": "column_descr.rules.metric",
 			"data_field": "metric_label",
 			"sortable": true,
 			"min-width": "160px",
@@ -63,6 +65,7 @@
 		{
 			"id": "condition",
 			"title_i18n": "traffic_rules.alert_when",
+			"description_i18n": "column_descr.rules.condition",
 			"data_field": "threshold",
 			"sortable": false,
 			"min-width": "160px",
@@ -73,6 +76,7 @@
 		{
 			"id": "severity",
 			"title_i18n": "traffic_rules.severity",
+			"description_i18n": "column_descr.rules.severity",
 			"data_field": "severity_id",
 			"sortable": false,
 			"class": [
@@ -82,6 +86,7 @@
 		{
 			"id": "tags",
 			"title_i18n": "tags_page.tags",
+			"description_i18n": "column_descr.rules.tags",
 			"data_field": "tags",
 			"render_type": "formatTagBadges",
 			"sortable": false,
@@ -93,6 +98,7 @@
 		{
 			"id": "frequency",
 			"title_i18n": "traffic_rules.active_hours_column",
+			"description_i18n": "column_descr.rules.frequency",
 			"data_field": "frequency",
 			"sortable": true,
 			"min-width": "140px",
@@ -103,6 +109,7 @@
 		{
 			"id": "last_measurement",
 			"title_i18n": "traffic_rules.last_value",
+			"description_i18n": "column_descr.rules.last_measurement",
 			"data_field": "last_measurement",
 			"sortable": true,
 			"min-width": "120px",

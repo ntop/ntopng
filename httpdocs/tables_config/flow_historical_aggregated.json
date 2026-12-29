@@ -31,6 +31,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.ntopng_interface",
+			"description_i18n": "column_descr.flow_historical_aggregated.ntopng_interface",
 			"data_field": "ntopng_interface",
 			"min-width": "100px",
 			"sortable": true,
@@ -41,6 +42,7 @@
 		},
 		{
 			"title_i18n": "db_search.first_seen",
+			"description_i18n": "column_descr.flow_historical_aggregated.first_seen",
 			"data_field": "first_seen",
 			"sortable": true,
 			"min-width": "100px",
@@ -50,6 +52,7 @@
 		},
 		{
 			"title_i18n": "db_search.last_seen",
+			"description_i18n": "column_descr.flow_historical_aggregated.last_seen",
 			"data_field": "last_seen",
 			"min-width": "100px",
 			"sortable": true,
@@ -59,6 +62,7 @@
 		},
 		{
 			"title_i18n": "db_search.l4proto",
+			"description_i18n": "db_search.flowfilters_descr.l4proto",
 			"data_field": "l4proto",
 			"min-width": "95px",
 			"sortable": true,
@@ -68,6 +72,7 @@
 		},
 		{
 			"title_i18n": "db_search.l7proto",
+			"description_i18n": "db_search.flowfilters_descr.l7proto",
 			"data_field": "l7proto",
 			"sortable": true,
 			"min-width": "100px",
@@ -77,6 +82,7 @@
 		},
 		{
 			"title_i18n": "score_average",
+			"description_i18n": "column_descr.flow_historical_aggregated.score",
 			"data_field": "score",
 			"render_type": "formatValueLabel",
 			"zero_is_null": true,
@@ -88,6 +94,7 @@
 		},
 		{
 			"title_i18n": "flow",
+			"description_i18n": "column_descr.flow_historical_aggregated.flow",
 			"data_field": "flow",
 			"render_type": "formatFlowTuple",
 			"sortable": false,
@@ -98,6 +105,7 @@
 		},
 		{
 			"title_i18n": "tags_page.tags",
+			"description_i18n": "column_descr.flow_historical_aggregated.tags",
 			"data_field": "tags",
 			"render_type": "formatTagBadges",
 			"sortable": false,
@@ -109,6 +117,7 @@
 		},
 		{
 			"title_i18n": "db_explorer.total_flows",
+			"description_i18n": "column_descr.flow_historical_aggregated.flows_number",
 			"data_field": "flows_number",
 			"sortable": true,
 			"min-width": "80px",
@@ -118,6 +127,7 @@
 		},
 		{
 			"title_i18n": "db_search.vlan_id",
+			"description_i18n": "column_descr.flow_historical.vlan_id",
 			"data_field": "vlan_id",
 			"sortable": true,
 			"render_generic": "vlan_id",
@@ -128,6 +138,7 @@
 		},
 		{
 			"title_i18n": "db_search.packets",
+			"description_i18n": "column_descr.flow_historical_aggregated.packets",
 			"data_field": "packets",
 			"render_type": "full_number",
 			"sortable": true,
@@ -138,6 +149,7 @@
 		},
 		{
 			"title_i18n": "total_bytes",
+			"description_i18n": "column_descr.flow_historical_aggregated.bytes",
 			"data_field": "bytes",
 			"sortable": true,
 			"min-width": "90px",
@@ -147,6 +159,7 @@
 		},
 		{
 			"title_i18n": "db_search.cli_asn",
+			"description_i18n": "db_search.flowfilters_descr.cli_asn",
 			"data_field": "cli_asn",
 			"sortable": true,
 			"min-width": "100px",
@@ -156,6 +169,7 @@
 		},
 		{
 			"title_i18n": "db_search.srv_asn",
+			"description_i18n": "db_search.flowfilters_descr.srv_asn",
 			"data_field": "srv_asn",
 			"sortable": true,
 			"min-width": "100px",
@@ -165,6 +179,7 @@
 		},
 		{
 			"title_i18n": "db_search.flow_risk",
+			"description_i18n": "db_search.flowfilters_descr.flow_risk",
 			"data_field": "flow_risk",
 			"min-width": "150px",
 			"sortable": true,
@@ -174,6 +189,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_network",
+			"description_i18n": "db_search.flowfilters_descr.cli_network",
 			"data_field": "cli_network",
 			"sortable": true,
 			"render_generic": "cli_network",
@@ -184,6 +200,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_network",
+			"description_i18n": "db_search.flowfilters_descr.srv_network",
 			"data_field": "srv_network",
 			"sortable": true,
 			"render_generic": "srv_network",
@@ -194,6 +211,7 @@
 		},
 		{
 			"title_i18n": "db_search.exporter_ip",
+			"description_i18n": "db_search.flowfilters_descr.exporter_ip",
 			"data_field": "exporter_ip",
 			"sortable": true,
 			"min-width": "150px",
@@ -204,6 +222,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.input_snmp",
+			"description_i18n": "db_search.flowfilters_descr.input_snmp",
 			"data_field": "input_snmp",
 			"sortable": true,
 			"zero_is_null": true,
@@ -215,6 +234,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.output_snmp",
+			"description_i18n": "db_search.flowfilters_descr.output_snmp",
 			"data_field": "output_snmp",
 			"sortable": true,
 			"zero_is_null": true,
@@ -226,6 +246,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_country",
+			"description_i18n": "column_descr.flow_historical.cli_country",
 			"data_field": "cli_country",
 			"sortable": true,
 			"render_generic": "cli_country",
@@ -236,6 +257,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_country",
+			"description_i18n": "column_descr.flow_historical.srv_country",
 			"data_field": "srv_country",
 			"sortable": true,
 			"render_generic": "srv_country",
@@ -246,6 +268,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_mac",
+			"description_i18n": "column_descr.flow_historical_aggregated.cli_mac",
 			"data_field": "cli_mac",
 			"sortable": true,
 			"min-width": "150px",
@@ -255,6 +278,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_mac",
+			"description_i18n": "column_descr.flow_historical_aggregated.srv_mac",
 			"data_field": "srv_mac",
 			"sortable": true,
 			"min-width": "150px",
@@ -264,6 +288,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.instance_name",
+			"description_i18n": "column_descr.flow_historical_aggregated.ntopng_instance_name",
 			"data_field": "NTOPNG_INSTANCE_NAME",
 			"sortable": true,
 			"min-width": "100px",

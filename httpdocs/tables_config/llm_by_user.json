@@ -8,12 +8,14 @@
 		{
 			"id": "username",
 			"title_i18n": "llm.user",
+			"description_i18n": "column_descr.llm_usage.username",
 			"data_field": "username",
 			"sortable": true
 		},
 		{
 			"id": "calls",
 			"title_i18n": "llm.calls",
+			"description_i18n": "column_descr.llm_usage.calls",
 			"data_field": "calls",
 			"sortable": true,
 			"class": [
@@ -23,6 +25,7 @@
 		{
 			"id": "total_tokens",
 			"title_i18n": "llm.total_tokens",
+			"description_i18n": "column_descr.llm_usage.total_tokens",
 			"data_field": "total_tokens",
 			"sortable": true,
 			"class": [
@@ -32,6 +35,7 @@
 		{
 			"id": "prompt_tokens",
 			"title_i18n": "llm.prompt_tokens",
+			"description_i18n": "column_descr.llm_usage.prompt_tokens",
 			"data_field": "prompt_tokens",
 			"sortable": true,
 			"class": [
@@ -41,6 +45,7 @@
 		{
 			"id": "completion_tokens",
 			"title_i18n": "llm.completion_tokens",
+			"description_i18n": "column_descr.llm_usage.completion_tokens",
 			"data_field": "completion_tokens",
 			"sortable": true,
 			"class": [
@@ -50,6 +55,7 @@
 		{
 			"id": "unique_chats",
 			"title_i18n": "llm.unique_chats",
+			"description_i18n": "column_descr.llm_usage.unique_chats",
 			"data_field": "unique_chats",
 			"sortable": true,
 			"class": [
@@ -59,6 +65,7 @@
 		{
 			"id": "avg_ms",
 			"title_i18n": "llm.avg_ms",
+			"description_i18n": "column_descr.llm_usage.avg_ms",
 			"data_field": "avg_ms",
 			"sortable": true,
 			"class": [
@@ -68,6 +75,7 @@
 		{
 			"id": "token_share",
 			"title_i18n": "llm.token_share",
+			"description_i18n": "column_descr.llm_usage.token_share",
 			"data_field": "total_tokens",
 			"sortable": false
 		}

@@ -41,6 +41,7 @@
 		{
 			"id": "host",
 			"title_i18n": "map_page.host",
+			"description_i18n": "column_descr.network_map.host",
 			"data_field": "host",
 			"sortable": true,
 			"class": [
@@ -50,6 +51,7 @@
 		{
 			"id": "vlan",
 			"title_i18n": "vlan",
+			"description_i18n": "column_descr.common.vlan",
 			"data_field": "vlan_id",
 			"sortable": true,
 			"class": [
@@ -59,6 +61,7 @@
 		{
 			"id": "rank",
 			"title_i18n": "map_page.rank",
+			"description_i18n": "column_descr.network_map.rank",
 			"data_field": "rank",
 			"sortable": true,
 			"class": [
@@ -68,6 +71,7 @@
 		{
 			"id": "total_edges",
 			"title_i18n": "map_page.total_edges",
+			"description_i18n": "column_descr.network_map.total_edges",
 			"data_field": "total_edges",
 			"sortable": true,
 			"class": [
@@ -77,6 +81,7 @@
 		{
 			"id": "in_edges",
 			"title_i18n": "map_page.in_edges",
+			"description_i18n": "column_descr.network_map.in_edges",
 			"data_field": "in_edges",
 			"sortable": true,
 			"class": [
@@ -86,6 +91,7 @@
 		{
 			"id": "out_edges",
 			"title_i18n": "map_page.out_edges",
+			"description_i18n": "column_descr.network_map.out_edges",
 			"data_field": "out_edges",
 			"sortable": true,
 			"class": [

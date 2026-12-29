@@ -14,6 +14,7 @@
 		{
 			"id": "ip",
 			"title_i18n": "ip_address",
+			"description_i18n": "column_descr.network_discovery.ip",
 			"data_field": "ip",
 			"sortable": true,
 			"sticky": false,
@@ -25,6 +26,7 @@
 		},
 		{
 			"title_i18n": "name",
+			"description_i18n": "column_descr.network_discovery.name",
 			"data_field": "name",
 			"sortable": true,
 			"min-width": "155px",
@@ -34,6 +36,7 @@
 		},
 		{
 			"title_i18n": "mac_stats.manufacturer",
+			"description_i18n": "column_descr.common.manufacturer",
 			"data_field": "manufacturer",
 			"sortable": true,
 			"min-width": "100px",
@@ -44,6 +47,7 @@
 		},
 		{
 			"title_i18n": "mac_address",
+			"description_i18n": "column_descr.common.mac",
 			"data_field": "mac_address",
 			"sortable": true,
 			"min-width": "100px",
@@ -54,6 +58,7 @@
 		},
 		{
 			"title_i18n": "os",
+			"description_i18n": "column_descr.network_discovery.os",
 			"data_field": "os",
 			"sortable": true,
 			"min-width": "100px",
@@ -64,6 +69,7 @@
 		},
         {
 			"title_i18n": "info",
+			"description_i18n": "column_descr.network_discovery.info",
 			"data_field": "info",
 			"sortable": false,
 			"min-width": "100px",
@@ -74,6 +80,7 @@
 		},
         {
 			"title_i18n": "device",
+			"description_i18n": "column_descr.common.device_type",
 			"data_field": "device_type",
 			"sortable": true,
 			"min-width": "100px",

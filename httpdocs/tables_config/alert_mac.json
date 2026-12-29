@@ -57,6 +57,7 @@
 		},
 		{
 			"title_i18n": "show_alerts.alert_datetime",
+			"description_i18n": "column_descr.alert.tstamp",
 			"data_field": "tstamp",
 			"sortable": true,
 			"min-width": "115px",
@@ -68,6 +69,7 @@
 		},
 		{
 			"title_i18n": "score",
+			"description_i18n": "column_descr.alert.score",
 			"data_field": "score",
 			"sortable": true,
 			"min-width": "80px",
@@ -78,6 +80,7 @@
 		},
 		{
 			"title_i18n": "alerts_dashboard.alert",
+			"description_i18n": "column_descr.alert.msg",
 			"data_field": "msg",
 			"sortable": false,
 			"min-width": "155px",
@@ -88,6 +91,7 @@
 		},
 		{
 			"title_i18n": "mac_address",
+			"description_i18n": "column_descr.alert.address",
 			"data_field": "address",
 			"sortable": true,
 			"min-width": "155px",
@@ -99,6 +103,7 @@
 		},
 		{
 			"title_i18n": "details.device_type",
+			"description_i18n": "column_descr.common.device_type",
 			"data_field": "device_type",
 			"sortable": false,
 			"min-width": "155px",
@@ -109,6 +114,7 @@
 		},
 		{
 			"title_i18n": "name",
+			"description_i18n": "column_descr.alert.device_name",
 			"data_field": "name",
 			"sortable": true,
 			"min-width": "155px",
@@ -118,6 +124,7 @@
 		},
 		{
 			"title_i18n": "description",
+			"description_i18n": "column_descr.alert.description",
 			"data_field": "description",
 			"sortable": false,
 			"class": [

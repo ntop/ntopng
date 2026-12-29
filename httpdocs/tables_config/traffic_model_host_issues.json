@@ -15,7 +15,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.anomalies.col.issue"
+			"title_i18n": "traffic_model.anomalies.col.issue",
+			"description_i18n": "column_descr.traffic_model_anomalies.title"
 		},
 		{
 			"id": "subject",
@@ -25,7 +26,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.anomalies.col.subject"
+			"title_i18n": "traffic_model.anomalies.col.subject",
+			"description_i18n": "column_descr.traffic_model_anomalies.subject"
 		},
 		{
 			"id": "points",
@@ -37,6 +39,7 @@
 				"text-nowrap"
 			],
 			"title_i18n": "traffic_model.anomalies.col.points",
+			"description_i18n": "column_descr.traffic_model_anomalies.points",
 			"render_type": "number"
 		},
 		{
@@ -45,7 +48,8 @@
 			"sortable": false,
 			"min-width": "500px",
 			"class": [],
-			"title_i18n": "traffic_model.anomalies.col.explanation"
+			"title_i18n": "traffic_model.anomalies.col.explanation",
+			"description_i18n": "column_descr.traffic_model_anomalies.explanation"
 		},
 		{
 			"id": "details",
@@ -55,7 +59,8 @@
 			"class": [
 				"text-center"
 			],
-			"title_i18n": "traffic_model.anomalies.col.details"
+			"title_i18n": "traffic_model.anomalies.col.details",
+			"description_i18n": "column_descr.traffic_model_anomalies.details"
 		}
 	]
 }

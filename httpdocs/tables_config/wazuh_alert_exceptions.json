@@ -42,6 +42,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.exception_id",
+			"description_i18n": "column_descr.wazuh_exceptions.id",
 			"data_field": "id",
 			"sortable": true,
 			"min-width": "80px",
@@ -49,6 +50,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.enabled",
+			"description_i18n": "column_descr.wazuh_exceptions.enabled",
 			"data_field": "enabled",
 			"sortable": true,
 			"min-width": "80px",
@@ -56,6 +58,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.rule_id",
+			"description_i18n": "column_descr.wazuh_exceptions.rule_id",
 			"data_field": "rule_id",
 			"sortable": true,
 			"min-width": "80px",
@@ -63,6 +66,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.agent_name",
+			"description_i18n": "column_descr.wazuh_exceptions.agent_name",
 			"data_field": "agent_name",
 			"sortable": true,
 			"min-width": "140px",
@@ -70,6 +74,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.src_ip",
+			"description_i18n": "column_descr.wazuh_exceptions.src_ip",
 			"data_field": "src_ip",
 			"sortable": true,
 			"min-width": "120px",
@@ -77,6 +82,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.dst_ip",
+			"description_i18n": "column_descr.wazuh_exceptions.dst_ip",
 			"data_field": "dst_ip",
 			"sortable": true,
 			"min-width": "120px",
@@ -84,6 +90,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.username",
+			"description_i18n": "column_descr.wazuh_exceptions.username",
 			"data_field": "username",
 			"sortable": true,
 			"min-width": "120px",
@@ -91,6 +98,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.process",
+			"description_i18n": "column_descr.wazuh_exceptions.process",
 			"data_field": "process",
 			"sortable": true,
 			"min-width": "120px",
@@ -98,6 +106,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.rule_group",
+			"description_i18n": "column_descr.wazuh_exceptions.rule_group",
 			"data_field": "rule_group",
 			"sortable": true,
 			"min-width": "120px",
@@ -105,6 +114,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.pattern",
+			"description_i18n": "column_descr.wazuh_rules.pattern",
 			"data_field": "pattern",
 			"sortable": true,
 			"min-width": "120px",
@@ -112,6 +122,7 @@
 		},
 		{
 			"title_i18n": "comment",
+			"description_i18n": "column_descr.common.comment",
 			"data_field": "comment",
 			"sortable": true,
 			"min-width": "180px",

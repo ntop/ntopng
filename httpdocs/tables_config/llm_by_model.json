@@ -8,18 +8,21 @@
 		{
 			"id": "provider",
 			"title_i18n": "llm.provider",
+			"description_i18n": "column_descr.llm_usage.provider",
 			"data_field": "provider",
 			"sortable": true
 		},
 		{
 			"id": "model",
 			"title_i18n": "llm.model",
+			"description_i18n": "column_descr.llm_usage.model",
 			"data_field": "model",
 			"sortable": true
 		},
 		{
 			"id": "calls",
 			"title_i18n": "llm.calls",
+			"description_i18n": "column_descr.llm_usage.calls",
 			"data_field": "calls",
 			"sortable": true,
 			"class": [
@@ -29,6 +32,7 @@
 		{
 			"id": "prompt_tokens",
 			"title_i18n": "llm.prompt_tokens",
+			"description_i18n": "column_descr.llm_usage.prompt_tokens",
 			"data_field": "prompt_tokens",
 			"sortable": true,
 			"class": [
@@ -38,6 +42,7 @@
 		{
 			"id": "completion_tokens",
 			"title_i18n": "llm.completion_tokens",
+			"description_i18n": "column_descr.llm_usage.completion_tokens",
 			"data_field": "completion_tokens",
 			"sortable": true,
 			"class": [
@@ -47,6 +52,7 @@
 		{
 			"id": "total_tokens",
 			"title_i18n": "llm.total_tokens",
+			"description_i18n": "column_descr.llm_usage.total_tokens",
 			"data_field": "total_tokens",
 			"sortable": true,
 			"class": [
@@ -56,6 +62,7 @@
 		{
 			"id": "avg_ms",
 			"title_i18n": "llm.avg_ms",
+			"description_i18n": "column_descr.llm_usage.avg_ms",
 			"data_field": "avg_ms",
 			"sortable": true,
 			"class": [
@@ -65,6 +72,7 @@
 		{
 			"id": "max_ms",
 			"title_i18n": "llm.max_ms",
+			"description_i18n": "column_descr.llm_usage.max_ms",
 			"data_field": "max_ms",
 			"sortable": false,
 			"class": [

@@ -13,6 +13,7 @@
 	"columns": [
 		{
 			"title_i18n": "snmp.ifindex",
+			"description_i18n": "column_descr.snmp_macs.interface_index",
 			"data_field": "interface_index",
 			"sortable": true,
 			"min-width": "90px",
@@ -22,6 +23,7 @@
 		},
 		{
 			"title_i18n": "mac_address",
+			"description_i18n": "column_descr.common.mac",
 			"data_field": "mac",
 			"sortable": true,
 			"min-width": "150px",
@@ -31,6 +33,7 @@
 		},
 		{
 			"title_i18n": "snmp_page.ip_associated",
+			"description_i18n": "column_descr.snmp_macs.ip",
 			"data_field": "ip",
 			"sortable": true,
 			"min-width": "130px",
@@ -40,6 +43,7 @@
 		},
 		{
 			"title_i18n": "mac_stats.manufacturer",
+			"description_i18n": "column_descr.common.manufacturer",
 			"data_field": "manufacturer",
 			"sortable": true,
 			"min-width": "150px",
@@ -49,6 +53,7 @@
 		},
 		{
 			"title_i18n": "details.device_type",
+			"description_i18n": "column_descr.common.device_type",
 			"data_field": "device_type",
 			"sortable": true,
 			"min-width": "120px",

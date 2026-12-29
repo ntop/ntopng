@@ -57,6 +57,7 @@
 		},
 		{
 			"title_i18n": "show_alerts.alert_datetime",
+			"description_i18n": "column_descr.alert.tstamp",
 			"data_field": "tstamp",
 			"min-width": "115px",
 			"sortable": true,
@@ -68,6 +69,7 @@
 		},
 		{
 			"title_i18n": "score",
+			"description_i18n": "column_descr.alert.score",
 			"data_field": "score",
 			"sortable": true,
 			"min-width": "80px",
@@ -78,6 +80,7 @@
 		},
 		{
 			"title_i18n": "db_search.alert_category",
+			"description_i18n": "column_descr.alert.alert_category",
 			"data_field": "alert_category",
 			"sortable": true,
 			"min-width": "103px",
@@ -88,6 +91,7 @@
 		},
 		{
 			"title_i18n": "application",
+			"description_i18n": "column_descr.common.l7_application",
 			"data_field": "l7_proto",
 			"min-width": "125px",
 			"sortable": true,
@@ -97,6 +101,7 @@
 		},
 		{
 			"title_i18n": "alerts_dashboard.main_alert",
+			"description_i18n": "column_descr.alert.main_msg",
 			"data_field": "msg",
 			"min-width": "155px",
 			"sortable": false,
@@ -107,6 +112,7 @@
 		},
 		{
 			"title_i18n": "flow",
+			"description_i18n": "db_search.flowfilters_descr.flow",
 			"data_field": "flow",
 			"min-width": "200px",
 			"sortable": false,
@@ -117,6 +123,7 @@
 		},
 		{
 			"title_i18n": "description",
+			"description_i18n": "column_descr.alert.description",
 			"data_field": "description",
 			"sortable": false,
 			"min-width": "200px",
@@ -127,6 +134,7 @@
 		},
 		{
 			"title_i18n": "tags_page.tags",
+			"description_i18n": "column_descr.alert.tags",
 			"data_field": "tags",
 			"render_type": "formatTagBadges",
 			"sortable": false,
@@ -137,6 +145,7 @@
 		},
 		{
 			"title_i18n": "mitre.mitre_id",
+			"description_i18n": "column_descr.alert.mitre_id",
 			"data_field": "mitre_data",
 			"render_type": "formatMitreId",
 			"sortable": false,
@@ -147,6 +156,7 @@
 		},
 		{
 			"title_i18n": "mitre.mitre_tactic",
+			"description_i18n": "column_descr.alert.mitre_tactic",
 			"data_field": "mitre_data",
 			"render_type": "formatMitreTactic",
 			"sortable": false,
@@ -157,6 +167,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.community_id",
+			"description_i18n": "db_search.flowfilters_descr.community_id",
 			"data_field": "community_id",
 			"sortable": false,
 			"min-width": "130px",
@@ -167,6 +178,7 @@
 		},
 		{
 			"title_i18n": "datatable.fields.info",
+			"description_i18n": "db_search.flowfilters_descr.info",
 			"data_field": "info",
 			"min-width": "100px",
 			"sortable": true,
@@ -176,6 +188,7 @@
 		},
 		{
 			"title_i18n": "datatable.fields.traffic_exchanged",
+			"description_i18n": "db_search.flowfilters_descr.bytes",
 			"data_field": "total_bytes",
 			"sortable": true,
 			"min-width": "165px",
@@ -186,6 +199,7 @@
 		},
 		{
 			"title_i18n": "client_traffic",
+			"description_i18n": "column_descr.flow_historical.cli2srv_bytes",
 			"data_field": "cli2srv_bytes",
 			"min-width": "100px",
 			"sortable": true,
@@ -195,6 +209,7 @@
 		},
 		{
 			"title_i18n": "server_traffic",
+			"description_i18n": "column_descr.flow_historical.srv2cli_bytes",
 			"data_field": "srv2cli_bytes",
 			"min-width": "100px",
 			"sortable": true,
@@ -204,6 +219,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_host_pool_id",
+			"description_i18n": "db_search.flowfilters_descr.cli_host_pool_id",
 			"data_field": "cli_host_pool_id",
 			"sortable": false,
 			"render_generic": "cli_host_pool_id",
@@ -214,6 +230,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_host_pool_id",
+			"description_i18n": "db_search.flowfilters_descr.srv_host_pool_id",
 			"data_field": "srv_host_pool_id",
 			"sortable": false,
 			"min-width": "110px",
@@ -224,6 +241,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_network",
+			"description_i18n": "db_search.flowfilters_descr.cli_network",
 			"data_field": "cli_network",
 			"sortable": false,
 			"min-width": "145px",
@@ -234,6 +252,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_network",
+			"description_i18n": "db_search.flowfilters_descr.srv_network",
 			"data_field": "srv_network",
 			"min-width": "145px",
 			"sortable": false,
@@ -244,6 +263,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.exporter_ip",
+			"description_i18n": "db_search.flowfilters_descr.exporter_ip",
 			"data_field": "exporter_ip",
 			"min-width": "150px",
 			"sortable": false,

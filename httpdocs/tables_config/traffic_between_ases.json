@@ -32,6 +32,7 @@
         {
             "id": "as",
 			"title_i18n": "as_details.as",
+			"description_i18n": "column_descr.as_between.as",
 			"data_field": "asn",
 			"sortable": true,
 			"class": [
@@ -41,6 +42,7 @@
         {
             "id": "src_transit_as",
             "title_i18n": "src_transit_as",
+            "description_i18n": "column_descr.as_between.src_transit_as",
             "data_field": "src_transit_as",
             "sortable": true,
             "class": [
@@ -50,6 +52,7 @@
         {
             "id": "dst_transit_as",
             "title_i18n": "dst_transit_as",
+            "description_i18n": "column_descr.as_between.dst_transit_as",
             "data_field": "dst_transit_as",
             "sortable": true,
             "class": [
@@ -59,6 +62,7 @@
 		{
             "id": "bytes_sent",
 			"title_i18n": "bytes_sent",
+			"description_i18n": "column_descr.as_between.bytes_sent",
 			"data_field": "bytes_sent",
 			"sortable": true,
 			"class": [
@@ -69,6 +73,7 @@
 		{
             "id": "bytes_rcvd",
 			"title_i18n": "bytes_rcvd",
+			"description_i18n": "column_descr.as_between.bytes_rcvd",
 			"data_field": "bytes_rcvd",
 			"sortable": true,
 			"class": [
@@ -79,6 +84,7 @@
 		{
             "id": "total_bytes",
 			"title_i18n": "total_bytes",
+			"description_i18n": "column_descr.common.total_bytes",
 			"data_field": "total_bytes",
 			"sortable": true,
 			"class": [

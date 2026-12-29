@@ -27,6 +27,7 @@
 	},
 	{
 	    "title_i18n": "show_alerts.alert_datetime",
+	    "description_i18n": "column_descr.alert.tstamp",
 	    "data_field": "tstamp",
 		 "min-width" : "115px",
 	    "sortable": true,
@@ -35,6 +36,7 @@
 	},
 	{
 	    "title_i18n": "score",
+	    "description_i18n": "column_descr.alert.score",
 	    "data_field": "score",
 	    "sortable": true,
 		 "min-width" : "80px",
@@ -43,6 +45,7 @@
 	},
 	{
 	    "title_i18n": "duration",
+	    "description_i18n": "column_descr.alert.duration",
 	    "data_field": "duration",	    
 	    "sortable": true,
 		 "min-width" : "95px",
@@ -51,6 +54,7 @@
 	},
 	{
 	    "title_i18n": "alerts_dashboard.alert",
+	    "description_i18n": "column_descr.alert.msg",
 	    "data_field": "msg",
 	    "sortable": false,
 		 "min-width" : "155px",
@@ -59,6 +63,7 @@
 	},
 	{
 	    "title_i18n": "as",
+	    "description_i18n": "column_descr.alert.asn",
 	    "data_field": "asn",
 	    "sortable": true,
 	    "min-width" : "155px",
@@ -67,6 +72,7 @@
 	},
 	{
 	    "title_i18n": "description",
+	    "description_i18n": "column_descr.alert.description",
 	    "data_field": "description",
 	    "sortable": false,
 	    "class": ["text-nowrap"]

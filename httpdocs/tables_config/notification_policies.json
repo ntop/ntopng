@@ -41,6 +41,7 @@
 		{
 			"id": "name",
 			"title_i18n": "name",
+			"description_i18n": "column_descr.notifications.name",
 			"data_field": "name",
 			"sortable": true,
 			"min-width": "160px",
@@ -51,6 +52,7 @@
 		{
 			"id": "enabled",
 			"title_i18n": "status",
+			"description_i18n": "column_descr.notifications.enabled",
 			"data_field": "enabled",
 			"sortable": true,
 			"min-width": "90px",
@@ -61,6 +63,7 @@
 		{
 			"id": "sends",
 			"title_i18n": "notifications_page.sends",
+			"description_i18n": "column_descr.notifications.sends",
 			"data_field": "notifications_type",
 			"sortable": true,
 			"min-width": "160px",
@@ -71,6 +74,7 @@
 		{
 			"id": "recipients",
 			"title_i18n": "notifications_page.recipients",
+			"description_i18n": "column_descr.notifications.recipients",
 			"data_field": "recipient_names",
 			"sortable": true,
 			"min-width": "180px"

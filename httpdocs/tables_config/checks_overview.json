@@ -14,6 +14,7 @@
 		{
 			"id": "name",
 			"title_i18n": "scripts_overview.script",
+			"description_i18n": "column_descr.checks.name",
 			"data_field": "name",
 			"sortable": true,
 			"min-width": "180px",
@@ -22,6 +23,7 @@
 		{
 			"id": "type",
 			"title_i18n": "scripts_overview.type",
+			"description_i18n": "column_descr.checks.type",
 			"data_field": "type",
 			"sortable": true,
 			"min-width": "120px",
@@ -30,6 +32,7 @@
 		{
 			"id": "availability",
 			"title_i18n": "availability",
+			"description_i18n": "column_descr.checks.availability",
 			"data_field": "availability",
 			"sortable": true,
 			"min-width": "120px",
@@ -40,6 +43,7 @@
 		{
 			"id": "hooks",
 			"title_i18n": "scripts_overview.hooks",
+			"description_i18n": "column_descr.checks.hooks",
 			"data_field": "hooks",
 			"sortable": false,
 			"min-width": "160px",
@@ -48,6 +52,7 @@
 		{
 			"id": "filters",
 			"title_i18n": "scripts_overview.filters",
+			"description_i18n": "column_descr.checks.filters",
 			"data_field": "filters",
 			"sortable": false,
 			"min-width": "160px",
@@ -56,6 +61,7 @@
 		{
 			"id": "num_filtered",
 			"title_i18n": "scripts_overview.filtered",
+			"description_i18n": "column_descr.checks.num_filtered",
 			"data_field": "num_filtered",
 			"sortable": true,
 			"min-width": "100px",
@@ -67,6 +73,7 @@
 		{
 			"id": "exec_time_ms",
 			"title_i18n": "scripts_overview.total_elapsed_time",
+			"description_i18n": "column_descr.checks.exec_time_ms",
 			"data_field": "exec_time_ms",
 			"sortable": true,
 			"min-width": "130px",

@@ -13,6 +13,7 @@
 	"columns": [
 		{
 			"title_i18n": "snmp.snmp_device",
+			"description_i18n": "column_descr.snmp_similarity.device_a",
 			"data_field": "device_a",
 			"sortable": true,
 			"class": [
@@ -21,6 +22,7 @@
 		},
 		{
 			"title_i18n": "snmp.ifindex",
+			"description_i18n": "column_descr.snmp_similarity.port_a",
 			"data_field": "port_a",
 			"sortable": true,
 			"class": [
@@ -29,6 +31,7 @@
 		},
 		{
 			"title_i18n": "snmp.snmp_avg_traffic",
+			"description_i18n": "column_descr.snmp_similarity.average_traffic_a",
 			"data_field": "average_traffic_a",
 			"sortable": true,
 			"class": [
@@ -37,6 +40,7 @@
 		},
 		{
 			"title_i18n": "snmp.snmp_device",
+			"description_i18n": "column_descr.snmp_similarity.device_b",
 			"data_field": "device_b",
 			"sortable": true,
 			"class": [
@@ -45,6 +49,7 @@
 		},
 		{
 			"title_i18n": "snmp.ifindex",
+			"description_i18n": "column_descr.snmp_similarity.port_b",
 			"data_field": "port_b",
 			"sortable": true,
 			"class": [
@@ -53,6 +58,7 @@
 		},
 		{
 			"title_i18n": "snmp.snmp_avg_traffic",
+			"description_i18n": "column_descr.snmp_similarity.average_traffic_b",
 			"data_field": "average_traffic_b",
 			"sortable": true,
 			"class": [
@@ -61,6 +67,7 @@
 		},
 		{
 			"title_i18n": "snmp.similarity",
+			"description_i18n": "column_descr.snmp_similarity.similarity",
 			"data_field": "similarity",
 			"sortable": true,
 			"class": [

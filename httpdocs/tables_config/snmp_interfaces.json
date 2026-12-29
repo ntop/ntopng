@@ -35,6 +35,7 @@
 		},
 		{
 			"title_i18n": "snmp.snmp_device",
+			"description_i18n": "column_descr.snmp_interfaces.device_name",
 			"data_field": "device_name",
 			"sortable": true,
 			"min-width" : "145px",
@@ -44,6 +45,7 @@
 		},
 		{
 			"title_i18n": "snmp.ifName",
+			"description_i18n": "column_descr.snmp_interfaces.interface_name",
 			"data_field": "interface_name",
 			"min-width" : "155px",
 			"sortable": true,
@@ -53,6 +55,7 @@
 		},
 		{
 			"title_i18n": "snmp.interface_alias",
+			"description_i18n": "column_descr.snmp_interfaces.alias",
 			"data_field": "alias",
 			"min-width" : "100px",
 			"sortable": true,
@@ -62,6 +65,7 @@
 		},
 		{
 			"title_i18n": "snmp.interface_ip",
+			"description_i18n": "column_descr.snmp_interfaces.ip_addr",
 			"data_field": "ip_addr",
 			"min-width" : "145px",
 			"sortable": true,
@@ -71,6 +75,7 @@
 		},
         {
 			"title_i18n": "snmp.interface_role",
+			"description_i18n": "column_descr.snmp_interfaces.role",
 			"data_field": "role",
 			"min-width" : "100px",
 			"sortable": true,
@@ -80,6 +85,7 @@
 		},
 		{
 			"title_i18n": "snmp.in_bytes",
+			"description_i18n": "column_descr.common.port_in_bytes",
 			"data_field": "in_bytes",
 			"min-width" : "100px",
 			"sortable": true,
@@ -90,6 +96,7 @@
 		},
 		{
 			"title_i18n": "snmp.out_bytes",
+			"description_i18n": "column_descr.common.port_out_bytes",
 			"data_field": "out_bytes",
 			"min-width" : "110px",
 			"sortable": true,
@@ -100,6 +107,7 @@
 		},
 		{
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.snmp_interfaces.throughput",
 			"min-width" : "125px",
 			"data_field": "throughput",
 			"sortable": true,
@@ -110,6 +118,7 @@
 		},
 		{
 			"title_i18n": "vlan",
+			"description_i18n": "column_descr.snmp_interfaces.vlan",
 			"data_field": "vlan",
 			"min-width" : "80px",
 			"sortable": true,
@@ -120,6 +129,7 @@
 		},
 		{
 			"title_i18n": "admin_status_short",
+			"description_i18n": "column_descr.snmp_interfaces.admin_status",
 			"data_field": "admin_status",
 			"min-width" : "100px",
 			"sortable": true,
@@ -130,6 +140,7 @@
 		},
 		{
 			"title_i18n": "interface_status_short",
+			"description_i18n": "column_descr.snmp_interfaces.status",
 			"data_field": "status",
 			"min-width" : "100px",
 			"sortable": true,
@@ -140,6 +151,7 @@
 		},
 		{
 			"title_i18n": "duplexstatus",
+			"description_i18n": "column_descr.snmp_interfaces.duplex_status",
 			"data_field": "duplex_status",
 			"min-width" : "145px",
 			"sortable": true,
@@ -150,6 +162,7 @@
 		},
 		{
 			"title_i18n": "snmp.port_macs_short",
+			"description_i18n": "column_descr.snmp_interfaces.num_macs",
 			"data_field": "num_macs",
 			"min-width" : "80px",
 			"sortable": true,
@@ -160,6 +173,7 @@
 		},
 		{
 			"title_i18n": "snmp.in_discards",
+			"description_i18n": "column_descr.snmp_interfaces.in_discards",
 			"data_field": "in_discards",
 			"min-width" : "120px",
 			"sortable": true,
@@ -170,6 +184,7 @@
 		},
 		{
 			"title_i18n": "snmp.in_errors",
+			"description_i18n": "column_descr.common.port_errors_in",
 			"min-width" : "100px",
 			"data_field": "in_errors",
 			"sortable": true,
@@ -180,6 +195,7 @@
 		},
 		{
 			"title_i18n": "snmp.out_errors",
+			"description_i18n": "column_descr.common.port_errors_out",
 			"min-width" : "100px",
 			"data_field": "out_errors",
 			"sortable": true,
@@ -190,6 +206,7 @@
 		},
 		{
 			"title_i18n": "interface_uplink_speed",
+			"description_i18n": "column_descr.snmp_interfaces.uplink_speed",
 			"data_field": "uplink_speed",
 			"min-width" : "135px",
 			"sortable": true,
@@ -200,6 +217,7 @@
 		},
 		{
 			"title_i18n": "interface_downlink_speed",
+			"description_i18n": "column_descr.snmp_interfaces.downlink_speed",
 			"data_field": "downlink_speed",
 			"min-width" : "160px",
 			"sortable": true,
@@ -210,6 +228,7 @@
 		},
 		{
 			"title_i18n": "downlink_usage",
+			"description_i18n": "column_descr.snmp_interfaces.last_in_usage",
 			"data_field": "last_in_usage",
 			"min-width" : "135px",
 			"sortable": true,
@@ -220,6 +239,7 @@
 		},
 		{
 			"title_i18n": "uplink_usage",
+			"description_i18n": "column_descr.snmp_interfaces.last_out_usage",
 			"min-width" : "140px",
 			"data_field": "last_out_usage",
 			"sortable": true,
@@ -230,6 +250,7 @@
 		},
 		{
 			"title_i18n": "snmp.last_change",
+			"description_i18n": "column_descr.snmp_interfaces.last_change",
 			"data_field": "last_change",
 			"sortable": true,
 			"min-width" : "125px",

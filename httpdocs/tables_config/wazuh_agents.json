@@ -14,6 +14,7 @@
 	"columns": [
 		{
 			"title_i18n": "wazuh_alert_config.agent_name",
+			"description_i18n": "column_descr.common.wazuh_agent",
 			"data_field": "agent_name",
 			"sortable": true,
 			"min-width": "160px",
@@ -21,6 +22,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.agent_ip",
+			"description_i18n": "column_descr.common.wazuh_ip",
 			"data_field": "ip",
 			"sortable": true,
 			"min-width": "120px",
@@ -28,6 +30,7 @@
 		},
 		{
 			"title_i18n": "security_sources.band.critical",
+			"description_i18n": "column_descr.wazuh_agents.critical",
 			"data_field": "critical",
 			"sortable": true,
 			"min-width": "90px",
@@ -35,6 +38,7 @@
 		},
 		{
 			"title_i18n": "security_sources.band.high",
+			"description_i18n": "column_descr.wazuh_agents.high",
 			"data_field": "high",
 			"sortable": true,
 			"min-width": "90px",
@@ -42,6 +46,7 @@
 		},
 		{
 			"title_i18n": "security_sources.col.critical_cves",
+			"description_i18n": "column_descr.wazuh_agents.critical_cves",
 			"data_field": "critical_cves",
 			"sortable": false,
 			"min-width": "110px",
@@ -49,6 +54,7 @@
 		},
 		{
 			"title_i18n": "security_sources.col.high_cves",
+			"description_i18n": "column_descr.wazuh_agents.high_cves",
 			"data_field": "high_cves",
 			"sortable": false,
 			"min-width": "110px",
@@ -56,6 +62,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.alerts",
+			"description_i18n": "column_descr.wazuh_agents.alerts",
 			"data_field": "alerts",
 			"sortable": true,
 			"min-width": "90px",
@@ -63,6 +70,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.overview.max_level",
+			"description_i18n": "column_descr.wazuh_agents.max_level",
 			"data_field": "max_level",
 			"sortable": true,
 			"min-width": "180px",
@@ -70,6 +78,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.overview.last_alert",
+			"description_i18n": "column_descr.wazuh_agents.last_alert",
 			"data_field": "last_alert",
 			"sortable": true,
 			"min-width": "150px",

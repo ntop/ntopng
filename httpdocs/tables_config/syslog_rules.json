@@ -39,6 +39,7 @@
 		},
 		{
 			"title_i18n": "syslog_rules.enabled",
+			"description_i18n": "column_descr.syslog_rules.enabled",
 			"data_field": "enabled",
 			"sortable": true,
 			"min-width": "80px",
@@ -46,6 +47,7 @@
 		},
 		{
 			"title_i18n": "syslog_rules.severity",
+			"description_i18n": "column_descr.syslog_rules.min_severity",
 			"data_field": "min_severity",
 			"sortable": true,
 			"min-width": "120px",
@@ -53,6 +55,7 @@
 		},
 		{
 			"title_i18n": "syslog_rules.discard",
+			"description_i18n": "column_descr.syslog_rules.discard",
 			"data_field": "discard",
 			"sortable": true,
 			"min-width": "80px",
@@ -60,6 +63,7 @@
 		},
 		{
 			"title_i18n": "syslog_rules.source",
+			"description_i18n": "column_descr.syslog_rules.source",
 			"data_field": "source",
 			"sortable": true,
 			"min-width": "150px",
@@ -67,6 +71,7 @@
 		},
 		{
 			"title_i18n": "syslog_rules.pattern",
+			"description_i18n": "column_descr.syslog_rules.pattern",
 			"data_field": "pattern",
 			"sortable": true,
 			"min-width": "220px",
@@ -74,6 +79,7 @@
 		},
 		{
 			"title_i18n": "comment",
+			"description_i18n": "column_descr.common.comment",
 			"data_field": "comment",
 			"sortable": true,
 			"min-width": "180px",

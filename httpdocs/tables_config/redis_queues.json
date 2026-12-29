@@ -15,6 +15,7 @@
 		{
 			"id": "queue",
 			"title_i18n": "system_stats.redis.queue",
+			"description_i18n": "column_descr.redis_queues.queue",
 			"data_field": "queue_i18n",
 			"sortable": true,
 			"min-width": "200px",
@@ -23,6 +24,7 @@
 		{
 			"id": "iface_name",
 			"title_i18n": "interface_name",
+			"description_i18n": "column_descr.redis_queues.iface_name",
 			"data_field": "iface_name",
 			"sortable": true,
 			"min-width": "200px",
@@ -31,6 +33,7 @@
 		{
 			"id": "redis_key",
 			"title_i18n": "system_stats.redis.redis_key",
+			"description_i18n": "column_descr.redis_queues.redis_key",
 			"data_field": "redis_key",
 			"sortable": true,
 			"min-width": "200px",
@@ -39,6 +42,7 @@
 		{
 			"id": "length",
 			"title_i18n": "system_stats.redis.queue_length",
+			"description_i18n": "column_descr.redis_queues.length",
 			"data_field": "length",
 			"sortable": true,
 			"min-width": "100px",
@@ -47,6 +51,7 @@
 		{
 			"id": "max_length",
 			"title_i18n": "system_stats.redis.queue_max_length",
+			"description_i18n": "column_descr.redis_queues.max_length",
 			"data_field": "max_length",
 			"sortable": true,
 			"min-width": "100px",
@@ -55,6 +60,7 @@
 		{
 			"id": "fill_pct",
 			"title_i18n": "system_stats.redis.queue_fill_pct",
+			"description_i18n": "column_descr.redis_queues.fill_pct",
 			"data_field": "fill_pct",
 			"sortable": true,
 			"min-width": "100px",

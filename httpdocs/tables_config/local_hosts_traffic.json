@@ -14,6 +14,7 @@
         {
             "id": "ip_address",
             "title_i18n": "ip_address",
+            "description_i18n": "column_descr.local_hosts_report.ip",
             "data_field": "host",
             "sortable": true,
             "class": [
@@ -23,6 +24,7 @@
         {
             "id": "name",
             "title_i18n": "name",
+            "description_i18n": "column_descr.local_hosts_report.name",
             "data_field": "name",
             "sortable": true,
             "class": [
@@ -32,6 +34,7 @@
         {
             "id": "local_traffic",
             "title_i18n": "local_traffic",
+            "description_i18n": "column_descr.local_hosts_report.local_traffic",
             "data_field": "local_traffic",
             "sortable": true,
             "class": [
@@ -42,6 +45,7 @@
         {
             "id": "remote_traffic",
             "title_i18n": "remote_traffic",
+            "description_i18n": "column_descr.local_hosts_report.remote_traffic",
             "data_field": "remote_traffic",
             "sortable": true,
             "class": [
@@ -52,6 +56,7 @@
         {
             "id": "total_traffic",
             "title_i18n": "total_traffic",
+            "description_i18n": "column_descr.local_hosts_report.total_traffic",
             "data_field": "total_traffic",
             "sortable": true,
             "class": [

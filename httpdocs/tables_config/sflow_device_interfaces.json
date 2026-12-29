@@ -41,6 +41,7 @@
 		{
 			"id": "ifindex",
 			"title_i18n": "flow_devices.snmp_ifindex",
+			"description_i18n": "column_descr.sflow.ifindex",
 			"data_field": "ifindex",
 			"sortable": true,
 			"class": [
@@ -50,6 +51,7 @@
 		{
 			"id": "name",
 			"title_i18n": "flow_devices.snmp_ifname",
+			"description_i18n": "column_descr.sflow.name",
 			"data_field": "name",
 			"sortable": true,
 			"class": [
@@ -59,6 +61,7 @@
 		{
 			"id": "iftype",
 			"title_i18n": "processes_stats.type",
+			"description_i18n": "column_descr.sflow.iftype",
 			"data_field": "iftype",
 			"sortable": true,
 			"class": [
@@ -68,6 +71,7 @@
 		{
 			"id": "speed",
 			"title_i18n": "speed",
+			"description_i18n": "column_descr.sflow.speed",
 			"data_field": "speed",
 			"sortable": true,
 			"class": [
@@ -78,6 +82,7 @@
 		{
 			"id": "full_duplex",
 			"title_i18n": "flow_devices.duplex",
+			"description_i18n": "column_descr.sflow.full_duplex",
 			"data_field": "full_duplex",
 			"sortable": true,
 			"class": [
@@ -87,6 +92,7 @@
 		{
 			"id": "is_up",
 			"title_i18n": "status",
+			"description_i18n": "column_descr.sflow.is_up",
 			"data_field": "is_up",
 			"sortable": true,
 			"class": [
@@ -96,6 +102,7 @@
 		{
 			"id": "promisc",
 			"title_i18n": "flow_devices.promisc",
+			"description_i18n": "column_descr.sflow.promisc",
 			"data_field": "promisc",
 			"sortable": true,
 			"class": [
@@ -105,6 +112,7 @@
 		{
 			"id": "in_bytes",
 			"title_i18n": "snmp.in_bytes",
+			"description_i18n": "column_descr.common.port_in_bytes",
 			"data_field": "in_bytes",
 			"sortable": true,
 			"class": [
@@ -115,6 +123,7 @@
 		{
 			"id": "out_bytes",
 			"title_i18n": "snmp.out_bytes",
+			"description_i18n": "column_descr.common.port_out_bytes",
 			"data_field": "out_bytes",
 			"sortable": true,
 			"class": [
@@ -125,6 +134,7 @@
 		{
 			"id": "in_errors",
 			"title_i18n": "flow_devices.in_errors",
+			"description_i18n": "column_descr.common.port_errors_in",
 			"data_field": "in_errors",
 			"sortable": true,
 			"class": [
@@ -135,6 +145,7 @@
 		{
 			"id": "out_errors",
 			"title_i18n": "flow_devices.out_errors",
+			"description_i18n": "column_descr.common.port_errors_out",
 			"data_field": "out_errors",
 			"sortable": true,
 			"class": [
@@ -145,6 +156,7 @@
 		{
 			"id": "ratio",
 			"title_i18n": "flow_devices.sflow_snmp_ratio",
+			"description_i18n": "column_descr.sflow.ratio",
 			"data_field": "ratio",
 			"sortable": true,
 			"class": [

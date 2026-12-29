@@ -28,6 +28,7 @@
 	},
 	{
 	    "title_i18n": "show_alerts.alert_datetime",
+	    "description_i18n": "column_descr.alert.tstamp",
 	    "data_field": "tstamp",
 		 "min-width" : "115px",
 	    "sortable": true,
@@ -36,6 +37,7 @@
 	},
 	{
 	    "title_i18n": "score",
+	    "description_i18n": "column_descr.alert.score",
 	    "data_field": "score",
 		 "min-width" : "80px",
 	    "sortable": true,
@@ -44,6 +46,7 @@
 	},
 	{
 	    "title_i18n": "db_search.alert_category",
+	    "description_i18n": "column_descr.alert.alert_category",
 	    "data_field": "alert_category",
 	    "sortable": true,
 		 "min-width" : "103px",
@@ -52,6 +55,7 @@
 	},
 	{
 		"title_i18n": "alerts_dashboard.alert",
+		"description_i18n": "column_descr.alert.msg",
 	    "data_field": "msg",
 	    "sortable": false,
 		"min-width" : "155px",
@@ -60,6 +64,7 @@
 	},
 	{
 		"title_i18n": "host_details.host",
+		"description_i18n": "column_descr.alert.ip",
 	    "data_field": "ip",
 	    "sortable": false,
 		"min-width" : "155px",
@@ -68,6 +73,7 @@
 	},
 	{
 		"title_i18n": "description",
+		"description_i18n": "column_descr.alert.description",
 	    "data_field": "description",
 	    "sortable": false,
 		"min-width" : "200px",
@@ -75,6 +81,7 @@
 	},
 	{
 		"title_i18n": "tags_page.tags",
+		"description_i18n": "column_descr.alert.tags",
 	    "data_field": "tags",
 	    "render_type": "formatTagBadges",
 	    "sortable": false,
@@ -83,6 +90,7 @@
 	},
 	{
 		"title_i18n": "mitre.mitre_id",
+		"description_i18n": "column_descr.alert.mitre_id",
 	    "data_field": "mitre_data",
 		"render_type": "formatMitreId",
 	    "sortable": false,
@@ -91,6 +99,7 @@
 	},
 	{
 		"title_i18n": "mitre.mitre_tactic",
+		"description_i18n": "column_descr.alert.mitre_tactic",
 	    "data_field": "mitre_data",
 		"render_type": "formatMitreTactic",
 	    "sortable": false,
@@ -99,6 +108,7 @@
 	},
 	{
 		"title_i18n": "mitre.mitre_technique",
+		"description_i18n": "column_descr.alert.mitre_technique",
 	    "data_field": "mitre_data",
 		"render_type": "formatMitreTechnique",
 	    "sortable": false,
@@ -107,6 +117,7 @@
 	},
 	{
 	    "title_i18n": "db_search.flowfilters.host_pool_id",
+	    "description_i18n": "column_descr.alert.host_pool_id",
 	    "data_field": "host_pool_id",
 	    "sortable": false,
 	    "render_generic": "host_pool_id",
@@ -115,6 +126,7 @@
 	},
 	{
 	    "title_i18n": "db_search.flowfilters.network",
+	    "description_i18n": "column_descr.alert.network",
 	    "data_field": "network",
 	    "sortable": false,
 	    "render_generic": "network",

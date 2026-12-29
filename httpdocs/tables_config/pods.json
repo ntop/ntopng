@@ -48,6 +48,7 @@
 		{
 			"id": "pod",
 			"title_i18n": "containers_stats.pod",
+			"description_i18n": "column_descr.containers.pod",
 			"data_field": "pod",
 			"sortable": true,
 			"class": [
@@ -57,6 +58,7 @@
 		{
 			"id": "num_containers",
 			"title_i18n": "containers_stats.containers",
+			"description_i18n": "column_descr.containers.num_containers",
 			"data_field": "num_containers",
 			"sortable": true,
 			"class": [
@@ -67,6 +69,7 @@
 		{
 			"id": "flows_as_client",
 			"title_i18n": "flows_page.flows_as_client",
+			"description_i18n": "column_descr.containers.flows_as_client",
 			"data_field": "flows_as_client",
 			"sortable": true,
 			"class": [
@@ -77,6 +80,7 @@
 		{
 			"id": "flows_as_server",
 			"title_i18n": "flows_page.flows_as_server",
+			"description_i18n": "column_descr.containers.flows_as_server",
 			"data_field": "flows_as_server",
 			"sortable": true,
 			"class": [
@@ -87,6 +91,7 @@
 		{
 			"id": "rtt_as_client",
 			"title_i18n": "containers_stats.avg_rtt_as_client",
+			"description_i18n": "column_descr.containers.rtt_as_client",
 			"data_field": "rtt_as_client",
 			"sortable": true,
 			"class": [
@@ -97,6 +102,7 @@
 		{
 			"id": "rtt_as_server",
 			"title_i18n": "containers_stats.avg_rtt_as_server",
+			"description_i18n": "column_descr.containers.rtt_as_server",
 			"data_field": "rtt_as_server",
 			"sortable": true,
 			"class": [
@@ -107,6 +113,7 @@
 		{
 			"id": "rtt_variance_as_client",
 			"title_i18n": "containers_stats.avg_rtt_variance_as_client",
+			"description_i18n": "column_descr.containers.rtt_variance_as_client",
 			"data_field": "rtt_variance_as_client",
 			"sortable": true,
 			"class": [
@@ -117,6 +124,7 @@
 		{
 			"id": "rtt_variance_as_server",
 			"title_i18n": "containers_stats.avg_rtt_variance_as_server",
+			"description_i18n": "column_descr.containers.rtt_variance_as_server",
 			"data_field": "rtt_variance_as_server",
 			"sortable": true,
 			"class": [

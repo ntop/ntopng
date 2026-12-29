@@ -14,6 +14,7 @@
 		{
 			"id": "hassh",
 			"title_i18n": "hassh_fingerprint",
+			"description_i18n": "column_descr.host_fingerprints.hassh",
 			"data_field": "hassh",
 			"sortable": true,
 			"class": [
@@ -23,6 +24,7 @@
 		{
 			"id": "is_malicious",
 			"title_i18n": "status",
+			"description_i18n": "column_descr.host_fingerprints.is_malicious",
 			"data_field": "is_malicious",
 			"sortable": true,
 			"class": [
@@ -33,6 +35,7 @@
 		{
 			"id": "app_name",
 			"title_i18n": "app_name",
+			"description_i18n": "column_descr.host_fingerprints.app_name",
 			"data_field": "app_name",
 			"sortable": true,
 			"class": [
@@ -42,6 +45,7 @@
 		{
 			"id": "num_uses",
 			"title_i18n": "num_uses",
+			"description_i18n": "column_descr.host_fingerprints.num_uses",
 			"data_field": "num_uses",
 			"sortable": true,
 			"class": [

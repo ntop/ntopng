@@ -19,7 +19,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.server"
+			"title_i18n": "traffic_model.col.server",
+			"description_i18n": "column_descr.traffic_model.ip"
 		},
 		{
 			"id": "protocols",
@@ -29,7 +30,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.protocols"
+			"title_i18n": "traffic_model.col.protocols",
+			"description_i18n": "column_descr.traffic_model.protocols"
 		},
 		{
 			"id": "days_seen",
@@ -41,7 +43,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.days_active"
+			"title_i18n": "traffic_model.col.days_active",
+			"description_i18n": "column_descr.traffic_model.days_seen"
 		},
 		{
 			"id": "flows",
@@ -53,7 +56,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.flows"
+			"title_i18n": "traffic_model.col.flows",
+			"description_i18n": "column_descr.traffic_model.flows"
 		},
 		{
 			"id": "bytes",
@@ -65,7 +69,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.traffic"
+			"title_i18n": "traffic_model.col.traffic",
+			"description_i18n": "column_descr.traffic_model.bytes"
 		}
 	]
 }

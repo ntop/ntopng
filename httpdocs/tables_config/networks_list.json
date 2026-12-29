@@ -32,6 +32,7 @@
 		{
 			"id": "network_name",
 			"title_i18n": "network_stats.network_name",
+			"description_i18n": "column_descr.networks.network_name",
 			"data_field": "networkName",
 			"sortable": true,
 			"min-width" : "180px",
@@ -42,6 +43,7 @@
 		{
 			"id": "network_cidr",
 			"title_i18n": "network_stats.network_cidr",
+			"description_i18n": "column_descr.networks.network_cidr",
 			"data_field": "networkCIDR",
 			"sortable": true,
 			"min-width" : "180px",
@@ -51,6 +53,7 @@
 		},
 		{
 			"title_i18n": "sites_page.site_name",
+			"description_i18n": "column_descr.networks.site",
 			"data_field": "site",
 			"sortable": true,
 			"min-width" : "120px",
@@ -61,6 +64,7 @@
 		{
 			"id": "hosts",
 			"title_i18n": "hosts",
+			"description_i18n": "column_descr.networks.hosts",
 			"data_field": "hosts",
 			"sortable": true,
 			"min-width" : "120px",
@@ -72,6 +76,7 @@
 		{
 			"id": "score",
 			"title_i18n": "score",
+			"description_i18n": "column_descr.networks.score",
 			"data_field": "score",
 			"min-width" : "90px",
 			"sortable": true,
@@ -83,6 +88,7 @@
 		{
 			"id": "hosts_score_ratio",
 			"title_i18n": "host_score_ratio",
+			"description_i18n": "column_descr.networks.hosts_score_ratio",
 			"data_field": "hostsScoreRatio",
 			"sortable": true,
 			"min-width" : "90px",
@@ -94,6 +100,7 @@
 		{
 			"id": "alerted_flows",
 			"title_i18n": "alerted_flows",
+			"description_i18n": "column_descr.networks.alerted_flows",
 			"data_field": "alertedFlows",
 			"min-width" : "90px",
 			"sortable": true,
@@ -105,6 +112,7 @@
 		{
 			"id": "breakdown",
 			"title_i18n": "breakdown",
+			"description_i18n": "column_descr.common.breakdown",
 			"data_field": "breakdown",
 			"sortable": false,
 			"min-width" : "100px",
@@ -115,6 +123,7 @@
 		},
 		{
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.common.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"min-width" : "110px",
@@ -126,6 +135,7 @@
 		{
 			"id": "traffic",
 			"title_i18n": "traffic",
+			"description_i18n": "column_descr.networks.traffic",
 			"data_field": "traffic",
 			"sortable": true,
 			"min-width" : "110px",

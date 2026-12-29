@@ -19,7 +19,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "security_sources.col.vulnerability"
+			"title_i18n": "security_sources.col.vulnerability",
+			"description_i18n": "column_descr.vulnerabilities.vuln_id"
 		},
 		{
 			"id": "severity",
@@ -29,7 +30,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "security_sources.col.severity"
+			"title_i18n": "security_sources.col.severity",
+			"description_i18n": "column_descr.vulnerabilities.severity"
 		},
 		{
 			"id": "score",
@@ -40,7 +42,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "security_sources.col.score"
+			"title_i18n": "security_sources.col.score",
+			"description_i18n": "column_descr.vulnerabilities.score"
 		},
 		{
 			"id": "fixed_version",
@@ -50,7 +53,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "security_sources.col.fixed_version"
+			"title_i18n": "security_sources.col.fixed_version",
+			"description_i18n": "column_descr.vulnerabilities.fixed_version"
 		},
 		{
 			"id": "published_at",
@@ -60,7 +64,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "security_sources.col.published"
+			"title_i18n": "security_sources.col.published",
+			"description_i18n": "column_descr.vulnerabilities.published_at"
 		},
 		{
 			"id": "detected_at",
@@ -70,7 +75,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "security_sources.col.detected"
+			"title_i18n": "security_sources.col.detected",
+			"description_i18n": "column_descr.vulnerabilities.detected_at"
 		}
 	]
 }

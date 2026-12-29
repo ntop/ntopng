@@ -55,6 +55,7 @@
 		},
 		{
 			"title_i18n": "category",
+			"description_i18n": "column_descr.common.category",
 			"data_field": "category",
 			"sortable": true,
 			"min-width" : "120px",
@@ -64,6 +65,7 @@
 		},
 		{
 			"title_i18n": "applications_list",
+			"description_i18n": "column_descr.top_interface.applications_list",
 			"data_field": "applications_list",
 			"sortable": false,
 			"min-width" : "180px",
@@ -73,6 +75,7 @@
 		},
 		{
 			"title_i18n": "total_bytes",
+			"description_i18n": "column_descr.common.total_bytes",
 			"data_field": "total_bytes",
 			"sortable": true,
 			"min-width" : "90px",
@@ -82,6 +85,7 @@
 		},
 		{
 			"title_i18n": "traffic_labels.bytes_sent",
+			"description_i18n": "column_descr.common.bytes_sent",
 			"data_field": "bytes_sent",
 			"sortable": true,
 			"min-width" : "90px",
@@ -91,6 +95,7 @@
 		},
 		{
 			"title_i18n": "traffic_labels.bytes_rcvd",
+			"description_i18n": "column_descr.common.bytes_rcvd",
 			"data_field": "bytes_rcvd",
 			"sortable": true,
 			"min-width" : "90px",
@@ -100,6 +105,7 @@
 		},
 		{
 			"title_i18n": "percentage",
+			"description_i18n": "column_descr.top_interface.percentage",
 			"data_field": "percentage",
 			"min-width" : "120px",
 			"sortable": false,

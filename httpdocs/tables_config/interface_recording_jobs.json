@@ -55,6 +55,7 @@
 		{
 			"id": "id",
 			"title_i18n": "traffic_recording.job_id",
+			"description_i18n": "column_descr.recording_jobs.id",
 			"data_field": "id",
 			"sortable": true,
 			"class": [
@@ -64,6 +65,7 @@
 		{
 			"id": "time",
 			"title_i18n": "traffic_recording.job_date_time",
+			"description_i18n": "column_descr.recording_jobs.time",
 			"data_field": "time",
 			"sortable": true,
 			"class": [
@@ -73,12 +75,14 @@
 		{
 			"id": "status",
 			"title_i18n": "status",
+			"description_i18n": "column_descr.recording_jobs.status",
 			"data_field": "status",
 			"sortable": true
 		},
 		{
 			"id": "time_from",
 			"title_i18n": "report.begin_date_time",
+			"description_i18n": "column_descr.recording_jobs.time_from",
 			"data_field": "time_from",
 			"sortable": true,
 			"class": [
@@ -88,6 +92,7 @@
 		{
 			"id": "time_to",
 			"title_i18n": "report.end_date_time",
+			"description_i18n": "column_descr.recording_jobs.time_to",
 			"data_field": "time_to",
 			"sortable": true,
 			"class": [
@@ -97,6 +102,7 @@
 		{
 			"id": "filter",
 			"title_i18n": "traffic_recording.filter_bpf",
+			"description_i18n": "column_descr.recording_jobs.filter",
 			"data_field": "filter",
 			"sortable": false,
 			"class": [
@@ -106,6 +112,7 @@
 		{
 			"id": "extracted_pkts",
 			"title_i18n": "packets",
+			"description_i18n": "column_descr.recording_jobs.extracted_pkts",
 			"data_field": "extracted_pkts",
 			"sortable": true,
 			"class": [
@@ -116,6 +123,7 @@
 		{
 			"id": "extracted_bytes",
 			"title_i18n": "bytes",
+			"description_i18n": "column_descr.recording_jobs.extracted_bytes",
 			"data_field": "extracted_bytes",
 			"sortable": true,
 			"class": [

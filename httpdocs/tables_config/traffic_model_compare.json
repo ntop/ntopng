@@ -19,7 +19,8 @@
 			"class": [
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.server"
+			"title_i18n": "traffic_model.col.server",
+			"description_i18n": "column_descr.traffic_model.ip"
 		},
 		{
 			"id": "status",
@@ -30,7 +31,8 @@
 				"text-center",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.status"
+			"title_i18n": "traffic_model.col.status",
+			"description_i18n": "column_descr.traffic_model.compare_status"
 		},
 		{
 			"id": "flows_new",
@@ -41,7 +43,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.flows"
+			"title_i18n": "traffic_model.col.flows",
+			"description_i18n": "column_descr.traffic_model.flows_new"
 		},
 		{
 			"id": "flows_old",
@@ -53,7 +56,8 @@
 				"text-end",
 				"text-nowrap"
 			],
-			"title_i18n": "traffic_model.col.flows_compared"
+			"title_i18n": "traffic_model.col.flows_compared",
+			"description_i18n": "column_descr.traffic_model.flows_old"
 		}
 	]
 }

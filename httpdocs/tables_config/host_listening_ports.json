@@ -14,6 +14,7 @@
 		{
 			"id": "port",
 			"title_i18n": "listening_ports_page.col.port",
+			"description_i18n": "column_descr.host_listening_ports.port",
 			"data_field": "port",
 			"sortable": true,
 			"min-width": "110px",
@@ -24,6 +25,7 @@
 		{
 			"id": "l4proto",
 			"title_i18n": "listening_ports_page.col.protocol",
+			"description_i18n": "column_descr.host_listening_ports.l4proto",
 			"data_field": "l4proto",
 			"sortable": true,
 			"min-width": "130px",
@@ -34,6 +36,7 @@
 		{
 			"id": "bind_addresses",
 			"title_i18n": "listening_ports_page.col.address",
+			"description_i18n": "column_descr.host_listening_ports.bind_addresses",
 			"data_field": "bind_addresses",
 			"sortable": true,
 			"min-width": "170px",
@@ -44,6 +47,7 @@
 		{
 			"id": "application",
 			"title_i18n": "listening_ports_page.col.application",
+			"description_i18n": "column_descr.host_listening_ports.application",
 			"data_field": "application",
 			"sortable": true,
 			"min-width": "120px",
@@ -54,6 +58,7 @@
 		{
 			"id": "processes",
 			"title_i18n": "listening_ports_page.col.process",
+			"description_i18n": "column_descr.host_listening_ports.processes",
 			"data_field": "processes",
 			"sortable": true,
 			"min-width": "170px",
@@ -64,6 +69,7 @@
 		{
 			"id": "package",
 			"title_i18n": "listening_ports_page.col.package",
+			"description_i18n": "column_descr.host_listening_ports.package",
 			"data_field": "package",
 			"sortable": true,
 			"min-width": "140px",
@@ -74,6 +80,7 @@
 		{
 			"id": "vulnerability",
 			"title_i18n": "listening_ports_page.col.vulnerabilities",
+			"description_i18n": "column_descr.host_listening_ports.vulnerability",
 			"data_field": "vulnerability",
 			"sortable": true,
 			"min-width": "280px",
@@ -84,6 +91,7 @@
 		{
 			"id": "sources",
 			"title_i18n": "listening_ports_page.col.sources",
+			"description_i18n": "column_descr.host_listening_ports.sources",
 			"data_field": "sources",
 			"sortable": false,
 			"min-width": "150px",
@@ -94,6 +102,7 @@
 		{
 			"id": "last_seen",
 			"title_i18n": "listening_ports_page.col.last_seen",
+			"description_i18n": "column_descr.host_listening_ports.last_seen",
 			"data_field": "last_seen",
 			"sortable": true,
 			"min-width": "170px",
@@ -104,6 +113,7 @@
 		{
 			"id": "clients",
 			"title_i18n": "listening_ports_page.col.clients",
+			"description_i18n": "column_descr.host_listening_ports.clients",
 			"data_field": "clients",
 			"sortable": true,
 			"min-width": "90px",
@@ -127,6 +137,7 @@
 		{
 			"id": "flows",
 			"title_i18n": "listening_ports_page.col.flows",
+			"description_i18n": "column_descr.host_listening_ports.flows",
 			"data_field": "flows",
 			"sortable": true,
 			"min-width": "90px",
@@ -138,6 +149,7 @@
 		{
 			"id": "bytes",
 			"title_i18n": "listening_ports_page.col.traffic",
+			"description_i18n": "column_descr.host_listening_ports.bytes",
 			"data_field": "bytes",
 			"sortable": true,
 			"min-width": "100px",

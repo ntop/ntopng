@@ -92,6 +92,7 @@
 		{
 			"id": "severity",
 			"title_i18n": "issues.col.severity",
+			"description_i18n": "column_descr.issues.severity",
 			"data_field": "severity",
 			"sortable": true,
 			"class": [
@@ -103,6 +104,7 @@
 		{
 			"id": "issue_id",
 			"title_i18n": "issues.col.issue_id",
+			"description_i18n": "column_descr.issues.issue_id",
 			"data_field": "issue_id",
 			"sortable": true,
 			"class": [
@@ -114,6 +116,7 @@
 		{
 			"id": "alert_id",
 			"title_i18n": "issues.col.alert_id",
+			"description_i18n": "column_descr.issues.alert_id",
 			"data_field": "alert",
 			"sortable": true,
 			"class": [
@@ -124,6 +127,7 @@
 		{
 			"id": "entity_val",
 			"title_i18n": "issues.col.entity_val",
+			"description_i18n": "column_descr.issues.entity_val",
 			"data_field": "entity",
 			"sortable": true,
 			"class": [
@@ -134,6 +138,7 @@
 		{
 			"id": "tags",
 			"title_i18n": "issues.col.tags",
+			"description_i18n": "column_descr.issues.tags",
 			"data_field": "tags",
 			"sortable": false,
 			"class": [
@@ -144,6 +149,7 @@
 		{
 			"id": "status",
 			"title_i18n": "issues.col.status",
+			"description_i18n": "column_descr.issues.status",
 			"data_field": "status",
 			"sortable": false,
 			"class": [
@@ -154,6 +160,7 @@
 		{
 			"id": "first_seen",
 			"title_i18n": "issues.col.first_seen",
+			"description_i18n": "column_descr.issues.first_seen",
 			"data_field": "first_seen",
 			"sortable": true,
 			"class": [
@@ -164,6 +171,7 @@
 		{
 			"id": "last_seen",
 			"title_i18n": "issues.col.last_seen",
+			"description_i18n": "column_descr.issues.last_seen",
 			"data_field": "last_seen",
 			"sortable": true,
 			"class": [
@@ -174,6 +182,7 @@
 		{
 			"id": "duration",
 			"title_i18n": "issues.col.duration",
+			"description_i18n": "column_descr.issues.duration",
 			"data_field": "duration",
 			"sortable": false,
 			"class": [
@@ -185,6 +194,7 @@
 		{
 			"id": "interfaces",
 			"title_i18n": "issues.col.interfaces",
+			"description_i18n": "column_descr.issues.interfaces",
 			"data_field": "interfaces",
 			"sortable": false,
 			"class": [
@@ -195,6 +205,7 @@
 		{
 			"id": "signal_count",
 			"title_i18n": "issues.col.signal_count",
+			"description_i18n": "column_descr.issues.signal_count",
 			"data_field": "signal_count",
 			"sortable": true,
 			"class": [
@@ -207,6 +218,7 @@
 		{
 			"id": "total_score",
 			"title_i18n": "issues.col.score",
+			"description_i18n": "column_descr.issues.total_score",
 			"data_field": "total_score",
 			"sortable": true,
 			"class": [
@@ -219,6 +231,7 @@
 		{
 			"id": "peers_count",
 			"title_i18n": "issues.col.peers_count",
+			"description_i18n": "column_descr.issues.peers_count",
 			"data_field": "peers_count",
 			"sortable": true,
 			"class": [
@@ -231,6 +244,7 @@
 		{
 			"id": "assignee",
 			"title_i18n": "issues.col.assignee",
+			"description_i18n": "column_descr.issues.assignee",
 			"data_field": "assignee",
 			"sortable": false,
 			"class": [

@@ -43,6 +43,7 @@
 		{
 			"id": "mac_address",
 			"title_i18n": "edit_check.device",
+			"description_i18n": "column_descr.device_exclusions.mac_address",
 			"data_field": "mac",
 			"sortable": true,
 			"class": [
@@ -52,6 +53,7 @@
 		{
 			"id": "last_ip",
 			"title_i18n": "ip_address",
+			"description_i18n": "column_descr.device_exclusions.last_ip",
 			"data_field": "ip",
 			"sortable": true,
 			"class": [
@@ -61,6 +63,7 @@
 		{
 			"id": "manufacturer",
 			"title_i18n": "mac_stats.manufacturer",
+			"description_i18n": "column_descr.common.manufacturer",
 			"data_field": "manufacturer",
 			"sortable": true,
 			"class": [
@@ -70,6 +73,7 @@
 		{
 			"id": "first_seen",
 			"title_i18n": "first_seen",
+			"description_i18n": "column_descr.device_exclusions.first_seen",
 			"data_field": "first_seen",
 			"sortable": true,
 			"class": [
@@ -80,6 +84,7 @@
 		{
 			"id": "last_seen",
 			"title_i18n": "last_seen",
+			"description_i18n": "column_descr.device_exclusions.last_seen",
 			"data_field": "last_seen",
 			"sortable": true,
 			"class": [
@@ -90,6 +95,7 @@
 		{
 			"id": "status",
 			"title_i18n": "edit_check.device_status",
+			"description_i18n": "column_descr.device_exclusions.status",
 			"data_field": "status",
 			"sortable": false,
 			"class": [
@@ -100,6 +106,7 @@
 		{
 			"id": "trigger_alert",
 			"title_i18n": "edit_check.trigger_alert",
+			"description_i18n": "column_descr.device_exclusions.trigger_alert",
 			"data_field": "trigger_alert",
 			"sortable": false,
 			"class": [

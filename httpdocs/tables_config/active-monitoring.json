@@ -50,6 +50,7 @@
 		},
 		{
 			"title_i18n": "active_monitoring_page.target",
+			"description_i18n": "column_descr.active_monitoring.target",
 			"data_field": "target",
 			"sortable": true,
 			"min-width": "180px",
@@ -59,6 +60,7 @@
 		},
 		{
 			"title_i18n": "active_monitoring_page.last_ip",
+			"description_i18n": "column_descr.active_monitoring.ip_address",
 			"data_field": "ip_address",
 			"sortable": true,
 			"min-width": "120px",
@@ -68,6 +70,7 @@
 		},
 		{
 			"title_i18n": "active_monitoring_page.measurement_type",
+			"description_i18n": "column_descr.active_monitoring.measurement_type",
 			"data_field": "measurement_type",
 			"sortable": true,
 			"min-width": "120px",
@@ -77,6 +80,7 @@
 		},
 		{
 			"title_i18n": "active_monitoring_page.threshold",
+			"description_i18n": "column_descr.active_monitoring.threshold",
 			"data_field": "threshold",
 			"sortable": true,
 			"min-width": "90px",
@@ -87,6 +91,7 @@
 		},
 		{
 			"title_i18n": "active_monitoring_page.last_24_hours",
+			"description_i18n": "column_descr.active_monitoring.hourly_stats",
 			"data_field": "hourly_stats",
 			"sortable": false,
 			"min-width": "180px",
@@ -97,6 +102,7 @@
 		},
 		{
 			"title_i18n": "active_monitoring_page.last_measurement",
+			"description_i18n": "column_descr.active_monitoring.last_measurement_time",
 			"data_field": "last_measurement_time",
 			"sortable": true,
 			"min-width": "90px",
@@ -107,6 +113,7 @@
 		},
 		{
 			"title_i18n": "active_monitoring_page.measurement_value",
+			"description_i18n": "column_descr.active_monitoring.measurement_value",
 			"data_field": "measurement_value",
 			"sortable": true,
 			"min-width": "90px",
@@ -117,6 +124,7 @@
 		},
 		{
 			"title_i18n": "active_monitoring_page.rtt_vs_jitter",
+			"description_i18n": "column_descr.active_monitoring.extra_measurements",
 			"data_field": "extra_measurements",
 			"sortable": false,
 			"min-width": "90px",

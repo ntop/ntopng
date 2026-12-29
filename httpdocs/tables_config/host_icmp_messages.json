@@ -36,6 +36,7 @@
 		{
 			"id": "message",
 			"title_i18n": "icmp_page.icmp_message",
+			"description_i18n": "column_descr.host_icmp.message",
 			"data_field": "message",
 			"sortable": true,
 			"class": [
@@ -45,6 +46,7 @@
 		{
 			"id": "version",
 			"title_i18n": "icmp_page.icmp_version",
+			"description_i18n": "column_descr.host_icmp.version",
 			"data_field": "version",
 			"sortable": true,
 			"class": [
@@ -54,6 +56,7 @@
 		{
 			"id": "type",
 			"title_i18n": "icmp_page.icmp_type",
+			"description_i18n": "column_descr.host_icmp.type",
 			"data_field": "type",
 			"sortable": true,
 			"class": [
@@ -64,6 +67,7 @@
 		{
 			"id": "code_label",
 			"title_i18n": "icmp_page.icmp_code",
+			"description_i18n": "column_descr.host_icmp.code_label",
 			"data_field": "code_label",
 			"sortable": true,
 			"class": [
@@ -73,6 +77,7 @@
 		{
 			"id": "sent",
 			"title_i18n": "host_details.sent",
+			"description_i18n": "column_descr.host_icmp.sent",
 			"data_field": "sent",
 			"sortable": true,
 			"class": [
@@ -83,6 +88,7 @@
 		{
 			"id": "rcvd",
 			"title_i18n": "host_details.rcvd",
+			"description_i18n": "column_descr.host_icmp.rcvd",
 			"data_field": "rcvd",
 			"sortable": true,
 			"class": [
@@ -93,6 +99,7 @@
 		{
 			"id": "breakdown",
 			"title_i18n": "host_details.breakdown",
+			"description_i18n": "column_descr.host_icmp.breakdown",
 			"data_field": "breakdown",
 			"sortable": false,
 			"class": [
@@ -103,6 +110,7 @@
 		{
 			"id": "total",
 			"title_i18n": "total",
+			"description_i18n": "column_descr.host_icmp.total",
 			"data_field": "total",
 			"sortable": true,
 			"class": [
@@ -113,6 +121,7 @@
 		{
 			"id": "last_sent_peer",
 			"title_i18n": "icmp_page.last_sent_peer",
+			"description_i18n": "column_descr.host_icmp.last_sent_peer",
 			"data_field": "last_sent_peer",
 			"sortable": true,
 			"class": [
@@ -122,6 +131,7 @@
 		{
 			"id": "last_rcvd_peer",
 			"title_i18n": "icmp_page.last_rcvd_peer",
+			"description_i18n": "column_descr.host_icmp.last_rcvd_peer",
 			"data_field": "last_rcvd_peer",
 			"sortable": true,
 			"class": [

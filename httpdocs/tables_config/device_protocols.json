@@ -15,6 +15,7 @@
 			"id": "name",
 			"data_field": "name",
 			"title_i18n": "application",
+			"description_i18n": "column_descr.common.l7_application",
 			"sortable": true,
 			"min-width": "200px"
 		},
@@ -22,6 +23,7 @@
 			"id": "category",
 			"data_field": "category",
 			"title_i18n": "category",
+			"description_i18n": "column_descr.common.category",
 			"sortable": true,
 			"min-width": "150px"
 		},
@@ -29,6 +31,7 @@
 			"id": "client_policy",
 			"data_field": "client_policy",
 			"title_i18n": "users.client_policy",
+			"description_i18n": "column_descr.device_protocols.client_policy",
 			"sortable": false,
 			"class": ["text-center"],
 			"min-width": "200px"
@@ -37,6 +40,7 @@
 			"id": "server_policy",
 			"data_field": "server_policy",
 			"title_i18n": "users.server_policy",
+			"description_i18n": "column_descr.device_protocols.server_policy",
 			"sortable": false,
 			"class": ["text-center"],
 			"min-width": "200px"

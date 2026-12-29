@@ -50,6 +50,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.ntopng_interface",
+			"description_i18n": "column_descr.flow_historical.ntopng_interface",
 			"data_field": "ntopng_interface",
 			"min-width": "100px",
 			"sortable": true,
@@ -60,6 +61,7 @@
 		},
 		{
 			"title_i18n": "db_search.first_seen",
+			"description_i18n": "db_search.flowfilters_descr.first_seen",
 			"data_field": "first_seen",
 			"min-width": "90px",
 			"sortable": true,
@@ -69,6 +71,7 @@
 		},
 		{
 			"title_i18n": "db_search.last_seen",
+			"description_i18n": "db_search.flowfilters_descr.last_seen",
 			"data_field": "last_seen",
 			"min-width": "90px",
 			"sortable": true,
@@ -78,6 +81,7 @@
 		},
 		{
 			"title_i18n": "db_search.duration",
+			"description_i18n": "db_search.flowfilters_descr.duration",
 			"data_field": "DURATION",
 			"min-width": "90px",
 			"sortable": true,
@@ -87,6 +91,7 @@
 		},
 		{
 			"title_i18n": "db_search.l4proto",
+			"description_i18n": "db_search.flowfilters_descr.l4proto",
 			"data_field": "l4proto",
 			"min-width": "95px",
 			"sortable": true,
@@ -96,6 +101,7 @@
 		},
 		{
 			"title_i18n": "db_search.l7proto",
+			"description_i18n": "db_search.flowfilters_descr.l7proto",
 			"data_field": "l7proto",
 			"min-width": "100px",
 			"sortable": true,
@@ -105,6 +111,7 @@
 		},
 		{
 			"title_i18n": "score",
+			"description_i18n": "db_search.flowfilters_descr.score",
 			"data_field": "score",
 			"render_type": "formatScore",
 			"min-width": "70px",
@@ -116,6 +123,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.qoe",
+			"description_i18n": "db_search.flowfilters_descr.qoe_score",
 			"data_field": "qoe_score",
 			"render_type": "formatQoE",
 			"min-width": "70px",
@@ -127,6 +135,7 @@
 		},
 		{
 			"title_i18n": "flow_alerts_filter",
+			"description_i18n": "column_descr.flow_historical.alert_id",
 			"data_field": "alert_id",
 			"min-width": "140px",
 			"sortable": true,
@@ -137,6 +146,7 @@
 		},
 		{
 			"title_i18n": "flow",
+			"description_i18n": "db_search.flowfilters_descr.flow",
 			"data_field": "flow",
 			"min-width": "300px",
 			"auto_max_width": false,
@@ -148,6 +158,7 @@
 		},
 		{
 			"title_i18n": "tags_page.tags",
+			"description_i18n": "column_descr.flow_historical.tags",
 			"data_field": "tags",
 			"render_type": "formatTagBadges",
 			"sortable": false,
@@ -159,6 +170,7 @@
 		},
 		{
 			"title_i18n": "db_search.info",
+			"description_i18n": "db_search.flowfilters_descr.info",
 			"data_field": "info",
 			"min-width": "30px",
 			"sortable": true,
@@ -168,6 +180,7 @@
 		},
 		{
 			"title_i18n": "db_search.vlan_id",
+			"description_i18n": "column_descr.flow_historical.vlan_id",
 			"data_field": "vlan_id",
 			"sortable": true,
 			"min-width": "70px",
@@ -179,6 +192,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.vrf_id",
+			"description_i18n": "db_search.flowfilters_descr.vrf_id",
 			"data_field": "vrf_id",
 			"sortable": true,
 			"min-width": "70px",
@@ -191,6 +205,7 @@
 		},
 		{
 			"title_i18n": "db_search.packets",
+			"description_i18n": "column_descr.flow_historical.packets",
 			"data_field": "packets",
 			"sortable": true,
 			"min-width": "80px",
@@ -202,6 +217,7 @@
 		},
 		{
 			"title_i18n": "db_search.bytes",
+			"description_i18n": "db_search.flowfilters_descr.bytes",
 			"data_field": "bytes",
 			"sortable": true,
 			"min-width": "90px",
@@ -212,6 +228,7 @@
 		},
 		{
 			"title_i18n": "db_search.throughput",
+			"description_i18n": "column_descr.flow_historical.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"min-width": "100px",
@@ -222,6 +239,7 @@
 		},
 		{
 			"title_i18n": "db_search.cli_asn",
+			"description_i18n": "db_search.flowfilters_descr.cli_asn",
 			"data_field": "cli_asn",
 			"min-width": "100px",
 			"sortable": true,
@@ -231,6 +249,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.src_peer_asn",
+			"description_i18n": "column_descr.flow_historical.src_peer_asn",
 			"data_field": "src_peer_asn",
 			"min-width": "100px",
 			"sortable": true,
@@ -240,6 +259,7 @@
 		},
 		{
 			"title_i18n": "db_search.srv_asn",
+			"description_i18n": "db_search.flowfilters_descr.srv_asn",
 			"data_field": "srv_asn",
 			"min-width": "100px",
 			"sortable": true,
@@ -249,6 +269,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.dst_peer_asn",
+			"description_i18n": "column_descr.flow_historical.dst_peer_asn",
 			"data_field": "dst_peer_asn",
 			"min-width": "100px",
 			"sortable": true,
@@ -258,6 +279,7 @@
 		},
 		{
 			"title_i18n": "db_search.l7cat",
+			"description_i18n": "db_search.flowfilters_descr.l7cat",
 			"data_field": "l7cat",
 			"min-width": "100px",
 			"sortable": true,
@@ -268,6 +290,7 @@
 		},
 		{
 			"title_i18n": "db_search.flow_risk",
+			"description_i18n": "db_search.flowfilters_descr.flow_risk",
 			"data_field": "flow_risk",
 			"min-width": "150px",
 			"sortable": true,
@@ -277,6 +300,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.domain_name",
+			"description_i18n": "db_search.flowfilters_descr.domain_name",
 			"data_field": "domain_name",
 			"min-width": "100px",
 			"sortable": true,
@@ -287,6 +311,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.requested_server_name",
+			"description_i18n": "db_search.flowfilters_descr.requested_server_name",
 			"data_field": "requested_server_name",
 			"min-width": "100px",
 			"sortable": true,
@@ -297,6 +322,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.negotiated_group",
+			"description_i18n": "db_search.flowfilters_descr.negotiated_group",
 			"data_field": "negotiated_group",
 			"min-width": "100px",
 			"sortable": true,
@@ -307,6 +333,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.l7_transport_version",
+			"description_i18n": "db_search.flowfilters_descr.l7_transport_version",
 			"data_field": "l7_transport_version",
 			"min-width": "100px",
 			"sortable": true,
@@ -317,6 +344,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.pqc_state",
+			"description_i18n": "db_search.flowfilters_descr.pqc_state",
 			"data_field": "pqc_state",
 			"sortable": true,
 			"render_generic": "pqc_state",
@@ -327,6 +355,7 @@
 		},
 		{
 			"title_i18n": "db_search.src2dst_tcp_flags",
+			"description_i18n": "column_descr.flow_historical.src2dst_tcp_flags",
 			"data_field": "src2dst_tcp_flags",
 			"min-width": "140px",
 			"sortable": true,
@@ -338,6 +367,7 @@
 		},
 		{
 			"title_i18n": "db_search.dst2src_tcp_flags",
+			"description_i18n": "column_descr.flow_historical.dst2src_tcp_flags",
 			"data_field": "dst2src_tcp_flags",
 			"min-width": "140px",
 			"sortable": true,
@@ -349,6 +379,7 @@
 		},
 		{
 			"title_i18n": "traffic_labels.cli2srv_bytes",
+			"description_i18n": "column_descr.flow_historical.cli2srv_bytes",
 			"data_field": "cli2srv_bytes",
 			"sortable": true,
 			"min-width": "90px",
@@ -359,6 +390,7 @@
 		},
 		{
 			"title_i18n": "traffic_labels.srv2cli_bytes",
+			"description_i18n": "column_descr.flow_historical.srv2cli_bytes",
 			"data_field": "srv2cli_bytes",
 			"sortable": true,
 			"min-width": "90px",
@@ -369,6 +401,7 @@
 		},
 		{
 			"title_i18n": "traffic_labels.cli2srv_packets",
+			"description_i18n": "column_descr.flow_historical.cli2srv_packets",
 			"data_field": "cli2srv_packets",
 			"sortable": true,
 			"min-width": "80px",
@@ -380,6 +413,7 @@
 		},
 		{
 			"title_i18n": "traffic_labels.srv2cli_packets",
+			"description_i18n": "column_descr.flow_historical.srv2cli_packets",
 			"data_field": "srv2cli_packets",
 			"sortable": true,
 			"min-width": "80px",
@@ -391,6 +425,7 @@
 		},
 		{
 			"title_i18n": "db_search.cli_nw_latency",
+			"description_i18n": "column_descr.flow_historical.cli_nw_latency",
 			"data_field": "cli_nw_latency",
 			"min-width": "100px",
 			"sortable": true,
@@ -400,6 +435,7 @@
 		},
 		{
 			"title_i18n": "db_search.srv_nw_latency",
+			"description_i18n": "column_descr.flow_historical.srv_nw_latency",
 			"data_field": "srv_nw_latency",
 			"min-width": "100px",
 			"sortable": true,
@@ -409,6 +445,7 @@
 		},
 		{
 			"title_i18n": "db_search.appl_latency",
+			"description_i18n": "column_descr.flow_historical.appl_latency",
 			"data_field": "appl_latency",
 			"min-width": "100px",
 			"sortable": true,
@@ -418,6 +455,7 @@
 		},
 		{
 			"title_i18n": "db_search.observation_point_id",
+			"description_i18n": "db_search.flowfilters_descr.observation_point_id",
 			"data_field": "observation_point_id",
 			"min-width": "80px",
 			"sortable": true,
@@ -428,6 +466,7 @@
 		},
 		{
 			"title_i18n": "db_search.exporter_ip",
+			"description_i18n": "db_search.flowfilters_descr.exporter_ip",
 			"data_field": "exporter_ip",
 			"sortable": true,
 			"min-width": "150px",
@@ -438,6 +477,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.site",
+			"description_i18n": "column_descr.flow_historical.site",
 			"data_field": "site",
 			"sortable": true,
 			"min-width": "120px",
@@ -448,6 +488,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.next_hop_ip",
+			"description_i18n": "column_descr.flow_historical.next_hop_ip",
 			"data_field": "next_hop_ip",
 			"sortable": true,
 			"min-width": "150px",
@@ -458,6 +499,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.next_hop_site",
+			"description_i18n": "column_descr.flow_historical.next_hop_site",
 			"data_field": "next_hop_site",
 			"sortable": true,
 			"min-width": "120px",
@@ -468,6 +510,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_network",
+			"description_i18n": "db_search.flowfilters_descr.cli_network",
 			"data_field": "cli_network",
 			"sortable": false,
 			"min-width": "140px",
@@ -478,6 +521,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_network",
+			"description_i18n": "db_search.flowfilters_descr.srv_network",
 			"data_field": "srv_network",
 			"sortable": true,
 			"min-width": "140px",
@@ -488,6 +532,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_site",
+			"description_i18n": "column_descr.flow_historical.cli_site",
 			"data_field": "cli_site",
 			"sortable": true,
 			"min-width": "120px",
@@ -498,6 +543,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_site",
+			"description_i18n": "column_descr.flow_historical.srv_site",
 			"data_field": "srv_site",
 			"sortable": true,
 			"min-width": "120px",
@@ -508,6 +554,7 @@
 		},
 		{
 			"title_i18n": "db_search.cli_host_pool_id",
+			"description_i18n": "db_search.flowfilters_descr.cli_host_pool_id",
 			"data_field": "cli_host_pool_id",
 			"sortable": true,
 			"min-width": "110px",
@@ -518,6 +565,7 @@
 		},
 		{
 			"title_i18n": "db_search.srv_host_pool_id",
+			"description_i18n": "db_search.flowfilters_descr.srv_host_pool_id",
 			"data_field": "srv_host_pool_id",
 			"sortable": false,
 			"min-width": "110px",
@@ -528,6 +576,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.input_snmp",
+			"description_i18n": "db_search.flowfilters_descr.input_snmp",
 			"data_field": "input_snmp",
 			"sortable": false,
 			"min-width": "100px",
@@ -539,6 +588,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.output_snmp",
+			"description_i18n": "db_search.flowfilters_descr.output_snmp",
 			"data_field": "output_snmp",
 			"sortable": false,
 			"min-width": "100px",
@@ -550,6 +600,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_country",
+			"description_i18n": "column_descr.flow_historical.cli_country",
 			"data_field": "cli_country",
 			"sortable": false,
 			"min-width": "100px",
@@ -560,6 +611,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_country",
+			"description_i18n": "column_descr.flow_historical.srv_country",
 			"data_field": "srv_country",
 			"sortable": false,
 			"min-width": "100px",
@@ -570,6 +622,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_fingerprint",
+			"description_i18n": "db_search.flowfilters_descr.cli_fingerprint",
 			"data_field": "cli_fingerprint",
 			"sortable": false,
 			"min-width": "100px",
@@ -580,6 +633,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_proc_name",
+			"description_i18n": "column_descr.flow_historical.cli_proc_name",
 			"data_field": "cli_proc_name",
 			"sortable": true,
 			"min-width": "100px",
@@ -589,6 +643,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_proc_name",
+			"description_i18n": "column_descr.flow_historical.srv_proc_name",
 			"data_field": "srv_proc_name",
 			"sortable": true,
 			"min-width": "100px",
@@ -598,6 +653,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.cli_user_name",
+			"description_i18n": "column_descr.flow_historical.cli_user_name",
 			"data_field": "cli_user_name",
 			"min-width": "100px",
 			"sortable": true,
@@ -607,6 +663,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.srv_user_name",
+			"description_i18n": "column_descr.flow_historical.srv_user_name",
 			"data_field": "srv_user_name",
 			"sortable": true,
 			"min-width": "100px",
@@ -616,6 +673,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.major_connection_state",
+			"description_i18n": "column_descr.flow_historical.major_connection_state",
 			"data_field": "major_connection_state",
 			"sortable": true,
 			"min-width": "100px",
@@ -625,6 +683,7 @@
 		},
 		{
 			"title_i18n": "db_search.flowfilters.minor_connection_state",
+			"description_i18n": "column_descr.flow_historical.minor_connection_state",
 			"data_field": "minor_connection_state",
 			"sortable": true,
 			"min-width": "100px",

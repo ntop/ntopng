@@ -47,6 +47,7 @@
 		{
 			"id": "observation_point",
 			"title_i18n": "db_explorer.observation_point",
+			"description_i18n": "column_descr.observation_points.observation_point",
 			"data_field": "observation_point",
 			"sortable": true,
 			"class": [
@@ -56,6 +57,7 @@
 		{
 			"id": "exporters",
 			"title_i18n": "flows_page.exporters",
+			"description_i18n": "column_descr.observation_points.exporters",
 			"data_field": "exporters",
 			"sortable": true,
 			"class": [
@@ -66,6 +68,7 @@
 		{
 			"id": "total_flows",
 			"title_i18n": "flow_devices.tot_flows",
+			"description_i18n": "column_descr.observation_points.total_flows",
 			"data_field": "total_flows",
 			"sortable": true,
 			"min-width": 150,
@@ -77,6 +80,7 @@
 		{
 			"id": "hosts",
 			"title_i18n": "flows_page.hosts",
+			"description_i18n": "column_descr.observation_points.hosts",
 			"data_field": "hosts",
 			"sortable": true,
 			"max-width": "20px",
@@ -88,6 +92,7 @@
 		{
 			"id": "throughput",
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.observation_points.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"class": [
@@ -98,6 +103,7 @@
 		{
 			"id": "traffic",
 			"title_i18n": "traffic",
+			"description_i18n": "column_descr.observation_points.traffic",
 			"data_field": "traffic",
 			"sortable": true,
 			"class": [

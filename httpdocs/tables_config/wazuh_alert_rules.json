@@ -42,6 +42,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.id",
+			"description_i18n": "column_descr.wazuh_rules.id",
 			"data_field": "id",
 			"sortable": true,
 			"min-width": "120px",
@@ -49,6 +50,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.priority",
+			"description_i18n": "column_descr.wazuh_rules.priority",
 			"data_field": "priority",
 			"sortable": true,
 			"min-width": "80px",
@@ -56,6 +58,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.min_level",
+			"description_i18n": "column_descr.common.wazuh_level",
 			"data_field": "min_level",
 			"sortable": true,
 			"min-width": "80px",
@@ -63,6 +66,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.groups",
+			"description_i18n": "column_descr.wazuh_rules.groups",
 			"data_field": "groups",
 			"sortable": true,
 			"min-width": "180px",
@@ -70,6 +74,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.immediate",
+			"description_i18n": "column_descr.wazuh_rules.immediate",
 			"data_field": "immediate",
 			"sortable": true,
 			"min-width": "90px",
@@ -77,6 +82,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.subject",
+			"description_i18n": "column_descr.wazuh_rules.subject",
 			"data_field": "subject",
 			"sortable": true,
 			"min-width": "180px",
@@ -84,6 +90,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.pattern",
+			"description_i18n": "column_descr.wazuh_rules.pattern",
 			"data_field": "pattern",
 			"sortable": true,
 			"min-width": "180px",
@@ -91,6 +98,7 @@
 		},
 		{
 			"title_i18n": "wazuh_alert_config.enabled",
+			"description_i18n": "column_descr.wazuh_rules.enabled",
 			"data_field": "enabled",
 			"sortable": true,
 			"min-width": "80px",
@@ -98,6 +106,7 @@
 		},
 		{
 			"title_i18n": "comment",
+			"description_i18n": "column_descr.common.comment",
 			"data_field": "comment",
 			"sortable": true,
 			"min-width": "180px",

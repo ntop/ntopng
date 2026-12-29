@@ -28,6 +28,7 @@
 	},
 	{
 	    "title_i18n": "show_alerts.alert_datetime",
+	    "description_i18n": "column_descr.alert.tstamp",
 	    "data_field": "tstamp",
 		 "min-width" : "115px",
 	    "sortable": true,
@@ -36,6 +37,7 @@
 	},
 	{
 	    "title_i18n": "score",
+	    "description_i18n": "column_descr.alert.score",
 	    "data_field": "score",
 	    "sortable": true,
 		 "min-width" : "80px",
@@ -44,6 +46,7 @@
 	},
 	{
 	    "title_i18n": "alerts_dashboard.alert",
+	    "description_i18n": "column_descr.alert.msg",
 	    "data_field": "msg",
 	    "sortable": false,
 		 "min-width" : "155px",
@@ -52,6 +55,7 @@
 	},
 	{
 	    "title_i18n": "active_monitoring_stats.measurement",
+	    "description_i18n": "column_descr.alert.measurement",
 	    "data_field": "measurement",
 	    "sortable": false,
 		 "min-width" : "142px",
@@ -59,6 +63,7 @@
 	},
 	{
 	    "title_i18n": "threshold",
+	    "description_i18n": "column_descr.alert.measure_threshold",
 	    "data_field": "measure_threshold",
 		 "min-width" : "100px",
 	    "sortable": false,
@@ -66,6 +71,7 @@
 	},
 	{
 	    "title_i18n": "system_stats.value",
+	    "description_i18n": "column_descr.alert.measure_value",
 	    "data_field": "measure_value",
 		 "min-width" : "85px",
 	    "sortable": false,
@@ -73,6 +79,7 @@
 	},
 	{
 	    "title_i18n": "description",
+	    "description_i18n": "column_descr.alert.description",
 	    "data_field": "description",
 	    "sortable": false,
 	    "class": ["none"]

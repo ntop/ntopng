@@ -10,6 +10,7 @@
 		{
 			"id": "tstamp",
 			"title_i18n": "issues.col.signal_time",
+			"description_i18n": "column_descr.issue_signals.tstamp",
 			"data_field": "tstamp",
 			"sortable": false,
 			"class": [
@@ -20,6 +21,7 @@
 		{
 			"id": "tstamp_end",
 			"title_i18n": "issues.col.signal_end",
+			"description_i18n": "column_descr.issue_signals.tstamp_end",
 			"data_field": "tstamp_end",
 			"sortable": false,
 			"class": [
@@ -30,6 +32,7 @@
 		{
 			"id": "score",
 			"title_i18n": "issues.col.score",
+			"description_i18n": "column_descr.alert.score",
 			"data_field": "score",
 			"sortable": false,
 			"class": [
@@ -40,6 +43,7 @@
 		{
 			"id": "flow",
 			"title_i18n": "issues.col.flow",
+			"description_i18n": "db_search.flowfilters_descr.flow",
 			"data_field": "flow",
 			"sortable": false,
 			"class": [
@@ -50,6 +54,7 @@
 		{
 			"id": "description",
 			"title_i18n": "issues.col.description",
+			"description_i18n": "column_descr.alert.description",
 			"data_field": "description",
 			"sortable": false,
 			"min-width": "250px"
@@ -57,6 +62,7 @@
 		{
 			"id": "other_alerts",
 			"title_i18n": "issues.col.other_alerts",
+			"description_i18n": "column_descr.issue_signals.other_alerts",
 			"data_field": "other_alerts",
 			"sortable": false,
 			"min-width": "150px"
@@ -64,6 +70,7 @@
 		{
 			"id": "l7_proto_name",
 			"title_i18n": "issues.col.application",
+			"description_i18n": "column_descr.common.l7_application",
 			"data_field": "l7_proto_name",
 			"sortable": false,
 			"class": [

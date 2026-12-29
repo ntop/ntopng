@@ -48,6 +48,7 @@
 		},
 		{
 			"title_i18n": "ip_address",
+			"description_i18n": "column_descr.hosts.ip_address",
 			"data_field": "ip_address",
 			"sortable": true,
 			"min-width" : "180px",
@@ -57,6 +58,7 @@
 		},
 		{
 			"title_i18n": "name",
+			"description_i18n": "column_descr.hosts.hostname",
 			"data_field": "hostname",
 			"sortable": true,
 			"min-width" : "120px",
@@ -66,6 +68,7 @@
 		},
 		{
 			"title_i18n": "vlan",
+			"description_i18n": "column_descr.hosts.vlan",
 			"data_field": "vlan",
 			"min-width" : "90px",
 			"sortable": true,
@@ -76,6 +79,7 @@
 		},
 		{
 			"title_i18n": "hosts_stats.location",
+			"description_i18n": "column_descr.hosts.location",
 			"data_field": "location",
 			"min-width" : "90px",
 			"sortable": true,
@@ -86,6 +90,7 @@
 		},
 		{
 			"title_i18n": "flows",
+			"description_i18n": "column_descr.hosts.num_flows",
 			"data_field": "num_flows",
 			"min-width" : "90px",
 			"sortable": true,
@@ -96,6 +101,7 @@
 		},
 		{
 			"title_i18n": "capabilities.alerts",
+			"description_i18n": "column_descr.hosts.alerts",
 			"data_field": "alerts",
 			"sortable": true,
 			"min-width" : "90px",
@@ -106,6 +112,7 @@
 		},
 		{
 			"title_i18n": "score",
+			"description_i18n": "column_descr.hosts.score",
 			"data_field": "score",
 			"min-width" : "90px",
 			"sortable": true,
@@ -116,6 +123,7 @@
 		},
 		{
 			"title_i18n": "seen_since",
+			"description_i18n": "column_descr.hosts.first_seen",
 			"data_field": "first_seen",
 			"sortable": true,
 			"min-width" : "100px",
@@ -126,6 +134,7 @@
 		},
 		{
 			"title_i18n": "if_stats_overview.traffic_breakdown",
+			"description_i18n": "column_descr.common.breakdown",
 			"data_field": "traffic_breakdown",
 			"min-width" : "250px",
 			"sortable": false,
@@ -136,6 +145,7 @@
 		},
 		{
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.common.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"min-width" : "110px",
@@ -146,6 +156,7 @@
 		},
 		{
 			"title_i18n": "total_bytes",
+			"description_i18n": "column_descr.hosts.bytes",
 			"data_field": "bytes",
 			"sortable": true,
 			"min-width" : "110px",

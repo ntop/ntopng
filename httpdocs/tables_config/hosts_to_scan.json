@@ -59,6 +59,7 @@
 		},
 		{
 			"title_i18n": "hosts_stats.page_scan_hosts.ip_address",
+			"description_i18n": "column_descr.active_scan.host",
 			"data_field": "host",
 			"sortable": true,
 			"class": [
@@ -67,6 +68,7 @@
 		},
 		{
 			"title_i18n": "hosts_stats.page_scan_hosts.host_name",
+			"description_i18n": "column_descr.active_scan.host_name",
 			"data_field": "host_name",
 			"sortable": true,
 			"class": [
@@ -75,6 +77,7 @@
 		},
 		{
 			"title_i18n": "hosts_stats.page_scan_hosts.last_scan_status",
+			"description_i18n": "column_descr.active_scan.is_ok_last_scan",
 			"data_field": "is_ok_last_scan",
 			"sortable": true,
 			"class": [
@@ -84,6 +87,7 @@
 		},
 		{
 			"title_i18n": "hosts_stats.page_scan_hosts.scan_type",
+			"description_i18n": "column_descr.active_scan.scan_type",
 			"data_field": "scan_type",
 			"sortable": true,
 			"class": [
@@ -93,6 +97,7 @@
 		},
 		{
 			"title_i18n": "hosts_stats.page_scan_hosts.num_open_ports_tcp",
+			"description_i18n": "column_descr.active_scan.tcp_ports",
 			"data_field": "tcp_ports",
 			"sortable": true,
 			
@@ -103,6 +108,7 @@
 		},
 		{
 			"title_i18n": "hosts_stats.page_scan_hosts.num_open_ports_udp",
+			"description_i18n": "column_descr.active_scan.udp_ports",
 			"data_field": "udp_ports",
 			"sortable": true,
 			
@@ -113,12 +119,14 @@
 		},
 		{
 			"title_i18n": "hosts_stats.page_scan_hosts.scan_duration",
+			"description_i18n": "column_descr.active_scan.duration",
 			"data_field": "duration",
 			"sortable": true,
 			"class": ["no-wrap text-center"]
 		},
 		{
 			"title_i18n": "hosts_stats.page_scan_hosts.last_scan",
+			"description_i18n": "column_descr.active_scan.last_scan",
 			"data_field": "last_scan",
 			"sortable": true,
 			"class": [
@@ -129,6 +137,7 @@
 
 		{
 			"title_i18n": "hosts_stats.page_scan_hosts.periodicity",
+			"description_i18n": "column_descr.active_scan.scan_frequency",
 			"data_field": "scan_frequency",
 			"sortable": true,
 			"class": [

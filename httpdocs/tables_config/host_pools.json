@@ -62,6 +62,7 @@
 		{
 			"id": "pool_name",
 			"title_i18n": "host_pools.pool_name",
+			"description_i18n": "column_descr.host_pools.pool_name",
 			"data_field": "pool_name",
 			"sortable": true,
 			"sticky": false,
@@ -72,6 +73,7 @@
 		{
 			"id": "hosts",
 			"title_i18n": "hosts",
+			"description_i18n": "column_descr.host_pools.hosts",
 			"data_field": "hosts",
 			"sortable": true,
 			"class": [
@@ -82,6 +84,7 @@
 		{
 			"id": "seen_since",
 			"title_i18n": "seen_since",
+			"description_i18n": "column_descr.host_pools.seen_since",
 			"data_field": "seen_since",
 			"sortable": true,
 			"class": [
@@ -91,6 +94,7 @@
 		},
 		{
 			"title_i18n": "if_stats_overview.traffic_breakdown",
+			"description_i18n": "column_descr.common.breakdown",
 			"data_field": "breakdown",
 			"sortable": false,
 			"class": [
@@ -101,6 +105,7 @@
 		{
 			"id": "throughput",
 			"title_i18n": "throughput",
+			"description_i18n": "column_descr.common.throughput",
 			"data_field": "throughput",
 			"sortable": true,
 			"class": [
@@ -111,6 +116,7 @@
 		{
 			"id": "traffic",
 			"title_i18n": "traffic",
+			"description_i18n": "column_descr.host_pools.traffic",
 			"data_field": "traffic",
 			"sortable": true,
 			"class": [
@@ -121,6 +127,7 @@
 		{
 			"id": "members",
 			"title_i18n": "pools.members",
+			"description_i18n": "column_descr.host_pools.members",
 			"data_field": "members_labels",
 			"sortable": true,
 			"class": [

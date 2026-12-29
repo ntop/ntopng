@@ -15,6 +15,7 @@
 		{
 			"id": "name",
 			"title_i18n": "name",
+			"description_i18n": "column_descr.system_interfaces.name",
 			"data_field": "name",
 			"sortable": true,
 			"class": [
@@ -24,6 +25,7 @@
 		{
 			"id": "engaged_alerts",
 			"title_i18n": "show_alerts.engaged_alerts",
+			"description_i18n": "column_descr.system_interfaces.engaged_alerts",
 			"data_field": "engaged_alerts",
 			"sortable": true,
 			"class": [
@@ -34,6 +36,7 @@
 		{
 			"id": "alerted_flows",
 			"title_i18n": "host_details.active_alerted_flows",
+			"description_i18n": "column_descr.system_interfaces.alerted_flows",
 			"data_field": "alerted_flows",
 			"sortable": true,
 			"class": [
@@ -44,6 +47,7 @@
 		{
 			"id": "local_hosts",
 			"title_i18n": "system_interfaces_stats.local_hosts",
+			"description_i18n": "column_descr.system_interfaces.local_hosts",
 			"data_field": "local_hosts",
 			"sortable": true,
 			"class": [
@@ -54,6 +58,7 @@
 		{
 			"id": "remote_hosts",
 			"title_i18n": "system_interfaces_stats.remote_hosts",
+			"description_i18n": "column_descr.system_interfaces.remote_hosts",
 			"data_field": "remote_hosts",
 			"sortable": true,
 			"class": [
@@ -64,6 +69,7 @@
 		{
 			"id": "devices",
 			"title_i18n": "devices",
+			"description_i18n": "column_descr.system_interfaces.devices",
 			"data_field": "devices",
 			"sortable": true,
 			"class": [
@@ -74,6 +80,7 @@
 		{
 			"id": "flows",
 			"title_i18n": "flows",
+			"description_i18n": "column_descr.system_interfaces.flows",
 			"data_field": "flows",
 			"sortable": true,
 			"class": [
@@ -84,6 +91,7 @@
 		{
 			"id": "bytes",
 			"title_i18n": "details.total_traffic",
+			"description_i18n": "column_descr.system_interfaces.bytes",
 			"data_field": "bytes",
 			"sortable": true,
 			"class": [
@@ -94,6 +102,7 @@
 		{
 			"id": "packets",
 			"title_i18n": "db_explorer.total_packets",
+			"description_i18n": "column_descr.system_interfaces.packets",
 			"data_field": "packets",
 			"sortable": true,
 			"class": [
@@ -104,6 +113,7 @@
 		{
 			"id": "drops",
 			"title_i18n": "if_stats_overview.dropped_packets",
+			"description_i18n": "column_descr.system_interfaces.drops",
 			"data_field": "drops",
 			"sortable": true,
 			"min-width": "120px",

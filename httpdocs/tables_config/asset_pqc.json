@@ -19,36 +19,42 @@
         {
             "id": "l7_proto_name",
             "title_i18n": "asset_pqc.protocol",
+            "description_i18n": "column_descr.asset_pqc.l7_proto_name",
             "data_field": "l7_proto_name",
             "sortable": true
         },
         {
             "id": "process",
             "title_i18n": "asset_pqc.process",
+            "description_i18n": "column_descr.asset_pqc.process",
             "data_field": "process",
             "sortable": true
         },
         {
             "id": "sni",
             "title_i18n": "asset_pqc.sni",
+            "description_i18n": "column_descr.asset_pqc.sni",
             "data_field": "sni",
             "sortable": false
         },
         {
             "id": "version",
             "title_i18n": "asset_pqc.version",
+            "description_i18n": "column_descr.asset_pqc.version",
             "data_field": "version",
             "sortable": true
         },
         {
             "id": "group",
             "title_i18n": "asset_pqc.group",
+            "description_i18n": "db_search.flowfilters_descr.negotiated_group",
             "data_field": "group",
             "sortable": true
         },
         {
             "id": "pqc_state",
             "title_i18n": "asset_pqc.state",
+            "description_i18n": "db_search.flowfilters_descr.pqc_state",
             "data_field": "pqc_state",
             "sortable": true,
             "min-width": "200px"
@@ -56,6 +62,7 @@
         {
             "id": "server_port",
             "title_i18n": "asset_pqc.port",
+            "description_i18n": "column_descr.asset_pqc.server_port",
             "data_field": "server_port",
             "sortable": true,
             "class": [
@@ -65,6 +72,7 @@
         {
             "id": "flows",
             "title_i18n": "asset_pqc.flows",
+            "description_i18n": "column_descr.asset_pqc.flows",
             "data_field": "flows",
             "sortable": true,
             "class": [
@@ -74,6 +82,7 @@
         {
             "id": "peers",
             "title_i18n": "asset_pqc.peers",
+            "description_i18n": "column_descr.asset_pqc.peers",
             "data_field": "peers",
             "sortable": true,
             "class": [
@@ -83,6 +92,7 @@
         {
             "id": "bytes_sent",
             "title_i18n": "asset_pqc.sent",
+            "description_i18n": "column_descr.asset_pqc.bytes_sent",
             "data_field": "bytes_sent",
             "sortable": true,
             "class": [
@@ -92,6 +102,7 @@
         {
             "id": "bytes_rcvd",
             "title_i18n": "asset_pqc.rcvd",
+            "description_i18n": "column_descr.asset_pqc.bytes_rcvd",
             "data_field": "bytes_rcvd",
             "sortable": true,
             "class": [
@@ -101,6 +112,7 @@
         {
             "id": "last_seen",
             "title_i18n": "asset_pqc.last_seen",
+            "description_i18n": "column_descr.asset_pqc.last_seen",
             "data_field": "last_seen",
             "sortable": true
         }

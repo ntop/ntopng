@@ -42,6 +42,7 @@
 		{
 			"id": "name",
 			"title_i18n": "containers_stats.container",
+			"description_i18n": "column_descr.containers.name",
 			"data_field": "name",
 			"sortable": true,
 			"class": [
@@ -51,6 +52,7 @@
 		{
 			"id": "flows_as_client",
 			"title_i18n": "flows_page.flows_as_client",
+			"description_i18n": "column_descr.containers.flows_as_client",
 			"data_field": "flows_as_client",
 			"sortable": true,
 			"class": [
@@ -61,6 +63,7 @@
 		{
 			"id": "flows_as_server",
 			"title_i18n": "flows_page.flows_as_server",
+			"description_i18n": "column_descr.containers.flows_as_server",
 			"data_field": "flows_as_server",
 			"sortable": true,
 			"class": [
@@ -71,6 +74,7 @@
 		{
 			"id": "rtt_as_client",
 			"title_i18n": "containers_stats.avg_rtt_as_client",
+			"description_i18n": "column_descr.containers.rtt_as_client",
 			"data_field": "rtt_as_client",
 			"sortable": true,
 			"class": [
@@ -81,6 +85,7 @@
 		{
 			"id": "rtt_as_server",
 			"title_i18n": "containers_stats.avg_rtt_as_server",
+			"description_i18n": "column_descr.containers.rtt_as_server",
 			"data_field": "rtt_as_server",
 			"sortable": true,
 			"class": [
@@ -91,6 +96,7 @@
 		{
 			"id": "rtt_variance_as_client",
 			"title_i18n": "containers_stats.avg_rtt_variance_as_client",
+			"description_i18n": "column_descr.containers.rtt_variance_as_client",
 			"data_field": "rtt_variance_as_client",
 			"sortable": true,
 			"class": [
@@ -101,6 +107,7 @@
 		{
 			"id": "rtt_variance_as_server",
 			"title_i18n": "containers_stats.avg_rtt_variance_as_server",
+			"description_i18n": "column_descr.containers.rtt_variance_as_server",
 			"data_field": "rtt_variance_as_server",
 			"sortable": true,
 			"class": [

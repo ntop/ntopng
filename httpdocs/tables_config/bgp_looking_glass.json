@@ -9,6 +9,7 @@
     "columns": [
         {
             "title_i18n": "flow_details.bgp_best",
+            "description_i18n": "column_descr.bgp.is_best_path",
             "data_field": "is_best_path",
             "sortable": true,
             "class": [
@@ -18,6 +19,7 @@
         },
         {
             "title_i18n": "flow_details.bgp_prefix",
+            "description_i18n": "column_descr.bgp.prefix",
             "data_field": "prefix",
             "sortable": true,
             "class": [
@@ -26,6 +28,7 @@
         },
         {
             "title_i18n": "flow_details.bgp_peer_id",
+            "description_i18n": "column_descr.bgp.peer",
             "data_field": "peer",
             "sortable": true,
             "class": [
@@ -34,6 +37,7 @@
         },
         {
             "title_i18n": "flow_details.bgp_peer_asn",
+            "description_i18n": "column_descr.bgp.peer_asn",
             "data_field": "peer_asn",
             "sortable": true,
             "class": [
@@ -42,6 +46,7 @@
         },
         {
             "title_i18n": "flow_details.bgp_origin",
+            "description_i18n": "column_descr.bgp.origin",
             "data_field": "origin",
             "sortable": true,
             "class": [
@@ -51,6 +56,7 @@
         },
         {
             "title_i18n": "flow_details.bgp_as_path",
+            "description_i18n": "column_descr.bgp.as_path",
             "data_field": "as_path",
             "sortable": true,
             "class": [
@@ -59,6 +65,7 @@
         },
         {
             "title_i18n": "flow_details.bgp_next_hop",
+            "description_i18n": "column_descr.bgp.next_hop",
             "data_field": "next_hop",
             "sortable": true,
             "class": [
@@ -67,6 +74,7 @@
         },
         {
             "title_i18n": "flow_details.bgp_local_pref",
+            "description_i18n": "column_descr.bgp.local_pref",
             "data_field": "local_pref",
             "sortable": true,
             "class": [
@@ -76,6 +84,7 @@
         },
         {
             "title_i18n": "flow_details.bgp_med_short",
+            "description_i18n": "column_descr.bgp.med",
             "data_field": "med",
             "sortable": true,
             "class": [
@@ -85,6 +94,7 @@
         },
         {
             "title_i18n": "flow_details.bgp_communities",
+            "description_i18n": "column_descr.bgp.communities",
             "data_field": "communities",
             "sortable": true,
             "class": [

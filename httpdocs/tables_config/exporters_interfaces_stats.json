@@ -53,6 +53,7 @@
 		{
 			"id": "exporter_ip",
 			"title_i18n": "flows_page.device_ip",
+			"description_i18n": "column_descr.common.exporter",
 			"data_field": "exporter_ip",
 			"sortable": true,
 			"min-width": "30px",
@@ -63,6 +64,7 @@
 		{
 			"id": "interface_name",
 			"title_i18n": "interface_name",
+			"description_i18n": "column_descr.exporters_interfaces_stats.interface_name",
 			"data_field": "interface_name",
 			"sortable": true,
 			"min-width": "80px",
@@ -74,6 +76,7 @@
 		{
 			"id": "role",
 			"title_i18n": "snmp.interface_role",
+			"description_i18n": "column_descr.exporters_interfaces_stats.role",
 			"data_field": "role",
 			"sortable": true,
 			"min-width": "80px",
@@ -85,6 +88,7 @@
 		{
 			"id": "bytes_sent",
 			"title_i18n": "bytes_sent",
+			"description_i18n": "column_descr.exporters_interfaces_stats.bytes_sent",
 			"data_field": "bytes_sent",
 			"sortable": true,
 			"exclude_from_search": true,
@@ -96,6 +100,7 @@
 		{
 			"id": "bytes_rcvd",
 			"title_i18n": "bytes_rcvd",
+			"description_i18n": "column_descr.exporters_interfaces_stats.bytes_rcvd",
 			"data_field": "bytes_rcvd",
 			"sortable": true,
 			"exclude_from_search": true,
@@ -107,6 +112,7 @@
 		{
 			"id": "total_bytes",
 			"title_i18n": "total_bytes",
+			"description_i18n": "column_descr.common.total_bytes",
 			"data_field": "total_bytes",
 			"sortable": true,
 			"exclude_from_search": true,

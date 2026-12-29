@@ -13,6 +13,7 @@
 	"columns": [
 		{
 			"title_i18n": "scripts_overview.ts_info_schema",
+			"description_i18n": "column_descr.timeseries_definitions.schema",
 			"data_field": "schema",
 			"sortable": true,
 			"min-width": "160px",
@@ -22,6 +23,7 @@
 		},
 		{
 			"title_i18n": "scripts_overview.ts_info_timeseries",
+			"description_i18n": "column_descr.timeseries_definitions.timeseries",
 			"data_field": "timeseries",
 			"sortable": true,
 			"min-width": "200px",
@@ -29,6 +31,7 @@
 		},
 		{
 			"title_i18n": "scripts_overview.ts_info_measure_unit",
+			"description_i18n": "column_descr.timeseries_definitions.measure_unit",
 			"data_field": "measure_unit",
 			"sortable": true,
 			"min-width": "120px",
@@ -39,6 +42,7 @@
 		},
 		{
 			"title_i18n": "scripts_overview.ts_info_descr",
+			"description_i18n": "column_descr.timeseries_definitions.description",
 			"data_field": "description",
 			"sortable": false,
 			"min-width": "200px",
