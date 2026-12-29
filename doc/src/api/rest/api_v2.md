@@ -6951,6 +6951,7 @@ Example:
 | `src_ip` | query | Only the alerts with this source IPv4 address | string |
 | `rule_mitre_tactic` | query | Only the alerts with this MITRE ATT&CK tactic (e.g. Persistence) | string |
 | `network` | query | Only the alerts with the agent, source or destination IP in this local network (network id, IPv4 networks only) | integer |
+| `similar_alert_id` | query | Only the alerts with description and log similar to the ones of this alert (alert_id): each one has its similarity (50-100, %), also a sort column | string |
 
 **Responses**
 

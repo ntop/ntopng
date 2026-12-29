@@ -1276,6 +1276,13 @@
             "description": "Only the alerts with the agent, source or destination IP in this local network (network id, IPv4 networks only)",
             "required": false,
             "type": "integer"
+          },
+          {
+            "name": "similar_alert_id",
+            "in": "query",
+            "description": "Only the alerts with description and log similar to the ones of this alert (alert_id): each one has its similarity (50-100, %), also a sort column",
+            "required": false,
+            "type": "string"
           }
         ],
         "responses": {

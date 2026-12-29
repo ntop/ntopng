@@ -2771,6 +2771,7 @@ local known_parameters = {
    ["wazuh_exception_pattern"] = validatePassword,
    ["wazuh_exception_test_string"] = validatePassword, -- Text the Wazuh exception pattern is tested on
    ["wazuh_alert_id"] = validateSingleWord,
+   ["similar_alert_id"] = validateSingleWord,
    ["wazuh_notification_ip"] = validateSingleWord,
    ["old_wazuh_notification_ip"] = validateSingleWord,
    ["wazuh_notification_mail"] = validateSingleWord,
