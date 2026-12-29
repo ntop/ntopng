@@ -65,7 +65,7 @@ CREATE TABLE IF NOT EXISTS `syslog_messages` (
     `srcport` UInt16 COMMENT 'Source or initiating port (Fortinet: srcport, remport), 0 if not present',
     `dstport` UInt16 COMMENT 'Destination or local port (Fortinet: dstport, locport), 0 if not present',
     `ips` Array(IPv6) COMMENT 'Every IP address found in the event, in any field and in the message text. IPv4 is stored as IPv4-mapped IPv6. Search an IP with has(ips, toIPv6(\'::ffff:10.0.0.1\'))',
-    `attrs` Map(LowCardinality(String), String) CODEC(ZSTD(3)) COMMENT 'Every other key=value pair of the event that has no column of its own, e.g. attrs[\'init\'], empty if missing',
+    `attrs` Map(LowCardinality(String), String) COMMENT 'Every other key=value pair of the event that has no column of its own, e.g. attrs[\'init\'], empty if missing' CODEC(ZSTD(3)),
     INDEX `idx_event_time` event_time TYPE minmax GRANULARITY 1
 )
 ENGINE = MergeTree()
@@ -93,7 +93,7 @@ ALTER TABLE `syslog_messages`
   ADD COLUMN IF NOT EXISTS `srcport` UInt16 COMMENT 'Source or initiating port (Fortinet: srcport, remport), 0 if not present',
   ADD COLUMN IF NOT EXISTS `dstport` UInt16 COMMENT 'Destination or local port (Fortinet: dstport, locport), 0 if not present',
   ADD COLUMN IF NOT EXISTS `ips` Array(IPv6) COMMENT 'Every IP address found in the event, in any field and in the message text. IPv4 is stored as IPv4-mapped IPv6. Search an IP with has(ips, toIPv6(\'::ffff:10.0.0.1\'))',
-  ADD COLUMN IF NOT EXISTS `attrs` Map(LowCardinality(String), String) CODEC(ZSTD(3)) COMMENT 'Every other key=value pair of the event that has no column of its own, e.g. attrs[\'init\'], empty if missing',
+  ADD COLUMN IF NOT EXISTS `attrs` Map(LowCardinality(String), String) COMMENT 'Every other key=value pair of the event that has no column of its own, e.g. attrs[\'init\'], empty if missing' CODEC(ZSTD(3)),
   ADD INDEX IF NOT EXISTS `idx_event_time` event_time TYPE minmax GRANULARITY 1;
 
 @
