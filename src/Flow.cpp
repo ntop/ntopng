@@ -1311,7 +1311,7 @@ void Flow::processExtraDissectedInformation() {
                     NDPI_PERIODIC_FLOW, msg);
     }
 
-    setRisk(r_bitmap);
+    addRisk(r_bitmap);
   }
 
   getInterface()->updateServiceMap(this);
