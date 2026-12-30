@@ -42,16 +42,18 @@ The messages stored in the selected time range.
 - **Search box**: looks into every field (message, every IP of the event, device, context, action,
   application, severity).
 - **Filters** (above the table, as in the assets page): the values found in the range with their
-  message count. **Severity**, **Context (VDOM)**, **Device**, **Subtype** and **Action** are always
-  visible, the others (**Category**, **Level**, **Sender IP**, **Hostname**, **Application**,
-  **Facility**) are under **More Filters**.
+  message count. **Severity**, **Hostname** and **Application** are always visible, the others
+  (**Facility**, **Sender IP**, and the ones filled by the parsers: **Context**, **Device**, **Category**,
+  **Subtype**, **Action**, **Level**) are under **More Filters**.
 - **Table**: **Time** (when the message was received), **Severity** (colored badge, red for the most
-  serious), **Context (VDOM)**, **Device**, **Type** (category and subtype), **Action** (green when the
-  traffic is allowed, red when it is blocked), **Hostname** (followed by the IP of the sender in
-  brackets when it is a name, only the IP when the sender has no name), **Facility**,
-  **Application** and **Message**. The first four of these columns are filled for the events parsed by
-  the collector (today Fortinet), and empty for the other messages. With no message in the range it
-  says "No syslog message in the selected time range".
+  serious), **Action** (green when the traffic is allowed, red when it is blocked), **Hostname**
+  (followed by the IP of the sender in brackets when it is a name, only the IP when the sender has no
+  name), **Application**, **Type** (category and subtype), **Context**, **Device**, **Facility** and
+  **Message**. **Action**, **Type**, **Context** and **Device** are filled for the events parsed by the
+  collector (today Fortinet) and empty for the other messages. The **Message** column has a maximum
+  width and is cut with an ellipsis: drag the column border to widen it, or open the event with the
+  magnifier button to read it whole. Hover a column header to read what it means. With no message in
+  the range it says "No syslog message in the selected time range".
 
 ### Time Range {#time-range}
 

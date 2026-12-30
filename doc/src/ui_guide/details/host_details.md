@@ -41,7 +41,8 @@ A tab or button that cannot be used is shown greyed out, and hovering it tells w
 | **Traffic** > **Application Details**: **ICMP**, **TLS**, **SSH** | Greyed out until ICMP traffic, TLS (JA4) or SSH (HASSH) fingerprints are seen. |
 | **SNMP** | Needs Enterprise M and the host seen on a monitored SNMP device. |
 | **Timeseries** | Local hosts only, and host timeseries enabled in the preferences. |
-| **Report** | Local hosts only; needs Enterprise M and the RRD timeseries driver. |
+| **Report** | Local hosts only; needs Enterprise M. |
+| **Heatmap** | Local hosts only; needs Enterprise M. |
 | **Settings** | Administrators only. |
 | nEdge | Packet Distribution and Application Details are not shown. |
 :::
@@ -215,7 +216,12 @@ Shows the SNMP device and port the host is attached to, when its MAC was learned
 Timeseries of the host (traffic, packets, flows, scores, DNS, applications...). Pick the period and the metric, switch between **Separate** and **Combined**, and use **Manage Timeseries** to add metrics to the chart. A table below gives average, 95th percentile, max, min and total. Application and category rankings need the Layer 7 timeseries enabled in the local hosts preferences (a notice tells it).
 
 ## Report Tab {#tab-report}
-A traffic report of the host over a time range. Local hosts only; needs Enterprise M and RRD timeseries.
+A traffic report of the host. Choose **Day** (a row for each hour), **Week** or **Month** (a row for each day), then the period from the list (newest first) or with the previous / next buttons. Local hosts only; needs Enterprise M. It reads the timeseries of the active driver (RRD or ClickHouse).
+
+Four key figures sit on top: the **Traffic** of the period (with the previous one), the **Traffic Change** in bytes against the previous day, week or month, the **Time With Traffic** and the **Busiest Hour** or **Busiest Day**. In the table each row shows its traffic, the traffic of the same hour or day of the previous period, the change between them ("No traffic" when there was none, "New" when traffic appears) and how long the host had traffic. The chart button of a row opens the timeseries of that time.
+
+## Heatmap Tab {#tab-heatmap}
+The activity of the host for each hour (rows) of each day (columns) of the time range chosen with the date picker, the last 7 days by default (up to 92 days). Local hosts only; needs Enterprise M. The **Metric** list selects what the colors show: **Bytes**, **Packets**, **Flows** or **Total** (the average of the three, each one scaled on its own busiest hour, as a percentage). The tooltip of a cell gives the day, the hour and the value of the selected metric.
 
 ## Settings Tab {#tab-settings}
 

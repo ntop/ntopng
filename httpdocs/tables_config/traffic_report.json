@@ -1,0 +1,95 @@
+{
+	"id": "traffic_report",
+	"data_url": "",
+	"use_current_page": false,
+	"enable_search": false,
+	"paging": false,
+	"display_empty_rows": false,
+	"empty_message_i18n": "table_empty.traffic_report",
+	"default_sort": {
+		"column_id": "period",
+		"sort": 1
+	},
+	"columns": [
+		{
+			"id": "actions",
+			"title_i18n": "actions",
+			"sortable": false,
+			"min-width": "96px",
+			"max-width": "96px",
+			"sticky": true,
+			"class": [
+				"text-nowrap",
+				"text-center"
+			],
+			"render_v_node_type": "split_button",
+			"button_def_array": [
+				{
+					"id": "charts",
+					"icon": "fas fa-chart-area",
+					"title_i18n": "traffic_report.open_charts",
+					"event_id": "click_button_charts"
+				}
+			]
+		},
+		{
+			"id": "period",
+			"data_field": "period",
+			"title_i18n": "traffic_report.period",
+			"description_i18n": "column_descr.traffic_report.period",
+			"sortable": true,
+			"render_type": "formatValueLabel",
+			"class": [
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "bytes",
+			"data_field": "bytes",
+			"title_i18n": "traffic",
+			"description_i18n": "column_descr.traffic_report.traffic",
+			"sortable": true,
+			"render_type": "formatValueLabel",
+			"class": [
+				"text-end",
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "prev_bytes",
+			"data_field": "prev_bytes",
+			"title_i18n": "traffic_report.same_hour_yesterday",
+			"description_i18n": "column_descr.traffic_report.same_hour_yesterday",
+			"sortable": true,
+			"render_type": "formatValueLabel",
+			"class": [
+				"text-end",
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "change",
+			"data_field": "change",
+			"title_i18n": "traffic_report.change",
+			"description_i18n": "column_descr.traffic_report.change",
+			"sortable": true,
+			"render_type": "formatValueLabel",
+			"class": [
+				"text-end",
+				"text-nowrap"
+			]
+		},
+		{
+			"id": "activity",
+			"data_field": "activity",
+			"title_i18n": "traffic_report.hours_with_traffic",
+			"description_i18n": "column_descr.traffic_report.activity",
+			"sortable": true,
+			"render_type": "formatValueLabel",
+			"class": [
+				"text-end",
+				"text-nowrap"
+			]
+		}
+	]
+}

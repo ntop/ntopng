@@ -59,7 +59,6 @@ if recording_available and not is_light_view then
 end
 
 local stats = ifstats.stats or {}
-local driver = ntop.getPref("ntopng.prefs.timeseries_driver")
 local behaviour = interface.isBehaviourAnalysisAvailable()
 
 rest_utils.answer(rest_utils.consts.success.ok, {
@@ -87,8 +86,8 @@ rest_utils.answer(rest_utils.consts.success.ok, {
    has_recording = has_recording,
    recording_available = recording_available,
    alerts_enabled = areAlertsEnabled() and auth.has_capability(auth.capabilities.alerts),
-   -- As hasTrafficReport(): RRD timeseries, Enterprise M, not a pcap file
-   has_traffic_report = (not is_pcap_dump) and (driver == "" or driver == "rrd")
+   -- As hasTrafficReport(): Enterprise M, not a pcap file
+   has_traffic_report = (not is_pcap_dump)
       and (ntop.isEnterpriseM and ntop.isEnterpriseM()) or false,
    is_enterprise_m = (ntop.isEnterpriseM and ntop.isEnterpriseM()) or false,
    service_map_available = behaviour,
