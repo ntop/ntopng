@@ -5857,6 +5857,7 @@ local lang = {
     ["process_cmdline"] = "Command Line",
     ["process_information_report_warning"] = "Process information report is limited unless you use ntopng with <A HREF='%{url}'>nProbe</A> and the sprobe script",
     ["process_package"] = "Package Name",
+    ["process_path"] = "Process Path",
     ["process_pid"] = "PID",
     ["process_pid_name"] = "Process PID/Name",
     ["profile_name"] = "Profile Name",

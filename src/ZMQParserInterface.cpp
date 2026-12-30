@@ -191,6 +191,7 @@ ZMQParserInterface::ZMQParserInterface(const char* endpoint,
   addMapping("SRC_PROC_PCTG_IOWAIT", SRC_PROC_PCTG_IOWAIT, NTOP_PEN);
   addMapping("SRC_PROC_PKG_NAME", SRC_PROC_PKG_NAME, NTOP_PEN);
   addMapping("SRC_PROC_CMDLINE", SRC_PROC_CMDLINE, NTOP_PEN);
+  addMapping("SRC_PROC_PATH", SRC_PROC_PATH, NTOP_PEN);
   addMapping("SRC_PROC_CONTAINER_ID", SRC_PROC_CONTAINER_ID, NTOP_PEN);
 
   addMapping("DST_PROC_PID", DST_PROC_PID, NTOP_PEN);
@@ -209,6 +210,7 @@ ZMQParserInterface::ZMQParserInterface(const char* endpoint,
   addMapping("DST_PROC_PCTG_IOWAIT", DST_PROC_PCTG_IOWAIT, NTOP_PEN);
   addMapping("DST_PROC_PKG_NAME", DST_PROC_PKG_NAME, NTOP_PEN);
   addMapping("DST_PROC_CMDLINE", DST_PROC_CMDLINE, NTOP_PEN);
+  addMapping("DST_PROC_PATH", DST_PROC_PATH, NTOP_PEN);
   addMapping("DST_PROC_CONTAINER_ID", DST_PROC_CONTAINER_ID, NTOP_PEN);
 
   /* sFlow Counter Fields */
@@ -1720,6 +1722,11 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
       replaceString(&flow->src_process_info.cmd_line, value->string);
     break;
 
+  case SRC_PROC_PATH:
+    if (value->string && value->string[0])
+      replaceString(&flow->src_process_info.path, value->string);
+    break;
+
   case SRC_PROC_UID:
     flow->src_process_info.uid = value->int_num;
     break;
@@ -1780,6 +1787,11 @@ bool ZMQParserInterface::parsePENNtopField(ParsedFlow* const flow,
   case DST_PROC_CMDLINE:
     if (value->string && value->string[0])
       replaceString(&flow->dst_process_info.cmd_line, value->string);
+    break;
+
+  case DST_PROC_PATH:
+    if (value->string && value->string[0])
+      replaceString(&flow->dst_process_info.path, value->string);
     break;
 
   case DST_PROC_UID:
