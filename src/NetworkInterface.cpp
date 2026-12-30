@@ -467,7 +467,8 @@ struct ndpi_keys_struct {
 struct ndpi_detection_module_struct* NetworkInterface::initnDPIStruct() {
   struct ndpi_detection_module_struct* ndpi_s;
   ndpi_cfg_error rc;
-  const char* dirs[] = {"/usr/share/ndpi/public_suffix_list.dat",
+  const char* dirs[] = {"/usr/share/ntopng/public_suffix_list.dat",
+                        "/usr/share/ndpi/public_suffix_list.dat",
                         "/usr/local/share/ndpi/public_suffix_list.dat",
                         "../nDPI/lists/public_suffix_list.dat", NULL};
   const struct ndpi_keys_struct ndpi_keys[] = {
@@ -521,7 +522,7 @@ struct ndpi_detection_module_struct* NetworkInterface::initnDPIStruct() {
   if (ntop->getCustomnDPIProtos() != NULL)
     ndpi_load_protocols_file(ndpi_s, ntop->getCustomnDPIProtos());
 
-  /* Load public domain suffixes (part of the ndpi package) */
+  /* Load public domain suffixes (part of the ntopng package) */
   for (int i = 0; dirs[i] != NULL; i++) {
     struct stat buf;
 
