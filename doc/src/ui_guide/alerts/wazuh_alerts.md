@@ -170,7 +170,7 @@ Fields (example values in the last column):
 | **Enabled** | The rule is evaluated | on |
 | **Comment** | Free text | `Brute force on SSH` |
 
-With **Immediate** on, these words in the **Subject** are replaced with the data of the alert: `{rule_id}`, `{rule_description}`, `{rule_level}`, `{agent_name}` and `{src_ip}`. For example `[CRITICAL] {rule_description} on {agent_name}` becomes `[CRITICAL] A web attack returned code 200 (success). on web-01`. The subject of a digest is sent as you write it, followed by the number of alerts.
+With **Immediate** on, these words in the **Subject** are replaced with the data of the alert: `{rule_id}`, `{rule_description}`, `{rule_level}`, `{agent_name}`, `{src_ip}` and `{username}`. For example `[CRITICAL] {rule_description} on {agent_name}` becomes `[CRITICAL] A web attack returned code 200 (success). on web-01`. The subject of a digest is sent as you write it, followed by the number of alerts.
 
 On **Add** the rule appears in the table and applies to the next alerts received. An error (e.g. an ID already in use) is shown inside the dialog.
 
