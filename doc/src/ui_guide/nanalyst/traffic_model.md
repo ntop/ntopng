@@ -124,7 +124,7 @@ Columns after Status show a dash for Inactive servers (no traffic).
 
 ### Selecting servers {#servers-selection}
 
-When one **Server Type** is chosen, a checkbox appears on each row. The selection bar offers the actions that make sense for the selected statuses (never mixed):
+Each row that can be changed has a checkbox. The selection bar offers the actions that make sense for the selected statuses (never mixed):
 
 | Action | Applies to | Effect |
 |---|---|---|
@@ -134,7 +134,7 @@ When one **Server Type** is chosen, a checkbox appears on each row. The selectio
 
 ![Selection bar](../../img/ui_guide/ui-traffic_model-servers-selection.png "Servers selected, selection bar actions")
 
-Each action asks for confirmation (dialog text from the code, not shot) and shows a toast with the result. With **All Server Types** there is no selection, as the configuration list depends on the type.
+Each action asks for confirmation (dialog text from the code, not shot) and shows a toast with the result. With **All Server Types** the only action is **Remove from traffic model**, which removes the selected servers from all their types: the configuration list depends on the type, so choose one **Server Type** to change it.
 
 ## Clients Tab {#tab-clients}
 
