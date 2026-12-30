@@ -392,7 +392,11 @@ AC_MSG_CHECKING(for nDPI source)
             AC_MSG_RESULT(found $NDPI_LIB)
          else
             AC_MSG_RESULT(not found $NDPI_LIB: compiling)
-            cd $NDPI_HOME; ./autogen.sh; ./configure; ${MAKE}; cd -
+            NDPI_CONFIGURE_OPTS=
+            if test -d "../ndpi-pro/enterprise" ; then :
+               NDPI_CONFIGURE_OPTS="--with-enterprise=`cd ../ndpi-pro/enterprise && pwd`"
+            fi
+            cd $NDPI_HOME; ./autogen.sh; ./configure $NDPI_CONFIGURE_OPTS; ${MAKE}; cd -
          fi
          NDPI_INC="-I$NDPI_HOME/src/include -I$NDPI_HOME/src/lib/third_party/include"
          NDPI_LIB=$NDPI_HOME/src/lib/libndpi.a
@@ -429,6 +433,28 @@ if test -d "../ndpi-pro"; then
  NDPI_INC="$NDPI_INC -I../ndpi-pro/enterprise/src/include"
 else
  AC_MSG_RESULT(not found)    
+fi
+
+dnl> The enterprise code of nDPI is available only
+dnl> if the library itself has been configured with --with-enterprise
+AC_MSG_CHECKING(if nDPI is an enterprise build)
+NDPI_ENTERPRISE=no
+NDPI_SAVED_CPPFLAGS="$CPPFLAGS"
+CPPFLAGS="$NDPI_INC $CPPFLAGS"
+AC_PREPROC_IFELSE([AC_LANG_SOURCE([[
+#ifdef HAVE_DYNAMIC_NDPI
+#include <ndpi/ndpi_define.h>
+#else
+#include "ndpi_define.h"
+#endif
+#ifndef HAVE_NDPI_ENTERPRISE
+#error community build
+#endif
+]])], [NDPI_ENTERPRISE=yes])
+CPPFLAGS="$NDPI_SAVED_CPPFLAGS"
+AC_MSG_RESULT($NDPI_ENTERPRISE)
+if test "$NDPI_ENTERPRISE" = "no" && test -d "../ndpi-pro/enterprise" ; then :
+ AC_MSG_WARN([../ndpi-pro is present but nDPI is a community build: the enterprise features of nDPI are disabled. Please configure nDPI with --with-enterprise])
 fi
 
 dnl finish: nDPI handling
@@ -1118,6 +1144,7 @@ Preprocessor Flags  : ${CPPFLAGS}
 Linker Flags:       : ${LDFLAGS}
 System Libs         : ${LIBS}
 nDPI Lib:           : ${NDPI_LIB}
+nDPI Enterprise     : ${NDPI_ENTERPRISE}
 JSON Lib:           : ${JSON_LIBS}
 SSL Lib:            : ${SSL_LIB}
 SNMP Lib            : ${SNMP_LIB}
