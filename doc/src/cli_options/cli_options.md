@@ -139,6 +139,8 @@ Options:
 [--zmq-encryption]                  | Enable ZMQ encryption
 [--zmq-encryption-key-priv <key>]   | ZMQ (collection) encryption secret key (debug only)
 [--zmq-disable-encryption]          | Disable ZMQ encryption which is enabled by default
+[--zmq-authorized-keys <path>]      | Accept only the ZMQ clients whose public key is in this file
+                                    | (one '<key> <name>' per line). Default: any client
 [--zmq-publish-events <URL>]        | Endpoint for publishing events (e.g. IPS)
 [--disable-autologout|-q]           | Disable web logout for inactivity
 [--disable-login|-l] <mode>         | Disable user login authentication:
