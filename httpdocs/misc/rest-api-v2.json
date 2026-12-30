@@ -34935,7 +34935,7 @@
           {
             "name": "map_search",
             "in": "query",
-            "description": "Text searched in the server address",
+            "description": "Server address or host name to search",
             "required": false,
             "type": "string"
           }
@@ -35036,7 +35036,7 @@
           {
             "name": "map_search",
             "in": "query",
-            "description": "Text searched in the server address",
+            "description": "Server address or host name to search",
             "required": false,
             "type": "string"
           },
@@ -35226,7 +35226,7 @@
           {
             "name": "map_search",
             "in": "query",
-            "description": "Text searched in the server address",
+            "description": "Server address or host name to search",
             "required": false,
             "type": "string"
           }

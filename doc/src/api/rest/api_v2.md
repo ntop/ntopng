@@ -7914,7 +7914,7 @@ Example:
 | `length` | query | Page size (default 10, max 500) | integer |
 | `sort` | query | Column to sort by | string |
 | `order` | query | asc or desc | string |
-| `map_search` | query | Text searched in the server address | string |
+| `map_search` | query | Server address or host name to search | string |
 
 **Responses**
 
@@ -7945,7 +7945,7 @@ Example:
 | `length` | query | Page size (default 10, max 500) | integer |
 | `sort` | query | Column to sort by | string |
 | `order` | query | asc or desc | string |
-| `map_search` | query | Text searched in the server address | string |
+| `map_search` | query | Server address or host name to search | string |
 | `l7_proto` | query | Only the servers that received traffic of this nDPI protocol id | integer |
 
 **Responses**
@@ -8022,7 +8022,7 @@ Example:
 | `length` | query | Page size (default 10, max 500) | integer |
 | `sort` | query | Column to sort by | string |
 | `order` | query | asc or desc | string |
-| `map_search` | query | Text searched in the server address | string |
+| `map_search` | query | Server address or host name to search | string |
 
 **Responses**
 

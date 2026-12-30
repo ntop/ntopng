@@ -114,7 +114,7 @@ Columns after Status show a dash for Inactive servers (no traffic).
 - **Server Type**: all types or one.
 - **Time range** (preset list: Last Day, Last Week, Last Month, Last Year, or custom dates, then **Apply**). The refresh button reloads the data.
 - **Status**: All servers, Active, New or Inactive.
-- Search box and the usual table tools (page size, column visibility).
+- Search box (IP address or host name) and the usual table tools (page size, column visibility).
 
 ![Server Type filter](../../img/ui_guide/ui-traffic_model-servers-type-filter.png "Server Type filter")
 
