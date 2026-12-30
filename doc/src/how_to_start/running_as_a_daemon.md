@@ -109,46 +109,74 @@ If you have many ntopng instances that you want to mask behind a proxy the
 
 If ntopng is behind a proxy which is used to access the Internet, proxy information
 should be configured into standard environment variables to let ntopng detect them
-and connect to the internet (e.g. for downloading blacklists). Both HTTP and HTTPS
+and connect to the internet (e.g. for downloading blacklists, or for reaching the
+[LLM providers](/nanalyst/llm_setup.md) used by nAnalyst). Both HTTP and HTTPS
 are supported.
 
 ```bash
-export HTTP_PROXY=http://127.0.0.1:3128
+export http_proxy=http://127.0.0.1:3128
+export https_proxy=http://127.0.0.1:3128
+export no_proxy=localhost,127.0.0.1
 ntopng -i eth0
 ```
 
-When ntopng runs as a service from systemd, environment variables should be configured
-in /etc/systemd/system.conf as below:
+The proxy is used for all the HTTP(S) requests made by ntopng. List in `no_proxy`
+the servers that ntopng must contact directly, separated by commas: for example a
+local InfluxDB, a local LLM or an internal webhook.
 
-```text
-DefaultEnvironment="http_proxy=http://127.0.0.1:3128"
-DefaultEnvironment="https_proxy=http://127.0.0.1:3128"
-```
+### Proxy with the systemd service {#proxy-with-the-systemd-service}
 
-Then run systemctl daemon-reexec to apply the change:
+::: warning
+When ntopng runs as a service, the variables set in `/etc/environment` or in a shell
+profile are **not** used: they are only read by login sessions. This is why `curl` can work
+from a shell of the same machine while ntopng does not use the proxy.
+:::
+
+Add the variables to the ntopng service with:
 
 ```bash
-sudo systemctl daemon-reexec
+sudo systemctl edit ntopng
 ```
 
-Alternatively, proxy information can be added to the ntopng service only
-by configuring /etc/systemd/system/ntopng.service as below:
+This opens a file with the local settings of the service, which is not modified by the ntopng updates. Add:
 
 ```text
 [Service]
-Type=simple
 Environment="http_proxy=http://127.0.0.1:3128"
 Environment="https_proxy=http://127.0.0.1:3128"
+Environment="no_proxy=localhost,127.0.0.1"
 ```
 
-Then run systemctl daemon-reload to apply the change
+If the proxy URL contains a `%` character (e.g. in an encoded password), write it as `%%`.
+
+Then restart ntopng:
 
 ```bash
-sudo systemctl daemon-reload
+sudo systemctl restart ntopng
 ```
 
-Then restart ntopng
+When [multiple daemons](#running-multiple-daemons) are used, replace `ntopng` with `ntopng@<name>`
+in the commands above.
+
+To check that the running ntopng has the variables:
 
 ```bash
+sudo cat /proc/$(pidof ntopng)/environ | tr '\0' '\n' | grep -i proxy
+```
+
+Alternatively, the variables can be set for all the services of the machine, in
+`/etc/systemd/system.conf`:
+
+```text
+[Manager]
+DefaultEnvironment="http_proxy=http://127.0.0.1:3128"
+DefaultEnvironment="https_proxy=http://127.0.0.1:3128"
+DefaultEnvironment="no_proxy=localhost,127.0.0.1"
+```
+
+Then apply the change and restart ntopng:
+
+```bash
+sudo systemctl daemon-reexec
 sudo systemctl restart ntopng
 ```

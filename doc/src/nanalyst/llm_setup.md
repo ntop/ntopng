@@ -76,6 +76,12 @@ A **Test** button next to each API URL field sends a lightweight request to conf
 
 Each provider block also has its own **Reset to default** action (top-right of the block), which clears that provider's URL, token, model name, and timeout back to the ntopng defaults without touching the other configured providers.
 
+## Using a proxy {#using-a-proxy}
+
+If the ntopng host reaches the Internet through an HTTP proxy, ntopng must be started with the proxy environment variables: see [Using ntopng with a HTTP(S) Proxy](/how_to_start/running_as_a_daemon.md#using-ntopng-with-a-http-s-proxy). The variables set in `/etc/environment` are not used by the ntopng service.
+
+If the **Test** button reports *Server error (HTTP 0)*, ntopng got no HTTP response from the provider: check the API URL, the firewall and the proxy settings. When a proxy is configured and the LLM server is local, add its address to `no_proxy`.
+
 ## Default provider {#default-provider}
 
 Under **General**, the **Default Provider** dropdown selects which configured provider (built-in or custom) is used automatically whenever a new nAnalyst chat is started.
