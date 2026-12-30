@@ -423,10 +423,10 @@ if test -z "$NDPI_LIB" ; then :
   exit 1
 fi
 
-AC_MSG_CHECKING(for nDPI Pro)
+AC_MSG_CHECKING(for nDPI Enterprise)
 if test -d "../ndpi-pro"; then
- AC_DEFINE_UNQUOTED(HAVE_NDPI_PRO, 1, [Building with nDPI Pro])
  AC_MSG_RESULT(found)
+ NDPI_INC="$NDPI_INC -I../ndpi-pro/enterprise/src/include"
 else
  AC_MSG_RESULT(not found)    
 fi
