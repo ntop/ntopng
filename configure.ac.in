@@ -537,7 +537,7 @@ if test -d "pro"; then :
 AC_MSG_RESULT(yes)
 PRO_OBJECTS='$(patsubst pro/src/%.cpp, pro/src/%.o, $(wildcard pro/src/*.cpp)) $(patsubst pro/src/flow_checks/%.cpp, pro/src/flow_checks/%.o, $(wildcard pro/src/flow_checks/*.cpp)) $(patsubst pro/src/host_checks/%.cpp, pro/src/host_checks/%.o, $(wildcard pro/src/host_checks/*.cpp))'
 CFLAGS="${CFLAGS} -I ./pro/include -I./pro/include/flow_checks -I ./pro/include/host_checks"
-
+BINARY_SIGN="./pro/utils/sign.sh ntopng"
 PRO_HEADERS='$(wildcard pro/include/*.h) $(wildcard pro/include/flow_checks/*.h) $(wildcard pro/include/host_checks/*.h) '
 PRO_MAKEFILE_INC="include ./pro/inc.Makefile"
 
@@ -1054,6 +1054,7 @@ AC_SUBST(FUZZ_MAKEFILE_INC)
 AC_SUBST(FUZZ_OBJECTS)
 AC_SUBST(HAVE_CLICKHOUSE)
 AC_SUBST(CLICKHOUSE_HOME)
+AC_SUBST(BINARY_SIGN)
 AC_CONFIG_HEADERS(include/config.h)
 AC_CONFIG_FILES(packages/ntopng.spec)
 AC_CONFIG_FILES(packages/ntopng-data.spec)
