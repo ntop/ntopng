@@ -32,7 +32,7 @@ The top bar shows the interface name and the tabs. Which tabs appear depends on 
 | [Timeseries](#tab-historical) | Charts over time | Timeseries enabled |
 | [Traffic Profiles](#tab-traffic-profiles) | Traffic of each profile | Pro license, a profile defined |
 | [Recording](#tab-recording) | Packet recording with n2disk | Administrator, n2disk |
-| [Report](#tab-report) | Daily, weekly, monthly traffic | Enterprise M, RRD timeseries |
+| [Report](#tab-report) | Daily, weekly, monthly traffic | Enterprise M |
 | [Disaggregation](#tab-disaggregation) | Split traffic into sub-interfaces | Administrator |
 | [Settings](#tab-settings) | Interface configuration | Administrator |
 

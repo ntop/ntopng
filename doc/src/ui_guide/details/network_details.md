@@ -21,7 +21,7 @@ Everything ntopng knows about one local network (a subnet such as 192.168.1.0/24
 | **Requirements** | The network is one of the local networks of the interface. Without a network in the address the page goes back to the networks list. |
 
 ::: info
-The **Timeseries** tab needs the network timeseries enabled in Preferences > Timeseries. The **Traffic Report** tab needs an Enterprise M license and the RRD timeseries driver, and is not available on pcap files: otherwise it is greyed out and the tooltip says why.
+The **Timeseries** tab needs the network timeseries enabled in Preferences > Timeseries. The **Traffic Report** tab needs an Enterprise M license, and is not available on pcap files: otherwise it is greyed out and the tooltip says why.
 :::
 
 ![Network Details](../../img/ui_guide/ui-network_details.png "Network Details, Hosts tab (network address and host addresses blurred)")
