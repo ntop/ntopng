@@ -35,7 +35,7 @@ A list of what you can save, with one choice selected at a time. The buttons bel
 | **SNMP (Devices & Data)** | SNMP devices and their data. | Pro license |
 | **Active Monitoring and Active Scan** | Active monitoring measurements and scans. | Always |
 | **Behavioural Checks** | The configuration of the checks. | Always |
-| **Endpoints and Recipients** | Where alerts are sent. | Always |
+| **Endpoints and Recipients** | Where alerts are sent: connections, recipients and policies, including the [Notifications tab](/ui_guide/alerts/wazuh_alerts.md#tab-notifications) of Wazuh Alerts. | Always |
 | **Pools** | Host and other pools. | Always |
 | **Infrastructure Instances** | The monitored ntopng instances. | Enterprise L |
 | **Sites** | The sites. | Pro license |

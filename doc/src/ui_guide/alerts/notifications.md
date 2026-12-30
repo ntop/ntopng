@@ -42,6 +42,9 @@ the top right of their tab. Connections have no Add button: they are created wit
 - **Post in a team chat**: add a Slack, Teams, Discord, Mattermost or Telegram recipient.
 - **Feed a SIEM**: add a Syslog recipient (plain text, RFC 5424, JSON, CEF, ECS or Checkmk) or an
   Elasticsearch one.
+- **Send the Wazuh alerts of some machines**: add a policy sending **Wazuh Alerts** and select the **Agents**, or
+  use the [Notifications tab](/ui_guide/alerts/wazuh_alerts.md#tab-notifications) of the Wazuh Alerts page to give
+  each machine an email address, also from a CSV file.
 - **Check that it works**: use **Send test** on a recipient before relying on it.
 - **Find what does not send**: a recipient with **Nothing is sent, configure a policy** in the
   Policies column, or a policy with **No recipient configured**, delivers nothing: click the
@@ -133,6 +136,21 @@ Traffic reports are formatted for email only: send them to an Email recipient.
 - **Active Monitoring**: only the alerts of the selected Active Monitoring hosts.
 
 **Save** adds the policy to the table: the matching notifications start to flow at once. The limit is 128 policies.
+
+#### Wazuh Alerts {#wazuh-policy}
+
+With **Send** set to **Wazuh Alerts** the policy has two fields of its own, **Min Level** and **Agents**, instead of
+the severity, the tags and the advanced filters. The menu of **Agents** lists the agents that already sent alerts; for
+another one, type its IP address.
+
+![Wazuh Alerts policy](../../img/ui_guide/ui-notifications-policy-wazuh.png "Policy sending the Wazuh alerts of two machines")
+
+Only the alerts that match a [rule](/ui_guide/alerts/wazuh_alerts.md#tab-rules) of the Wazuh Alerts page, and no
+exception, are sent: the policy then chooses who receives them.
+
+The policies named **Wazuh alerts of** followed by an email address were created by the Notifications tab of the Wazuh
+Alerts page, together with their recipient. You can change them here or there: they are the same policies. Be careful
+when you remove the last agent of a policy here: with none selected, it sends the alerts of all the machines.
 
 ### Row actions of the Policies tab {#policy-actions}
 
@@ -249,7 +267,7 @@ Status
 
 Sends
 : The type (e.g. Traffic Reports). For alerts and issues, also the minimum severity, the tags and
-  the number of other filters.
+  the number of other filters. For Wazuh alerts, the minimum level and the agents.
 
 Recipients
 : The recipients receiving it. **No recipient configured** (click to open the policy) means nothing is sent.
