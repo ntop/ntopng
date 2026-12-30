@@ -25,8 +25,11 @@ In order to enable Wazuh you need to
   > - **Wazuh URL**: The base URL of the Wazuh Manager API, including the protocol and port (e.g. `https://WAZUH_HOST:55000`). Note that if your Wazuh server is accessed over https without a valid certificate (e.g. a self-signed certificate), you need to start ntopng using --insecure.
   > - **Username**: The Wazuh user account that ntopng will use to authenticate against the API (Usually wazuh-wui)
   > - **Password**: The password for the above account
+  > - **Wazuh Indexer URL**, **Username** and **Password** (optional): where Wazuh keeps the vulnerabilities of the machines (e.g. `https://WAZUH_HOST:9200`), see [Vulnerabilities](#vulnerabilities)
 
-![Wazuh Preferences](../img/wazuh_prefs.png)
+- Use the **Test** button next to each URL to check the connection, then **Save changes**
+
+![Wazuh Preferences](../img/wazuh_prefs.png "Wazuh Preferences")
 
 ## Wazuh Alerts Collection {#wazuh-alerts-collection}
 
@@ -70,31 +73,35 @@ Please note that:
 - you need to replace ntop.remote.host with the hostname or IP address of the host where ntopng (and the redis instance used by ntopng) is running.
 - the redis port (6379/tcp) need to be open and reachable to the Wazuh manager host that has to deliver alerts on the remote queue.
 
-Done this you can find Wazuh alert in the left sidebar from which you can access the Wazuh pages
+Once done, open **Alerts › Wazuh Alerts** from the left sidebar. The page opens on the **Overview** tab, with the alerts by severity, the machines that raised them and the most frequent rules and sources.
 
-![Wazuh Alerts](../img/wazuh_alerts.png)
+![Wazuh Alerts](../img/ui_guide/ui-wazuh_alerts.png "Wazuh Alerts, Overview tab")
+
+Each tab is described in the [Wazuh Alerts](/ui_guide/alerts/wazuh_alerts.md) page of the user guide.
 
 During the ntop installation, some default rules are installed in order to have a ready-to-go configuration
 
-![Wazuh Alert Rules](../img/wazuh_alert_rules.png)
+![Wazuh Alert Rules](../img/ui_guide/ui-wazuh_alerts-rules.png "Wazuh Alerts, Rules tab")
 
-You can edit a rule
+You can add or edit a rule
 
-![Wazuh Rule Edit](../img/wazuh_edit_rule.png)
+![Wazuh Rule](../img/ui_guide/ui-wazuh_alerts-add-rule.png "Add Wazuh Alert Rule")
 
 specifying parameters such as
 
+- ID: the unique name of the rule
 - Priority: it specifies the rule evaluation order (lower first)
 - Minimum Level: the rule has no effect on alerts with level less than the specified value
 - Groups: if empty it will apply to all alert groups, otherwise only to the specified alert groups
-- Subject: Subject of the notification that will be sent if this rule triggers. Note that you can specify some wildcards in the subject that are expanded at runtime.
-- Immediate: if set a notification is sent for each alert, if not it is cumulated with other alerts.
+- Pattern: if set, the rule applies only to the alerts whose log matches it
+- Subject: Subject of the notification that will be sent if this rule triggers. It can contain data of the alert, such as `{agent_name}` (see [Add Rule](/ui_guide/alerts/wazuh_alerts.md#add-rule)).
+- Immediate: if set the alert is sent as soon as ntopng reads it, if not it is sent with other alerts in a digest, about five minutes after the first one.
 - Enabled: you can temporarily disable a rule by using this slider
 - Comment: human readable comment for this rule.
 
-Finally you can see the list of collected alerts in the main page.
+The list of the collected alerts is in the **Alerts** tab.
 
-![Wazuh Alerts](../img/wazuh_alerts_list.png)
+![Wazuh Alerts](../img/ui_guide/ui-wazuh_alerts-alerts.png "Wazuh Alerts, Alerts tab")
 
 Note that in the ntopng preferences page, you can set the alert retention time (by default is one year).
 
@@ -103,16 +110,18 @@ Note that in the ntopng preferences page, you can set the alert retention time (
 Every minute ntopng polls redis for new incoming alerts and processes them
 
 - Alerts are stored permanently in the database
-- A notification is triggered if an alert rule matches the received alert. No alerts are generated in the ntopng alerts page, to avoid duplicating data.
+- A notification is triggered if an alert rule matches the received alert, and no exception does (see [From Alert to Notification](/ui_guide/alerts/wazuh_alerts.md#alert-to-notification)). No alerts are generated in the ntopng alerts page, to avoid duplicating data.
 
 In order to deliver notifications to remote users, you need to configure a Recipient and a Notification Policy:
 
 - Go to left menubar, Alerts -> Notifications and add a Recipient (e.g. an email address).
 - Then, in the Policies tab, add a policy with "Send" set to "Wazuh Alerts", optionally select the Min Level and the Agents whose alerts are sent (all when none is selected), and select the Recipient (see [Notification Policies](/ui_guide/alerts/notifications.md#how-it-works)).
 
-![Wazuh Alert Recipient](../img/wazuh_recipient.png)
+![Wazuh Alerts policy](../img/ui_guide/ui-notifications-policy-wazuh.png "Policy sending the Wazuh alerts of two machines")
 
 To send the alerts of each machine to a different mail address, use instead the [Notifications tab](/ui_guide/alerts/wazuh_alerts.md#tab-notifications) of the Wazuh Alerts page, where the list can also be imported from a CSV file.
+
+![Wazuh Notifications](../img/ui_guide/ui-wazuh_alerts-notifications.png "Wazuh Alerts, Notifications tab")
 
 ## Security Events of Hosts {#security-events-of-hosts}
 
@@ -252,8 +261,6 @@ Above you can see an example of the information reported by Wazuh that includes 
 ## Alerts {#alerts}
 
 Every time a Wazuh merge is performed, ntopng compares the newly retrieved agent data against the previously stored state for each asset and automatically generates **informative alerts** for any change detected. These alerts are visible under the **network interface** and are labelled with the IP address of the affected host.
-
-![Wazuh Alerts](../img/wazuh_alerts.png)
 
 ### Alert triggers {#alert-triggers}
 
