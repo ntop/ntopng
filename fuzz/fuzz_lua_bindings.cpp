@@ -332,9 +332,10 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
   /* ntop.getAllPaths() walks the whole tree under the path (e.g. "/"): longer than the fuzzer timeout */
   if (strcmp(reg[func_idx].name, "getAllPaths") == 0) return 0;
 
-  /* ntop.rmdir() and ntop.unlink() delete fuzz paths (e.g. rmdir("/")), also the
-   * directories the fuzzer needs at startup next to its binary */
-  if ((strcmp(reg[func_idx].name, "rmdir") == 0) || (strcmp(reg[func_idx].name, "unlink") == 0)) return 0;
+  /* ntop.rmdir(), ntop.unlink() and ntop.deleteOldRRDs() (it removes the empty directories) delete fuzz
+   * paths (e.g. "/"), also the directories the fuzzer needs at startup next to its binary */
+  if ((strcmp(reg[func_idx].name, "rmdir") == 0) || (strcmp(reg[func_idx].name, "unlink") == 0) ||
+      (strcmp(reg[func_idx].name, "deleteOldRRDs") == 0)) return 0;
 
   /* ntop.execCmd() and ntop.execCmdAsync() run their argument with /bin/sh by design:
    * a fuzz command is reported as shell corruption */

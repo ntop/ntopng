@@ -280,6 +280,16 @@ Ntop::Ntop(const char* appName)
     exit(0);
   }
 
+  /* Set by registerPrefs() and start(): the destructor can run before them */
+#ifdef HAVE_RADIUS
+  radiusAcc = NULL;
+#endif
+#ifdef NTOPNG_PRO
+  oidcAuth = NULL;
+  tagsMapping = NULL;
+#endif
+  memset(deviceProtocolPresets, 0, sizeof(deviceProtocolPresets));
+
 #ifdef NTOPNG_PRO
   ifRoles = ifRoles_shadow = NULL;
 #endif
