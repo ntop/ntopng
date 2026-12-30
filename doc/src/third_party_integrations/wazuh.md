@@ -33,47 +33,160 @@ In order to enable Wazuh you need to
 
 ## Wazuh Alerts Collection {#wazuh-alerts-collection}
 
-The Wazuh manager collects raw security events and logs from the endpoints that run a local wazuh agent. These alerts are useful for correlating them with network events produced by ntopng. Alerts are exported periodically by the Wazuh manager to ntopng via redis using filebeats. The trick is to export Wazuh collected alerts stored on /var/ossec/logs/alerts/alerts.json and deliver them to the remote ntopng redis instance via filebeat.
+ntopng can receive the alerts that the Wazuh manager generates, so you can look at them next to the network data. They travel through Redis, the database ntopng already uses:
+
+1. The Wazuh manager writes every alert in the file `/var/ossec/logs/alerts/alerts.json`.
+2. Filebeat, a small program running on the Wazuh machine, reads the file and sends each new alert to the Redis of the ntopng machine.
+3. Every minute ntopng takes the alerts from Redis and stores them in ClickHouse.
+
+::: info
+Wazuh alerts need ntopng Enterprise L or better with [ClickHouse](/flow_dump/clickhouse/index.md) enabled.
+:::
 
 ## Configuration {#configuration}
 
-You can do that as follows:
+Steps 1 to 3 are done on the ntopng machine, steps 4 and 5 on the Wazuh machine. In the examples replace:
 
-- Duplicate the filebeat systemd service and name it `filebeat-ntop`
-- Create /etc/filebeat-ntop/filebeat.yml and in the filebeat.inputs section <https://www.elastic.co/docs/reference/beats/filebeat/configuration-filebeat-options> add something like
+- `NTOPNG_IP` with the IP address of the ntopng machine
+- `WAZUH_IP` with the IP address of the Wazuh manager
+- `REDIS_PASSWORD` with a long password of your choice, letters and digits only
+
+### Step 1: Let Redis Accept Remote Connections {#redis-remote}
+
+**On the ntopng machine.** Out of the box Redis answers only to programs on the same machine. Open its configuration file, `/etc/redis/redis.conf` (`/etc/redis.conf` on some distributions), and set these lines. They already exist in the file: change them instead of adding a second copy.
 
 ```bash
+# The addresses Redis listens on: keep 127.0.0.1 and add the one of this machine
+bind 127.0.0.1 -::1 NTOPNG_IP
+# Commented out by default: remove the # and set the password
+requirepass REDIS_PASSWORD
+# Leave it to yes: remote connections without a password are refused
+protected-mode yes
+```
+
+::: warning
+Do not open Redis to the network without a password. It holds the ntopng users, sessions and settings: anyone who can reach it can read and change them.
+:::
+
+Allow only the Wazuh manager through the firewall. For example with `ufw`:
+
+```bash
+sudo ufw allow from WAZUH_IP to any port 6379 proto tcp
+```
+
+Redis traffic is not encrypted: use a trusted network, or a VPN between the two machines.
+
+### Step 2: Give the Password to ntopng {#redis-ntopng-password}
+
+**On the ntopng machine.** ntopng uses the same Redis, so now it needs the password too. In `/etc/ntopng/ntopng.conf` add this line, or change the existing `-r` one:
+
+```bash
+-r=127.0.0.1:6379:REDIS_PASSWORD@0
+```
+
+The number after `@` is the Redis database, 0 by default. Then restart both services:
+
+```bash
+sudo systemctl restart redis-server   # "redis" on Red Hat, Rocky and similar
+sudo systemctl restart ntopng
+```
+
+Any other program using this Redis (e.g. nProbe) needs the password as well.
+
+### Step 3: Enable Wazuh in ntopng {#enable-wazuh}
+
+In **Settings → Preferences → External Integrations → Wazuh** turn on **Enable Wazuh**. Until then ntopng leaves the alerts in Redis.
+
+### Step 4: Create a Second Filebeat Service {#filebeat-service}
+
+**On the Wazuh machine.** Wazuh already runs a Filebeat that feeds its own dashboard. Do not modify it: add a second one, with its own configuration and data folder.
+
+Create `/etc/filebeat-ntop/filebeat.yml`:
+
+```yaml
 filebeat.inputs:
 - type: filestream
   id: wazuh-ntop
   paths:
     - /var/ossec/logs/alerts/alerts.json
+
 output.redis:
- hosts: ["ntop.remote.host"]
- key: "filebeat"
- db: 0
- timeout: 5
-#output.console:
-#  pretty: true
+  hosts: ["NTOPNG_IP:6379"]
+  password: "REDIS_PASSWORD"
+  key: "filebeat"   # do not change it: ntopng reads this list
+  db: 0             # the number after @ in the -r option of ntopng
+  timeout: 5
+
+# Lets the Filebeat version shipped with Wazuh run on recent Linux distributions
 seccomp:
- default_action: allow
- syscalls:
- - action: allow
-   names:
-   - rseq
+  default_action: allow
+  syscalls:
+  - action: allow
+    names:
+    - rseq
+
 logging.level: info
 logging.to_files: true
 logging.files:
- path: /var/log/filebeat-ntop
- name: filebeat
+  path: /var/log/filebeat-ntop
+  name: filebeat
 ```
 
-Please note that:
+Create `/etc/systemd/system/filebeat-ntop.service`:
 
-- you need to replace ntop.remote.host with the hostname or IP address of the host where ntopng (and the redis instance used by ntopng) is running.
-- the redis port (6379/tcp) need to be open and reachable to the Wazuh manager host that has to deliver alerts on the remote queue.
+```ini
+[Unit]
+Description=Filebeat: Wazuh alerts to ntopng
+Wants=network-online.target
+After=network-online.target
 
-Once done, open **Alerts › Wazuh Alerts** from the left sidebar. The page opens on the **Overview** tab, with the alerts by severity, the machines that raised them and the most frequent rules and sources.
+[Service]
+ExecStart=/usr/share/filebeat/bin/filebeat -c /etc/filebeat-ntop/filebeat.yml --path.home /usr/share/filebeat --path.config /etc/filebeat-ntop --path.data /var/lib/filebeat-ntop --path.logs /var/log/filebeat-ntop
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+The configuration contains the password, so make it readable by root only. Then start the service:
+
+```bash
+sudo chown root:root /etc/filebeat-ntop/filebeat.yml
+sudo chmod 600 /etc/filebeat-ntop/filebeat.yml
+sudo systemctl daemon-reload
+sudo systemctl enable --now filebeat-ntop
+```
+
+### Step 5: Check That the Alerts Arrive {#check-alerts}
+
+1. **On the Wazuh machine**, check the connection. The log must contain `Connection to redis(...) established`; the line appears when the first alert is sent:
+
+   ```bash
+   sudo grep -rh "redis" /var/log/filebeat-ntop/ | tail
+   ```
+
+2. **On the ntopng machine**, count the alerts waiting in Redis (it asks for the password). The number grows, then goes back to 0 every minute, when ntopng takes them:
+
+   ```bash
+   redis-cli --askpass llen filebeat
+   ```
+
+3. **In ntopng**, open **Alerts → Wazuh Alerts**: the alerts appear within a couple of minutes.
+
+If something does not work:
+
+| What you see | Cause |
+|---|---|
+| `connection refused` in the Filebeat log | Redis is not listening on `NTOPNG_IP`: check `bind` and that Redis was restarted (step 1) |
+| `i/o timeout` in the Filebeat log | A firewall blocks port 6379 |
+| `WRONGPASS` or `NOAUTH` in the Filebeat log | The password in `filebeat.yml` is wrong or missing |
+| `DENIED Redis is running in protected mode` | Redis has no password: set `requirepass` (step 1) |
+| Filebeat is connected but the number stays at 0 and ntopng shows nothing | `db` in `filebeat.yml` is not the database used by ntopng, or Wazuh has no new alerts: check `sudo tail -1 /var/ossec/logs/alerts/alerts.json` |
+| The number grows and never goes back to 0 | ntopng is not reading: check that Wazuh and ClickHouse are enabled (step 3) |
+
+## Alert Rules {#alert-rules}
+
+Once the alerts arrive, open **Alerts → Wazuh Alerts** from the left sidebar. The page opens on the **Overview** tab, with the alerts by severity, the machines that raised them and the most frequent rules and sources.
 
 ![Wazuh Alerts](../img/ui_guide/ui-wazuh_alerts.png "Wazuh Alerts, Overview tab")
 
