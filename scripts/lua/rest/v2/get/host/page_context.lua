@@ -58,6 +58,7 @@ local res = {
    is_pro = ntop.isPro() or false,
    alerts_enabled = areAlertsEnabled(),
    alerts_capability = auth.has_capability(auth.capabilities.alerts),
+   historical_flows_capability = auth.has_capability(auth.capabilities.historical_flows),
    service_map = service_map,
    periodicity_map = periodicity_map,
    is_pcap_dump = interface.isPcapDumpInterface(),

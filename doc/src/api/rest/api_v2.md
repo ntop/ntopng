@@ -1307,6 +1307,44 @@ Example:
 
 `0` OK; `-1` NOT_FOUND (no asset with this key); `-2` INVALID_INTERFACE, or NOT_ENABLED (no ClickHouse); `-3` NOT_GRANTED; `-5` INVALID_ARGUMENTS (no serial_key or time range); `-6` INTERNAL_ERROR (query failed)
 
+### GET /lua/pro/rest/v2/get/host/activity/list.lua
+
+**Get the activity of a host over time**
+
+**Description:** Pro. What a host did in the time range, in order of time, read from the historical flows: needs ClickHouse. The flows alike (same direction, protocol, outcome and, when answered, server port) and close in time are one activity: the shorter the time range, the finer the detail. The flows are selected by their start time.
+
+**License:** Pro
+
+**Data:** historical
+
+**Produces:** `application/json`
+
+**Parameters**
+
+| Name | Position | Description | Type |
+|---|---|---|---|
+| `ifid` | query | Interface identifier (required) | integer |
+| `host` | query | The IP address of the host (optional @vlan, default 0) (required) | string |
+| `epoch_begin` | query | Begin of the time range (Unix epoch) (required) | integer |
+| `epoch_end` | query | End of the time range (Unix epoch) (required) | integer |
+| `host_role` | query | Role of the host in the flows: client (outgoing) or server (incoming) | string |
+| `flow_outcome` | query | Outcome of the flows: answered, no_answer (no packet from the server) or refused (TCP reset) | string |
+| `peer_ip` | query | Only the flows with this IP address | string |
+| `l4proto` | query | Layer 4 protocol (format: 'id;eq') | string |
+| `l7proto` | query | Application protocol (format: 'id;eq' or 'application.master;eq') | string |
+| `srv_port` | query | Server port (format: 'port;eq') | string |
+| `score` | query | Score of the flows (format: 'score;operator', e.g. '1;gte': only the flows with an alert) | string |
+| `flow_gap` | query | Similar flows are one activity when each one starts at most this many seconds after the previous one (default 30). 0: one row per flow | integer |
+| `activity_detail` | query | peers: one row per peer and server port, in the order they were contacted. flows: one row per flow. Default: one row per activity | string |
+| `sort` | query | Column to sort by: first_seen (default), duration, flows or bytes | string |
+| `order` | query | asc (default) or desc | string |
+| `start` | query | Index of the first row (paging) | integer |
+| `length` | query | Number of rows to return (default 10, at most 1000) | integer |
+
+**Responses**
+
+`0` OK: [{ id, role, outcome, l4proto: { id, name }, l7proto: { id (application.master), name }, first_seen, last_start (start of the last flow), last_seen, duration, flows, bytes, alerted_flows, num_peers, num_ports, score, peer: { ip, name } (only one peer), srv_port (only one port), alert: { id, name, badge } (the most severe), flow: { id, cli_port, info, instance_name } (only with activity_detail=flows) }], recordsTotal is the number of activities; `-2` INVALID_INTERFACE, or NOT_ENABLED (no ClickHouse); `-3` NOT_GRANTED (not ntopng Pro, or no historical flows capability); `-5` INVALID_ARGUMENTS; `-6` INTERNAL_ERROR (query failed)
+
 ### GET /lua/pro/rest/v2/get/interface/top/local/talkers.lua
 
 **Get Top local talkers**

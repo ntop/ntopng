@@ -1,0 +1,166 @@
+{
+	"id": "host_activity",
+	"data_url": "lua/pro/rest/v2/get/host/activity/list.lua",
+	"filters_url": "lua/pro/rest/v2/get/host/activity/filters.lua",
+	"use_current_page": false,
+	"enable_search": false,
+	"paging": true,
+	"row_size": "small",
+	"expandable": {
+		"key": "id",
+		"unless": "flow"
+	},
+	"display_empty_rows": false,
+	"empty_message_i18n": "table_empty.host_activity",
+	"default_sort": {
+		"column_id": "first_seen",
+		"sort": 1
+	},
+	"columns": [
+		{
+			"id": "actions",
+			"title_i18n": "actions",
+			"sortable": false,
+			"min-width": "80px",
+			"max-width": "80px",
+			"sticky": true,
+			"class": [
+				"text-nowrap",
+				"text-center"
+			],
+			"render_v_node_type": "split_button",
+			"button_def_array": [
+				{
+					"id": "historical_flows",
+					"icon": "fa-solid fa-magnifying-glass-plus",
+					"title_i18n": "open_historical_flows",
+					"event_id": "click_button_historical_flows"
+				}
+			]
+		},
+		{
+			"id": "first_seen",
+			"title_i18n": "first_seen",
+			"description_i18n": "column_descr.host_activity.first_seen",
+			"data_field": "first_seen",
+			"sortable": true,
+			"class": [
+				"text-nowrap"
+			],
+			"min-width": "100px"
+		},
+		{
+			"id": "role",
+			"title_i18n": "host_activity.direction",
+			"description_i18n": "column_descr.host_activity.direction",
+			"data_field": "role",
+			"sortable": false,
+			"class": [
+				"text-nowrap"
+			],
+			"min-width": "110px",
+			"visible": false
+		},
+		{
+			"id": "peer",
+			"title_i18n": "host_activity.peer",
+			"description_i18n": "column_descr.host_activity.peer",
+			"data_field": "peer",
+			"sortable": false,
+			"class": [
+				"text-nowrap"
+			],
+			"min-width": "130px",
+			"auto_max_width": 230
+		},
+		{
+			"id": "l7proto",
+			"title_i18n": "host_activity.service",
+			"description_i18n": "column_descr.host_activity.service",
+			"data_field": "l7proto",
+			"sortable": false,
+			"class": [
+				"text-nowrap"
+			],
+			"min-width": "140px",
+			"auto_max_width": 200
+		},
+		{
+			"id": "outcome",
+			"title_i18n": "host_activity.outcome.title",
+			"description_i18n": "column_descr.host_activity.outcome",
+			"data_field": "outcome",
+			"sortable": false,
+			"class": [
+				"text-nowrap"
+			],
+			"min-width": "100px",
+			"visible": false
+		},
+		{
+			"id": "alert",
+			"title_i18n": "host_activity.alerts",
+			"description_i18n": "column_descr.host_activity.alert",
+			"data_field": "alert",
+			"sortable": false,
+			"class": [
+				"text-nowrap"
+			],
+			"min-width": "120px",
+			"auto_max_width": 190
+		},
+		{
+			"id": "flows",
+			"title_i18n": "flows",
+			"description_i18n": "column_descr.host_activity.flows",
+			"data_field": "flows",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-end"
+			],
+			"render_type": "full_number",
+			"min-width": "80px",
+			"visible": false
+		},
+		{
+			"id": "bytes",
+			"title_i18n": "traffic",
+			"description_i18n": "column_descr.host_activity.bytes",
+			"data_field": "bytes",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-end"
+			],
+			"render_type": "bytes",
+			"min-width": "110px",
+			"visible": false
+		},
+		{
+			"id": "duration",
+			"title_i18n": "duration",
+			"description_i18n": "column_descr.host_activity.duration",
+			"data_field": "duration",
+			"sortable": true,
+			"class": [
+				"text-nowrap",
+				"text-end"
+			],
+			"min-width": "110px",
+			"visible": false
+		},
+		{
+			"id": "timeline",
+			"title_i18n": "host_activity.timeline",
+			"description_i18n": "column_descr.host_activity.timeline",
+			"data_field": "id",
+			"sortable": false,
+			"min-width": "360px",
+			"auto_max_width": "fill",
+			"class": [
+				"timeline-column"
+			]
+		}
+	]
+}

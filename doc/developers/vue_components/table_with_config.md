@@ -84,6 +84,7 @@ async function save_and_refresh() {
 | `use_current_page` | bool | `false` | Append current page GET params to `data_url` |
 | `enable_search` | bool | `false` | Show search/filter input |
 | `paging` | bool | `false` | **Client-side** (`false`): endpoint returns all rows at once; table handles pagination/sort/search in the browser. **Server-side** (`true`): table sends `active_page`, `per_page`, `sort_column` on every change; endpoint must return `recordsTotal` in the response alongside the rows. Use `false` for small-to-medium datasets. |
+| `row_size` | string | `"medium"` | Height of the rows: `small` (40px, many rows to compare, e.g. a timeline), `medium` (from 44px, about 49px with the action buttons) or `large` (56px). Never set the height or the padding of the rows in the CSS of a page. |
 | `display_empty_rows` | bool | `false` | Show empty row placeholders when no data |
 | `default_sort` | Object | — | Initial sort column and direction |
 | `default_sort.column_id` | string | — | `id` of the column to sort by (not `data_field`) |

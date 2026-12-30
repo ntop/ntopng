@@ -9929,6 +9929,159 @@
         }
       }
     },
+    "/lua/pro/rest/v2/get/host/activity/list.lua": {
+      "get": {
+        "x-license": "Pro",
+        "x-data": "historical",
+        "tags": [
+          "Hosts"
+        ],
+        "summary": "Get the activity of a host over time",
+        "description": "Pro. What a host did in the time range, in order of time, read from the historical flows: needs ClickHouse. The flows alike (same direction, protocol, outcome and, when answered, server port) and close in time are one activity: the shorter the time range, the finer the detail. The flows are selected by their start time.",
+        "operationId": "get_host_activity_list",
+        "produces": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "ifid",
+            "in": "query",
+            "description": "Interface identifier",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "host",
+            "in": "query",
+            "description": "The IP address of the host (optional @vlan, default 0)",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "epoch_begin",
+            "in": "query",
+            "description": "Begin of the time range (Unix epoch)",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "epoch_end",
+            "in": "query",
+            "description": "End of the time range (Unix epoch)",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "host_role",
+            "in": "query",
+            "description": "Role of the host in the flows: client (outgoing) or server (incoming)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "flow_outcome",
+            "in": "query",
+            "description": "Outcome of the flows: answered, no_answer (no packet from the server) or refused (TCP reset)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "peer_ip",
+            "in": "query",
+            "description": "Only the flows with this IP address",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "l4proto",
+            "in": "query",
+            "description": "Layer 4 protocol (format: 'id;eq')",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "l7proto",
+            "in": "query",
+            "description": "Application protocol (format: 'id;eq' or 'application.master;eq')",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "srv_port",
+            "in": "query",
+            "description": "Server port (format: 'port;eq')",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "score",
+            "in": "query",
+            "description": "Score of the flows (format: 'score;operator', e.g. '1;gte': only the flows with an alert)",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "flow_gap",
+            "in": "query",
+            "description": "Similar flows are one activity when each one starts at most this many seconds after the previous one (default 30). 0: one row per flow",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "activity_detail",
+            "in": "query",
+            "description": "peers: one row per peer and server port, in the order they were contacted. flows: one row per flow. Default: one row per activity",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Column to sort by: first_seen (default), duration, flows or bytes",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "asc (default) or desc",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "description": "Index of the first row (paging)",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "name": "length",
+            "in": "query",
+            "description": "Number of rows to return (default 10, at most 1000)",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "responses": {
+          "0": {
+            "description": "OK: [{ id, role, outcome, l4proto: { id, name }, l7proto: { id (application.master), name }, first_seen, last_start (start of the last flow), last_seen, duration, flows, bytes, alerted_flows, num_peers, num_ports, score, peer: { ip, name } (only one peer), srv_port (only one port), alert: { id, name, badge } (the most severe), flow: { id, cli_port, info, instance_name } (only with activity_detail=flows) }], recordsTotal is the number of activities"
+          },
+          "-2": {
+            "description": "INVALID_INTERFACE, or NOT_ENABLED (no ClickHouse)"
+          },
+          "-3": {
+            "description": "NOT_GRANTED (not ntopng Pro, or no historical flows capability)"
+          },
+          "-5": {
+            "description": "INVALID_ARGUMENTS"
+          },
+          "-6": {
+            "description": "INTERNAL_ERROR (query failed)"
+          }
+        }
+      }
+    },
     "/lua/pro/rest/v2/get/host/top/local/sites.lua": {
       "get": {
         "x-license": "Pro",

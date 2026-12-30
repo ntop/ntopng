@@ -191,6 +191,20 @@ JA4 (TLS) and HASSH (SSH) fingerprints of the clients seen on the host, with the
 
 The [live flows](/ui_guide/flows/active_flows.md) of this host, refreshed every 10 seconds, with the same filters (**More Filters**, **Application**, **Networks**), columns and row actions. The **Details card** switch shows the flow as a card.
 
+## Activity Tab {#tab-activity}
+
+What the host did, in order of time, read from the [historical flows](/ui_guide/flows/db_explorer.md): use it to follow an incident step by step, for example who connected to the host and what the host did next. Needs ntopng Pro, ClickHouse and the permission to see the historical flows.
+
+- **Chart**: the strip shows when the flows started over the whole time range, in the same colors as the table; hover it for the numbers. Above it, on the right, the total flows of the selected period (or of the whole time range) and how many have an alert, with the filters applied. Drag on it to select a period: the table shows only that period. Drag the selection or its edges to change it, click on the chart (or **Clear Selection**) to go back to the whole time range.
+- **Timeline**: like the Network tab of the browser developer tools, the bar of each row shows when the activity started and when it ended, on the time axis of the header, with the exact times, the duration and, when there is room, the outcome, the flows and the traffic. Orange bars have flows with alerts; a bar with only the outline got no answer or was refused (the legend is above the table). Hover a row to highlight its period on the chart. Hovering the timeline shows the exact time under the pointer; drag on it to zoom into a period, more times in a row to get closer.
+- **Rows**: similar flows close in time are one row, so a scan of 254 hosts is one row. Similar means same direction, protocol, application and outcome and, when answered, same server port; the remote host does not matter. Close in time means that each flow starts at most a given time after the previous one: choose it with **Group**, above the table. With **≤ 30 sec**, the default, a flow that starts 31 seconds after the previous one opens a new row; use a longer time to keep periodic traffic in one row, a shorter one for more detail, or **None** to see one row per flow. Click a row (or its chevron) to see what it is made of, click it again to close it: the hosts and the ports involved, in the order they were contacted, and then the single flows, with the client port and the information seen in the traffic (for example the name or the URL). With only one host and port the row opens directly on the flows.
+- **Direction**: the arrow before the remote host. Right (**Outgoing**): started by this host. Left (**Incoming**): started by the remote host.
+- **Outcome**: **Answered**, **No Answer** (no packet from the server was seen) or **Refused** (TCP reset). With exporters that report the two directions as separate flows, **No Answer** does not mean that the server did not answer.
+- **Filters**: direction, protocol, outcome and only the flows with or without alerts; click a remote host, a protocol or a port in the table to filter by it.
+- **From host to host**: the icon next to a remote host opens its activity in the same period, also when that host is no longer active.
+- **Alerts**: the most severe alert of the flows of the row. Hover it to see how many flows have an alert.
+- The row action opens the flows of the row in the historical flows, or the details of the flow for a single flow. Direction, outcome, flows, traffic and duration are also available as columns, hidden by default.
+
 ## SNMP Tab {#tab-snmp}
 Shows the SNMP device and port the host is attached to, when its MAC was learned from a monitored SNMP device. Needs Enterprise M; greyed out otherwise.
 
