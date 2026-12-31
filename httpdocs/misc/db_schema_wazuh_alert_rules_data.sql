@@ -30,16 +30,19 @@ INSERT INTO wazuh_alert_rules (id, priority, min_level, groups, immediate, subje
 -- 3. Wazuh agent stopped communicating
 --    An agent going silent may mean the host is down, the Wazuh process
 --    was killed, or an attacker is suppressing telemetry.
-INSERT INTO wazuh_alert_rules (id, priority, min_level, groups, immediate, subject, enabled, comment, updated_at) VALUES
-('agent-disconnected', 30, 7, ['ossec', 'agent_disconnected'], 1,
+--    Wazuh reports it at level 3 in the generic 'ossec' group, used also for
+--    file changes, open ports...: the pattern selects this event only.
+INSERT INTO wazuh_alert_rules (id, priority, min_level, groups, immediate, subject, enabled, comment, updated_at, pattern) VALUES
+('agent-disconnected', 30, 3, ['ossec'], 1,
  '[CRITICAL] Wazuh agent disconnected: {agent_name}',
- 1, 'Agent heartbeat lost : investigate host availability and possible tamper', now());
+ 1, 'Agent heartbeat lost : investigate host availability and possible tamper', now(), 'Agent disconnected');
 @
 -- 4. Privilege escalation (sudo / su / setuid abuse)
 --    Important for ntopng hosts where capture processes run as root
 --    or with CAP_NET_ADMIN; unexpected escalation is a red flag.
+--    No 'syslog' group here: Wazuh sets it on all the SSH alerts too.
 INSERT INTO wazuh_alert_rules (id, priority, min_level, groups, immediate, subject, enabled, comment, updated_at) VALUES
-('privilege-escalation', 40, 7, ['syslog', 'sudo', 'pam'], 1,
+('privilege-escalation', 40, 7, ['sudo', 'su'], 1,
  '[CRITICAL] Privilege escalation on {agent_name} by user {username}',
  1, 'sudo/su/setuid abuse or unexpected privilege gain', now());
 @
@@ -92,7 +95,7 @@ INSERT INTO wazuh_alert_rules (id, priority, min_level, groups, immediate, subje
 --     interpreters (python, perl, php) run from ntopng working directories.
 INSERT INTO wazuh_alert_rules (id, priority, min_level, groups, immediate, subject, enabled, comment, updated_at) VALUES
 ('suspicious-process', 400, 6, ['process_monitor', 'audit'], 0,
- '[WARN] Suspicious process execution digest on {agent_name}',
+ '[WARN] Suspicious process execution digest',
  1, 'Unexpected binaries or interpreters; check parent process chain', now());
 @
 -- 11. Network scan / IDS events
@@ -123,9 +126,11 @@ INSERT INTO wazuh_alert_rules (id, priority, min_level, groups, immediate, subje
 -- 14. System-level errors (OOM killer, disk full, hardware faults)
 --     High-bandwidth capture means storage and memory pressure are real;
 --     OOM kills affecting ntopng or ClickHouse need immediate awareness.
+--     'ossec' covers the events of the agent not matched above (disk full,
+--     open ports changed, event log cleared...).
 INSERT INTO wazuh_alert_rules (id, priority, min_level, groups, immediate, subject, enabled, comment, updated_at) VALUES
-('system-errors', 800, 7, ['syslog', 'kernel', 'system_error'], 0,
- '[WARN] System error digest on {agent_name}',
+('system-errors', 800, 7, ['syslog', 'kernel', 'system_error', 'ossec'], 0,
+ '[WARN] System error digest',
  1, 'OOM kills, disk full, kernel panics, hardware errors : risk to capture continuity', now());
 @
 -- 15. Wazuh policy / compliance violations (PCI-DSS, GDPR)
