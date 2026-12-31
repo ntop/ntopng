@@ -1,12 +1,12 @@
 ---
-title: "Host Pool Traffic Policy: Block or Slow Down Traffic per Host Pool"
+title: "Host Pool Traffic Policy: Block Traffic per Host Pool"
 description: "Set the default pass or drop policy of a host pool and add exceptions per application, category, host name, country, continent or flow risk."
 outline: [2, 3]
 ---
 
 # Host Pool Traffic Policy {#host-pool-policy}
 
-This page decides what happens to the traffic of the hosts of one pool: let it pass, slow it down or drop it. You set a default (**Pass** or **Drop**) and add exceptions for applications, categories, host names, countries, continents and flow risks. It answers "what may the hosts of this group do on the network?".
+This page decides what happens to the traffic of the hosts of one pool: let it pass or drop it. You set a default (**Pass** or **Drop**) and add exceptions for applications, categories, host names, countries, continents and flow risks. It answers "what may the hosts of this group do on the network?".
 
 | | |
 |---|---|
@@ -41,7 +41,12 @@ it is only stored.
 | Continent Rules | Continent of the remote host |
 | Risk Rules | Flow risk detected by the engine; always dropped |
 
-Action of a rule: **Pass**, **Slow Pass**, **Slower Pass** or **Drop**. Slow Pass and Slower Pass let the traffic through at reduced speed.
+Action of a rule: **Pass** or **Drop**. To limit the speed of the hosts, use the
+[per-user shaping](https://www.ntop.org/guides/nedgelite/shaping.html) of nEdge Lite: it is configured there and kept when
+ntopng sends a new policy.
+
+The policy of the **Default** pool applies to the hosts that are in no pool. The other pools do not inherit its rules: a pool
+without a policy lets all its traffic pass.
 
 ## What You Can Do With It {#what-you-can-do}
 
@@ -58,7 +63,7 @@ Action of a rule: **Pass**, **Slow Pass**, **Slower Pass** or **Drop**. Slow Pas
 | Field | Meaning | Example |
 |---|---|---|
 | Item (L7 Protocol, L7 Category, Country, Continent) | Choose from a searchable list | an application |
-| Action | **Pass**, **Slow Pass**, **Slower Pass** or **Drop** | Drop |
+| Action | **Pass** or **Drop** | Drop |
 
 **Add** puts the rule in the list. If the same item already has a rule, its action is replaced. Nothing is stored until **Save**. **Cancel** or the close button discards it.
 

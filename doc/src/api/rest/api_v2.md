@@ -9907,7 +9907,7 @@ Example:
 
 **Get the traffic policy of a host pool**
 
-**Description:** Default policy and rules (nDPI markers) of a host pool, with the values usable in the rules (options: [{ value, label }] per kind) and the markers. Rules by kind: l7_proto (nDPI protocol id), l7_category (nDPI category id), host (host name or IP), country (ISO code), continent (code), risk (flow risk id), each [{ value, marker }]; marker = pass | 3 (slow) | 2 (slower) | drop (risks always drop). Pro (not nEdge), pools capability.
+**Description:** Default policy and rules (nDPI markers) of a host pool, with the values usable in the rules (options: [{ value, label }] per kind) and the markers. Rules by kind: l7_proto (nDPI protocol id), l7_category (nDPI category id), host (host name or IP), country (ISO code), continent (code), risk (flow risk id), each [{ value, marker }]; marker = pass | drop (risks always drop). Pro (not nEdge), pools capability.
 
 **License:** Pro
 
@@ -9999,7 +9999,7 @@ Example:
 | Name | Position | Description | Type |
 |---|---|---|---|
 | `csrf` | body | CSRF token (required) | string |
-| `JSON` | body | JSON string: { pool_id, default_policy = pass \| drop, rules }. Rules by kind: l7_proto (nDPI protocol id), l7_category (nDPI category id), host (host name or IP), country (ISO code), continent (code), risk (flow risk id), each [{ value, marker }]; marker = pass \| 3 (slow) \| 2 (slower) \| drop (risks always drop) (required) | string |
+| `JSON` | body | JSON string: { pool_id, default_policy = pass \| drop, rules }. Rules by kind: l7_proto (nDPI protocol id), l7_category (nDPI category id), host (host name or IP), country (ISO code), continent (code), risk (flow risk id), each [{ value, marker }]; marker = pass \| drop (risks always drop) (required) | string |
 
 **Responses**
 

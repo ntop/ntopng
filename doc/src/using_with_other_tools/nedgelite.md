@@ -16,8 +16,8 @@ ntopng can be used to enforce traffic policies when used in combination with
 A ntopng Pro or Enterprise license is required.
 :::
 
-Traffic policies are automatically exported to nProbe after a change to the policies configuration, or
-when a new nProbe instance connects to ntopng via ZMQ. In order to publish policies to an additional ZMQ channel
+Traffic policies are automatically exported to nEdgeLite after a change to the policies configuration, or
+when a new nEdgeLite instance connects to ntopng via ZMQ. In order to publish policies to an additional ZMQ channel
 configure the ntopng ZMQ endpoint for IPS events. Example:
 
 ```bash
@@ -41,6 +41,19 @@ more specific rules that can be used to configure exceptions with respect to the
 - Country Rules
 - Continent Rules
 - Risk Rules to apply policies based on the Flow Risk computed by nDPI
+
+The policy of the *Default* pool applies to the hosts that are in no pool. The other pools do not inherit its rules, and a pool
+without a policy lets all its traffic pass.
+
+::: warning
+- Country and Continent Rules need the GeoIP databases on the nEdgeLite host: start nEdgeLite with the `--geoip-city` option,
+  otherwise these rules never match.
+- nEdgeLite rejects the whole configuration when it has more pools than its limits: 4096 by default, only 16 in older versions.
+  With more host pools (the *Default* and *Jailed Hosts* pools count too), raise them with `--max-pools` and `--max-policies`.
+- VLANs are not supported by nEdgeLite: pool members are exported without them. If the same address is in more pools with
+  different VLANs, only one pool gets it (the *Jailed Hosts* pool first, then the pool with the lowest id).
+- `0.0.0.0/0` and `::/0` members are not exported: use the policy of the *Default* pool instead.
+:::
 
 ![Edit Traffic Policies](../img/web_gui_interfaces_edit_policies.png "The Traffic Policies Page")
 

@@ -93,7 +93,7 @@ Each row has a button and a menu.
 - **Manage Members**: opens the [Host Pool Members](/ui_guide/details/host_pool_members.md) page, where hosts, networks and MAC addresses are added to or
   removed from the pool. Administrators only; not available for **Default**, which has no members.
 - **Edit Name**: see below.
-- **Edit Traffic Policy**: opens the [traffic policy](/ui_guide/details/host_pool_policy.md) of the pool (what is blocked or shaped).
+- **Edit Traffic Policy**: opens the [traffic policy](/ui_guide/details/host_pool_policy.md) of the pool (what is blocked).
   Administrators only, needs a Pro license.
 - **Delete**: asks for confirmation, then removes the pool. Needs the Pools permission. The
   built-in pools **Default** and **Jailed Hosts** cannot be deleted.
@@ -124,7 +124,7 @@ Deleting a pool cannot be undone: its member list and traffic policy are lost.
 ## Related Pages {#related-pages}
 
 - [Host Pools concepts](/basic_concepts/host_pools.md): what pools are used for.
-- [Host Pool Traffic Policy](/ui_guide/details/host_pool_policy.md): block or slow down the traffic of a pool.
+- [Host Pool Traffic Policy](/ui_guide/details/host_pool_policy.md): block the traffic of a pool.
 - [Hosts](/ui_guide/if_stats/hosts.md): filter the hosts list by pool.
 - [Host Pool Members](/ui_guide/details/host_pool_members.md): add and remove the members of a pool.
 - [Host Pool Details](/ui_guide/details/pool_details.md): traffic charts of a pool.

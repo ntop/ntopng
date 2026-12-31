@@ -11447,8 +11447,6 @@ local lang = {
     ["markers"] = {
       ["drop"] = "Drop",
       ["pass"] = "Pass",
-      ["slow"] = "Slow Pass",
-      ["slower"] = "Slower Pass",
     },
   },
   ["policy_presets"] = {

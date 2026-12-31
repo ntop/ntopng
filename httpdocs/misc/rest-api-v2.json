@@ -6106,7 +6106,7 @@
           "Pools"
         ],
         "summary": "Get the traffic policy of a host pool",
-        "description": "Default policy and rules (nDPI markers) of a host pool, with the values usable in the rules (options: [{ value, label }] per kind) and the markers. Rules by kind: l7_proto (nDPI protocol id), l7_category (nDPI category id), host (host name or IP), country (ISO code), continent (code), risk (flow risk id), each [{ value, marker }]; marker = pass | 3 (slow) | 2 (slower) | drop (risks always drop). Pro (not nEdge), pools capability.",
+        "description": "Default policy and rules (nDPI markers) of a host pool, with the values usable in the rules (options: [{ value, label }] per kind) and the markers. Rules by kind: l7_proto (nDPI protocol id), l7_category (nDPI category id), host (host name or IP), country (ISO code), continent (code), risk (flow risk id), each [{ value, marker }]; marker = pass | drop (risks always drop). Pro (not nEdge), pools capability.",
         "operationId": "get_pool_policy",
         "produces": [
           "application/json"
@@ -13577,7 +13577,7 @@
                 },
                 "JSON": {
                   "type": "string",
-                  "description": "JSON string: { pool_id, default_policy = pass | drop, rules }. Rules by kind: l7_proto (nDPI protocol id), l7_category (nDPI category id), host (host name or IP), country (ISO code), continent (code), risk (flow risk id), each [{ value, marker }]; marker = pass | 3 (slow) | 2 (slower) | drop (risks always drop)"
+                  "description": "JSON string: { pool_id, default_policy = pass | drop, rules }. Rules by kind: l7_proto (nDPI protocol id), l7_category (nDPI category id), host (host name or IP), country (ISO code), continent (code), risk (flow risk id), each [{ value, marker }]; marker = pass | drop (risks always drop)"
                 }
               }
             }
