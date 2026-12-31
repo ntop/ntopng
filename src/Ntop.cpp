@@ -2277,7 +2277,7 @@ bool Ntop::checkGuiUserPassword(struct mg_connection* conn, const char* user,
                                 const char* password, char* group,
                                 bool* localuser,
                                 bool* redirect_to_change_pwd) const {
-  char *remote_ip, ipbuf[64], key[128], val[16];
+  char *remote_ip, ipbuf[64], key[128];
   int cur_attempts = 0;
   bool rv;
   IpAddress client_addr;
@@ -2311,12 +2311,15 @@ bool Ntop::checkGuiUserPassword(struct mg_connection* conn, const char* user,
     account could clear the failures recorded while guessing the password
     of another account (e.g. admin) and bypass the lockout. The key expires
     on its own after FAILED_LOGIN_ATTEMPTS_INTERVAL seconds.
+
+    The counter is incremented atomically: requests checked at the same time
+    (e.g. while waiting for an external authenticator) have all read the same
+    value above, and setting it plus one would count them as one failure.
   */
   if (!rv) {
     snprintf(key, sizeof(key), CONST_STR_FAILED_LOGIN_KEY, remote_ip);
-    cur_attempts++;
-    snprintf(val, sizeof(val), "%d", cur_attempts);
-    ntop->getRedis()->set(key, val, FAILED_LOGIN_ATTEMPTS_INTERVAL);
+    cur_attempts = ntop->getRedis()->incr(key, 1);
+    ntop->getRedis()->expire(key, FAILED_LOGIN_ATTEMPTS_INTERVAL);
 
     if (cur_attempts >= MAX_FAILED_LOGIN_ATTEMPTS)
       ntop->getTrace()->traceEvent(
