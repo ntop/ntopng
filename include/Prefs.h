@@ -179,6 +179,7 @@ class Prefs {
   char* categorization_key;
   char* zmq_encryption_pwd;
   char* zmq_encryption_priv_key;
+  char* zmq_authorized_keys_path;
   char* http_prefix;
   char* instance_name;
   char *config_file_path, *ndpi_proto_path;
@@ -605,6 +606,9 @@ class Prefs {
   inline char* get_zmq_encryption_pwd() { return (zmq_encryption_pwd); };
   inline char* get_zmq_encryption_priv_key() {
     return (zmq_encryption_priv_key);
+  };
+  inline char* get_zmq_authorized_keys_path() {
+    return (zmq_authorized_keys_path);
   };
   inline bool is_zmq_encryption_enabled() { return (enable_zmq_encryption); };
   inline bool is_zmq_encryption_disabled() {

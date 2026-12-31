@@ -171,6 +171,7 @@ Prefs::Prefs(Ntop* _ntop) {
   categorization_key = NULL, zmq_encryption_pwd = NULL;
   enable_zmq_encryption = false, zmq_encryption_priv_key = NULL;
   disable_zmq_encryption = false;
+  zmq_authorized_keys_path = NULL;
   es_index = es_url = es_user = es_pwd = es_host = NULL;
   https_port = 0;  // CONST_DEFAULT_NTOP_PORT+1;
   change_user = true;
@@ -333,6 +334,7 @@ Prefs::~Prefs() {
   if (influx_internal_db_name) free(influx_internal_db_name);
   if (http_log_path) free(http_log_path);
   if (zmq_publish_events_url) free(zmq_publish_events_url);
+  if (zmq_authorized_keys_path) free(zmq_authorized_keys_path);
   if (data_dir) free(data_dir);
   if (install_dir) free(install_dir);
   if (docs_dir) free(docs_dir);
@@ -642,6 +644,10 @@ void usage() {
 	 "secret key (debug only) \n"
 	 "[--zmq-disable-encryption]          | Disable ZMQ encryption which is "
 	 "enabled by default\n"
+	 "[--zmq-authorized-keys <path>]      | Accept only the ZMQ clients whose "
+	 "public key is in this file\n"
+	 "                                    | (one '<key> <name>' per line). "
+	 "Default: any client\n"
 	 "[--zmq-publish-events <URL>]        | Endpoint for publishing events "
 #endif
 	 "(e.g. IPS)\n"
@@ -1519,6 +1525,7 @@ static const struct option long_options[] = {
   {"zmq-encryption", no_argument, NULL, 219},
   {"zmq-encryption-key-priv", required_argument, NULL, 220},
   {"zmq-disable-encryption", no_argument, NULL, 234},
+  {"zmq-authorized-keys", required_argument, NULL, 235},
 #endif
   {"simulate-ips", required_argument, NULL, 221},
 #ifndef HAVE_NEDGE
@@ -2653,6 +2660,11 @@ int Prefs::setOption(int optkey, char* optarg) {
     disable_zmq_encryption = true;
     break;
 
+  case 235:
+    if (zmq_authorized_keys_path) free(zmq_authorized_keys_path);
+    zmq_authorized_keys_path = strdup(optarg);
+    break;
+
   case 221:
     num_simulated_ips = atoi(optarg);
     break;
@@ -2906,6 +2918,13 @@ int Prefs::checkOptions() {
   }
   ntop->removeTrailingSlash(pro_callbacks_dir);
 #endif
+  if (zmq_authorized_keys_path && disable_zmq_encryption) {
+    /* Clients are recognized by their CURVE key: cleartext ones have none */
+    ntop->getTrace()->traceEvent(
+        TRACE_ERROR,
+        "--zmq-authorized-keys cannot be used with --zmq-disable-encryption");
+    return (-1);
+  }
   if (!data_dir) {
     ntop->getTrace()->traceEvent(TRACE_ERROR, "Unable to locate data dir");
     return (-1);

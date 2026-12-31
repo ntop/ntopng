@@ -20,6 +20,11 @@
 
 class ZMQUtils {
  private:
+#if ZMQ_VERSION >= ZMQ_MAKE_VERSION(4, 1, 0)
+  static bool isAuthorizedKey(const char* hex_key, char* name, u_int name_len);
+  static void* authenticatorLoop(void* zap_socket);
+#endif
+
  public:
   static void setKeepalive(void* zmq_socket);
   static void setMaxMsgSize(void* zmq_socket);
@@ -35,6 +40,7 @@ class ZMQUtils {
   static void generateEncryptionKeys();
   static char* findEncryptionKeys(char* public_key, char* secret_key,
                                   int public_key_len, int secret_key_len);
+  static bool startAuthenticator(void* context);
 #endif
 };
 

@@ -1668,6 +1668,13 @@ extern NtopngLuaContext* getUserdata(struct lua_State* vm);
 #define DEFAULT_ZMQ_ENCRYPTION_PUB_KEY  "+hO@^5%GQ]^H6=fim{?$i-eu^Qcgi0l1}I:dYFN{"
 #define DEFAULT_ZMQ_ENCRYPTION_PRIV_KEY "=m8rLxEcVs:*!M6x0iWW{)i$uwN9.:[5-3:NCIDY"
 
+/* ZAP (ZeroMQ Authentication Protocol, RFC 27) */
+#define ZMQ_ZAP_ENDPOINT "inproc://zeromq.zap.01" /* Fixed by the protocol */
+#define ZMQ_ZAP_NUM_FRAMES 7
+#define ZMQ_ZAP_MAX_FRAME_LEN 256
+#define ZMQ_CURVE_KEY_LEN 32         /* Binary key */
+#define MAX_ZMQ_REJECTED_KEYS_LOG 32 /* Max rejected keys logged per minute */
+
 #define NTOPNG_MAX_NUM_SNMP_DEVICES_ENT_M 16
 #define NTOPNG_MAX_NUM_SNMP_DEVICES_ENT_L 32
 #define NTOPNG_MAX_NUM_SNMP_DEVICES_ENT_XL 128

@@ -49,19 +49,28 @@ ZMQPublisher::ZMQPublisher(char* endpoint) {
     throw "Unable to initialize ZMQ (pub_socket)";
   }
 
-  if (ntop->getPrefs()->is_zmq_encryption_enabled()) {
+  if (!ntop->getPrefs()->is_zmq_encryption_disabled()) {
 #if ZMQ_VERSION >= ZMQ_MAKE_VERSION(4, 1, 0)
-    const char* secret_key;
-    if (ntop->getPrefs()->get_zmq_encryption_priv_key() == NULL)
-      ZMQUtils::generateEncryptionKeys();
+    /* Same default as the ZMQ collector: subscribers (nEdge Lite) always
+       encrypt, with the default key when none is configured */
+    const char* secret_key = DEFAULT_ZMQ_ENCRYPTION_PRIV_KEY;
 
-    secret_key = ZMQUtils::findEncryptionKeys(
-        server_public_key, server_secret_key, sizeof(server_public_key),
-        sizeof(server_secret_key));
+    if (ntop->getPrefs()->is_zmq_encryption_enabled()) {
+      if (ntop->getPrefs()->get_zmq_encryption_priv_key() == NULL)
+        ZMQUtils::generateEncryptionKeys();
 
-    if (secret_key != NULL) {
-      if (ZMQUtils::setServerEncryptionKeys(pub_socket, secret_key) < 0)
-        throw "Unable to set ZMQ encryption";
+      secret_key = ZMQUtils::findEncryptionKeys(
+          server_public_key, server_secret_key, sizeof(server_public_key),
+          sizeof(server_secret_key));
+    }
+
+    /* Never fall back to cleartext, or to accepting any client */
+    if ((secret_key == NULL) ||
+        (ZMQUtils::setServerEncryptionKeys(pub_socket, secret_key) < 0) ||
+        !ZMQUtils::startAuthenticator(context)) {
+      zmq_close(pub_socket);
+      zmq_ctx_destroy(context);
+      throw "Unable to set ZMQ encryption";
     }
 #else
     ntop->getTrace()->traceEvent(

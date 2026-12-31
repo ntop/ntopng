@@ -45,6 +45,11 @@ ZMQCollectorInterface::ZMQCollectorInterface(const char* _endpoint)
 
   context = zmq_ctx_new();
 
+#if ZMQ_VERSION >= ZMQ_MAKE_VERSION(4, 1, 0)
+  if (!ZMQUtils::startAuthenticator(context))
+    throw("Unable to start the ZMQ authentication");
+#endif
+
   if ((tmp = strdup(_endpoint)) == NULL) throw("Out of memory");
 
   is_collector = false;
