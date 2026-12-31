@@ -950,7 +950,7 @@ if test $GIT_BRANCH != "dev"; then
 fi
 
 if test $SYSTEM = "Linux"; then
-  MFLAGS="-fno-plt -Wl,-z,now,-z,relro, -fvisibility=hidden -Bsymbolic"
+  MFLAGS="-fno-plt -fvisibility=hidden -Bsymbolic"
 fi
 
 dnl> Compiler hardening for ntopng's own sources on Linux, so that it does not
