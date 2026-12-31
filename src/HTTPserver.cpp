@@ -1499,8 +1499,12 @@ static void authorize(struct mg_connection* conn,
                                        sizeof(token)))
     /* TOTP/MFA enabled for this user: require a second factor */
     mfa_pending = true;
+  else if (ntop->isWebAuthnEnabled(user) || ntop->isTOTPEnabled(user))
+    /* The pending token of the second factor could not be created (e.g. Redis
+       error): the password alone is not enough, fail closed */
+    rc = -1;
   else
-    /* No second factor (or its token creation failed): normal login */
+    /* No second factor: normal login */
     rc = create_login_session(conn, user, group, *localuser, session_id,
                               sizeof(session_id), &session_duration);
 
