@@ -3854,6 +3854,7 @@ local lang = {
       ["server"] = "Host that received the flow.",
       ["server_port"] = "Port of the service on the server.",
       ["severity"] = "Severity of the host, from its score.",
+      ["status"] = "New: not seen for the host in the last days. Worse: a clearly higher score. Ongoing: already reported.",
       ["signals"] = "Issues detected on the host.",
       ["subject"] = "Host, application or other element the behavior is about.",
       ["title"] = "Unusual behavior detected.",
@@ -14342,6 +14343,7 @@ local lang = {
         ["host"] = "Host",
         ["score"] = "Score",
         ["severity"] = "Severity",
+        ["status"] = "Status",
         ["server"] = "Server",
         ["num_signals"] = "Signals",
         ["signals"] = "What is unusual",
@@ -14352,6 +14354,11 @@ local lang = {
         ["details"] = "Evidence",
       },
       ["details_tip"] = "Show the evidence and the flows of this issue",
+      ["status"] = {
+        ["new"] = "New",
+        ["worse"] = "Worse",
+        ["ongoing"] = "Ongoing",
+      },
       ["modal"] = {
         ["title"] = "Evidence: %{issue} on %{host}",
         ["explanation"] = "What happened",
@@ -14534,7 +14541,7 @@ local lang = {
       },
       ["param"] = {
         ["server_factor"] = "Multiplier of the score of a server (host of the server model)",
-        ["corroboration"] = "Points added for every signal after the first",
+        ["corroboration"] = "Points added for every family of signals (volume, contacts, server role, applications, hours) after the first",
         ["low"] = "Lowest score of the Low severity (hosts under it are not stored)",
         ["medium"] = "Lowest score of the Medium severity",
         ["high"] = "Lowest score of the High severity",

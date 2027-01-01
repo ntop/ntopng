@@ -48,6 +48,18 @@
 			"description_i18n": "column_descr.traffic_model_anomalies.severity"
 		},
 		{
+			"id": "status",
+			"data_field": "status",
+			"sortable": true,
+			"min-width": "90px",
+			"class": [
+				"text-center",
+				"text-nowrap"
+			],
+			"title_i18n": "traffic_model.anomalies.col.status",
+			"description_i18n": "column_descr.traffic_model_anomalies.status"
+		},
+		{
 			"id": "is_server",
 			"data_field": "is_server",
 			"sortable": false,

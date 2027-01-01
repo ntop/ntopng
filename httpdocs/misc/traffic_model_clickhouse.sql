@@ -338,7 +338,9 @@ CREATE TABLE IF NOT EXISTS `traffic_model_host_score_daily` (
 `SEVERITY` UInt8,
 `NUM_SIGNALS` UInt8,
 `SIGNALS` Array(Tuple(UInt8, UInt8)),
-`IS_SERVER` UInt8
+`IS_SERVER` UInt8,
+`STATUS` UInt8,
+`FINDINGS` Array(UInt64)
 )
 ENGINE = MergeTree
 PARTITION BY toYYYYMMDD(WHEN)
@@ -347,6 +349,10 @@ ORDER BY (WHEN, INTERFACE_ID, SEVERITY, HOST_ADDR);
 @
 
 ALTER TABLE `traffic_model_host_score_daily` ADD COLUMN IF NOT EXISTS `IS_SERVER` UInt8;
+
+@
+
+ALTER TABLE `traffic_model_host_score_daily` ADD COLUMN IF NOT EXISTS `STATUS` UInt8, ADD COLUMN IF NOT EXISTS `FINDINGS` Array(UInt64);
 
 @
 
@@ -527,7 +533,9 @@ ALTER TABLE `traffic_model_host_score_daily`
   MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
   MODIFY COLUMN `IP_VERSION` COMMENT 'IP version of the host address: 4 or 6',
   MODIFY COLUMN `HOST_ADDR` COMMENT 'Scored host. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
-  MODIFY COLUMN `SCORE` COMMENT 'Anomaly score of the host, 0-100: points of the different kinds of anomaly of the host (the highest of each kind) plus 10 for every kind after the first, multiplied by 1.3 when IS_SERVER = 1, at most 100',
+  MODIFY COLUMN `SCORE` COMMENT 'Anomaly score of the host, 0-100: points of the different kinds of anomaly of the host (the highest of each kind) counting only the strongest kind of each family (volume, contacts, server role, applications, hours), plus 10 for every family after the first, multiplied by 1.3 when IS_SERVER = 1, at most 100. Findings shared by many hosts are not counted',
+  MODIFY COLUMN `STATUS` COMMENT '1 = new (a finding not seen for this host in the previous 7 days), 2 = worse (score at least 10 points higher), 0 = ongoing. Only new and worse hosts need attention',
+  MODIFY COLUMN `FINDINGS` COMMENT 'Hashes of the findings of the host, to tell on the next days if they are new',
   MODIFY COLUMN `SEVERITY` COMMENT 'Severity from the score: 1 = low (30 or more), 2 = medium (50 or more), 3 = high (70 or more), 4 = critical (85 or more)',
   MODIFY COLUMN `NUM_SIGNALS` COMMENT 'Number of different kinds of anomaly of the host',
   MODIFY COLUMN `IS_SERVER` COMMENT '1 = the host is listed in server_model_daily (a server of some type on the day or in the baseline): its score is multiplied by 1.3 because servers matter more than other hosts; 0 otherwise',
