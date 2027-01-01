@@ -4511,6 +4511,8 @@ static int ntop_capture_to_pcap(lua_State* vm) {
   char errbuf[PCAP_ERRBUF_SIZE];
   struct bpf_program fcode;
   NtopngLuaContext* c;
+  pcap_t* dead_pcap;
+  FILE* dump_file;
   int rc;
 
   if (!ntop->isUserAdministrator(vm))
@@ -4569,12 +4571,37 @@ static int ntop_capture_to_pcap(lua_State* vm) {
   Utils::dropWriteCapabilities();
 #endif
 
+#ifdef WIN32
   snprintf(ftemplate, sizeof(ftemplate), "/tmp/ntopng_%s_%u.pcap",
            curr_iface->get_name(), (unsigned int)time(NULL));
+
+  dump_file = fopen(ftemplate, "wb");
+#else
+  int dump_fd;
+
+  snprintf(ftemplate, sizeof(ftemplate), "/tmp/ntopng_%s.pcap.XXXXXX",
+           curr_iface->get_name());
+
+  if ((dump_fd = mkstemp(ftemplate)) == -1) {
+    ntop->getTrace()->traceEvent(TRACE_WARNING,
+                                 "Unable to create dump file %s [%s]",
+                                 ftemplate, strerror(errno));
+    return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
+  }
+
+  if ((dump_file = fdopen(dump_fd, "wb")) == NULL)
+    close(dump_fd), unlink(ftemplate);
+#endif
+
+  dead_pcap = dump_file ? pcap_open_dead(DLT_EN10MB, 1514 /* MTU */) : NULL;
   c->pkt_capture.dumper =
-      pcap_dump_open(pcap_open_dead(DLT_EN10MB, 1514 /* MTU */), ftemplate);
+      dead_pcap ? pcap_dump_fopen(dead_pcap, dump_file) : NULL;
+
+  if (dead_pcap) pcap_close(dead_pcap);
 
   if (c->pkt_capture.dumper == NULL) {
+    if (dump_file) fclose(dump_file);
+
     ntop->getTrace()->traceEvent(TRACE_WARNING,
                                  "Unable to create dump file %s\n", ftemplate);
     return (ntop_lua_return_value(vm, __FUNCTION__, CONST_LUA_NO_RETURN_VALUE));
