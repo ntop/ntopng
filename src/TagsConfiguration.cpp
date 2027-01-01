@@ -97,8 +97,9 @@ void TagsConfiguration::loadFromRedis(int iface_id) {
 
   if (keys) free(keys);
 
-  ntop->getTrace()->traceEvent(TRACE_NORMAL, "Loaded %d host tag bitmaps (ifid = %d)",
-                               nkeys, iface_id);
+  if(nkeys > 0)
+    ntop->getTrace()->traceEvent(TRACE_NORMAL, "Loaded %d host tag bitmaps (ifid = %d)",
+				 nkeys, iface_id);
 }
 
 /* ***************************************************** */
