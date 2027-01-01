@@ -247,6 +247,10 @@ class Ntop {
 
   bool getUserPasswordHashLocal(const char* user, char* password_hash,
                                 u_int password_hash_len) const;
+  bool checkPasswordHashLocal(const char* user, const char* password,
+                              const char* password_hash) const;
+  void upgradePasswordHashLocal(const char* user, const char* password);
+  void delayFailedLocalAuth(const char* user, const char* password) const;
   bool checkHTTPAuth(const char* user, const char* password, char* group) const;
   bool checkLDAPAuth(const char* user, const char* password, char* group) const;
   bool checkRadiusAuth(const char* user, const char* password,

@@ -258,6 +258,7 @@ using namespace std;
 #include "ProtoStats.h"
 #include "FlowRiskAlerts.h"
 #include "Utils.h"
+#include "PasswordHash.h"
 #include "Bitmap.h"
 #include "Bitmap64.h"
 #include "Bitmap128.h"
