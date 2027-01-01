@@ -397,7 +397,9 @@ typedef enum {
 #define DUMMY_BRIDGE_INTERFACE_ID 1 /* Anything but zero */
 #define MAX_FAILED_LOGIN_ATTEMPTS 5
 #define FAILED_LOGIN_ATTEMPTS_INTERVAL 300 /* seconds */
-#define CONST_STR_FAILED_LOGIN_KEY "ntopng.cache.failed_logins.%s"
+/* Outside "ntopng.cache." so that its TTL reaches Redis (see
+   Redis::isCacheable()) */
+#define CONST_STR_FAILED_LOGIN_KEY "failed_logins.%s"
 #define CONST_STR_RELOAD_LISTS \
   "ntopng.cache.reload_lists_utils" /* sync with lists_utils.lua */
 #define NTOP_NOLOGIN_USER "nologin"
