@@ -267,12 +267,14 @@ ORDER BY (INTERFACE_ID, MONTH_FROM, DAY_FROM);
 --                 8 flow size (average KB per flow)   9 attack path (A -> B and B -> C new contacts)
 --                 10 peer outlier (a new contact that no peer of the host has)
 --                 11 upload (KB sent by the host, SRC2DST_KB)   12 upload ratio (share of the traffic that is upload)
+--                 13 unknown traffic above the daily limit   14 protocol above its daily limit (traffic_model_limits.lua)
 --   HOST_ADDR     the host the anomaly is about (the pivot B for 9, the server for 6, the host for 10)
 --   PEER_ADDR     the other end when there is one (the origin A for 9, the client for 6, the destination for 10), otherwise ::
 --   UNIDIRECTIONAL  direction class (MODEL_TYPE 3-4) of types 1-2, 0 otherwise
---   L7_PROTO      protocol of type 6
---   DETAIL        type 5: server_type_id (server_types.lua), 6: destination port, 7: L7_CATEGORY, otherwise 0
---   VALUE         the metric of the day (1-4, 8, 11, 12: metric; 5, 6, 7: flows; 9: distinct hosts reached from the pivot; 10: peers of the host)
+--   L7_PROTO      protocol of types 6 and 14
+--   DETAIL        type 5: server_type_id (server_types.lua), 6: destination port, 7: L7_CATEGORY, 13: 1 sent 2 received,
+--                 14: limit in MB, otherwise 0
+--   VALUE         the metric of the day (1-4, 8, 11, 12: metric; 5, 6, 7: flows; 9: distinct hosts reached from the pivot; 10: peers of the host; 13, 14: KB of the day)
 --   BASELINE_AVG, BASELINE_STDDEV, SCORE, DAYS_SEEN  baseline of the metric and distance in spreads (1-4, 8, 11, 12);
 --                 for type 7 BASELINE_AVG is the share of the hosts of the interface that used the category
 -- IPv4 addresses are stored IPv4-mapped in IPv6.
@@ -494,7 +496,7 @@ ALTER TABLE `traffic_model_exception`
 
 @
 
-ALTER TABLE `traffic_model_behavior_anomaly_daily` MODIFY COMMENT 'Behavior anomalies of the local hosts: one row per day, host and anomaly type (ANOMALY_TYPE) for ten checks that compare a host with its own baseline or with its peers: fan-out, fan-in, off-hours activity, failure ratio, new server role, protocol on an unusual port, new application category, flow size, attack path peer outlier, upload and upload ratio. Only anomalies are stored: a change unusual for the host and large enough to matter, only increases. Written nightly by traffic_model_utils.detect_anomalies; input of the host score. The meaning of VALUE, DETAIL and PEER_ADDR depends on ANOMALY_TYPE. Partitioned by day on WHEN.';
+ALTER TABLE `traffic_model_behavior_anomaly_daily` MODIFY COMMENT 'Behavior anomalies of the local hosts: one row per day, host and anomaly type (ANOMALY_TYPE) for checks that compare a host with its own baseline, with its peers or with an absolute daily limit: unknown traffic, protocol volume, fan-out, fan-in, off-hours activity, failure ratio, new server role, protocol on an unusual port, new application category, flow size, attack path peer outlier, upload and upload ratio. Only anomalies are stored: a change unusual for the host and large enough to matter, only increases. Written nightly by traffic_model_utils.detect_anomalies; input of the host score. The meaning of VALUE, DETAIL and PEER_ADDR depends on ANOMALY_TYPE. Partitioned by day on WHEN.';
 
 @
 
@@ -502,16 +504,16 @@ ALTER TABLE `traffic_model_behavior_anomaly_daily`
   MODIFY COLUMN `WHEN` COMMENT 'Day of the anomaly',
   MODIFY COLUMN `INTERFACE_ID` COMMENT 'ntopng internal interface identifier',
   MODIFY COLUMN `IP_VERSION` COMMENT 'IP version of the addresses: 4 or 6',
-  MODIFY COLUMN `ANOMALY_TYPE` COMMENT 'Kind of anomaly: 1 fan-out (distinct destinations of a source), 2 fan-in (distinct sources of a destination), 3 off hours (share of flows in non-working hours), 4 failure ratio (share of unidirectional flows), 5 new server role, 6 protocol on an unusual port, 7 new application category, 8 flow size (average KB per flow), 9 attack path (A to B and B to C both new contacts), 10 peer outlier (new contact that none of the peers of the host made), 11 upload (kilobytes sent by the host to local hosts, possible data exfiltration), 12 upload ratio (share of the traffic of the host that is upload)',
+  MODIFY COLUMN `ANOMALY_TYPE` COMMENT 'Kind of anomaly: 1 fan-out (distinct destinations of a source), 2 fan-in (distinct sources of a destination), 3 off hours (share of flows in non-working hours), 4 failure ratio (share of unidirectional flows), 5 new server role, 6 protocol on an unusual port, 7 new application category, 8 flow size (average KB per flow), 9 attack path (A to B and B to C both new contacts), 10 peer outlier (new contact that none of the peers of the host made), 11 upload (kilobytes sent by the host to local hosts, possible data exfiltration), 12 upload ratio (share of the traffic of the host that is upload), 13 unknown traffic above the daily limit, 14 protocol above its daily limit',
   MODIFY COLUMN `HOST_ADDR` COMMENT 'Host the anomaly is about: the source for types 1, 3, 4, 7, 8 and 10, the destination for type 2, the server for types 5 and 6, the pivot host B for type 9. IPv6 address; IPv4 addresses are stored IPv4-mapped (::ffff:a.b.c.d), use IPv6NumToString and strip the ::ffff: prefix to read it',
   MODIFY COLUMN `PEER_ADDR` COMMENT 'Other end of the anomaly when there is one: the client for type 6, the origin host A for type 9, the new destination for type 10; :: (all zeros) for the other types',
   MODIFY COLUMN `UNIDIRECTIONAL` COMMENT 'Direction class of types 1 and 2: 0 = bidirectional (answered), 1 = unidirectional (unanswered or failed); 0 for the other types',
-  MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI layer-7 application protocol identifier: set for types 6 and 10, 0 otherwise',
-  MODIFY COLUMN `DETAIL` COMMENT 'Type-specific detail: server type id for type 5 (1 DNS, 3 DHCP, 4 SMTP, 5 FTP, 6 Windows domain controller, 7 SSH, 8 PowerShell, 11 OT/SCADA), destination port for type 6, nDPI application category id for type 7, 0 otherwise',
-  MODIFY COLUMN `VALUE` COMMENT 'Value of the anomaly: the metric of the day for types 1-4, 8, 11 and 12 (distinct hosts for 1-2, a 0-1 share for 3-4, KB per flow for 8, KB sent for 11, a 0-1 share for 12); the number of flows for types 5, 6 and 7; the number of hosts reached from the pivot for type 9; the number of peers of the host for type 10',
+  MODIFY COLUMN `L7_PROTO` COMMENT 'nDPI layer-7 application protocol identifier: set for types 6, 10 and 14, 0 otherwise',
+  MODIFY COLUMN `DETAIL` COMMENT 'Type-specific detail: server type id for type 5 (1 DNS, 3 DHCP, 4 SMTP, 5 FTP, 6 Windows domain controller, 7 SSH, 8 PowerShell, 11 OT/SCADA), destination port for type 6, nDPI application category id for type 7, 1 sent or 2 received for type 13, limit in MB for type 14, 0 otherwise',
+  MODIFY COLUMN `VALUE` COMMENT 'Value of the anomaly: the metric of the day for types 1-4, 8, 11 and 12 (distinct hosts for 1-2, a 0-1 share for 3-4, KB per flow for 8, KB sent for 11, a 0-1 share for 12); the number of flows for types 5, 6 and 7; the number of hosts reached from the pivot for type 9; the number of peers of the host for type 10; KB of the day for types 13 and 14',
   MODIFY COLUMN `BASELINE_AVG` COMMENT 'Average of the metric over the baseline days of the same class (types 1-4, 8, 11 and 12); for type 7 the share (0-1) of the hosts of the interface that used the category in the baseline; 0 otherwise',
   MODIFY COLUMN `BASELINE_STDDEV` COMMENT 'Population standard deviation of the metric over the baseline days (types 1-4, 8, 11 and 12), 0 otherwise',
-  MODIFY COLUMN `SCORE` COMMENT 'Distance of VALUE from BASELINE_AVG in spreads, where spread = max(standard deviation, 10 percent of the average) (types 1-4, 8, 11 and 12), 0 otherwise',
+  MODIFY COLUMN `SCORE` COMMENT 'Distance of VALUE from BASELINE_AVG in spreads, where spread = max(standard deviation, 10 percent of the average) (types 1-4, 8, 11 and 12), times the daily limit for types 13 and 14, 0 otherwise',
   MODIFY COLUMN `DAYS_SEEN` COMMENT 'Number of baseline days of the same class in which the host was present (types 1-4, 8, 11 and 12), 0 otherwise';
 
 @

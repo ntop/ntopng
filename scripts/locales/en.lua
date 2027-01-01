@@ -14386,6 +14386,7 @@ local lang = {
         ["no_answer"] = "no answer",
       },
       ["evidence"] = {
+        ["daily_limit"] = "Daily limit",
         ["day"] = "Day",
         ["host"] = "Host",
         ["source"] = "Source",
@@ -14419,6 +14420,8 @@ local lang = {
         ["hours"] = "Working hours",
       },
       ["evidence_value"] = {
+        ["sent"] = "Sent",
+        ["received"] = "Received",
         ["answered"] = "Answered (bidirectional)",
         ["unanswered"] = "Unanswered (unidirectional)",
         ["working_hours"] = "9:00 to 17:59, the rest of the day is out of hours",
@@ -14456,6 +14459,8 @@ local lang = {
         ["new_contact_admin"] = "New remote administration",
         ["volume_more"] = "More traffic",
         ["volume_less"] = "Less traffic",
+        ["unknown_traffic"] = "Unknown traffic",
+        ["protocol_volume"] = "Too much protocol traffic",
       },
       ["explain"] = {
         ["new_contact_answered"] = "%{host} contacted %{new} hosts that it never talked to in the last %{days} days, and they answered (%{total} hosts contacted today, usually between %{min} and %{max} a day). Examples: %{examples}. It can be a new tool or application, or lateral movement.",
@@ -14477,6 +14482,9 @@ local lang = {
         ["peer_outlier"] = "%{host} contacted %{peer}, a host that none of its %{value} similar hosts contacted. Similar hosts are the ones that talk to the same servers as %{host}, and none of them uses this destination.",
         ["upload"] = "%{host} sent %{value} to local hosts today, while it usually sends %{avg} a day. A large upload can be data exfiltration.",
         ["upload_ratio"] = "%{value} of the traffic of %{host} was upload today, usually %{avg}. The host now sends more than it receives, which can be data exfiltration.",
+        ["unknown_sent"] = "%{host} sent %{value} of traffic that could not be classified today (daily limit %{limit}). It can be a tunnel, a custom encrypted protocol or data exfiltration.",
+        ["unknown_received"] = "%{host} received %{value} of traffic that could not be classified today (daily limit %{limit}). It can be a tunnel, a custom encrypted protocol or an unknown download.",
+        ["protocol_volume"] = "%{host} exchanged %{value} of %{proto} traffic today, while this protocol normally stays well below %{limit} a day. It can be data hidden in the protocol (tunnel), abuse or a misconfiguration.",
       },
     },
     ["settings"] = {
@@ -14514,6 +14522,8 @@ local lang = {
         ["new_category"] = "A host uses a kind of application (for example gaming or file sharing) that it never used and that few other hosts use",
         ["volume_more"] = "The traffic of an application between two hosts is much higher than usual",
         ["volume_less"] = "The traffic of an application between two hosts is much lower than usual: a service may be down or may have moved",
+        ["unknown_traffic"] = "A host exchanges a large amount of traffic that cannot be classified: it can be a tunnel or data theft",
+        ["protocol_volume"] = "A host moves much more data than a protocol normally needs (for example hundreds of MB of DNS): it can be a tunnel or an abuse",
       },
       ["signals"] = {
         ["title"] = "Signals and weights",
