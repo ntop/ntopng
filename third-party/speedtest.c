@@ -102,6 +102,19 @@ struct server_info
   double distance;
 };
 
+/*
+  The client configuration and the server list are read by the same handlers,
+  each document filling a different structure: the handlers are given both
+  pointers, with the one of the other document NULL, as a <server> element in
+  the configuration (or a <client> element in the list) would otherwise be
+  written through a pointer to a structure of the wrong, possibly smaller, type
+*/
+struct xml_user_data
+{
+  struct client_info *client;
+  struct server_info *server;
+};
+
 static int depth;
 static struct client_info client;
 static struct server_info servers[MAX_CLOSEST_SERVER_NUM];
@@ -181,9 +194,9 @@ static void XMLCALL start_element(void *userData, const char *el, const char **a
 
   if (depth == 1 && strcmp(el, "client") == 0) {
 
-    struct client_info *p_client = (struct client_info *)userData;
+    struct client_info *p_client = ((struct xml_user_data *)userData)->client;
 
-    for (i = 0; atts[i]; i += 2) {
+    for (i = 0; p_client && atts[i]; i += 2) {
       //printf(" %s \n", atts[i]);
       if (strcmp(atts[i], "ip") == 0)
         snprintf(p_client->ip, sizeof(p_client->ip), "%s", atts[i + 1]);
@@ -199,9 +212,9 @@ static void XMLCALL start_element(void *userData, const char *el, const char **a
   }
 
   if (depth == 2 && strcmp(el, "server") == 0) {
-    struct server_info *p_server = (struct server_info *)userData;
+    struct server_info *p_server = ((struct xml_user_data *)userData)->server;
 
-    for (i = 0; atts[i]; i += 2) {
+    for (i = 0; p_server && atts[i]; i += 2) {
       //printf(" %s \n", atts[i]);
       if (strcmp(atts[i], "url") == 0)
         snprintf(p_server->url, sizeof(p_server->url), "%s", atts[i + 1]);
@@ -227,9 +240,11 @@ static void XMLCALL end_element(void *userData, const char *name)
 
   if (strcmp(name, "server") == 0) {
     int i;
-    struct server_info *p_server = (struct server_info *)userData;
+    struct server_info *p_server = ((struct xml_user_data *)userData)->server;
     double max_distance = 0;
     int max_distance_i = -1;
+
+    if (p_server == NULL) return;
 
     p_server->distance = get_distance(client.lat, client.lon, p_server->lat, p_server->lon);
 
@@ -808,6 +823,7 @@ static int get_client_info(struct client_info *p_client)
   CURLcode res;
   XML_Parser xml = XML_ParserCreate(NULL);
   struct web_buffer web;
+  struct xml_user_data user_data = { p_client, NULL /* no server list here */ };
   int rv = NOK;
 
   memset(&web, 0, sizeof(web));
@@ -834,7 +850,7 @@ static int get_client_info(struct client_info *p_client)
 #endif
     goto cleanup;
   }
-  XML_SetUserData(xml, p_client);
+  XML_SetUserData(xml, &user_data);
   XML_SetElementHandler(xml, start_element, end_element);
   if (XML_Parse(xml, web.data, web.size , 1) == XML_STATUS_ERROR) {
 #ifdef DEBUG_SPEEDTEST
@@ -862,6 +878,7 @@ static int get_closest_server()
   XML_Parser xml = XML_ParserCreate(NULL);
   struct web_buffer web;
   struct server_info server;
+  struct xml_user_data user_data = { NULL /* no client info here */, &server };
   int rv = NOK;
   char useragent[16];
   const char *url = "https://www.speedtest.net/speedtest-servers.php";
@@ -898,7 +915,7 @@ static int get_closest_server()
     goto cleanup;
   }
   memset(&server, 0, sizeof(server));
-  XML_SetUserData(xml, &server);
+  XML_SetUserData(xml, &user_data);
   depth = 0;
   XML_SetElementHandler(xml, start_element, end_element);
   if (XML_Parse(xml, web.data, web.size , 1) == XML_STATUS_ERROR) {
